@@ -7,7 +7,7 @@
   "homepage": "https://os.xcy.cx/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/xcycx/xcyOS-web.git"
+    "url": "git+https://github.com/xcyOS/web.git"
   },
   "scripts": {
     "dev": "next dev",

@@ -21,16 +21,29 @@ export function startEffects() {
 
   /* ---------------- card life: rails, corners, grid sweep, edge glow, tilt ---------------- */
   // every framed surface gets its own phase and direction for the flowing rail, in document order
+  // (written on the rail itself: a custom property on the card would restyle everything inside it)
   $$(".card, .mon-frame, .hero-frame, .cmd, .faq details").forEach((el, i) => {
-    el.style.setProperty("--rail-d", (-(i * 1.37) % 9).toFixed(2) + "s");
-    if (i % 2) el.style.setProperty("--rail-dir", "reverse");
+    const rail = $<HTMLElement>(":scope > .fx-rail", el);
+    if (!rail) return;
+    rail.style.animationDelay = (-(i * 1.37) % 9).toFixed(2) + "s";
+    if (i % 2) rail.style.animationDirection = "reverse";
   });
 
   if (!RM) {
     const fine = matchMedia("(pointer: fine)").matches;
     $$(".card, .mon-frame, .hero-frame").forEach((el) => {
-      const sheenEl = $(":scope > .fx-grid > b", el), edgeEl = $(":scope > .fx-edge", el), litEl = $(":scope > .fx-edge > b", el);
-      if (!sheenEl || !edgeEl || !litEl) return;
+      const grid = $(":scope > .fx-grid", el);
+      if (!grid) return;
+      // the two lights only exist while a pointer is around, so they are made on the first visit
+      // instead of being sent, parsed and hydrated for every card of the page
+      let sheen: CSSStyleDeclaration, edge: CSSStyleDeclaration, lit: CSSStyleDeclaration, made = false;
+      const make = () => {
+        made = true;
+        const edgeEl = document.createElement("i"), litEl = document.createElement("b"), sheenEl = document.createElement("b");
+        edgeEl.className = "fx-edge"; edgeEl.setAttribute("aria-hidden", "true"); edgeEl.append(litEl);
+        grid.before(edgeEl); grid.append(sheenEl);
+        sheen = sheenEl.style; edge = edgeEl.style; lit = litEl.style;
+      };
       const tilt = fine && !el.closest(".faq") && !el.classList.contains("hero-frame");
       let cx = 0, cy = 0, q = 0, lit0 = 0, r: DOMRect | null = null, re = -1;
       const k = el.classList.contains("mon-frame") ? 2.4 : el.classList.contains("src") ? 4 : 5.2, st = el.style;
@@ -38,9 +51,9 @@ export function startEffects() {
       // transform transition: following the pointer never repaints or restyles the card, and the
       // compositor does the travelling (a bare transform write would re-layerize the page each frame).
       // The tilt angles are registered as non-inherited in the stylesheet, so they restyle the card alone.
-      const sheen = sheenEl.style, edge = edgeEl.style, lit = litEl.style;
       const apply = () => {
         q = 0;
+        if (!made) make();
         if (re !== epoch() || !r) { re = epoch(); r = el.getBoundingClientRect(); }
         const x = (cx - r.left) / r.width, y = (cy - r.top) / r.height;
         sheen.transform = lit.transform = `translate3d(${(cx - r.left).toFixed(1)}px,${(cy - r.top).toFixed(1)}px,0)`;
@@ -61,7 +74,7 @@ export function startEffects() {
         cancelAnimationFrame(q); cancelAnimationFrame(lit0); q = lit0 = 0;
         el.classList.remove("on");
         if (tilt) { st.setProperty("--tx", "0deg"); st.setProperty("--ty", "0deg"); }
-        edge.setProperty("--ed", "0");
+        if (made) edge.setProperty("--ed", "0");
       }, on);
     });
 
@@ -98,14 +111,40 @@ export function startEffects() {
     }, on));
   }
 
-  /* ---------------- offscreen: skip rendering whole sections until they near the viewport ----------------
-     measured first, so each block reserves its real height and anchors and the scrollbar never jump */
-  if ("contentVisibility" in document.documentElement.style) later(() => {
-    if (ac.signal.aborted) return;
-    const blocks = $$(".mani, #stackgrid, .tune, .verify, .lineage, .faq").filter((b) => !b.classList.contains("cv"));
-    const hs = blocks.map((b) => b.offsetHeight);
-    blocks.forEach((b, i) => { b.style.containIntrinsicSize = `auto ${hs[i]}px`; b.classList.add("cv"); });
-  });
+  /* ---------------- in-page links land exactly ----------------
+     The long static blocks are content-visibility: auto from the first paint (globals.css), each
+     reserving its measured height. Where a layout was not measured the height is an estimate, so a
+     smooth scroll across blocks that render on the way can end off its mark: when the scroll ends,
+     the target is put exactly in place. A visitor who takes the scroll over (wheel, touch, key,
+     pointer) ends that: the page is never moved under their hand. */
+  let goal: HTMLElement | null = null;
+  // (looked at three times: blocks that come into range at the end of the scroll render a moment later)
+  const settle = (t: HTMLElement, tries = 3) => () => {
+    if (ac.signal.aborted || goal !== t) return;
+    // (its place in the document, not its box: a head that is still sliding in would read too low)
+    let y = 0;
+    for (let n: HTMLElement | null = t; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+    const off = y - scrollY - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+    if (Math.abs(off) > 2) scrollBy({ top: off, behavior: "instant" });
+    if (tries > 1) setTimeout(settle(t, tries - 1), 200);
+  };
+  const landed = (t: HTMLElement) => {
+    goal = t;
+    if ("onscrollend" in window) addEventListener("scrollend", settle(t), { signal: ac.signal, once: true });
+    else setTimeout(settle(t), 1200);
+  };
+  const mine = () => { goal = null; };
+  for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, mine, passive);
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest?.('a[href^="#"]');
+    const t = a && document.getElementById(a.getAttribute("href")!.slice(1));
+    if (t && t.id !== "top") landed(t);
+  }, on);
+  // a link straight to a section: the fonts arrive after the browser has jumped there and move it
+  if (location.hash.length > 1) {
+    const t = document.getElementById(location.hash.slice(1));
+    if (t) { landed(t); document.fonts.ready.then(() => later(settle(t))); }
+  }
 
   /* ---------------- offscreen: pause CSS animations (rails, leds, cursors, dashes, ticker) ---------------- */
   // An infinite animation runs on the compositor only while its element is visibly painted. Under a card
@@ -198,11 +237,22 @@ export function startEffects() {
   const owner = new Map<Element, string>();
   let cur = "";
   $$(".sech").forEach((h) => { if (navs.some((n) => n.getAttribute("href") === "#" + h.id)) cur = "#" + h.id; owner.set(h, cur); });
-  observe(new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const id = owner.get(e.target);
+  // The current section is the last head above a line 45% down the viewport, whichever way the page
+  // moved and however far it jumped. The observer only says when to look (a head crossed the band
+  // above that line); the positions are read then, when layout is clean, and once more when a scroll
+  // ends, because a long jump can carry every head past the band between two frames.
+  const heads = [...owner.keys()];
+  let lit = "";
+  const spy = () => {
+    const line = innerHeight * 0.45;
+    let id = "";
+    for (const h of heads) { if (h.getBoundingClientRect().top < line) id = owner.get(h)!; else break; }
+    if (id === lit) return;
+    lit = id;
     navs.forEach((n) => n.classList.toggle("on", n.getAttribute("href") === id));
-  }), { rootMargin: "-40% 0px -55% 0px" }), [...owner.keys()]);
+  };
+  observe(new IntersectionObserver(spy, { rootMargin: "0px 0px -55% 0px" }), heads);
+  if ("onscrollend" in window) addEventListener("scrollend", spy, passive);
 
   return () => stops.forEach((f) => f());
 }

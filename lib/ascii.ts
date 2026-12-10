@@ -58,7 +58,7 @@ class Grid {
 
 /* ------------------------------------------------------------------------------------------------
    kernel: the package as a chip. Left, the layers the build stacks (bottom to top, as in
-   docs/KERNEL.md of xcyOS-infra); right, sixteen cores. The sync runs through the layers again and
+   docs/KERNEL.md of xcyOS/infra); right, sixteen cores. The sync runs through the layers again and
    again; the core load is decoration, not a measurement.
    ------------------------------------------------------------------------------------------------ */
 

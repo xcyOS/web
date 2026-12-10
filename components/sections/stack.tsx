@@ -9,7 +9,7 @@ export function Stack() {
       <div className="reg-strip">
         <span><b id="n-ship">{stackCount("live")}</b> lab-tested</span><span><i className="d" id="n-dev">{stackCount("dev")}</i> built</span><span><i className="r" id="n-plan">{stackCount("plan")}</i> open</span><span className="grow" /><span>xcy://stack · v0.1 target</span>
       </div>
-      <div className="grid" id="stackgrid">
+      <div className="grid cv" id="stackgrid">
         {STACK.map(([name, kind, version, state, note, url, text, tags], i) => (
           <article key={name} className={`card pj rv st-${state} fx`}>
             <Fx />

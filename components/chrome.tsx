@@ -32,7 +32,7 @@ export function Footer() {
         </div>
         <div className="fcol"><div className="k">SITE</div><a href="#boot">boot</a><a href="#desktop">desktop</a><a href="#rollback">rollback</a><a href="#roadmap">roadmap</a></div>
         <div className="fcol"><div className="k">XCY.CX</div><a href="https://xcy.cx">xcy.cx</a><a href="https://xcy.cx/projects">projects</a><a href="https://xcy.cx/devblog">devblog</a></div>
-        <div className="fcol"><div className="k">CHANNELS</div><a href="https://github.com/xcycx">github.com/xcycx</a><a href="https://x.com/_xcycx">x.com/_xcycx</a><a href="https://youtube.com/@xCy_cx">youtube.com/@xCy_cx</a></div>
+        <div className="fcol"><div className="k">CHANNELS</div><a href="https://github.com/xcyOS">github.com/xcyOS</a><a href="https://x.com/_xcycx">x.com/_xcycx</a><a href="https://youtube.com/@xCy_cx">youtube.com/@xCy_cx</a></div>
       </div>
       <div className="foot-b"><span>© 2026 xCy labs</span><span>os.xcy.cx · built on void</span><a href="#top">↑ top</a></div>
     </footer>
@@ -48,8 +48,7 @@ export function Fx() {
       <i className="c br" aria-hidden="true" />
       <i className="c tr" aria-hidden="true" />
       <i className="fx-rail" aria-hidden="true" />
-      <i className="fx-edge" aria-hidden="true"><b /></i>
-      <i className="fx-grid" aria-hidden="true"><b /></i>
+      <i className="fx-grid" aria-hidden="true" />
     </>
   );
 }

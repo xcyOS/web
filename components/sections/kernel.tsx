@@ -2,8 +2,8 @@ import { AsciiArt } from "../ascii-art";
 import { Fx, SectionHead } from "../chrome";
 
 // Every statement in this section is taken from the public repositories: docs/KERNEL.md in
-// xcyOS-infra, and the xcyos-kernel template, xcyos-tweaks.cfg, patchsets.list and upstream.env
-// in xcyOS-pkgs. When the kernel moves, those are the files to read again.
+// xcyOS/infra, and the xcyos-kernel template, xcyos-tweaks.cfg, patchsets.list and upstream.env
+// in xcyOS/pkgs. When the kernel moves, those are the files to read again.
 
 /** the symbols the template asserts after olddefconfig (also shown in the tuning section) */
 export const KERNEL_GATE = ["SCHED_BORE", "LTO_CLANG_THIN", "NO_HZ_IDLE", "HZ_1000", "PREEMPT", "LRU_GEN", "ZRAM_BACKEND_ZSTD", "TCP_CONG_BBR", "NTSYNC", "AMD_3D_VCACHE", "IKCONFIG_PROC", "DEBUG_INFO_BTF", "SCHED_CLASS_EXT", "CGROUP_DMEM", "RCU_LAZY"] as const;
@@ -13,7 +13,7 @@ export function Kernel() {
   return (
     <>
       <SectionHead id="kernel" n="06">kernel</SectionHead>
-      <div className="tune">
+      <div className="tune cv">
         <div className="card tn tn-w asc-card fx rv"><Fx />
           <div className="tn-h"><span className="mon-sig">XCYOS-KERNEL {"//"} 7.3.8_2</span><span className="k">on cachyos-7.3.8-1 · lab build</span></div>
           <div className="asc-row">

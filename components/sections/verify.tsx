@@ -5,7 +5,7 @@ export function Verify() {
   return (
     <>
       <SectionHead id="verify" n="10">verify</SectionHead>
-      <div className="verify">
+      <div className="verify cv">
       <div className="card vf fx rv"><Fx />
       <div className="vf-h"><span className="mon-sig">01 // BEFORE BOOT</span><span className="mt">Is this image ours?</span></div>
       <p className="desc">A release image is built with a signed <code>xcyos-challenge.json</code>: the sha256 of the image, of every package on it, and of each template that built them, pinned to one <code>SOURCE_DATE_EPOCH</code>.</p>

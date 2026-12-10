@@ -12,7 +12,7 @@ export function Cta() {
       </div>
       <div className="cta-a">
       <a className="btn" href="https://xcy.cx/devblog">devblog →</a>
-      <a className="btn" href="https://github.com/xcycx">github →</a>
+      <a className="btn" href="https://github.com/xcyOS">github →</a>
       </div>
       </section>
     </>

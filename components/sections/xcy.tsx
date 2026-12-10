@@ -4,8 +4,8 @@ import { COMMANDS } from "@/lib/data/commands";
 const CRATES = ["xcy", "xcy-common", "xcy-distro", "xcy-disk", "xcy-boot", "xcy-state", "xcy-install", "xcy-tui", "xcy-iso", "xcy-image", "xcy-live", "xcy-desktop", "xcy-net", "xcy-power", "xcy-secure", "xcy-gate", "xcy-sys", "xcy-ops", "xcy-audit", "xcy-qa", "xcy-challenge", "xcy-sysmaint"];
 /** [label, value, suffix?, counts up?] */
 const FACTS: readonly (readonly [string, string, string?, boolean?])[] = [
-  ["crates", String(CRATES.length), "", true], ["tests", "1233", "", true], ["selftest", "391", "", true], ["ADRs", "106", "", true], ["templates", "42", "", true],
-  ["deps", "0"], ["rust", "1.99"], ["edition", "2024"], ["lines ≈", "100", "k", true],
+  ["crates", String(CRATES.length), "", true], ["tests", "1294", "", true], ["selftest", "402", "", true], ["ADRs", "111", "", true], ["templates", "48", "", true],
+  ["deps", "0"], ["rust", "1.99"], ["edition", "2024"], ["lines ≈", "125", "k", true],
 ];
 
 /** 11 / xcy: the Rust operating plane. The numbers count up and the command list cycles once the

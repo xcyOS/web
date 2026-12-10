@@ -22,12 +22,12 @@ xcyOS itself is a lab build. Its ISO builds, installs, updates and rolls back in
 has run on real hardware yet and there is no public release. The site says the same.
 
 The first version of the site was plain HTML, CSS and JavaScript with no framework. It is kept on the
-[`v0`](https://github.com/xcycx/xcyOS-web/tree/v0) branch.
+[`v0`](https://github.com/xcyOS/web/tree/v0) branch.
 
 | Branch | What it holds |
 | --- | --- |
-| [`main`](https://github.com/xcycx/xcyOS-web/tree/main) | The Next.js site. This is what [os.xcy.cx](https://os.xcy.cx/) serves. |
-| [`v0`](https://github.com/xcycx/xcyOS-web/tree/v0) | The first, framework-free version, kept as it was. |
+| [`main`](https://github.com/xcyOS/web/tree/main) | The Next.js site. This is what [os.xcy.cx](https://os.xcy.cx/) serves. |
+| [`v0`](https://github.com/xcyOS/web/tree/v0) | The first, framework-free version, kept as it was. |
 
 ## A look around
 
@@ -45,7 +45,7 @@ The first version of the site was plain HTML, CSS and JavaScript with no framewo
 | Section | What it shows |
 | --- | --- |
 | [hero](https://os.xcy.cx/) | The xcy logo as a rotating ASCII glass cube, with an expanded view |
-| [source](https://os.xcy.cx/#source) | A file explorer over the two public xcyOS repositories, [xcyOS-infra](https://github.com/xcycx/xcyOS-infra) and [xcyOS-pkgs](https://github.com/xcycx/xcyOS-pkgs): tree, filter, previews |
+| [source](https://os.xcy.cx/#source) | A file explorer over the two public xcyOS repositories, [xcyOS/infra](https://github.com/xcyOS/infra) and [xcyOS/pkgs](https://github.com/xcyOS/pkgs): tree, filter, previews |
 | manifesto | Six cards on rollback, sessions, upstream, kernel, the `xcy` toolchain and trust |
 | [boot](https://os.xcy.cx/#boot) | The boot path as a replayable log |
 | [desktop](https://os.xcy.cx/#desktop) | Four Wayland desktops, switchable, each with its own layout logic |
@@ -82,8 +82,13 @@ Ten colour themes are built in (phosphor is the default) and the choice is remem
 - **Locked down.** A strict Content-Security-Policy (`default-src 'none'`, no `unsafe-inline` for scripts),
   HSTS and the usual security headers. Because the page is static there are no nonces: the build hashes
   every inline script and fails if the final HTML holds one the policy does not allow.
+- **Light first paint.** The long static blocks are `content-visibility: auto` with their measured
+  heights reserved in the stylesheet, so the browser lays out and paints only what is near the viewport
+  and the scrollbar still tells the truth. Card hover lights are created on first use.
 - **Self-hosted fonts.** Geist and Geist Mono through `next/font`, preloaded, under the SIL Open Font
-  License (`app/fonts/OFL.txt`).
+  License (`app/fonts/OFL.txt`). Both files are subsets: weights 400 to 700 and the characters the page
+  can show (Latin, Greek, punctuation, arrows, box drawing and block elements), 53 KB together instead
+  of 141 KB.
 
 ## Files
 
@@ -97,9 +102,11 @@ Ten colour themes are built in (phosphor is the default) and the choice is remem
 | `lib/workers/` | Worker entry points for the engines |
 | `lib/sims/` | The boot, installer and desktop simulations |
 | `lib/ascii.ts` | The ASCII illustrations of the kernel and ecosystem sections, as frames of a character grid |
-| `lib/effects.ts` | Pointer and scroll effects: card lights, reveal, counters, nav highlight |
+| `lib/effects.ts` | Pointer and scroll effects: card lights, reveal, counters, nav highlight, exact section jumps |
 | `scripts/build.mjs` | `npm run build`: builds, hashes the inline scripts into the policy, verifies |
 | `scripts/snapshot.mjs` | Writes the explorer data from local checkouts of the public xcyOS repositories |
+| `scripts/heights.mjs` | Measures the long blocks of a running build and rewrites the reserved heights in `globals.css` |
+| `scripts/subset-fonts.py` | Rebuilds the two font subsets from the upstream Geist variable fonts (needs fontTools) |
 | `public/explorer/` | Explorer data: an index, and preview chunks fetched when a file is opened |
 | `next.config.ts` | Build options and response headers |
 | `vercel.json` | Tells Vercel to build this as a Next.js project with `npm run build` |
@@ -131,7 +138,7 @@ npm run lint
 Refresh the explorer data from checkouts of the two public repositories:
 
 ```sh
-XCYOS_REPOS="xcyOS-infra=../xcyOS-infra,xcyOS-pkgs=../xcyOS-pkgs" npm run snapshot
+XCYOS_REPOS="infra=../infra,pkgs=../pkgs" npm run snapshot
 ```
 
 The snapshot records the tree, sizes, line counts and the first 60 lines of each text file. Local machine
@@ -149,9 +156,9 @@ The code of the site is released under the [MIT License](LICENSE).
 Three things in this repository come from elsewhere and keep their own terms:
 
 - **Fonts.** Geist and Geist Mono in `app/fonts/` are under the SIL Open Font License 1.1
-  (`app/fonts/OFL.txt`).
+  (`app/fonts/OFL.txt`). They are subsets of the original files, made with `scripts/subset-fonts.py`.
 - **Explorer data.** `public/explorer/` holds file trees and excerpts of
-  [xcyOS-infra](https://github.com/xcycx/xcyOS-infra) and [xcyOS-pkgs](https://github.com/xcycx/xcyOS-pkgs).
+  [xcyOS/infra](https://github.com/xcyOS/infra) and [xcyOS/pkgs](https://github.com/xcyOS/pkgs).
   That content belongs to those repositories and stays under their licenses (BSD 2-Clause).
 - **Dependencies.** Next.js, React and the build tools are installed from npm under their own licenses;
   none of their code is copied into this repository.
@@ -160,4 +167,4 @@ Three things in this repository come from elsewhere and keep their own terms:
 
 - Live site: [os.xcy.cx](https://os.xcy.cx/)
 - xcy.labs: [xcy.cx](https://xcy.cx)
-- GitHub: [github.com/xcycx](https://github.com/xcycx)
+- GitHub: [github.com/xcyOS](https://github.com/xcyOS)
