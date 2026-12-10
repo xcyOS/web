@@ -8,12 +8,12 @@ const FACTS: readonly (readonly [string, string, string?, boolean?])[] = [
   ["deps", "0"], ["rust", "1.99"], ["edition", "2024"], ["lines ≈", "100", "k", true],
 ];
 
-/** 09 / xcy: the Rust operating plane. The numbers count up and the command list cycles once the
+/** 11 / xcy: the Rust operating plane. The numbers count up and the command list cycles once the
     card is on screen (lib/effects.ts); without scripts they simply show their values. */
 export function Xcy() {
   return (
     <>
-      <SectionHead id="xcy" n="09">xcy</SectionHead>
+      <SectionHead id="xcy" n="11">xcy</SectionHead>
       <div className="card xcy fx rv">
         <Fx />
         <div className="xcy-l">

@@ -1,12 +1,12 @@
 import { SectionHead } from "../chrome";
 import { PHASE_LABEL, ROADMAP } from "@/lib/data/roadmap";
 
-/** 11 / roadmap: six phases of six sourced steps; a phase's meter is the share of its done steps
+/** 13 / roadmap: six phases of six sourced steps; a phase's meter is the share of its done steps
     (lib/effects.ts fills the meters when the roadmap scrolls in) */
 export function Roadmap() {
   return (
     <>
-      <SectionHead id="roadmap" n="11">roadmap</SectionHead>
+      <SectionHead id="roadmap" n="13">roadmap</SectionHead>
       <div className="road" id="road">
         {ROADMAP.map(([number, title, state, summary, steps, label]) => {
           const done = steps.filter((s) => s[0]).length;

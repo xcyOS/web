@@ -1,8 +1,10 @@
 import { Footer, TopBar } from "@/components/chrome";
 import { PageEffects } from "@/components/page-effects";
 import { Cta } from "@/components/sections/cta";
+import { Ecosystem } from "@/components/sections/ecosystem";
 import { Faq } from "@/components/sections/faq";
 import { Brief, Hero, Ticker } from "@/components/sections/hero";
+import { Kernel } from "@/components/sections/kernel";
 import { Lineage } from "@/components/sections/lineage";
 import { Manifesto } from "@/components/sections/manifesto";
 import { Roadmap } from "@/components/sections/roadmap";
@@ -15,7 +17,7 @@ import { Verify } from "@/components/sections/verify";
 import { Xcy } from "@/components/sections/xcy";
 
 /** The whole site is this one page, prerendered at build time. Sections are Server Components;
-    only the live parts (theme picker, cube, simulations, explorer) ship JavaScript. */
+    only the live parts (theme picker, cube, simulations, ASCII illustrations, explorer) ship JavaScript. */
 export default function Page() {
   return (
     <>
@@ -28,8 +30,10 @@ export default function Page() {
         <Manifesto />
         <Boot />
         <Desktop />
+        <Ecosystem />
         <Rollback />
         <Stack />
+        <Kernel />
         <Tuning />
         <Ships />
         <Install />

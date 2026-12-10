@@ -1,10 +1,10 @@
 import { Fx, SectionHead } from "../chrome";
 
-/** 08 / verify: the commands that prove an image and a machine (copy buttons are wired in lib/effects.ts) */
+/** 10 / verify: the commands that prove an image and a machine (copy buttons are wired in lib/effects.ts) */
 export function Verify() {
   return (
     <>
-      <SectionHead id="verify" n="08">verify</SectionHead>
+      <SectionHead id="verify" n="10">verify</SectionHead>
       <div className="verify">
       <div className="card vf fx rv"><Fx />
       <div className="vf-h"><span className="mon-sig">01 // BEFORE BOOT</span><span className="mt">Is this image ours?</span></div>
