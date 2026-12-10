@@ -1,11 +1,31 @@
 {
-  "name": "os-xcy-cx",
+  "name": "xcyos-web",
+  "version": "1.0.0",
   "private": true,
-  "type": "module",
+  "description": "os.xcy.cx, the xcyOS showcase site",
   "scripts": {
-    "build": "node build.mjs"
+    "dev": "next dev",
+    "build": "node scripts/build.mjs",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "snapshot": "node scripts/snapshot.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -14,19 +14,22 @@ The showcase site for xcyOS, a Void Linux distribution with snapshot rollback on
 
 ## What this is
 
-This repository holds the source of [os.xcy.cx](https://os.xcy.cx/): one static page of plain HTML, CSS and
-JavaScript, with no framework and no runtime dependencies. Every visual on the page is a small live
-simulation drawn in the browser, written in the design language of [xcy.cx](https://xcy.cx).
+This repository holds the source of [os.xcy.cx](https://os.xcy.cx/): one prerendered page built with
+[Next.js](https://nextjs.org/) 16 and React 19. Every visual on the page is a small live simulation drawn
+in the browser, written in the design language of [xcy.cx](https://xcy.cx).
 
 xcyOS itself is a lab build. Its ISO builds, installs, updates and rolls back in a VirtualBox lab; nothing
 has run on real hardware yet and there is no public release. The site says the same.
+
+The first version of the site was plain HTML, CSS and JavaScript with no framework. It is kept on the
+[`v0`](https://github.com/xcycx/xcyOS-web/tree/v0) branch.
 
 ## A look around
 
 | | |
 | :---: | :---: |
 | [![Source explorer](.github/readme/explorer.jpg)](https://os.xcy.cx/#source) | [![Boot simulation](.github/readme/boot.jpg)](https://os.xcy.cx/#boot) |
-| **Source explorer.** The repository tree, line counts and file previews, loaded on demand. | **Boot.** Limine, then runit stage 1 and 2, down to the login on tty1. |
+| **Source explorer.** The trees of the public repositories, line counts and file previews, loaded on demand. | **Boot.** Limine, then runit stage 1 and 2, down to the login on tty1. |
 | [![Desktop simulation](.github/readme/desktop.jpg)](https://os.xcy.cx/#desktop) | [![Installer simulation](.github/readme/installer.jpg)](https://os.xcy.cx/#install) |
 | **Desktops.** niri, Hyprland, mango and labwc laying out the same windows. | **Installer.** The steps of `xcy install --tui`, replayed. |
 
@@ -56,55 +59,69 @@ Ten colour themes are built in (phosphor is the default) and the choice is remem
 
 ## How it is built
 
-- **No framework.** `index.html`, `styles.css` and `main.js`. The only development dependency is
-  [esbuild](https://esbuild.github.io/), used for minifying.
-- **Small.** The page ships about 10 KB of HTML, 10 KB of CSS and 48 KB of JavaScript (gzip), plus two
-  variable fonts.
+- **Next.js 16.5, React 19, TypeScript.** App Router with Cache Components, Turbopack and the React
+  Compiler. The page is prerendered at build time; nothing is rendered per request.
+- **Server first.** Every section is a Server Component. Only the live parts ship JavaScript: the theme
+  picker, the cube, the four simulations and the explorer.
+- **Animation outside React.** React renders structure once. Everything that moves afterwards is written
+  straight to the DOM or drawn on a canvas, so no animation frame ever costs a React render.
 - **GPU first.** The cube and the circuit background render with WebGL2 on an `OffscreenCanvas` inside
-  workers, so the main thread stays idle. Without workers or WebGL2 the page falls back to main-thread GL and
-  then to 2D canvas.
+  module workers, so the main thread stays idle. Without workers or WebGL2 the page falls back to
+  main-thread GL and then to 2D canvas, and those fallbacks are loaded only when they are needed.
 - **Calm at rest.** Hover and expand effects use transforms only, off-screen animations are paused, and
-  `prefers-reduced-motion` gets a still page.
+  `prefers-reduced-motion` gets a still page. A resting page does no main-thread work.
 - **Accessible.** Labelled controls, high-contrast text, and zero violations in axe at desktop and phone
-  widths.
-- **Locked down.** A strict Content-Security-Policy (`default-src 'none'`), HSTS and the usual security
-  headers ship from `vercel.json`. The build fails if the one inline script no longer matches its hash in
-  the policy.
-- **Cache friendly.** `npm run build` writes content-hashed files to `dist/assets/`, cached for a year.
+  widths. Without JavaScript the whole text of the page is still there.
+- **Locked down.** A strict Content-Security-Policy (`default-src 'none'`, no `unsafe-inline` for scripts),
+  HSTS and the usual security headers. Because the page is static there are no nonces: the build hashes
+  every inline script and fails if the final HTML holds one the policy does not allow.
+- **Self-hosted fonts.** Geist and Geist Mono through `next/font`, preloaded, under the SIL Open Font
+  License (`app/fonts/OFL.txt`).
 
 ## Files
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | The page |
-| `styles.css` | Tokens, themes and layout (Geist and Geist Mono) |
-| `main.js` | The simulations, the explorer and both render engines |
-| `build.mjs` | `npm run build`: minify, hash, rewrite `index.html`, copy to `dist/` |
-| `snapshot.mjs` | Writes the explorer data from local checkouts of the public xcyOS repositories |
-| `repo.json`, `repo-<n>.<hash>.json` | Explorer data: an index, and preview chunks fetched when a file is opened |
-| `vercel.json` | Build command, output directory, headers |
-| `fonts/` | Self-hosted Geist and Geist Mono, under the SIL Open Font License (`fonts/OFL.txt`) |
+| `app/` | Layout (metadata, fonts, theme boot script), the page, `globals.css`, robots and sitemap |
+| `components/sections/` | One Server Component per section of the page |
+| `components/` | The client parts: theme picker, hero stage, background, simulations, explorer |
+| `lib/data/` | The facts the sections render: stack, package set, roadmap, commands, ticker |
+| `lib/engines/` | The two WebGL2 render engines and the 2D fallback, with typed entry points |
+| `lib/workers/` | Worker entry points for the engines |
+| `lib/sims/` | The boot, installer and desktop simulations |
+| `lib/effects.ts` | Pointer and scroll effects: card lights, reveal, counters, nav highlight |
+| `scripts/build.mjs` | `npm run build`: builds, hashes the inline scripts into the policy, verifies |
+| `scripts/snapshot.mjs` | Writes the explorer data from local checkouts of the public xcyOS repositories |
+| `public/explorer/` | Explorer data: an index, and preview chunks fetched when a file is opened |
+| `next.config.ts` | Build options and response headers |
 
 ## Run it
 
-The sources run as they are:
-
-```sh
-python3 -m http.server 8000
-# open http://localhost:8000
-```
-
-Production build:
+Node.js 22 or newer.
 
 ```sh
 npm ci
-npm run build      # writes dist/
+npm run dev        # http://localhost:3000
+```
+
+Production build, the same one Vercel runs:
+
+```sh
+npm run build
+npm start
+```
+
+Checks:
+
+```sh
+npm run typecheck
+npm run lint
 ```
 
 Refresh the explorer data from checkouts of the two public repositories:
 
 ```sh
-XCYOS_REPOS="xcyOS-infra=../xcyOS-infra,xcyOS-pkgs=../xcyOS-pkgs" node snapshot.mjs
+XCYOS_REPOS="xcyOS-infra=../xcyOS-infra,xcyOS-pkgs=../xcyOS-pkgs" npm run snapshot
 ```
 
 The snapshot records the tree, sizes, line counts and the first 60 lines of each text file. Local machine
@@ -113,7 +130,7 @@ paths are redacted, and email addresses, IP addresses, tokens and key material a
 ## Deployment
 
 Vercel builds the `main` branch of this repository and serves it at [os.xcy.cx](https://os.xcy.cx/).
-Nothing here uses GitHub Actions.
+Every other branch gets a preview deployment. Nothing here uses GitHub Actions.
 
 ## Links
 
