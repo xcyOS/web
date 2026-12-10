@@ -10,7 +10,7 @@ export const STACK_LABEL: Record<StackState, readonly [led: string, label: strin
 };
 
 export const STACK: readonly StackItem[] = [
-  ["XCY", "toolchain", "0.9.0", "live", "selftest 391", "xcy://xcy", "The operating plane: build, sync, ISO, install, update, rollback, settings and the VM lab. One std-only Rust workspace of 22 crates, zero crates from outside.", ["RUST", "STD-ONLY", "OFFLINE"]],
+  ["XCY", "toolchain", "0.9.0", "live", "selftest 402", "xcy://xcy", "The operating plane: build, sync, ISO, install, update, rollback, settings and the VM lab. One std-only Rust workspace of 22 crates, zero crates from outside.", ["RUST", "STD-ONLY", "OFFLINE"]],
   ["XCYOS-KERNEL", "kernel", "7.3.8", "live", "boots in every lab run", "xcy://kernel", "Custom Void kernel optimized for Zen 4 and Zen 5, with CachyOS and Omarchy patches cherry-picked. Renamed and shadowed so Void's linux never overwrites it; Void's LTS kernel can sit beside it as a rescue entry.", ["CACHYOS", "OMARCHY", "ZEN 4/5", "BORE"]],
   ["LABWC", "desktop", "0.20.3", "live", "the live desktop", "xcy://session/labwc", "The desktop the ISO boots into, and the fallback every install gets: on a machine without working 3D it draws with software rendering.", ["WLROOTS", "STACKING", "SOFTWARE FALLBACK"]],
   ["NIRI", "desktop", "26.04", "live", "the lab's base install", "xcy://session/niri", "Scrollable tiling: columns on an endless strip, with xwayland-satellite for X11 apps. The lab installs it on btrfs with Limine and UEFI, then clones that machine for every test.", ["RUST", "WAYLAND", "SCROLLING"]],

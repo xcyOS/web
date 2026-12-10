@@ -1,7 +1,7 @@
 // Mirrors the public xcyOS repositories into OUT/repo.json for the source explorer on the page.
 //   node scripts/snapshot.mjs [ref]
 // XCYOS_REPOS names local checkouts of the repositories to mirror, as "name=path,name=path"
-// (default: xcyOS-infra=../xcyOS-infra,xcyOS-pkgs=../xcyOS-pkgs); ref defaults to origin/main, so
+// (default: infra=../infra,pkgs=../pkgs); ref defaults to origin/main, so
 // fetch there first. With more than one repository each becomes a folder at the top of the tree.
 // For every file it records size, line count and the first PREVIEW lines of text files.
 // repo.json is the index (tree, sizes, line counts, the commits, one README preview); the other previews
@@ -13,9 +13,9 @@ import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "no
 
 const REF = process.argv[2] || "origin/main";
 const OUT = process.env.OUT || "public/explorer";
-const OWNER = "xcycx";
+const OWNER = "xcyOS";
 const PREVIEW = 60, MAXCOL = 160, CHUNK = 110_000;
-const REPOS = (process.env.XCYOS_REPOS || "xcyOS-infra=../xcyOS-infra,xcyOS-pkgs=../xcyOS-pkgs").split(",").map((s) => s.split("="));
+const REPOS = (process.env.XCYOS_REPOS || "infra=../infra,pkgs=../pkgs").split(",").map((s) => s.split("="));
 
 const REDACT = /[A-Za-z]:[\\/]Users[\\/]|id_ed25519|\/home\/[a-z]+\//;
 // Masked in place: email addresses, routable IPv4 addresses, credential-shaped tokens and key material.

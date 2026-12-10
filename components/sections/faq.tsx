@@ -5,7 +5,7 @@ export function Faq() {
   return (
     <>
       <SectionHead id="faq" n="14">questions</SectionHead>
-      <div className="faq">
+      <div className="faq cv">
       <details className="fx rv"><Fx /><summary>What is xcyOS?</summary><p>A Void Linux distribution (glibc, runit) with four Wayland desktops on one ISO, an offline installer, and btrfs snapshot rollback on every update. It takes Ryoku&apos;s install-and-rollback pipeline, Odyssey&apos;s habit of owning the kernel and offering several desktops, and runs it all through the xCy toolchain, its own Rust operating plane.</p></details>
       <details className="fx rv"><Fx /><summary>Can I download it?</summary><p>Not yet. The ISO builds in the local lab, and in VirtualBox it installs with all four desktops, three filesystems, LUKS, GRUB and BIOS boot. The installed system passes its 67 checks, failed boots start the last good snapshot, <code>xcy rollback</code> restores it, and an install and an update each survive a power cut. Nothing has run on real hardware yet, and there is no public release.</p></details>
       <details className="fx rv"><Fx /><summary>Why Void and not Arch?</summary><p>runit is small enough to read in an afternoon, xbps is fast and honest, and Void&apos;s glibc channel is stable without being stale. xcyOS keeps stock Void underneath so upstream fixes land without waiting on us.</p></details>

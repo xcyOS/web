@@ -1,19 +1,19 @@
 import { AsciiArt } from "../ascii-art";
 import { Fx, SectionHead } from "../chrome";
 
-// Sources: the READMEs, NOTICE files and code of github.com/xcycx/xcywm and github.com/xcycx/xcyshell
+// Sources: the READMEs, NOTICE files and code of github.com/xcyOS/xcywm and github.com/xcyOS/xcyshell
 // (versions, licences, features, the runit and xbps integration), and the fork work's own status for
 // what is done and what is open. Neither project has booted in the lab yet; the section says so.
 
-const XCYWM = "https://github.com/xcycx/xcywm";
-const XCYSHELL = "https://github.com/xcycx/xcyshell";
+const XCYWM = "https://github.com/xcyOS/xcywm";
+const XCYSHELL = "https://github.com/xcyOS/xcyshell";
 
 /** 03 / ecosystem: the compositor and the shell xcyOS is building for itself */
 export function Ecosystem() {
   return (
     <>
       <SectionHead id="ecosystem" n="03">ecosystem</SectionHead>
-      <div className="tune">
+      <div className="tune cv">
         <div className="card tn tn-w asc-card fx rv"><Fx />
           <div className="tn-h"><span className="mon-sig">XCYWM + XCYSHELL {"//"} OUR OWN DESKTOP</span><span className="k">in the works · not lab-booted yet</span></div>
           <div className="asc-row">
@@ -26,7 +26,7 @@ export function Ecosystem() {
                 <dt>written in</dt><dd>Rust · about 179,000 and 88,000 lines</dd>
                 <dt>today</dt><dd>packaged for xbps and selectable · not the default yet · never booted in the lab</dd>
               </dl>
-              <div className="eco-links"><a className="btn" href={XCYWM}>xcycx/xcywm ↗</a><a className="btn" href={XCYSHELL}>xcycx/xcyshell ↗</a></div>
+              <div className="eco-links"><a className="btn" href={XCYWM}>xcyOS/xcywm ↗</a><a className="btn" href={XCYSHELL}>xcyOS/xcyshell ↗</a></div>
             </div>
           </div>
           <p className="hint">illustration · the shell on the camera frame is the plan: today xcyshell still drives niri</p>
@@ -48,7 +48,7 @@ export function Ecosystem() {
             <li>scriptable over a Unix socket with <code>xcywm msg</code></li>
           </ul>
           <div className="cfg dim"><span>RUST</span><span>SMITHAY</span><span>3,000+ TESTS</span><span>GPL-3.0-OR-LATER</span></div>
-          <div className="eco-links"><a className="btn" href={XCYWM}>github.com/xcycx/xcywm ↗</a></div>
+          <div className="eco-links"><a className="btn" href={XCYWM}>github.com/xcyOS/xcywm ↗</a></div>
         </div>
 
         <div className="card tn fx rv"><Fx />
@@ -66,7 +66,7 @@ export function Ecosystem() {
             <li><code>xcyshell doctor</code>, and the whole setup exported to one file</li>
           </ul>
           <div className="cfg dim"><span>RUST</span><span>LAYER-SHELL</span><span>NO TOOLKIT</span><span>MIT</span></div>
-          <div className="eco-links"><a className="btn" href={XCYSHELL}>github.com/xcycx/xcyshell ↗</a></div>
+          <div className="eco-links"><a className="btn" href={XCYSHELL}>github.com/xcyOS/xcyshell ↗</a></div>
         </div>
 
         <div className="card tn fx rv"><Fx />
@@ -105,7 +105,7 @@ export function Ecosystem() {
               <dt>yami</dt><dd><a className="ul" href="https://github.com/Trendorin/yami">Trendorin/yami</a> by Trendorin and contributors · the shell Neri extends · MIT</dd>
             </dl>
           </div>
-          <p className="hint">bugs in the forks belong in the xcycx repositories, not upstream</p>
+          <p className="hint">bugs in the forks belong in the xcyOS repositories, not upstream</p>
         </div>
       </div>
     </>

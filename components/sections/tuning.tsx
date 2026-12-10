@@ -6,7 +6,7 @@ export function Tuning() {
   return (
     <>
       <SectionHead id="tuning" n="07">tuning</SectionHead>
-      <div className="tune">
+      <div className="tune cv">
       <div className="card tn tn-w fx rv"><Fx />
       <div className="tn-h"><span className="mon-sig">CPU // ZEN 4 · ZEN 5</span><span className="k">codegen · frequency · scheduling</span></div>
       <div className="tn-cols">

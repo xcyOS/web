@@ -7,8 +7,8 @@ import "./globals.css";
 
 // Both faces are variable fonts, self-hosted and preloaded. The sans face gets a metric-adjusted
 // fallback so the headline does not shift when it arrives; the mono face keeps the system stack.
-const geist = localFont({ src: "./fonts/Geist-Variable.woff2", variable: "--font-geist", weight: "100 900", display: "swap" });
-const geistMono = localFont({ src: "./fonts/GeistMono-Variable.woff2", variable: "--font-geist-mono", weight: "100 900", display: "swap", adjustFontFallback: false });
+const geist = localFont({ src: "./fonts/Geist-Variable.woff2", variable: "--font-geist", weight: "400 700", display: "swap" });
+const geistMono = localFont({ src: "./fonts/GeistMono-Variable.woff2", variable: "--font-geist-mono", weight: "400 700", display: "swap", adjustFontFallback: false });
 
 const SITE = "https://os.xcy.cx";
 
