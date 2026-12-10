@@ -37,7 +37,7 @@ has run on real hardware yet and there is no public release. The site says the s
 | Section | What it shows |
 | --- | --- |
 | [hero](https://os.xcy.cx/) | The xcy logo as a rotating ASCII glass cube, with an expanded view |
-| [source](https://os.xcy.cx/#source) | A file explorer over the public xcyOS tree (build recipes, package templates, image scripts): tree, filter, previews |
+| [source](https://os.xcy.cx/#source) | A file explorer over the two public xcyOS repositories, [xcyOS-infra](https://github.com/xcycx/xcyOS-infra) and [xcyOS-pkgs](https://github.com/xcycx/xcyOS-pkgs): tree, filter, previews |
 | manifesto | Six cards on rollback, sessions, upstream, kernel, the `xcy` toolchain and trust |
 | [boot](https://os.xcy.cx/#boot) | The boot path as a replayable log |
 | [desktop](https://os.xcy.cx/#desktop) | Four Wayland desktops, switchable, each with its own layout logic |
@@ -80,7 +80,7 @@ Ten colour themes are built in (phosphor is the default) and the choice is remem
 | `styles.css` | Tokens, themes and layout (Geist and Geist Mono) |
 | `main.js` | The simulations, the explorer and both render engines |
 | `build.mjs` | `npm run build`: minify, hash, rewrite `index.html`, copy to `dist/` |
-| `snapshot.mjs` | Writes the explorer data from a local checkout of the public xcyOS tree |
+| `snapshot.mjs` | Writes the explorer data from local checkouts of the public xcyOS repositories |
 | `repo.json`, `repo-<n>.<hash>.json` | Explorer data: an index, and preview chunks fetched when a file is opened |
 | `vercel.json` | Build command, output directory, headers |
 | `fonts/` | Self-hosted Geist and Geist Mono, under the SIL Open Font License (`fonts/OFL.txt`) |
@@ -101,10 +101,10 @@ npm ci
 npm run build      # writes dist/
 ```
 
-Refresh the explorer data from a checkout of the public xcyOS tree:
+Refresh the explorer data from checkouts of the two public repositories:
 
 ```sh
-XCYOS_REPO=/path/to/xcyOS-infra node snapshot.mjs
+XCYOS_REPOS="xcyOS-infra=../xcyOS-infra,xcyOS-pkgs=../xcyOS-pkgs" node snapshot.mjs
 ```
 
 The snapshot records the tree, sizes, line counts and the first 60 lines of each text file. Local machine
