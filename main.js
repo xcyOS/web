@@ -1782,9 +1782,9 @@
     $("#ticker").innerHTML = h + h;
   })();
 
-  /* ---------------- source: explorer over a mirror of xcycx/xcyOS main ----------------
+  /* ---------------- source: explorer over the public xcyOS tree (xcycx/xcyOS-infra) ----------------
      repo.json is the index; file previews live in chunks next to it, fetched when a file is opened.
-     repo.json is written by snapshot.mjs from origin/main (tree, sizes, line counts, the first 60
+     repo.json is written by snapshot.mjs from the public export (tree, sizes, line counts, the first 60
      lines of each text file with local machine paths redacted). Loaded only when the panel nears
      the viewport; nothing here runs per frame. */
   (function source() {
@@ -1932,15 +1932,14 @@
       for (const f of files) { const k = f.lang[0]; const v = by.get(k) || { k, c: f.lang[1], lines: 0, n: 0 }; v.lines += f.lines; v.n++; by.set(k, v); }
       const L = [...by.values()].sort((a, b) => b.lines - a.lines), tot = L.reduce((a, b) => a + b.lines, 0);
       $("#src-langs").innerHTML = `<div class=bar>${L.map((v) => `<i class="l-${v.c}" style="flex:${v.lines}" title="${v.k}"></i>`).join("")}</div><div class=keys>${L.slice(0, 7).map((v) => `<button data-lang="${v.k}" class="${lang === v.k ? "on" : ""}"><i class="dot l-${v.c}"></i>${v.k} <span>${((v.lines / tot) * 100).toFixed(1)}%</span></button>`).join("")}</div>`;
-      $("#src-tot").innerHTML = `<b>${files.length}</b> files · <b>${tot.toLocaleString("en")}</b> lines · <b>${R.log.length}</b> commits · ${R.date}`;
+      $("#src-tot").innerHTML = `<b>${files.length}</b> files · <b>${tot.toLocaleString("en")}</b> lines · ${R.log.length ? `<b>${R.log.length}</b> commits · ` : ""}${R.date}`;
     }
     function boot(data) {
       R = data;
       files = R.files.map(([path, size, lines, preview, kind]) => ({ path, name: path.split("/").pop(), size, lines, preview: kind === 2 ? undefined : preview, chunk: kind === 2 ? preview : null, link: kind === 1, lang: kind === 1 ? ["link", "tx"] : langOf(path) }));
       byPath = new Map(files.map((f) => [f.path, f]));
       TREE = build();
-      $("#src-sha").textContent = R.sha.slice(0, 7);
-      $("#src-sha").title = R.subject;
+      $("#src-repo").textContent = R.repo;
       langs(); render(); show(sel);
     }
     // ---- events ----
