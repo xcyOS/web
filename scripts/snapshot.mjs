@@ -1,5 +1,5 @@
 // Mirrors the public xcyOS repositories into OUT/repo.json for the source explorer on the page.
-//   node snapshot.mjs [ref]
+//   node scripts/snapshot.mjs [ref]
 // XCYOS_REPOS names local checkouts of the repositories to mirror, as "name=path,name=path"
 // (default: xcyOS-infra=../xcyOS-infra,xcyOS-pkgs=../xcyOS-pkgs); ref defaults to origin/main, so
 // fetch there first. With more than one repository each becomes a folder at the top of the tree.
@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 
 const REF = process.argv[2] || "origin/main";
-const OUT = process.env.OUT || ".";
+const OUT = process.env.OUT || "public/explorer";
 const OWNER = "xcycx";
 const PREVIEW = 60, MAXCOL = 160, CHUNK = 110_000;
 const REPOS = (process.env.XCYOS_REPOS || "xcyOS-infra=../xcyOS-infra,xcyOS-pkgs=../xcyOS-pkgs").split(",").map((s) => s.split("="));
