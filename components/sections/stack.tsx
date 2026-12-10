@@ -1,11 +1,11 @@
 import { Fx, SectionHead } from "../chrome";
 import { STACK, STACK_LABEL, stackCount } from "@/lib/data/stack";
 
-/** 04 / stack: every part of the system with its version and how far it has been proven */
+/** 05 / stack: every part of the system with its version and how far it has been proven */
 export function Stack() {
   return (
     <>
-      <SectionHead id="stack" n="04">stack</SectionHead>
+      <SectionHead id="stack" n="05">stack</SectionHead>
       <div className="reg-strip">
         <span><b id="n-ship">{stackCount("live")}</b> lab-tested</span><span><i className="d" id="n-dev">{stackCount("dev")}</i> built</span><span><i className="r" id="n-plan">{stackCount("plan")}</i> open</span><span className="grow" /><span>xcy://stack · v0.1 target</span>
       </div>

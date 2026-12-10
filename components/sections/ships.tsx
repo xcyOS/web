@@ -5,7 +5,7 @@ import { SHIPS, SHIP_TAG, shipCount } from "@/lib/data/ships";
 export function Ships() {
   return (
     <>
-      <SectionHead id="ships" n="06">what ships</SectionHead>
+      <SectionHead id="ships" n="08">what ships</SectionHead>
       <div className="card ships fx rv">
         <Fx />
         <div className="ships-h"><span className="k">xcyos-mklive/packages.niri.txt · the niri set</span><span className="k"><b id="n-pk">{shipCount}</b> packages · <b id="n-grp">{SHIPS.length}</b> groups</span></div>

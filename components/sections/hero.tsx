@@ -54,7 +54,7 @@ export function Brief() {
           <dt>safety</dt><dd>btrfs snapshots · boot guard · xcy rollback</dd>
           <dt>runtime</dt><dd>runit · elogind · turnstile</dd>
           <dt>wayland</dt><dd>labwc <b>[live]</b> · niri · hyprland · mango</dd>
-          <dt>kernel</dt><dd>xcyos-kernel 7.3.7 · zen 4/5 · cachyos + omarchy</dd>
+          <dt>kernel</dt><dd>xcyos-kernel 7.3.8 · zen 4/5 · cachyos + omarchy</dd>
           <dt>pipeline</dt><dd><span className="bar" aria-hidden="true"><i id="tel-bar" style={{ "--p": `${PIPELINE.pct}%` } as CSSProperties} /></span> <span id="tel-pipe">{PIPELINE.done} of {PIPELINE.all} roadmap steps done · {PIPELINE.pct}%</span></dd>
         </dl>
       </div>

@@ -1,10 +1,10 @@
 import { Fx, SectionHead } from "../chrome";
 
-/** 10 / lineage: what each ancestor contributed */
+/** 12 / lineage: what each ancestor contributed */
 export function Lineage() {
   return (
     <>
-      <SectionHead id="lineage" n="10">lineage</SectionHead>
+      <SectionHead id="lineage" n="12">lineage</SectionHead>
       <div className="lineage">
       <div className="card lin fx rv"><Fx /><div className="lin-h"><span className="lin-n">RYOKU</span><span className="k">void 1.0.9</span></div>
       <ul><li>installer-first live image</li><li>offline signed repo on the ISO</li><li>limine, snapshots, a boot guard</li><li>serial console for testing</li><li>the installer&apos;s screens, rewritten in Rust</li></ul></div>

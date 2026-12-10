@@ -44,7 +44,7 @@ export function BootSim({ children }: { children: ReactNode }) {
   return <Replayable start={startBoot} frame="tall" tag="SIM · LIMINE → RUNIT" screen="term">{children}</Replayable>;
 }
 
-/** 07 / install */
+/** 09 / install */
 export function InstallerSim({ children }: { children: ReactNode }) {
   return <Replayable start={startInstaller} frame="tall inst" tag="SIM · XCY INSTALL --TUI" screen="tui">{children}</Replayable>;
 }

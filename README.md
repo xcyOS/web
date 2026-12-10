@@ -49,8 +49,10 @@ The first version of the site was plain HTML, CSS and JavaScript with no framewo
 | manifesto | Six cards on rollback, sessions, upstream, kernel, the `xcy` toolchain and trust |
 | [boot](https://os.xcy.cx/#boot) | The boot path as a replayable log |
 | [desktop](https://os.xcy.cx/#desktop) | Four Wayland desktops, switchable, each with its own layout logic |
+| [ecosystem](https://os.xcy.cx/#ecosystem) | xcywm and xcyshell, the project's own compositor and shell: what they do, how they run on Void, where they stand, and their repositories |
 | [rollback](https://os.xcy.cx/#rollback) | A snapshot timeline; click a snapshot to roll back to it |
 | [stack](https://os.xcy.cx/#stack) | Twelve components, each marked lab-tested, built or open |
+| [kernel](https://os.xcy.cx/#kernel) | The xcyOS kernel in detail: its layers, schedulers, the patch review, the three flavors, the release pipeline and the config policy |
 | tuning | Kernel build gate, CPU, memory, I/O and network defaults |
 | ships | Every package of the niri install set, grouped |
 | [install](https://os.xcy.cx/#install) | The installer's text interface |
@@ -67,7 +69,7 @@ Ten colour themes are built in (phosphor is the default) and the choice is remem
 - **Next.js 16.5, React 19, TypeScript.** App Router with Cache Components, Turbopack and the React
   Compiler. The page is prerendered at build time; nothing is rendered per request.
 - **Server first.** Every section is a Server Component. Only the live parts ship JavaScript: the theme
-  picker, the cube, the four simulations and the explorer.
+  picker, the cube, the four simulations, the two ASCII illustrations and the explorer.
 - **Animation outside React.** React renders structure once. Everything that moves afterwards is written
   straight to the DOM or drawn on a canvas, so no animation frame ever costs a React render.
 - **GPU first.** The cube and the circuit background render with WebGL2 on an `OffscreenCanvas` inside
@@ -89,11 +91,12 @@ Ten colour themes are built in (phosphor is the default) and the choice is remem
 | --- | --- |
 | `app/` | Layout (metadata, fonts, theme boot script), the page, `globals.css`, robots and sitemap |
 | `components/sections/` | One Server Component per section of the page |
-| `components/` | The client parts: theme picker, hero stage, background, simulations, explorer |
+| `components/` | The client parts: theme picker, hero stage, background, simulations, ASCII illustrations, explorer |
 | `lib/data/` | The facts the sections render: stack, package set, roadmap, commands, ticker |
 | `lib/engines/` | The two WebGL2 render engines and the 2D fallback, with typed entry points |
 | `lib/workers/` | Worker entry points for the engines |
 | `lib/sims/` | The boot, installer and desktop simulations |
+| `lib/ascii.ts` | The ASCII illustrations of the kernel and ecosystem sections, as frames of a character grid |
 | `lib/effects.ts` | Pointer and scroll effects: card lights, reveal, counters, nav highlight |
 | `scripts/build.mjs` | `npm run build`: builds, hashes the inline scripts into the policy, verifies |
 | `scripts/snapshot.mjs` | Writes the explorer data from local checkouts of the public xcyOS repositories |

@@ -1,6 +1,6 @@
 /** the windows of the desktop sim: title and terminal body */
 export const APPS: readonly { t: string; body: string }[] = [
-  { t: "foot · ~", body: "$ xcy session status\nsession   niri\nshell     xcyos (quickshell)\nlocker    hyprlock\nlogin     tty1\n\n$ xcy doctor\n✓ kernel identity   7.3.7\n✓ boot to session   ok\n✓ i/o scheduler     adios\n✓ zram              zstd\n$ █" },
+  { t: "foot · ~", body: "$ xcy session status\nsession   niri\nshell     xcyos (quickshell)\nlocker    hyprlock\nlogin     tty1\n\n$ xcy doctor\n✓ kernel identity   7.3.8\n✓ boot to session   ok\n✓ i/o scheduler     adios\n✓ zram              zstd\n$ █" },
   { t: "launcher · xcy shell", body: "> fire\n  firefox\n  firewall settings\n  files: firmware.md\n\n  ─────────────\n  apps · files · calc\n  settings · windows" },
   { t: "nvim · plan.md", body: "## Done in the lab\n- the iso builds\n- installs: 4 desktops\n- boot guard, rollback\n- power-cut tests\n\n## Next\n- real hardware\n- palette, logo\n- release repo" },
   { t: "btop", body: "cpu ▁▂▃▅▃▂▁▂▄▆▅▃\nmem ████████░░ 7.9G\nnet ▂▁▁▃▁▂▁▁▅▁\n\nniri        1.1%\nquickshell  0.4%\npipewire    0.4%\nfoot        0.2%" },

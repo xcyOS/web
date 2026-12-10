@@ -1,10 +1,11 @@
 import { Fx, SectionHead } from "../chrome";
+import { KERNEL_GATE } from "./kernel";
 
-/** 05 / tuning: what the kernel build and the defaults package set */
+/** 07 / tuning: what the kernel build and the defaults package set */
 export function Tuning() {
   return (
     <>
-      <SectionHead id="tuning" n="05">tuning</SectionHead>
+      <SectionHead id="tuning" n="07">tuning</SectionHead>
       <div className="tune">
       <div className="card tn tn-w fx rv"><Fx />
       <div className="tn-h"><span className="mon-sig">CPU // ZEN 4 · ZEN 5</span><span className="k">codegen · frequency · scheduling</span></div>
@@ -24,7 +25,7 @@ export function Tuning() {
       <div className="card tn fx rv"><Fx />
       <div className="tn-h"><span className="mon-sig">KERNEL // BUILD GATE</span><span className="k">xcyos-kernel template</span></div>
       <p className="desc">The template refuses to finish if any of these symbols is missing after <code>olddefconfig</code>, so a patch-layer drift can never ship quietly.</p>
-      <div className="cfg"><span>SCHED_BORE</span><span>LTO_CLANG_THIN</span><span>HZ_1000</span><span>PREEMPT</span><span>NO_HZ_IDLE</span><span>LRU_GEN</span><span>ZRAM_BACKEND_ZSTD</span><span>TCP_CONG_BBR</span><span>NTSYNC</span><span>AMD_3D_VCACHE</span><span>IKCONFIG_PROC</span></div>
+      <div className="cfg">{KERNEL_GATE.map((sym) => <span key={sym}>{sym}</span>)}</div>
       <p className="hint">the portable flavour also fails if X86_NATIVE_CPU leaks in</p>
       </div>
       <div className="card tn fx rv"><Fx />

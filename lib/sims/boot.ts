@@ -5,10 +5,10 @@ import { RM, gap, gate, sleep, whenVisible } from "../dom";
 
 const menu = (sel: number) => [
   `<span class=hd>  xcyOS · Limine</span>`, "",
-  ...["linux 7.3.7_1", "linux 7.3.7_1 (fallback)", "linux lts (rescue)", "Snapshots ▸"].map((s, i) => (i === sel ? `<span class=sel>  ▸ ${s.padEnd(42)}</span>` : `    ${s}`)),
+  ...["linux 7.3.8_2", "linux 7.3.8_2 (fallback)", "linux lts (rescue)", "Snapshots ▸"].map((s, i) => (i === sel ? `<span class=sel>  ▸ ${s.padEnd(42)}</span>` : `    ${s}`)),
   "", `<span class=dm>  ↑↓ select · enter boot · e edit · auto in 3s</span>`];
 const LINES: readonly (readonly [string, number])[] = [
-  ["[    0.000000] Linux version 7.3.7_1 (xcyos-kernel) #1 SMP PREEMPT", 18],
+  ["[    0.000000] Linux version 7.3.8_2 (xcyos-kernel) #1 SMP PREEMPT", 18],
   ["[    0.000000] Command line: root=UUID=7f3e… rw rootflags=subvol=@ amd_pstate=active nowatchdog … quiet splash", 18],
   ["[    0.031337] sched: BORE (Burst-Oriented Response Enhancer) enabled", 18],
   ["[    0.402118] btrfs: device fsid 7f3e… devid 1 transid 4412 /dev/nvme0n1p2", 18],

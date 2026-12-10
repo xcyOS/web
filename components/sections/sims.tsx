@@ -27,11 +27,11 @@ export function Desktop() {
   );
 }
 
-/** 03 / rollback */
+/** 04 / rollback */
 export function Rollback() {
   return (
     <>
-      <SectionHead id="rollback" n="03">rollback</SectionHead>
+      <SectionHead id="rollback" n="04">rollback</SectionHead>
       <RollbackSim>
         <div className="pf"><span className="pk">filesystem</span><span className="pv">btrfs · @ @home @snapshots @log @cache</span></div>
         <div className="pf"><span className="pk">before/after</span><span className="pv">every xcy update · resumable</span></div>
@@ -45,11 +45,11 @@ export function Rollback() {
   );
 }
 
-/** 07 / install */
+/** 09 / install */
 export function Install() {
   return (
     <>
-      <SectionHead id="install" n="07">install</SectionHead>
+      <SectionHead id="install" n="09">install</SectionHead>
       <InstallerSim>
         <span className="mon-sig">SIG-06</span><span className="mon-t">One ISO, live and installer</span>
         <span className="mon-d">Boot into the labwc live desktop with VM guest agents already on, then start the installer, there or on a bare console. Its 24 steps follow Ryoku&apos;s flow, rewritten in Rust: whole disk, beside another system or by shrinking a partition; btrfs with snapshots, ext4 or xfs; LUKS2; Limine or GRUB. It installs offline from the signed repository on the image and trusts only the keys the ISO was built with.</span>

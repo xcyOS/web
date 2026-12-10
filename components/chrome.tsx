@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ThemePicker } from "./theme-picker";
 
 /** nav entries of the top bar; the highlight follows the section heads (see lib/effects.ts) */
-const NAV = ["source", "boot", "desktop", "rollback", "stack", "install", "verify", "lineage", "roadmap", "faq"] as const;
+const NAV = ["source", "boot", "desktop", "ecosystem", "rollback", "stack", "kernel", "install", "verify", "lineage", "roadmap", "faq"] as const;
 
 export function TopBar() {
   return (
@@ -14,7 +14,7 @@ export function TopBar() {
       <nav className="topnav" aria-label="sections">
         {NAV.map((id) => <a key={id} className="nv" href={`#${id}`}>{id}</a>)}
       </nav>
-      <div className="role">void linux · runit · niri · krnl 7.3.7</div>
+      <div className="role">void linux · runit · niri · krnl 7.3.8</div>
       <div className="lks">
         <ThemePicker />
       </div>
