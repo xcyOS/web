@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "os.xcy.cx, the xcyOS showcase site",
+  "license": "MIT",
+  "homepage": "https://os.xcy.cx/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xcycx/xcyOS-web.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/build.mjs",

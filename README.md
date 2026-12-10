@@ -24,6 +24,11 @@ has run on real hardware yet and there is no public release. The site says the s
 The first version of the site was plain HTML, CSS and JavaScript with no framework. It is kept on the
 [`v0`](https://github.com/xcycx/xcyOS-web/tree/v0) branch.
 
+| Branch | What it holds |
+| --- | --- |
+| [`main`](https://github.com/xcycx/xcyOS-web/tree/main) | The Next.js site. This is what [os.xcy.cx](https://os.xcy.cx/) serves. |
+| [`v0`](https://github.com/xcycx/xcyOS-web/tree/v0) | The first, framework-free version, kept as it was. |
+
 ## A look around
 
 | | |
@@ -94,6 +99,8 @@ Ten colour themes are built in (phosphor is the default) and the choice is remem
 | `scripts/snapshot.mjs` | Writes the explorer data from local checkouts of the public xcyOS repositories |
 | `public/explorer/` | Explorer data: an index, and preview chunks fetched when a file is opened |
 | `next.config.ts` | Build options and response headers |
+| `vercel.json` | Tells Vercel to build this as a Next.js project with `npm run build` |
+| `LICENSE` | MIT License for the code of the site |
 
 ## Run it
 
@@ -131,6 +138,20 @@ paths are redacted, and email addresses, IP addresses, tokens and key material a
 
 Vercel builds the `main` branch of this repository and serves it at [os.xcy.cx](https://os.xcy.cx/).
 Every other branch gets a preview deployment. Nothing here uses GitHub Actions.
+
+## License
+
+The code of the site is released under the [MIT License](LICENSE).
+
+Three things in this repository come from elsewhere and keep their own terms:
+
+- **Fonts.** Geist and Geist Mono in `app/fonts/` are under the SIL Open Font License 1.1
+  (`app/fonts/OFL.txt`).
+- **Explorer data.** `public/explorer/` holds file trees and excerpts of
+  [xcyOS-infra](https://github.com/xcycx/xcyOS-infra) and [xcyOS-pkgs](https://github.com/xcycx/xcyOS-pkgs).
+  That content belongs to those repositories and stays under their licenses (BSD 2-Clause).
+- **Dependencies.** Next.js, React and the build tools are installed from npm under their own licenses;
+  none of their code is copied into this repository.
 
 ## Links
 
