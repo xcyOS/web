@@ -130,9 +130,9 @@ function kernelFrame(t: number): Frame {
 }
 
 /* ------------------------------------------------------------------------------------------------
-   ecosystem: xcywm's canvas seen from above. Windows sit where they were put, snapped neighbours
+   ecosystem: syndr's canvas seen from above. Windows sit where they were put, snapped neighbours
    form clusters, and the display is a camera that travels between four bookmarks. The camera frame
-   carries what xcyshell draws: bookmarks and its name on the bar, the dock below.
+   carries what yarro draws: bookmarks and its name on the bar, the dock below.
    ------------------------------------------------------------------------------------------------ */
 
 const C_W = 66, C_H = 21;
@@ -165,12 +165,12 @@ function canvasFrame(t: number): Frame {
   for (let y = cy + 1; y < cy + C_CAM_H - 1; y++) for (let x = cx + 1; x < cx + C_CAM_W - 1; x++) if (g.at(x, y) !== "·") g.light(x, y);
   g.box(cx, cy, C_CAM_W, C_CAM_H, "", true, "┏━┓┃┗┛");
   g.put(cx + 2, cy, ` ${C_MARKS.map((_, i) => (i === mark ? "●" : "○")).join("")} `, true);
-  g.put(cx + 13, cy, " xcyshell ", true);
+  g.put(cx + 13, cy, " yarro ", true);
   g.put(cx + C_CAM_W - 8, cy, " ▂▄▆ ", true);
   g.put(cx + 12, cy + C_CAM_H - 1, " ● ● ● ○ ○ ", true);
 
   const sign = (v: number) => (v < 0 ? "-" : "+") + String(Math.abs(v)).padStart(3, "0");
-  g.put(1, C_H - 1, `xcywm · canvas: no edges · camera x${sign((cx - 1) * 30)} y${sign(cy * 40)} ·`);
+  g.put(1, C_H - 1, `syndr · canvas: no edges · camera x${sign((cx - 1) * 30)} y${sign(cy * 40)} ·`);
   g.put(1 + 49, C_H - 1, `bookmark ${mark + 1} of 4`, true);
   return g.out();
 }

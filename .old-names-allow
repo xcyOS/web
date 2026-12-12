@@ -1,0 +1,5 @@
+# Files allowed to name xcywm/xcyshell; see scripts/check-old-names.
+.old-names-allow
+scripts/check-old-names
+# the explorer mirrors xcyOS/pkgs, whose templates name the old packages in replaces= (checked in the toolchain)
+public/explorer/*
