@@ -49,7 +49,7 @@ The first version of the site was plain HTML, CSS and JavaScript with no framewo
 | manifesto | Six cards on rollback, sessions, upstream, kernel, the `xcy` toolchain and trust |
 | [boot](https://os.xcy.cx/#boot) | The boot path as a replayable log |
 | [desktop](https://os.xcy.cx/#desktop) | Four Wayland desktops, switchable, each with its own layout logic |
-| [ecosystem](https://os.xcy.cx/#ecosystem) | xcywm and xcyshell, the project's own compositor and shell: what they do, how they run on Void, where they stand, and their repositories |
+| [ecosystem](https://os.xcy.cx/#ecosystem) | syndr and yarro, the project's own compositor and shell: what they do, how they run on Void, where they stand, and their repositories |
 | [rollback](https://os.xcy.cx/#rollback) | A snapshot timeline; click a snapshot to roll back to it |
 | [stack](https://os.xcy.cx/#stack) | Twelve components, each marked lab-tested, built or open |
 | [kernel](https://os.xcy.cx/#kernel) | The xcyOS kernel in detail: its layers, schedulers, the patch review, the three flavors, the release pipeline and the config policy |

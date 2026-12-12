@@ -15,7 +15,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "snapshot": "node scripts/snapshot.mjs"
+    "snapshot": "node scripts/snapshot.mjs",
+    "check-names": "scripts/check-old-names"
   },
   "dependencies": {
     "next": "16.5.1",
