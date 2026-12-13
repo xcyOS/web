@@ -12,12 +12,12 @@ export function Hero() {
       <HeroStage />
       <div className="hero-copy">
         <h1 className="h1"><span className="hl1">atomic <a className="vl" href="https://voidlinux.org/" target="_blank" rel="noopener" title="Void Linux">void</a>.</span><span className="hl2">zero overhead.</span></h1>
-        <p className="sub" id="sub">xcyOS · ISO IN THE LAB · HARDWARE NEXT<span className="cur">█</span></p>
+        <p className="sub" id="sub">xcyOS · TWO IMAGES · LAB FIRST · HARDWARE NEXT<span className="cur">█</span></p>
       </div>
       <div className="hero-cells">
         <div className="cell"><div className="k">atomic core</div><div className="v">void glibc · snapshot rollback</div></div>
         <div className="cell"><div className="k">init</div><div className="v">runit · elogind · turnstile</div></div>
-        <div className="cell"><div className="k">wayland</div><div className="v">labwc · niri · hyprland · mango</div></div>
+        <div className="cell"><div className="k">wayland</div><div className="v">syndr · niri · hyprland · mango · labwc</div></div>
         <div className="cell"><div className="k">state</div><div className="v"><span className="led dev" />installs in the lab · hardware next</div></div>
       </div>
     </section>
@@ -53,7 +53,9 @@ export function Brief() {
           <dt>arch</dt><dd>void linux glibc · zero-bloat core</dd>
           <dt>safety</dt><dd>btrfs snapshots · boot guard · xcy rollback</dd>
           <dt>runtime</dt><dd>runit · elogind · turnstile</dd>
-          <dt>wayland</dt><dd>labwc <b>[live]</b> · niri · hyprland · mango</dd>
+          <dt>premier</dt><dd>syndr + yarro · xcy-login <b>[default]</b></dd>
+          <dt>mainstream</dt><dd>niri · hyprland · mango · their shells</dd>
+          <dt>live</dt><dd>labwc on both images</dd>
           <dt>kernel</dt><dd>xcyos-kernel 7.3.8 · zen 4/5 · cachyos + omarchy</dd>
           <dt>pipeline</dt><dd><span className="bar" aria-hidden="true"><i id="tel-bar" style={{ "--p": `${PIPELINE.pct}%` } as CSSProperties} /></span> <span id="tel-pipe">{PIPELINE.done} of {PIPELINE.all} roadmap steps done · {PIPELINE.pct}%</span></dd>
         </dl>

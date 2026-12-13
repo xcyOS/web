@@ -15,7 +15,7 @@ const SITE = "https://os.xcy.cx";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: "xcyOS · atomic void, zero overhead",
-  description: "xcyOS: bleeding-edge Void Linux, fortified with snapshot rollback and tuned for low-latency Wayland. labwc · niri · Hyprland · mango · Limine · snapper · xcy.",
+  description: "xcyOS: bleeding-edge Void Linux, fortified with snapshot rollback and tuned for low-latency Wayland. Two images: syndr and yarro, or niri, Hyprland and mango. Limine · snapper · xcy.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "xcyOS",

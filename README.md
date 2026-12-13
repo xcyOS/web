@@ -18,8 +18,11 @@ This repository holds the source of [os.xcy.cx](https://os.xcy.cx/): one prerend
 [Next.js](https://nextjs.org/) 16 and React 19. Every visual on the page is a small live simulation drawn
 in the browser, written in the design language of [xcy.cx](https://xcy.cx).
 
-xcyOS itself is a lab build. Its ISO builds, installs, updates and rolls back in a VirtualBox lab; nothing
-has run on real hardware yet and there is no public release. The site says the same.
+xcyOS itself is a lab build. It comes as two images: premier carries the xcyOS desktop (the syndr compositor,
+the yarro shell and the xcy-login greeter), mainstream carries niri, Hyprland and mango with their shells, and
+labwc is the live session of both. A single lab image with every desktop builds, installs, updates and rolls
+back in a VirtualBox lab; the two images have not been booted there yet, nothing has run on real hardware and
+there is no public release. The site says the same.
 
 The first version of the site was plain HTML, CSS and JavaScript with no framework. It is kept on the
 [`v0`](https://github.com/xcyOS/web/tree/v0) branch.
@@ -36,9 +39,9 @@ The first version of the site was plain HTML, CSS and JavaScript with no framewo
 | [![Source explorer](.github/readme/explorer.jpg)](https://os.xcy.cx/#source) | [![Boot simulation](.github/readme/boot.jpg)](https://os.xcy.cx/#boot) |
 | **Source explorer.** The trees of the public repositories, line counts and file previews, loaded on demand. | **Boot.** Limine, then runit stage 1 and 2, down to the login on tty1. |
 | [![Desktop simulation](.github/readme/desktop.jpg)](https://os.xcy.cx/#desktop) | [![Installer simulation](.github/readme/installer.jpg)](https://os.xcy.cx/#install) |
-| **Desktops.** niri, Hyprland, mango and labwc laying out the same windows. | **Installer.** The steps of `xcy install --tui`, replayed. |
+| **Desktops.** niri, Hyprland, mango and labwc, the mainstream image's compositors and the live session, laying out the same windows. | **Installer.** The steps of `xcy install --tui` on the premier image, replayed. |
 
-[![The stack: twelve cards from the toolchain to real hardware](.github/readme/stack.jpg)](https://os.xcy.cx/#stack)
+[![The stack: cards from the toolchain to real hardware](.github/readme/stack.jpg)](https://os.xcy.cx/#stack)
 
 ## What is on the page
 
@@ -46,21 +49,21 @@ The first version of the site was plain HTML, CSS and JavaScript with no framewo
 | --- | --- |
 | [hero](https://os.xcy.cx/) | The xcy logo as a rotating ASCII glass cube, with an expanded view |
 | [source](https://os.xcy.cx/#source) | A file explorer over the two public xcyOS repositories, [xcyOS/infra](https://github.com/xcyOS/infra) and [xcyOS/pkgs](https://github.com/xcyOS/pkgs): tree, filter, previews |
-| manifesto | Six cards on rollback, sessions, upstream, kernel, the `xcy` toolchain and trust |
+| manifesto | Six cards on rollback, the two images, upstream, kernel, the `xcy` toolchain and trust |
 | [boot](https://os.xcy.cx/#boot) | The boot path as a replayable log |
-| [desktop](https://os.xcy.cx/#desktop) | Four Wayland desktops, switchable, each with its own layout logic |
-| [ecosystem](https://os.xcy.cx/#ecosystem) | syndr and yarro, the project's own compositor and shell: what they do, how they run on Void, where they stand, and their repositories |
+| [desktop](https://os.xcy.cx/#desktop) | The mainstream image's three compositors and labwc, switchable, each with its own layout logic |
+| [ecosystem](https://os.xcy.cx/#ecosystem) | The premier image's desktop: syndr and yarro, the project's own compositor and shell, with the xcy apps and the xcy-login greeter. What they do, how they run on Void, where they stand, and their repositories |
 | [rollback](https://os.xcy.cx/#rollback) | A snapshot timeline; click a snapshot to roll back to it |
-| [stack](https://os.xcy.cx/#stack) | Twelve components, each marked lab-tested, built or open |
+| [stack](https://os.xcy.cx/#stack) | Sixteen components, each marked lab-tested, built or open |
 | [kernel](https://os.xcy.cx/#kernel) | The xcyOS kernel in detail: its layers, schedulers, the patch review, the three flavors, the release pipeline and the config policy |
 | tuning | Kernel build gate, CPU, memory, I/O and network defaults |
-| ships | Every package of the niri install set, grouped |
-| [install](https://os.xcy.cx/#install) | The installer's text interface |
+| ships | Every package of the premier image's syndr install set, grouped |
+| [install](https://os.xcy.cx/#install) | The installer's text interface, as the premier image shows it |
 | [verify](https://os.xcy.cx/#verify) | How an image and a running machine are checked |
 | xcy | The Rust toolchain behind the system and its commands |
 | [lineage](https://os.xcy.cx/#lineage) | Where the ideas came from: Ryoku, Odyssey, Void spins |
 | [roadmap](https://os.xcy.cx/#roadmap) | Six phases with six sourced steps each; it also drives the progress bar in the brief |
-| [faq](https://os.xcy.cx/#faq) | Ten questions |
+| [faq](https://os.xcy.cx/#faq) | Eleven questions |
 
 Ten colour themes are built in (phosphor is the default) and the choice is remembered in the browser.
 

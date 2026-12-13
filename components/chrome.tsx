@@ -14,7 +14,7 @@ export function TopBar() {
       <nav className="topnav" aria-label="sections">
         {NAV.map((id) => <a key={id} className="nv" href={`#${id}`}>{id}</a>)}
       </nav>
-      <div className="role">void linux · runit · niri · krnl 7.3.8</div>
+      <div className="role">void linux · runit · syndr · krnl 7.3.8</div>
       <div className="lks">
         <ThemePicker />
       </div>
