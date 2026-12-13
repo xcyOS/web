@@ -30,7 +30,7 @@ const LINES: readonly (readonly [string, number])[] = [
   ["", 10],
   ["<span class=dm>zram0: 50% of RAM · zstd · swap priority 100</span>", 120],
   ["", 10],
-  ["  <span class=hd>xcyOS</span> · tty1 · login starts the niri session", 30],
+  ["  <span class=hd>xcyOS</span> · tty1 · login starts the desktop session", 30],
   ["  login: <span class=c>█</span>", 0],
 ];
 

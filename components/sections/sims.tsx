@@ -8,7 +8,7 @@ export function Boot() {
       <SectionHead id="boot" n="01">boot</SectionHead>
       <BootSim>
         <span className="mon-sig">SIG-01</span><span className="mon-t">Limine, then runit, then you</span>
-        <span className="mon-d">BIOS and UEFI through one Limine menu, rewritten for every installed kernel with a fallback entry each, the snapshots and a rescue kernel. Then runit stage 1 and 2 to the login on tty1, while the boot guard counts the boot from the initramfs on. Live images also carry a serial console so the lab can read every boot.</span>
+        <span className="mon-d">BIOS and UEFI through one Limine menu, rewritten for every installed kernel with a fallback entry each, the snapshots and a rescue kernel. Then runit stage 1 and 2 to the login, while the boot guard counts the boot from the initramfs on. Live images also carry a serial console so the lab can read every boot.</span>
       </BootSim>
     </>
   );
@@ -20,8 +20,8 @@ export function Desktop() {
     <>
       <SectionHead id="desktop" n="02">desktop</SectionHead>
       <DesktopSim>
-        <span className="mon-sig">SIG-02</span><span className="mon-t">Four desktops, one shell</span>
-        <span className="mon-d">niri scrolls columns on an endless strip. Hyprland builds on stock Void with the OCO patch set instead of a rebuilt toolchain. mango tiles a master and a stack with tags. labwc stacks windows, runs the live image and draws in software where there is no working 3D. The xcyOS shell, a Quickshell front end over <code>xcy shell</code>, runs on all four, and <code>xcy session set</code> flips the default without a reinstall.</span>
+        <span className="mon-sig">SIG-02</span><span className="mon-t">Four ways to lay out windows</span>
+        <span className="mon-d">The three compositors of the mainstream image, and labwc. niri scrolls columns on an endless strip. Hyprland builds on stock Void with the OCO patch set instead of a rebuilt toolchain. mango tiles a master and a stack with tags. labwc stacks windows, runs the live session of both images and draws in software where there is no working 3D. The xcyOS shell, a Quickshell front end over <code>xcy shell</code>, runs on all four. The premier image has a fifth answer, syndr with yarro: the next section.</span>
       </DesktopSim>
     </>
   );
@@ -51,8 +51,8 @@ export function Install() {
     <>
       <SectionHead id="install" n="09">install</SectionHead>
       <InstallerSim>
-        <span className="mon-sig">SIG-06</span><span className="mon-t">One ISO, live and installer</span>
-        <span className="mon-d">Boot into the labwc live desktop with VM guest agents already on, then start the installer, there or on a bare console. Its 24 steps follow Ryoku&apos;s flow, rewritten in Rust: whole disk, beside another system or by shrinking a partition; btrfs with snapshots, ext4 or xfs; LUKS2; Limine or GRUB. It installs offline from the signed repository on the image and trusts only the keys the ISO was built with.</span>
+        <span className="mon-sig">SIG-06</span><span className="mon-t">Two images, each live and installer</span>
+        <span className="mon-d">Boot either image into the labwc live desktop with VM guest agents already on, then start the installer, there or on a bare console. Its 24 steps follow Ryoku&apos;s flow, rewritten in Rust: whole disk, beside another system or by shrinking a partition; btrfs with snapshots, ext4 or xfs; LUKS2; Limine or GRUB. It offers the desktops its image carries (syndr and labwc on premier, shown here), installs them offline from the signed repository on the image, and trusts only the keys the image was built with.</span>
       </InstallerSim>
     </>
   );

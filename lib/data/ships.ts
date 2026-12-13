@@ -3,14 +3,13 @@ export type ShipTag = "rs" | "ov";
 export const SHIP_TAG: Record<ShipTag, string> = { rs: "RUST", ov: "OVERLAY" };
 const R: ShipTag = "rs", O: ShipTag = "ov";
 
-/** the niri package set of the ISO (xcyos-mklive/packages.niri.txt), grouped: [group, [[package, tag?]]] */
+/** the syndr package set of the premier image (xcyos-mklive/packages.syndr.txt), grouped: [group, [[package, tag?]]] */
 export const SHIPS: readonly (readonly [string, readonly (readonly [string, ShipTag?])[]])[] = [
-  ["compositor session", [["niri", O], ["xwayland-satellite"], ["hyprlock", O], ["ironbar"], ["walker", O]]],
+  ["the xcyOS desktop", [["syndr", O], ["yarro", O], ["xcy-apps", O], ["xcy-login", O], ["xwayland-satellite"], ["hyprlock", O], ["Waybar"], ["cage"]]],
   ["seat & session", [["seatd"], ["elogind"], ["dbus"], ["polkit"], ["turnstile"]]],
-  ["desktop shell", [["quickshell"], ["qt6-declarative"], ["qt6-wayland"], ["qt6-svg"], ["cage"]]],
-  ["session companions", [["fuzzel"], ["alacritty", R], ["swayidle"], ["swaybg"], ["dunst"], ["grim"], ["slurp"], ["wl-clipboard"], ["cliphist"], ["wlsunset"], ["polkit-gnome"], ["brightnessctl"], ["playerctl"]]],
+  ["session companions", [["fuzzel"], ["swayidle"], ["swaybg"], ["dunst"], ["grim"], ["slurp"], ["wl-clipboard"], ["cliphist"], ["wlsunset"], ["polkit-gnome"], ["brightnessctl"], ["playerctl"], ["wlr-randr"]]],
   ["audio", [["pipewire"], ["wireplumber"], ["alsa-pipewire"], ["pulseaudio-utils"], ["rtkit"], ["libspa-bluetooth"], ["sof-firmware"], ["alsa-firmware"], ["alsa-ucm-conf"]]],
-  ["portals", [["xdg-desktop-portal"], ["xdg-desktop-portal-gtk"], ["xdg-desktop-portal-gnome"]]],
+  ["portals", [["xdg-desktop-portal"], ["xdg-desktop-portal-gtk"], ["xdg-desktop-portal-wlr"]]],
   ["gpu · xcy gpu picks per machine", [["void-repo-nonfree"], ["mesa-dri"], ["vulkan-loader"], ["mesa-vulkan-radeon"], ["mesa-vulkan-intel"], ["mesa-vulkan-nouveau"], ["mesa-vaapi"], ["intel-video-accel"], ["clang"], ["lld"], ["llvm"], ["nvidia"], ["nvidia-vaapi-driver"], ["xcyos-kernel-headers", O]]],
   ["default apps", [["foot"], ["mousepad"], ["imv"], ["zathura"], ["zathura-pdf-mupdf"], ["mpv"], ["xarchiver"], ["btop"], ["pwvucontrol", R], ["tumbler"], ["ffmpegthumbnailer"]]],
   ["theme & fonts", [["qt6ct"], ["adwaita-icon-theme"], ["papirus-icon-theme"], ["gsettings-desktop-schemas"], ["dconf"], ["dejavu-fonts-ttf"], ["terminus-font"], ["noto-fonts-ttf"], ["noto-fonts-cjk"], ["noto-fonts-emoji"]]],

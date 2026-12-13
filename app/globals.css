@@ -477,7 +477,7 @@ body{text-shadow:.55px 0 #ff50463d,-.55px 0 #4696ff3d}
 .tel b{font-weight:400;color:var(--mint)}
 .bar{display:inline-block;width:84px;height:7px;margin-right:6px;vertical-align:0;border:1px solid var(--line-hi);position:relative}
 .bar i{position:absolute;left:1px;top:1px;bottom:1px;width:calc(var(--p) - 2px);background:var(--mint)}
-@media (max-width:720px){.brief{grid-template-columns:1fr}.tel{grid-template-columns:66px 1fr}}
+@media (max-width:720px){.brief{grid-template-columns:1fr}.tel{grid-template-columns:78px 1fr}}
 
 /* tuning */
 .tune{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -504,11 +504,11 @@ body{text-shadow:.55px 0 #ff50463d,-.55px 0 #4696ff3d}
 .cv{content-visibility:auto;padding:10px;margin-left:-10px;margin-right:-10px;contain-intrinsic-size:auto var(--cvh,800px)}
 /* the roadmap is a frame of its own: skipped the same way, without the room .cv makes for card shadows */
 #road{content-visibility:auto;contain-intrinsic-size:auto var(--cvh,800px)}
-.mani{--cvh:961px}#ecosystem+.tune{--cvh:1847px}#stackgrid{--cvh:1429px}#kernel+.tune{--cvh:2119px}#tuning+.tune{--cvh:882px}.verify{--cvh:385px}.lineage{--cvh:462px}#road{--cvh:2490px}.faq{--cvh:491px}
-@media (max-width:1040px){#ecosystem+.tune{--cvh:1923px}#kernel+.tune{--cvh:2260px}}
-@media (max-width:927px){.mani{--cvh:1022px}#ecosystem+.tune{--cvh:2076px}#stackgrid{--cvh:1489px}#kernel+.tune{--cvh:2401px}#tuning+.tune{--cvh:1004px}.lineage{--cvh:501px}#road{--cvh:3611px}}
-@media (max-width:720px){.mani{--cvh:1478px}#ecosystem+.tune{--cvh:2845px}#stackgrid{--cvh:2559px}#kernel+.tune{--cvh:3447px}#tuning+.tune{--cvh:1681px}.verify{--cvh:658px}.lineage{--cvh:521px}#road{--cvh:3983px}}
-@media (max-width:480px){.mani{--cvh:2044px}#ecosystem+.tune{--cvh:3561px}#stackgrid{--cvh:2947px}#kernel+.tune{--cvh:4351px}#tuning+.tune{--cvh:2029px}.verify{--cvh:718px}.lineage{--cvh:896px}#road{--cvh:5411px}}
+.mani{--cvh:1048px}#ecosystem+.tune{--cvh:2204px}#stackgrid{--cvh:2022px}#kernel+.tune{--cvh:2119px}#tuning+.tune{--cvh:882px}.verify{--cvh:385px}.lineage{--cvh:462px}#road{--cvh:2651px}.faq{--cvh:540px}
+@media (max-width:1040px){#ecosystem+.tune{--cvh:2124px}#kernel+.tune{--cvh:2260px}}
+@media (max-width:927px){.mani{--cvh:1089px}#ecosystem+.tune{--cvh:2235px}#stackgrid{--cvh:2110px}#kernel+.tune{--cvh:2401px}#tuning+.tune{--cvh:1004px}.lineage{--cvh:501px}#road{--cvh:3690px}}
+@media (max-width:720px){.mani{--cvh:1526px}#ecosystem+.tune{--cvh:3092px}#stackgrid{--cvh:3524px}#kernel+.tune{--cvh:3447px}#tuning+.tune{--cvh:1681px}.verify{--cvh:658px}.lineage{--cvh:521px}#road{--cvh:4101px}}
+@media (max-width:480px){.mani{--cvh:2132px}#ecosystem+.tune{--cvh:3917px}#stackgrid{--cvh:4120px}#kernel+.tune{--cvh:4351px}#tuning+.tune{--cvh:2029px}.verify{--cvh:718px}.lineage{--cvh:896px}#road{--cvh:5726px}}
 .cv:not(.faq){margin-top:-10px;margin-bottom:-10px}
 
 /* ---- source explorer ---- */
