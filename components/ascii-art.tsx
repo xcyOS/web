@@ -7,7 +7,7 @@
 // changed is written, so a frame lays out and paints a line or two, not the drawing.
 // With reduced motion the first frame simply stays.
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
-import { ARTS, type ArtName } from "@/lib/ascii";
+import { artOf, type ArtName } from "@/lib/ascii";
 import { RM } from "@/lib/dom";
 
 const rows = (s: string) => s.split("\n");
@@ -15,9 +15,9 @@ const Layer = ({ cls, text, at }: { cls: string; text: string; at: RefObject<HTM
   <pre className={cls} aria-hidden="true" ref={at}>{rows(text).map((r, i) => <i key={i}>{r || " "}</i>)}</pre>
 );
 
-export function AsciiArt({ art, label }: { art: ArtName; label: string }) {
+export function AsciiArt({ art, label, className = "" }: { art: ArtName; label?: string; className?: string }) {
   const box = useRef<HTMLDivElement>(null), dim = useRef<HTMLPreElement>(null), lit = useRef<HTMLPreElement>(null);
-  const a = ARTS[art], first = a.frame(0);
+  const a = artOf(art), first = a.frame(0);
   useEffect(() => {
     if (RM) return;
     const nodes = (pre: HTMLPreElement) => Array.from(pre.children, (r) => r.firstChild as Text);
@@ -41,7 +41,7 @@ export function AsciiArt({ art, label }: { art: ArtName; label: string }) {
     };
   }, [a]);
   return (
-    <div className="asc" ref={box} role="img" aria-label={label} style={{ "--cols": a.cols } as CSSProperties}>
+    <div className={`asc ${className}`} ref={box} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} style={{ "--cols": a.cols } as CSSProperties}>
       <Layer cls="asc-d" text={first.dim} at={dim} />
       <Layer cls="asc-l" text={first.lit} at={lit} />
     </div>

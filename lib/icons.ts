@@ -281,4 +281,6 @@ const DRAWN: Record<string, string> = {
 
 /** each run of lit pixels in a row is one rectangle of the path */
 const path = (art: string) => art.trim().split("\n").flatMap((row, y) => [...row.matchAll(/#+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join("");
+/** the drawings themselves, for the emblem of a page head (lib/ascii.ts) */
+export const PIXELS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(Object.entries(DRAWN).map(([k, art]) => [k, art.trim().split("\n")]));
 export const ICONS: Record<string, string> = Object.fromEntries(Object.entries(DRAWN).map(([k, art]) => [k, path(art)]));

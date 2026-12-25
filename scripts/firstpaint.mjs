@@ -3,7 +3,7 @@
 // Fails if the page starts empty. The board and the hero cube are drawn by WebGL, and a driver can take
 // seconds over their shaders: until December 2026 the background was plain black for that long. So, on
 // a screen, a phone and a page without the cube:
-//   1. with the engines' code held back, the stills are there and light up the background and the hero;
+//   1. with the engines' code held back, the stills and the ASCII art are there and light up the background and the hero;
 //   2. with it, both engines report their first finished frame, the stills go, the picture stays;
 //   3. with the board's long shaders never done, the background still goes live and moves. Direct3D took
 //      10 s over them on a fast Windows PC, and the page stood still for all of it (December 2026).
@@ -45,6 +45,8 @@ await Promise.all([[1440, 900, "/"], [390, 844, "/"], [1440, 900, "/kernel"]].ma
     }
     const board = await lit(page, width > 600 ? { x: 0, y: 100, width: 240, height: 700 } : { x: 0, y: 64, width, height: 60 });
     if (board < 0.004) errors.push(`${name}: the background is empty (${(board * 100).toFixed(2)}% lit)`);
+    const art = await page.$$eval(".asc", (l) => l.filter((e) => e.textContent.trim().length > 60).length);
+    if (art < (path === "/" ? 1 : 2)) errors.push(`${name}: ASCII art missing, found ${art}`);
     let cube = 1;
     if (path === "/") { cube = await lit(page, { x: width / 2 - 120, y: 160, width: 240, height: 240 }); if (cube < 0.02) errors.push(`${name}: no cube (${(cube * 100).toFixed(2)}% lit)`); }
     console.log(`${name}: background ${(board * 100).toFixed(1)}% lit${path === "/" ? `, cube ${(cube * 100).toFixed(1)}%` : ""}`);

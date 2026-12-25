@@ -82,15 +82,17 @@ body{text-shadow:.55px 0 var(--ca1),-.55px 0 var(--ca2)}
 .thm-l li[aria-selected=true]:after{content:"●";font-size:7px;margin-left:6px;color:var(--mint)}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:104px 24px 64px;position:relative;z-index:1}
 
-/* frames with corner ticks */
+/* frames with a bracket inside each corner: it opens towards the edge and turns red under the pointer.
+   They take after suiron by Aaron Dudar (MIT,
+   https://github.com/aarondudar/suiron) */
 .ticks,.hero-frame,.mon-frame,.card,.ins{position:relative}
-.hero-frame:after,.mon-frame:after,.card:after,.ins:after{content:"";pointer-events:none;position:absolute;inset:-1px;--tk:rgba(var(--mint-rgb),.7);
+.hero-frame:after,.mon-frame:after,.card:after,.ins:after{content:"";pointer-events:none;position:absolute;inset:7px;--tk:rgba(var(--ink),.34);--tk-l:calc(var(--tick)/2);transition:inset .25s cubic-bezier(.2,.8,.2,1);
   background:
-   linear-gradient(var(--tk),var(--tk)) 0 0/var(--tick) 1px no-repeat,linear-gradient(var(--tk),var(--tk)) 0 0/1px var(--tick) no-repeat,
-   linear-gradient(var(--tk),var(--tk)) 100% 0/var(--tick) 1px no-repeat,linear-gradient(var(--tk),var(--tk)) 100% 0/1px var(--tick) no-repeat,
-   linear-gradient(var(--tk),var(--tk)) 0 100%/var(--tick) 1px no-repeat,linear-gradient(var(--tk),var(--tk)) 0 100%/1px var(--tick) no-repeat,
-   linear-gradient(var(--tk),var(--tk)) 100% 100%/var(--tick) 1px no-repeat,linear-gradient(var(--tk),var(--tk)) 100% 100%/1px var(--tick) no-repeat}
-.card:after{--tk:var(--line-hi);opacity:.9}
+   linear-gradient(var(--tk),var(--tk)) 0 0/var(--tk-l) 1px no-repeat,linear-gradient(var(--tk),var(--tk)) 0 0/1px var(--tk-l) no-repeat,
+   linear-gradient(var(--tk),var(--tk)) 100% 0/var(--tk-l) 1px no-repeat,linear-gradient(var(--tk),var(--tk)) 100% 0/1px var(--tk-l) no-repeat,
+   linear-gradient(var(--tk),var(--tk)) 0 100%/var(--tk-l) 1px no-repeat,linear-gradient(var(--tk),var(--tk)) 0 100%/1px var(--tk-l) no-repeat,
+   linear-gradient(var(--tk),var(--tk)) 100% 100%/var(--tk-l) 1px no-repeat,linear-gradient(var(--tk),var(--tk)) 100% 100%/1px var(--tk-l) no-repeat}
+:is(.hero-frame,.mon-frame,.card,.ins).on:after{inset:4px;--tk:var(--mint)}
 .card{border:1px solid var(--line);border-radius:var(--rad);background:var(--panel);padding:18px 20px}
 
 /* hero */
@@ -420,11 +422,6 @@ body{text-shadow:.55px 0 var(--ca1),-.55px 0 var(--ca2)}
 .fx-edge>b{position:absolute;left:-180px;top:-180px;width:360px;height:360px;background:radial-gradient(closest-side,rgba(var(--mint-rgb),.95),transparent 72%);transform:translate3d(-999px,-999px,0)}
 .fx.on .fx-edge{opacity:calc(.25 + var(--ed,0) * .75);will-change:opacity}
 .fx.on .fx-edge>b{will-change:transform;transition:transform .12s cubic-bezier(.2,.8,.2,1)}
-/* hover corners */
-.fx>.c{position:absolute;z-index:3;width:9px;height:9px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
-.fx>.c.tr{top:5px;right:5px;border-top:1px solid var(--mint);border-right:1px solid var(--mint);transform:translate(-3px,3px)}
-.fx>.c.br{bottom:5px;right:5px;border-bottom:1px solid var(--mint);border-right:1px solid var(--mint);transform:translate(-3px,-3px)}
-.fx.on>.c{opacity:.8;transform:none}
 .fx.on{border-color:var(--line-hi)}
 /* tilt. The angles are registered and do not inherit, so a pointer move restyles the card alone */
 @property --tx{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -453,8 +450,8 @@ body{text-shadow:.55px 0 var(--ca1),-.55px 0 var(--ca2)}
 
 /* ---------- performance ---------- */
 /* anything scrolled out of view stops animating */
-.zz:before,.zz .fx-rail,.zz .led,.zz .cur,.zz .c,.zz .mon-tag:before,.zz .tkd,.zz .ticker,.zz .ph:before,
-.rv.wait:before,.rv.wait .fx-rail,.rv.wait .led,.rv.wait .cur,.rv.wait .c,.rv.wait .mon-tag:before{animation-play-state:paused!important}
+.zz:before,.zz .fx-rail,.zz .led,.zz .cur,.zz .mon-tag:before,.zz .tkd,.zz .ticker,.zz .ph:before,
+.rv.wait:before,.rv.wait .fx-rail,.rv.wait .led,.rv.wait .cur,.rv.wait .mon-tag:before{animation-play-state:paused!important}
 /* fixed CRT layers are static: keep them on the compositor so scrolling never repaints them */
 .crt-glass{will-change:transform;contain:strict}
 .logo-canvas{contain:strict}

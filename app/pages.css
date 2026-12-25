@@ -61,8 +61,27 @@ details[open]>.nv:after{transform:translateY(3px) rotate(225deg);border-color:va
 .crumb i{font-style:normal;color:var(--ln)}
 .crumb a:hover{color:var(--mint)}
 .crumb b{font-weight:400;color:var(--mint)}
-.ph0-t{font-family:var(--sans);font-weight:400;letter-spacing:-.03em;line-height:1.08;font-size:clamp(30px,5vw,46px);color:var(--head);margin-top:16px;text-wrap:balance;text-shadow:none}
-.ph0-l{font-family:var(--sans);font-size:15px;line-height:1.6;color:var(--fg);margin-top:14px;max-width:68ch}
+.ph0{position:relative}
+/* a page head has no frame, so the board behind it steps back for its text and icon */
+.ph0:before{content:"";position:absolute;inset:-26px -70px -14px;z-index:-1;pointer-events:none;background:rgba(var(--bg-rgb),.8);-webkit-mask:linear-gradient(90deg,#0000,#000 70px calc(100% - 70px),#0000);mask:linear-gradient(90deg,#0000,#000 70px calc(100% - 70px),#0000)}
+@media (max-width:1150px){.ph0:before{inset-inline:-24px;-webkit-mask:none;mask:none}}
+/* the title speaks in the terminal's voice and ends in its cursor */
+.ph0-t{font-family:var(--mono);font-weight:600;letter-spacing:-.055em;line-height:1.08;font-size:clamp(29px,4.6vw,46px);color:var(--fg-bright);margin-top:16px;text-wrap:balance;text-shadow:none}
+.ph0-t .cur{font-size:.78em;font-style:normal;font-weight:400;margin-left:.12em}
+/* the page's own icon at the right of its head, read line by line (lib/ascii.ts) */
+.emb{position:absolute;right:0;top:-6px;width:250px;max-width:none;margin:0}
+.ph0-t,.ph0>.crumb{max-width:calc(100% - 280px)}
+.asc.emb pre{font-size:13px;line-height:1.12}
+.asc.emb pre>i{height:1.12em}
+.emb .asc-d{color:rgba(var(--ink),.5)}
+.ph0-l{font-family:var(--sans);font-size:15px;line-height:1.6;color:var(--fg);margin-top:14px;max-width:min(68ch,100% - 280px)}
+/* a wide page has its title on one line: keep the icon clear of the figures */
+@media (min-width:821px){.ph0-l{min-height:78px}}
+@media (max-width:820px){
+  .emb{position:static;width:150px;margin-bottom:18px}
+  .asc.emb pre{font-size:7.8px}
+  .ph0-t,.ph0-l,.ph0>.crumb{max-width:none}
+}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));margin-top:26px;padding:0 1px 1px 0}
 /* each box covers the border of the one before it, so a row that is not full ends where its boxes end */
 .strip>div{margin:0 -1px -1px 0;border:1px solid var(--line);background:var(--bg);padding:12px 14px;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px}
@@ -285,6 +304,15 @@ details.xp>:not(summary){margin:0 0 14px 14px}
 .cmts time{color:var(--faint);font-size:10.5px}
 
 /* ---- footer ---- */
+/* every page ends at the waterline: the name over its reflection, and a prompt (lib/ascii.ts) */
+.foot{border-top:0;margin-top:70px;background:linear-gradient(#0000,rgba(var(--bg-rgb),.8) 120px)}
+.sign{max-width:var(--wrap);padding:0 24px}
+.asc.sign pre{font-size:calc(100cqw/(var(--cols)*.6));line-height:1.12}
+.asc.sign pre>i{height:1.12em}
+.sign .asc-l{left:24px;color:var(--mint)}
+.sign .asc-d{color:rgba(var(--ink),.62)}
+.foot-in{border-top:1px solid var(--line);margin-top:30px}
+@media (min-width:2300px){.sign{zoom:var(--z)}}
 .foot-in{grid-template-columns:repeat(7,1fr)}
 .foot-s{max-width:var(--wrap);margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;font-size:10.5px;color:var(--mute);border-top:1px dashed var(--dim)}
 .foot-s .led{margin-right:-10px}

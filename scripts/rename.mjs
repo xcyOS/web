@@ -69,6 +69,7 @@ if (left.length) stop(`${left.length} lines spell an old name in a way this scri
 
 const words = changed.some((k) => k === "system" || k === "tagline" || k === "look" || WORDS.includes(k));
 const todo = [
+  ...(changed.includes("system") ? ["lib/ascii.ts holds the hand-drawn letters of the sign in the footer: draw the new name"] : []),
   `npm run build, and look at the front page, /desktop, /install, /boot and /kernel: a longer name can break a drawing made of characters`,
   ...(words ? ["take the pictures that carry the name again: public/og.jpg and .github/readme/*.webp, and with a running build npm run stills -- URL"] : []),
   ...(halves(now.system)[0] !== halves(next.system)[0] || now.tool !== next.tool ? ["app/icon.svg is the drawn letter of the old name: draw the new one"] : []),

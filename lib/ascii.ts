@@ -1,9 +1,12 @@
-// The two ASCII illustrations (kernel, xcyde). Each is a pure function of a frame number, so the
-// server renders frame 0 into the page and the browser carries on from there (components/ascii-art.tsx).
+// The ASCII illustrations: the kernel, xcyde, the sign above the footer and one emblem a page. Each is a
+// pure function of a frame number, so the server renders frame 0 into the page and the browser carries on from there (components/ascii-art.tsx).
 // A frame is two layers of one character grid: `dim` is the drawing, `lit` is what is highlighted
 // right now. A cell is only ever in one of the two, so the layers can be stacked.
 // Only glyphs Geist Mono has are used (light, heavy and double box drawing, blocks, · ● ○ ›): a glyph
 // from a fallback font would have another width and break the grid.
+
+import { COMMANDS } from "@/lib/data/commands";
+import { PIXELS } from "@/lib/icons";
 
 type Frame = { dim: string; lit: string };
 type Art = { cols: number; rows: number; fps: number; frame: (t: number) => Frame };
@@ -183,8 +186,106 @@ function canvasFrame(t: number): Frame {
   return g.out();
 }
 
-export const ARTS = {
+/* ------------------------------------------------------------------------------------------------
+   sign: the name standing on the waterline, "Void underneath" drawn. A glint crosses the letters,
+   the reflection ripples and thins out with depth, and the prompt below types real commands.
+   ------------------------------------------------------------------------------------------------ */
+
+const S_W = 92, S_H = 18;
+/** one mark is two cells wide, which makes it nearly square; every letter stands on the last row but y,
+    whose tail (the rows after it) hangs into the water */
+const S_CAP = 7;
+const S_LETTERS: readonly (readonly string[])[] = [
+  ["", "", "##...##", ".##.##.", "..###..", ".##.##.", "##...##"],
+  ["", "", ".######", "##.....", "##.....", "##.....", ".######"],
+  ["", "", "##...##", "##...##", "##...##", ".######", ".....##", "....##.", "####..."],
+  [".######.", "##....##", "##....##", "##....##", "##....##", "##....##", ".######."],
+  [".######.", "##......", "##......", ".######.", "......##", "......##", ".######."],
+];
+/** the letters the name ends with are the quiet ones, as in the top bar */
+const S_OWN = 3;
+type Mark = readonly [x: number, y: number, own: boolean];
+const S_MARKS: readonly Mark[] = (() => {
+  const out: Mark[] = [];
+  let x = 4;
+  S_LETTERS.forEach((rows, i) => {
+    rows.forEach((r, y) => [...r].forEach((c, k) => { if (c === "#") for (const d of [0, 1]) out.push([x + k * 2 + d, y, i < S_OWN]); }));
+    x += (Math.max(...rows.map((r) => r.length)) + 2) * 2;
+  });
+  return out;
+})();
+const S_SOLID = new Set(S_MARKS.map(([x, y]) => y * S_W + x));
+const S_TOP = 1, S_WATER = S_TOP + S_CAP, S_DEEP = 7;
+const S_SAYS = COMMANDS.filter(([c]) => ["update", "rollback", "doctor", "boot timeline", "gpu plan", "firewall"].includes(c));
+/** frames a command stays once typed */
+const S_REST = 40;
+const S_SPANS = S_SAYS.map(([c]) => c.length + S_REST), S_ROUND = S_SPANS.reduce((a, b) => a + b, 0);
+
+const sGrid = new Grid(S_W, S_H);
+function signFrame(t: number): Frame {
+  const g = sGrid.clear();
+  // the water moves every third frame: slow is what makes it water, and its rows mostly rest
+  const w = Math.floor(t / 3);
+  for (let d = 0; d < S_DEEP; d++) {
+    const y = S_WATER + d, from = S_CAP - 1 - d, shift = Math.round(Math.sin(d * 1.3 + w * 0.45) * (0.4 + d * 0.32));
+    for (let x = 0; x < S_W; x++) {
+      const hit = S_SOLID.has(from * S_W + x - shift);
+      const swell = Math.sin(x * 0.21 - w * 0.3 + d * 1.9) + Math.sin(x * 0.083 + w * 0.17 - d);
+      if (hit) g.put(x, y, d < 2 ? "▒" : d < 4 ? (swell > 0.9 ? "·" : "░") : swell > -0.2 ? "·" : " ");
+      else if (d === 0) g.put(x, y, swell > 1.1 ? "━" : "─");
+      else if (swell > 1.72) g.put(x, y, "─");
+    }
+  }
+  // the glint leans with the letters' height and is off the sign for a while after each pass
+  const at = (t * 2 + 24) % 240;
+  for (const [x, y, own] of S_MARKS) {
+    const off = Math.abs(x - (S_CAP - y) * 2 - at + 14);
+    if (off < 5) g.put(x, S_TOP + y, "█", true);
+    else g.put(x, S_TOP + y, off < 8 ? "█" : own ? "▓" : "▒");
+  }
+  // the prompt starts with a command typed out, so the still page of reduced motion says something
+  let f = (t + S_SPANS[0] - S_REST) % S_ROUND, n = 0;
+  while (f >= S_SPANS[n]) f -= S_SPANS[n++];
+  const [cmd, what] = S_SAYS[n], typed = cmd.slice(0, f), done = f >= cmd.length;
+  g.put(4, S_H - 1, "$ xcy ");
+  g.put(10, S_H - 1, typed, true);
+  if (done) g.put(12 + cmd.length, S_H - 1, `# ${what}`);
+  else g.put(10 + typed.length, S_H - 1, "█", true);
+  return g.out();
+}
+
+/* ------------------------------------------------------------------------------------------------
+   emblem: the menu icon of a page, read line by line. The beam lights a row, the rows it has left
+   cool down through the shades, then the picture rests; dust drifts past around it.
+   ------------------------------------------------------------------------------------------------ */
+
+const E_W = 32, E_H = 15, E_X = 5, E_Y = 2;
+const E_ROUND = 96, E_PACE = 2;
+const E_DUST: readonly (readonly [x: number, y: number, pace: number, glyph: string])[] = [[2, 1, 11, "·"], [27, 0, 17, "+"], [14, 14, 13, "·"], [30, 6, 9, "·"], [0, 9, 19, "+"], [21, 13, 23, "·"], [9, 0, 15, "·"]];
+const eGrid = new Grid(E_W, E_H);
+const emblem = (px: readonly string[]) => (t: number): Frame => {
+  const g = eGrid.clear();
+  for (const [x, y, pace, glyph] of E_DUST) g.put((x + Math.floor(t / pace)) % E_W, y, glyph);
+  const beam = Math.floor(((t + 12) % E_ROUND) / E_PACE);
+  px.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== "#") return;
+    const since = beam - y;
+    g.put(E_X + x * 2, E_Y + y, since < 0 || since > 7 ? "▓▓" : since > 4 ? "▒▒" : "██", since === 0 || since === 1);
+  }));
+  return g.out();
+};
+
+const ARTS = {
   kernel: { cols: K_W, rows: K_H, fps: 9, frame: kernelFrame },
   canvas: { cols: C_W, rows: C_H, fps: 9, frame: canvasFrame },
+  sign: { cols: S_W, rows: S_H, fps: 12, frame: signFrame },
 } satisfies Record<string, Art>;
-export type ArtName = keyof typeof ARTS;
+/** a drawing by its name, or the emblem of a page by its path */
+export type ArtName = keyof typeof ARTS | `/${string}`;
+const emblems = new Map<string, Art>();
+export function artOf(name: ArtName): Art {
+  if (!name.startsWith("/")) return ARTS[name as keyof typeof ARTS];
+  let a = emblems.get(name);
+  if (!a) emblems.set(name, a = { cols: E_W, rows: E_H, fps: 9, frame: emblem(PIXELS[name]) });
+  return a;
+}

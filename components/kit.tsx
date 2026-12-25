@@ -3,6 +3,7 @@
 // so React has nothing to hydrate in them.
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { AsciiArt } from "./ascii-art";
 import { Fx } from "./fx";
 import { PageEffects } from "./page-effects";
 import { shownDoc } from "@/lib/shown.mjs";
@@ -26,8 +27,9 @@ export function Page({ path, facts, jump, children }: { path: string; facts: rea
   return (
     <main className="wrap page">
       <header className="ph0">
+        <AsciiArt art={page.path as `/${string}`} className="emb" />
         <nav className="crumb" aria-label="breadcrumb"><Link href="/">xcyOS</Link><i>/</i><span>{GROUPS.find(([g]) => g === page.group)![1]}</span><i>/</i><b aria-current="page">{page.name}</b></nav>
-        <h1 className="ph0-t">{page.title}</h1>
+        <h1 className="ph0-t">{page.title}<i className="cur" aria-hidden="true">█</i></h1>
         <p className="ph0-l">{page.lead}</p>
         <dl className="strip">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={dots(v)}>{v}</dd></div>)}</dl>
         {jump ? <nav className="jump" aria-label="on this page">{jump.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav> : null}

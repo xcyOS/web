@@ -189,7 +189,7 @@ references, the decision log, and lists made from the source (commands, keys, pa
 | `lib/engines/` | The two WebGL2 render engines and the 2D fallback, with typed entry points |
 | `lib/workers/` | Worker entry points for the engines |
 | `lib/sims/` | The boot, installer and desktop simulations |
-| `lib/ascii.ts` | The ASCII illustrations of the kernel and xcyde sections, as frames of a character grid |
+| `lib/ascii.ts` | The ASCII art as frames of a character grid: the kernel and xcyde drawings, the sign in the footer and the emblem of each page (drawn from its menu icon) |
 | `lib/effects.ts` | Pointer and scroll effects: card lights, reveal, counters, meters |
 | `scripts/build.mjs` | `npm run build`: syncs, builds, hashes the inline scripts into one policy a page, verifies |
 | `scripts/sync.mjs`, `facts.mjs` | `npm run sync`: reads xcyOS and its releases into `lib/data/` |
@@ -282,7 +282,8 @@ Three things in this repository come from elsewhere and keep their own terms:
   none of their code is copied into this repository.
 
 The instrument look of the front page (figures in dots, a strip of stages with their real numbers, one bar for
-one whole, distances that are measurements) was inspired by [suiron](https://aarondudar.dev/suiron-lab). The code here is our own.
+one whole, distances that are measurements) was inspired by [suiron](https://aarondudar.dev/suiron-lab), and so were the
+brackets inside the corners of a panel (MIT, Copyright (c) 2026 Aaron Dudar). The code here is our own.
 
 ## Links
 
