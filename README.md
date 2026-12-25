@@ -73,7 +73,7 @@ The [front page](https://os.xcy.cx/) holds every section in short: the cube, one
 | [legal](https://os.xcy.cx/legal) | Names, the licence of each part, how to get the source |
 
 Twenty-one colour themes are built in (xcy-noir is the default: near-black and one red). A theme sets 37 values: surfaces, text, accents,
-lines, glow, the palette of the cube. The choice is remembered in the browser.
+lines, glow, the palette of the cube and of the background board. The choice is remembered in the browser.
 
 ## In step with the repository
 
@@ -159,9 +159,13 @@ references, the decision log, and lists made from the source (commands, keys, pa
 - **Locked down.** A strict Content-Security-Policy (`default-src 'none'`, no `unsafe-inline` for scripts),
   HSTS and the usual security headers. Because the pages are static there are no nonces: the build hashes
   the inline scripts of each page into that page's own policy and fails if the final HTML holds one it does not allow.
-- **Never an empty screen.** The sky behind the page is CSS and the ASCII drawings are text in the HTML, so both are
-  there before any script. A graphics driver can take seconds over a shader: until the hero cube has finished its
-  first frame, the page shows a still of it, also as text.
+- **Never an empty screen.** A graphics driver can take seconds over a shader. Until the engines have finished
+  their first frame, the page shows a still of it: the board as one indexed PNG in the colours of the theme
+  (28, 76 or 177 KB by screen size), the cube as text in the HTML. The engines start from the same frame.
+- **Moving within the first second.** Direct3D inlines every call and unrolls every loop it can count: as one
+  program the board took it 10 s on a fast Windows PC, and its second render target 12 s more at the first draw,
+  with the whole page frozen. The board is now eight small programs with one target each. Five of them (34 ms on
+  that PC) set the still's own cells in motion; the other three compile beside the page (2.2 s) and fade in.
 - **Light first paint.** Long lists are `content-visibility: auto`, so the browser lays out and paints only what
   is near the viewport. Card hover lights are created on first use.
 - **Self-hosted fonts.** Geist and Geist Mono through `next/font`, preloaded, under the SIL Open Font
@@ -182,11 +186,11 @@ references, the decision log, and lists made from the source (commands, keys, pa
 | `lib/icons.ts` | The pixel icons of the menu entries |
 | `lib/live/` | The reader of an xbps index, the cached readings and the client side of them |
 | `lib/links.ts` | Every link into xcyOS (files, channels, downloads) and to the upstream projects |
-| `lib/engines/` | The WebGL2 engine of the hero cube and its 2D fallback; also the background board, which no page uses since the sky replaced it |
+| `lib/engines/` | The two WebGL2 render engines and the 2D fallback, with typed entry points |
 | `lib/workers/` | Worker entry points for the engines |
 | `lib/sims/` | The boot, installer and desktop simulations |
 | `lib/ascii.ts` | The ASCII art as frames of a character grid: the kernel and xcyde drawings, the sign in the footer, the emblem of each page (drawn from its menu icon) and the black hole of the 404 page |
-| `app/look.css` | The look, loaded after the layout: the sky, frames, titles, page heads and the sign |
+| `app/look.css` | The look, loaded after the layout: the stars over the board, frames and which of them carry the flowing edge, titles, page heads and the sign |
 | `lib/effects.ts` | Pointer and scroll effects: card lights, reveal, counters, meters |
 | `scripts/build.mjs` | `npm run build`: syncs, builds, hashes the inline scripts into one policy a page, verifies |
 | `scripts/sync.mjs`, `facts.mjs` | `npm run sync`: reads xcyOS and its releases into `lib/data/` |
@@ -228,7 +232,8 @@ npm run lint
 npm run check-names
 ```
 
-Two more need Playwright and a running build: `npm run firstpaint -- URL` fails if a page starts empty, and
+Two more need Playwright and a running build: `npm run firstpaint -- URL` fails if a page starts empty or
+stands still while the board's long shaders compile, and
 `npm run glcheck -- URL` fails on any WebGL error. `npm run links -- URL` fails on a link that leads nowhere: a page,
 an anchor, a path or commit of xcyOS, or a release before one is out. After a release, `npm run cspcheck -- https://os.xcy.cx/`
 fails if a page is served with a policy that blocks its own scripts.

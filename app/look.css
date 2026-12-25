@@ -10,20 +10,12 @@ body{text-shadow:none}
 code{color:var(--fg-bright);background:rgba(var(--ink),.07);padding:.08em .34em;font-size:.88em}
 a code{background:none;padding:0}
 
-/* ---- the void ---- */
-.void{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
-.void{-webkit-mask:linear-gradient(90deg,#000,#0004 calc(50% - var(--wrap)/2),#0004 calc(50% + var(--wrap)/2),#000);mask:linear-gradient(90deg,#000,#0004 calc(50% - var(--wrap)/2),#0004 calc(50% + var(--wrap)/2),#000)}
-.void i{position:absolute;inset:-160px 0;background-repeat:repeat}
-/* two repeated tiles of different size, so the eye finds no grid */
-.void .far{background-size:389px 431px;background-image:radial-gradient(0.8px 0.8px at 235px 290px,rgba(var(--ink),0.3) 98%,#0000),radial-gradient(0.8px 0.8px at 235px 264px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 101px 98px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 247px 326px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 99px 52px,rgba(var(--ink),0.3) 98%,#0000),radial-gradient(0.8px 0.8px at 159px 76px,rgba(var(--ink),0.22) 98%,#0000),radial-gradient(0.8px 0.8px at 279px 418px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 328px 25px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 206px 235px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 382px 319px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 84px 323px,rgba(var(--ink),0.22) 98%,#0000),radial-gradient(0.8px 0.8px at 274px 36px,rgba(var(--ink),0.22) 98%,#0000),radial-gradient(0.8px 0.8px at 22px 101px,rgba(var(--ink),0.22) 98%,#0000)}
-.void .near{background-size:683px 577px;background-image:radial-gradient(1.3px 1.3px at 618px 34px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 338px 455px,rgba(var(--ink),0.66) 98%,#0000),radial-gradient(1.3px 1.3px at 204px 535px,rgba(var(--ink),0.34) 98%,#0000),radial-gradient(1.3px 1.3px at 659px 305px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 8px 91px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 674px 288px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 568px 89px,rgba(var(--ink),0.66) 98%,#0000),radial-gradient(1.3px 1.3px at 264px 326px,rgba(var(--ink),0.34) 98%,#0000),radial-gradient(1.3px 1.3px at 529px 299px,rgba(var(--ink),0.34) 98%,#0000)}
-@supports (animation-timeline:scroll()){
-  .void i{animation:sink linear both;animation-timeline:scroll(root)}
-  .void .near{--sink:-150px}
-}
-@keyframes sink{to{transform:translateY(var(--sink,-60px))}}
-.void b{position:absolute;width:3px;height:3px;background:rgba(var(--ink),.8);animation:pulse 6.4s steps(6,jump-none) infinite}
-.void b:nth-of-type(3n){background:var(--mint)}
+/* ---- the void: stars over the board. One still sheet: the board under it draws 15 times a second, and a mask,
+   a second sheet or a moving one is blended again with each of those frames ---- */
+.void{position:fixed;inset:0;z-index:0;pointer-events:none;contain:strict;
+  /* two repeated tiles of different size, so the eye finds no grid */
+  background-size:683px 577px,683px 577px,683px 577px,683px 577px,683px 577px,683px 577px,683px 577px,683px 577px,683px 577px,389px 431px,389px 431px,389px 431px,389px 431px,389px 431px,389px 431px,389px 431px,389px 431px,389px 431px,389px 431px,389px 431px,389px 431px,389px 431px;
+  background-image:radial-gradient(1.3px 1.3px at 618px 34px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 338px 455px,rgba(var(--ink),0.66) 98%,#0000),radial-gradient(1.3px 1.3px at 204px 535px,rgba(var(--ink),0.34) 98%,#0000),radial-gradient(1.3px 1.3px at 659px 305px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 8px 91px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 674px 288px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 568px 89px,rgba(var(--ink),0.66) 98%,#0000),radial-gradient(1.3px 1.3px at 264px 326px,rgba(var(--ink),0.34) 98%,#0000),radial-gradient(1.3px 1.3px at 529px 299px,rgba(var(--ink),0.34) 98%,#0000),radial-gradient(0.8px 0.8px at 235px 290px,rgba(var(--ink),0.3) 98%,#0000),radial-gradient(0.8px 0.8px at 235px 264px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 101px 98px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 247px 326px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 99px 52px,rgba(var(--ink),0.3) 98%,#0000),radial-gradient(0.8px 0.8px at 159px 76px,rgba(var(--ink),0.22) 98%,#0000),radial-gradient(0.8px 0.8px at 279px 418px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 328px 25px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 206px 235px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 382px 319px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 84px 323px,rgba(var(--ink),0.22) 98%,#0000),radial-gradient(0.8px 0.8px at 274px 36px,rgba(var(--ink),0.22) 98%,#0000),radial-gradient(0.8px 0.8px at 22px 101px,rgba(var(--ink),0.22) 98%,#0000)}
 
 /* ---- top bar: a console line ---- */
 .brand{font-family:var(--dots);font-weight:900;font-size:25px;letter-spacing:-.02em}
@@ -40,12 +32,22 @@ a code{background:none;padding:0}
 .card.on:after,.ins.on:after{inset:4px;--tk:var(--mint)}
 .card{padding:24px 26px}
 .hm .card{padding:24px 26px}
-.fx>.c,.fx-rail,.fx-grid{display:none}
+.fx>.c,.fx-grid{display:none}
+/* the flowing edge marks the panel that opens every other section, and a few that stand for the whole page; the
+   others stay plain. At rest it holds a frame in which the colour shows, under the pointer it flows. */
+.fx-rail{display:none;width:3px;opacity:1;background:linear-gradient(180deg,#0000 0%,rgba(var(--mint-rgb),.95) 30%,rgba(var(--bg-rgb),.95) 50%,rgba(var(--mint-rgb),.95) 70%,#0000 100%)}
+.sech:nth-of-type(odd)+.card>.fx-rail,.sech:nth-of-type(odd)+*>.card:first-child>.fx-rail,.brief>.card:first-child>.fx-rail,.ph0+.card>.fx-rail,.ph0+*>.card:first-child>.fx-rail,.cta>.fx-rail{display:block}
 .hero-frame,.ins,.mon-frame{border-top:2px solid var(--mint);box-shadow:none}
 .mon-sig{color:var(--fg);letter-spacing:.1em}
 .mon-sig:before{content:"";display:inline-block;width:5px;height:5px;margin-right:9px;vertical-align:2px;background:var(--mint)}
 .btn,.mon-ctl button,.cp{letter-spacing:.04em;text-transform:none;font-size:11.5px;padding:7px 13px;color:var(--fg)}
 .btn:hover,.mon-ctl button:hover,.cp:hover{border-color:var(--mint);color:var(--fg-bright)}
+
+/* the board runs behind the page; under a page head, which has no frame, it steps back for the text */
+.ph0:before,.faq:before{content:"";position:absolute;inset:-26px -70px -14px;z-index:-1;pointer-events:none;background:rgba(var(--bg-rgb),.8);-webkit-mask:linear-gradient(90deg,#0000,#000 70px calc(100% - 70px),#0000);mask:linear-gradient(90deg,#0000,#000 70px calc(100% - 70px),#0000)}
+.faq{position:relative}
+@media (max-width:1150px){.ph0:before,.faq:before{inset-inline:-24px;-webkit-mask:none;mask:none}}
+.pacts,.ticker{background:rgba(var(--bg-rgb),.8)}
 
 /* ---- type: titles speak in the terminal's voice, long text stays in the sans ---- */
 .ph0-t,.wk .wk-title,.h1{font-family:var(--mono);font-weight:600;letter-spacing:-.055em;color:var(--fg-bright)}

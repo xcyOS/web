@@ -19,13 +19,13 @@ export function startEffects(root: HTMLElement) {
   const visible = (el: Element, a: () => void, b?: () => void) => stops.push(whenVisible(el, a, b));
 
   /* ---------------- card life: rails, corners, grid sweep, edge glow, tilt ---------------- */
-  // every framed surface gets its own phase and direction for the flowing rail, in document order
+  // a rail rests on a frame in which its colour stands in the panel, a little higher or lower from one
+  // framed surface to the next, and runs on from there under the pointer
   // (written on the rail itself: a custom property on the card would restyle everything inside it)
   $$(".card, .mon-frame, .hero-frame, .cmd, .faq details").forEach((el, i) => {
     const rail = $<HTMLElement>(":scope > .fx-rail", el);
     if (!rail) return;
-    rail.style.animationDelay = (-(i * 1.37) % 9).toFixed(2) + "s";
-    if (i % 2) rail.style.animationDirection = "reverse";
+    rail.style.animationDelay = (-0.6 - (i % 4) * 0.15).toFixed(2) + "s";
   });
 
   if (!RM) {
