@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AsciiArt } from "@/components/ascii-art";
 import { Fx } from "@/components/fx";
 
 export const metadata: Metadata = { title: "xcyOS · no such page" };
 
 export default function NotFound() {
   return (
-    <main className="wrap">
-        <section className="cta card fx" style={{ marginTop: 56 }}>
+    <main className="wrap lost">
+        <AsciiArt art="hole" label="A black hole: the near side of its disc crosses the shadow, dust spirals in." />
+        <section className="cta card fx">
           <Fx />
           <div>
             <div className="k">404 · no signal</div>

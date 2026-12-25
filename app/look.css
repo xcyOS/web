@@ -1,0 +1,118 @@
+/* The look: a black void, one red, instruments in hairline frames. Loaded after globals.css and
+   pages.css, which hold the layout; this file holds what gives the site its face.
+   Red means one thing: this is live, this is where you are, or this acts when you press it.
+   The console frame (a red rule on top, brackets inside the corners) and the stars behind the page
+   take after suiron by Aaron Dudar (MIT, https://github.com/aarondudar/suiron). */
+
+:root{--hair:rgba(var(--ink),.13);--panel:rgba(var(--bg-rgb),.9)}
+@media (max-width:1699px){:root{--wrap:1000px}}
+body{text-shadow:none}
+code{color:var(--fg-bright);background:rgba(var(--ink),.07);padding:.08em .34em;font-size:.88em}
+a code{background:none;padding:0}
+
+/* ---- the void ---- */
+.void{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+.void{-webkit-mask:linear-gradient(90deg,#000,#0004 calc(50% - var(--wrap)/2),#0004 calc(50% + var(--wrap)/2),#000);mask:linear-gradient(90deg,#000,#0004 calc(50% - var(--wrap)/2),#0004 calc(50% + var(--wrap)/2),#000)}
+.void i{position:absolute;inset:-160px 0;background-repeat:repeat}
+/* two repeated tiles of different size, so the eye finds no grid */
+.void .far{background-size:389px 431px;background-image:radial-gradient(0.8px 0.8px at 235px 290px,rgba(var(--ink),0.3) 98%,#0000),radial-gradient(0.8px 0.8px at 235px 264px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 101px 98px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 247px 326px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 99px 52px,rgba(var(--ink),0.3) 98%,#0000),radial-gradient(0.8px 0.8px at 159px 76px,rgba(var(--ink),0.22) 98%,#0000),radial-gradient(0.8px 0.8px at 279px 418px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 328px 25px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 206px 235px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 382px 319px,rgba(var(--ink),0.42) 98%,#0000),radial-gradient(0.8px 0.8px at 84px 323px,rgba(var(--ink),0.22) 98%,#0000),radial-gradient(0.8px 0.8px at 274px 36px,rgba(var(--ink),0.22) 98%,#0000),radial-gradient(0.8px 0.8px at 22px 101px,rgba(var(--ink),0.22) 98%,#0000)}
+.void .near{background-size:683px 577px;background-image:radial-gradient(1.3px 1.3px at 618px 34px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 338px 455px,rgba(var(--ink),0.66) 98%,#0000),radial-gradient(1.3px 1.3px at 204px 535px,rgba(var(--ink),0.34) 98%,#0000),radial-gradient(1.3px 1.3px at 659px 305px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 8px 91px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 674px 288px,rgba(var(--ink),0.5) 98%,#0000),radial-gradient(1.3px 1.3px at 568px 89px,rgba(var(--ink),0.66) 98%,#0000),radial-gradient(1.3px 1.3px at 264px 326px,rgba(var(--ink),0.34) 98%,#0000),radial-gradient(1.3px 1.3px at 529px 299px,rgba(var(--ink),0.34) 98%,#0000)}
+@supports (animation-timeline:scroll()){
+  .void i{animation:sink linear both;animation-timeline:scroll(root)}
+  .void .near{--sink:-150px}
+}
+@keyframes sink{to{transform:translateY(var(--sink,-60px))}}
+.void b{position:absolute;width:3px;height:3px;background:rgba(var(--ink),.8);animation:pulse 6.4s steps(6,jump-none) infinite}
+.void b:nth-of-type(3n){background:var(--mint)}
+
+/* ---- top bar: a console line ---- */
+.brand{font-family:var(--dots);font-weight:900;font-size:25px;letter-spacing:-.02em}
+.brand .bx{font-weight:900;margin:0}
+.topbar{border-bottom-color:var(--hair)}
+.topbar:before{background:linear-gradient(rgba(var(--bg-rgb),.97) 0 68%,rgba(var(--bg-rgb),0))}
+.nv.on:before{height:2px;bottom:-8px}
+.go{background:var(--mint);border-color:var(--mint);color:var(--bg);font-weight:600}
+.go:hover{background:var(--fg-bright);border-color:var(--fg-bright);color:var(--bg)}
+
+/* ---- frames ---- */
+.card,.ins,.pn-a,.mon-frame,.hero-frame{border-color:var(--hair)}
+.card:after,.ins:after,.hero-frame:after,.mon-frame:after{inset:7px;--tk:rgba(var(--ink),.34);--tick:9px;opacity:1;transition:inset .25s cubic-bezier(.2,.8,.2,1)}
+.card.on:after,.ins.on:after{inset:4px;--tk:var(--mint)}
+.card{padding:24px 26px}
+.hm .card{padding:24px 26px}
+.fx>.c,.fx-rail,.fx-grid{display:none}
+.hero-frame,.ins,.mon-frame{border-top:2px solid var(--mint);box-shadow:none}
+.mon-sig{color:var(--fg);letter-spacing:.1em}
+.mon-sig:before{content:"";display:inline-block;width:5px;height:5px;margin-right:9px;vertical-align:2px;background:var(--mint)}
+.btn,.mon-ctl button,.cp{letter-spacing:.04em;text-transform:none;font-size:11.5px;padding:7px 13px;color:var(--fg)}
+.btn:hover,.mon-ctl button:hover,.cp:hover{border-color:var(--mint);color:var(--fg-bright)}
+
+/* ---- type: titles speak in the terminal's voice, long text stays in the sans ---- */
+.ph0-t,.wk .wk-title,.h1{font-family:var(--mono);font-weight:600;letter-spacing:-.055em;color:var(--fg-bright)}
+.ph0-t{font-size:clamp(29px,4.6vw,50px);line-height:1.08}
+.wk .wk-title{font-size:clamp(26px,3.6vw,38px)}
+.h1{font-size:clamp(32px,5.6vw,58px);line-height:1.04}
+.hl2{color:var(--mute)}
+.hero-copy{top:290px}
+.sub{letter-spacing:.02em;font-size:12.5px;margin-top:14px;color:var(--mute)}
+.logo-canvas{height:456px}
+.ph0-t .cur{font-size:.78em;font-style:normal;font-weight:400;margin-left:.12em}
+.mt,.mon-t,.pj-t,.ph-t,.brief-h,.hm-h a,.pn-a b,.cta-t{font-family:var(--mono);font-weight:600;letter-spacing:-.035em}
+.sech{margin-top:76px;letter-spacing:0;text-transform:none;font-size:19px;font-weight:600;color:var(--fg-bright)}
+.sech .sx{font-weight:600;letter-spacing:-.03em}
+.page .sech{margin-top:80px}
+.sech:after{background:var(--hair)}
+.k{letter-spacing:.06em;text-transform:none;font-size:10.5px}
+
+/* ---- page head: the page's own icon as a scan, its figures on one line ---- */
+.ph0{position:relative;padding-top:14px}
+.ph0>.crumb{font-size:11.5px;letter-spacing:0}
+.emb{position:absolute;right:0;top:-6px;width:250px;max-width:none;margin:0}
+.ph0-t,.ph0-l,.ph0>.crumb{max-width:calc(100% - 280px)}
+.ph0-t{margin-top:22px;text-wrap:balance}
+.asc.emb pre{font-size:13px;line-height:1.12}
+.asc.emb pre>i{height:1.12em}
+.emb .asc-d{color:rgba(var(--ink),.5)}
+.strip{margin-top:34px;border:solid var(--hair);border-width:1px 0;padding:0}
+.strip>div{margin:0;border:0;background:none;padding:16px 14px 15px 0}
+.strip>div+div{border-left:1px solid var(--hair);padding-left:14px}
+.strip dd.dm{font-size:34px}
+.strip dd{min-height:34px}
+.jump{gap:8px;margin-top:20px}
+.jump a{padding:5px 11px;border:1px solid var(--hair);color:var(--fg);background:var(--bg)}
+.jump a:hover{border-color:var(--mint);color:var(--fg-bright)}
+/* a wide page has its title on one line: keep the emblem clear of the figures */
+@media (min-width:1700px){.ph0-l{min-height:78px}}
+@media (max-width:820px){
+  .emb{position:static;width:150px;margin-bottom:18px}
+  .asc.emb pre{font-size:7.8px}
+  .ph0-t,.ph0-l,.ph0>.crumb{max-width:none}
+  .card,.hm .card{padding:20px 18px}
+  .strip>div:nth-child(odd){border-left:0;padding-left:0}
+  .strip>div:nth-child(n+3){border-top:1px solid var(--hair)}
+}
+
+/* ---- the sign: every page ends at the waterline ---- */
+.foot{border-top:0;margin-top:70px;background:linear-gradient(#0000,var(--bg) 120px)}
+.sign{max-width:var(--wrap);padding:0 24px}
+.asc.sign pre{font-size:calc(100cqw/(var(--cols)*.6));line-height:1.12}
+.asc.sign pre>i{height:1.12em}
+.sign .asc-l{left:24px;color:var(--mint)}
+.sign .asc-d{color:rgba(var(--ink),.62)}
+.foot-in{border-top:1px solid var(--hair);margin-top:30px}
+@media (min-width:2300px){.sign{zoom:var(--z)}}
+
+/* ---- the lost page ---- */
+.lost .asc{max-width:720px}
+.lost .asc pre{font-size:calc(100cqw/(var(--cols)*.6))}
+.lost .asc-d{color:rgba(var(--ink),.6)}
+.lost .cta{margin-top:20px}
+
+/* ---- red is not for values ---- */
+.tel dd,.pv,.pkg-v{color:var(--fg)}
+.road{background:var(--panel);border-color:var(--hair)}
+
+/* ---- the wiki reads on the plain void ---- */
+.wrap.wk:before{border:0;background:rgba(var(--bg-rgb),.94)}
+/* halves that stand between full-width cards close up in pairs */
+.tune{grid-auto-flow:dense}

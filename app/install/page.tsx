@@ -27,7 +27,7 @@ function Disks() {
       {row(8, "whole disk", [[70, "bm", "boot"], [620, "bm", "xcyOS · btrfs, ext4 or xfs"]])}
       {row(62, "beside", [[50, "bx", "efi"], [310, "bx", "the other system, untouched"], [70, "bm", "boot"], [260, "bm", "xcyOS"]])}
       {row(116, "shrink", [[50, "bx", "efi"], [250, "ba", "gives room, keeps its files"], [70, "bm", "boot"], [260, "bm", "xcyOS"], [60, "bx", ""]])}
-      <text x="130" y="172">green is written, grey is kept, amber is made smaller</text>
+      <text x="130" y="172">filled is written, dark is kept, grey is made smaller</text>
     </svg>
   );
 }

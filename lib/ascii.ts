@@ -1,9 +1,12 @@
-// The two ASCII illustrations (kernel, xcyde). Each is a pure function of a frame number, so the
+// The ASCII illustrations (kernel, xcyde, the sign above the footer, the not-found page, and one emblem a page). Each is a pure function of a frame number, so the
 // server renders frame 0 into the page and the browser carries on from there (components/ascii-art.tsx).
 // A frame is two layers of one character grid: `dim` is the drawing, `lit` is what is highlighted
 // right now. A cell is only ever in one of the two, so the layers can be stacked.
 // Only glyphs Geist Mono has are used (light, heavy and double box drawing, blocks, · ● ○ ›): a glyph
 // from a fallback font would have another width and break the grid.
+
+import { COMMANDS } from "@/lib/data/commands";
+import { PIXELS } from "@/lib/icons";
 
 type Frame = { dim: string; lit: string };
 type Art = { cols: number; rows: number; fps: number; frame: (t: number) => Frame };
@@ -183,8 +186,146 @@ function canvasFrame(t: number): Frame {
   return g.out();
 }
 
-export const ARTS = {
+/* ------------------------------------------------------------------------------------------------
+   sign: the name standing on the waterline, "Void underneath" drawn. A glint crosses the letters,
+   the reflection ripples and thins out with depth, and the prompt below types real commands.
+   ------------------------------------------------------------------------------------------------ */
+
+const S_W = 92, S_H = 18;
+/** one mark is two cells wide, which makes it nearly square; every letter stands on the last row but y,
+    whose tail (the rows after it) hangs into the water */
+const S_CAP = 7;
+const S_LETTERS: readonly (readonly string[])[] = [
+  ["", "", "##...##", ".##.##.", "..###..", ".##.##.", "##...##"],
+  ["", "", ".######", "##.....", "##.....", "##.....", ".######"],
+  ["", "", "##...##", "##...##", "##...##", ".######", ".....##", "....##.", "####..."],
+  [".######.", "##....##", "##....##", "##....##", "##....##", "##....##", ".######."],
+  [".######.", "##......", "##......", ".######.", "......##", "......##", ".######."],
+];
+/** the letters the name ends with are the quiet ones, as in the top bar */
+const S_OWN = 3;
+type Mark = readonly [x: number, y: number, own: boolean];
+const S_MARKS: readonly Mark[] = (() => {
+  const out: Mark[] = [];
+  let x = 4;
+  S_LETTERS.forEach((rows, i) => {
+    rows.forEach((r, y) => [...r].forEach((c, k) => { if (c === "#") for (const d of [0, 1]) out.push([x + k * 2 + d, y, i < S_OWN]); }));
+    x += (Math.max(...rows.map((r) => r.length)) + 2) * 2;
+  });
+  return out;
+})();
+const S_SOLID = new Set(S_MARKS.map(([x, y]) => y * S_W + x));
+const S_TOP = 1, S_WATER = S_TOP + S_CAP, S_DEEP = 7;
+const S_SAYS = COMMANDS.filter(([c]) => ["update", "rollback", "doctor", "boot timeline", "gpu plan", "firewall"].includes(c));
+/** frames a command stays once typed */
+const S_REST = 40;
+const S_SPANS = S_SAYS.map(([c]) => c.length + S_REST), S_ROUND = S_SPANS.reduce((a, b) => a + b, 0);
+
+const sGrid = new Grid(S_W, S_H);
+function signFrame(t: number): Frame {
+  const g = sGrid.clear();
+  // the water moves every third frame: slow is what makes it water, and its rows mostly rest
+  const w = Math.floor(t / 3);
+  for (let d = 0; d < S_DEEP; d++) {
+    const y = S_WATER + d, from = S_CAP - 1 - d, shift = Math.round(Math.sin(d * 1.3 + w * 0.45) * (0.4 + d * 0.32));
+    for (let x = 0; x < S_W; x++) {
+      const hit = S_SOLID.has(from * S_W + x - shift);
+      const swell = Math.sin(x * 0.21 - w * 0.3 + d * 1.9) + Math.sin(x * 0.083 + w * 0.17 - d);
+      if (hit) g.put(x, y, d < 2 ? "▒" : d < 4 ? (swell > 0.9 ? "·" : "░") : swell > -0.2 ? "·" : " ");
+      else if (d === 0) g.put(x, y, swell > 1.1 ? "━" : "─");
+      else if (swell > 1.72) g.put(x, y, "─");
+    }
+  }
+  // the glint leans with the letters' height and is off the sign for a while after each pass
+  const at = (t * 2 + 24) % 240;
+  for (const [x, y, own] of S_MARKS) {
+    const off = Math.abs(x - (S_CAP - y) * 2 - at + 14);
+    if (off < 5) g.put(x, S_TOP + y, "█", true);
+    else g.put(x, S_TOP + y, off < 8 ? "█" : own ? "▓" : "▒");
+  }
+  // the prompt starts with a command typed out, so the still page of reduced motion says something
+  let f = (t + S_SPANS[0] - S_REST) % S_ROUND, n = 0;
+  while (f >= S_SPANS[n]) f -= S_SPANS[n++];
+  const [cmd, what] = S_SAYS[n], typed = cmd.slice(0, f), done = f >= cmd.length;
+  g.put(4, S_H - 1, "$ xcy ");
+  g.put(10, S_H - 1, typed, true);
+  if (done) g.put(12 + cmd.length, S_H - 1, `# ${what}`);
+  else g.put(10 + typed.length, S_H - 1, "█", true);
+  return g.out();
+}
+
+/* ------------------------------------------------------------------------------------------------
+   hole: nothing is mounted here. A black hole seen from just above its disc: the near side of the
+   disc crosses the shadow, the light of the far side is bent over it, and dust spirals in.
+   ------------------------------------------------------------------------------------------------ */
+
+const H_W = 72, H_H = 23, H_CX = 35.5, H_CY = 11;
+/** a cell is about half as wide as it is high */
+const H_ASPECT = 0.48;
+const H_SHADOW = 4.6, H_IN = 6.2, H_OUT = 16.5, H_TILT = 0.24;
+const H_RAMP = " ·░▒▓█";
+/** a small fixed offset per cell keeps the bands of the ramp from showing as rings */
+const H_GRAIN = [0, 0.5, 0.75, 0.25];
+const H_DUST = 18, H_FALL = 130;
+
+const hGrid = new Grid(H_W, H_H);
+function holeFrame(t: number): Frame {
+  const g = hGrid.clear();
+  // dust: each grain falls from the rim of the drawing and turns faster the closer it gets
+  for (let i = 0; i < H_DUST; i++) {
+    const age = ((t + i * 47) % H_FALL) / H_FALL, r = H_IN + (1 - age * age) * (11 + (i * 7) % 6), a = i * 2.4 + 9 / Math.sqrt(r) * (1 + age * 2);
+    g.put(Math.round(H_CX + (Math.cos(a) * r) / H_ASPECT), Math.round(H_CY + Math.sin(a) * r * 0.62), i % 5 ? "·" : "+");
+  }
+  for (let y = 0; y < H_H; y++) for (let x = 0; x < H_W; x++) {
+    const px = (x - H_CX) * H_ASPECT, py = y - H_CY, sky = Math.hypot(px, py), flat = Math.hypot(px, py / H_TILT);
+    const glow = (r: number, a: number) => 0.62 + 0.24 * Math.sin(3 * a + 5 * Math.log(r) - t * 0.42) + 0.14 * Math.sin(5 * a - 7 * Math.log(r) - t * 0.31);
+    let v = 0;
+    // the ring of bent light around the shadow
+    if (sky >= H_SHADOW && sky < H_SHADOW + 2.6) v = (1.12 - (sky - H_SHADOW) * 0.36) * glow(sky, Math.atan2(py, px));
+    // the disc itself; its far half is hidden behind the shadow
+    if (flat >= H_IN && flat < H_OUT && (py >= 0 || sky >= H_SHADOW)) v = Math.max(v, (1.25 - ((flat - H_IN) / (H_OUT - H_IN)) * 1.05) * glow(flat, Math.atan2(py / H_TILT, px)));
+    if (sky < H_SHADOW && !v) { g.put(x, y, " "); continue; }
+    // the side that turns towards us is brighter
+    v *= 1 - 0.32 * (px / H_OUT);
+    const k = Math.min(5, Math.floor(v * 5 + H_GRAIN[(y & 1) * 2 + (x & 1)]));
+    if (k > 0) g.put(x, y, H_RAMP[k], k === 5);
+  }
+  return g.out();
+}
+
+/* ------------------------------------------------------------------------------------------------
+   emblem: the menu icon of a page, read line by line. The beam lights a row, the rows it has left
+   cool down through the shades, then the picture rests; dust drifts past around it.
+   ------------------------------------------------------------------------------------------------ */
+
+const E_W = 32, E_H = 15, E_X = 5, E_Y = 2;
+const E_ROUND = 96, E_PACE = 2;
+const E_DUST: readonly (readonly [x: number, y: number, pace: number, glyph: string])[] = [[2, 1, 11, "·"], [27, 0, 17, "+"], [14, 14, 13, "·"], [30, 6, 9, "·"], [0, 9, 19, "+"], [21, 13, 23, "·"], [9, 0, 15, "·"]];
+const eGrid = new Grid(E_W, E_H);
+const emblem = (px: readonly string[]) => (t: number): Frame => {
+  const g = eGrid.clear();
+  for (const [x, y, pace, glyph] of E_DUST) g.put((x + Math.floor(t / pace)) % E_W, y, glyph);
+  const beam = Math.floor(((t + 12) % E_ROUND) / E_PACE);
+  px.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== "#") return;
+    const since = beam - y;
+    g.put(E_X + x * 2, E_Y + y, since < 0 || since > 7 ? "▓▓" : since > 4 ? "▒▒" : "██", since === 0 || since === 1);
+  }));
+  return g.out();
+};
+
+const ARTS = {
   kernel: { cols: K_W, rows: K_H, fps: 9, frame: kernelFrame },
   canvas: { cols: C_W, rows: C_H, fps: 9, frame: canvasFrame },
+  sign: { cols: S_W, rows: S_H, fps: 12, frame: signFrame },
+  hole: { cols: H_W, rows: H_H, fps: 9, frame: holeFrame },
 } satisfies Record<string, Art>;
-export type ArtName = keyof typeof ARTS;
+/** a drawing by its name, or the emblem of a page by its path */
+export type ArtName = keyof typeof ARTS | `/${string}`;
+const emblems = new Map<string, Art>();
+export function artOf(name: ArtName): Art {
+  if (!name.startsWith("/")) return ARTS[name as keyof typeof ARTS];
+  let a = emblems.get(name);
+  if (!a) emblems.set(name, a = { cols: E_W, rows: E_H, fps: 9, frame: emblem(PIXELS[name]) });
+  return a;
+}

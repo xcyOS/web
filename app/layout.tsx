@@ -8,6 +8,7 @@ import { THEME_BOOT } from "@/lib/theme";
 import "./themes.css";
 import "./globals.css";
 import "./pages.css";
+import "./look.css";
 
 // Both faces are variable fonts, self-hosted and preloaded. The sans face gets a metric-adjusted
 // fallback so the headline does not shift when it arrives; the mono face keeps the system stack.
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/og.jpg"] },
 };
 
-export const viewport: Viewport = { themeColor: "#08090c", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#040507", colorScheme: "dark" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -48,9 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* before anything paints: the stored theme, and no document-level animation listeners (lib/quiet.ts) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT + (QUIET_EVENTS && ";" + QUIET_EVENTS) }} />
       </head>
-      <body className="crt" id="top">
+      <body id="top">
         <Background />
-        <div className="crt-glass" aria-hidden="true" />
         <TopBar />
         {children}
         <Footer />

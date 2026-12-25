@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AsciiArt } from "./ascii-art";
 import { LiveStamp } from "./live";
 import { ThemePicker } from "./theme-picker";
 import { TopNav } from "./top-nav";
@@ -43,6 +44,7 @@ export const INDEPENDENT = "xcyOS is an independent Linux® distribution based o
 export function Footer() {
   return (
     <footer className="foot">
+      <AsciiArt art="sign" className="sign" label={`${BRAND.system}, standing over its reflection. Below it a prompt types commands of the ${BRAND.tool} tool.`} />
       <div className="foot-in">
         {GROUPS.map(([group, label]) => (
           <div className="fcol" key={group}><div className="k">{label}</div>{PAGES.filter((p) => p.group === group).map((p) => <Link key={p.path} href={p.path}>{p.name}</Link>)}</div>
