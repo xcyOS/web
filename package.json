@@ -1,0 +1,51 @@
+{
+  "name": "xcyos-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "os.xcy.cx, the xcyOS showcase site",
+  "license": "MIT",
+  "homepage": "https://os.xcy.cx/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xcyOS/web.git"
+  },
+  "scripts": {
+    "predev": "node scripts/board.mjs && node scripts/wiki.mjs",
+    "dev": "next dev",
+    "build": "node scripts/build.mjs",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "sync": "node scripts/sync.mjs",
+    "themes": "node scripts/themes.mjs",
+    "stills": "node scripts/stills.mjs",
+    "board": "node scripts/board.mjs",
+    "snapshot": "node scripts/snapshot.mjs && node scripts/compare.mjs && node scripts/brand.mjs",
+    "check-names": "scripts/check-old-names",
+    "firstpaint": "node scripts/firstpaint.mjs",
+    "links": "node scripts/links.mjs",
+    "wiki": "node scripts/wiki.mjs",
+    "glcheck": "node scripts/glcheck.mjs",
+    "cspcheck": "node scripts/cspcheck.mjs",
+    "rename": "node scripts/rename.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
+    "marked": "^18.4.4",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

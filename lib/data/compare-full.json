@@ -1,0 +1,658 @@
+{
+ "heads": [
+  "xcyOS",
+  "Omarchy",
+  "Ryoku",
+  "Mainstream OS",
+  "CachyOS"
+ ],
+ "groups": [
+  {
+   "title": "The project",
+   "rows": [
+    [
+     "Newest version",
+     "0.1.0, packages only",
+     "4.6.1, 2026-12-10",
+     "2.0, stable image 2.0.4 of 2026-12-19",
+     "4.1.2, 2026-11-21",
+     "26.11 images"
+    ],
+    [
+     "How it moves",
+     "Void rolls underneath; own packages through testing, then stable",
+     "Arch behind its own mirror; stable runs a month behind",
+     "the base rolls; own packages in stable and testing",
+     "Arch rolls; the desktop in numbered releases, or an edge channel",
+     "rolls with Arch"
+    ],
+    [
+     "Written mostly in",
+     "Rust",
+     "shell and QML",
+     "QML and Go",
+     "QML, shell and Python",
+     "C, C++, shell and Rust, tool by tool"
+    ],
+    [
+     "Licence",
+     "GPL-3.0-or-later; shell, apps and greeter MIT",
+     "MIT",
+     "GPL-3.0",
+     "GPL-3.0 (the desktop)",
+     "GPL-3.0 (kernel packaging, settings)"
+    ],
+    [
+     "Telemetry",
+     "none",
+     "not stated",
+     "none by default; a voluntary report",
+     "none, by its privacy policy",
+     "not stated for the system"
+    ],
+    [
+     "Languages",
+     "8 in the shell",
+     "50",
+     "35",
+     "20",
+     "the chosen desktop's"
+    ]
+   ],
+   "note": "",
+   "sources": [
+    [
+     "xcyOS",
+     "https://github.com/xcyOS/xcyOS/blob/main/README.md"
+    ],
+    [
+     "Omarchy",
+     "https://github.com/omacom/omarchy/blob/HEAD/manual/47-updates.md"
+    ],
+    [
+     "Ryoku",
+     "https://github.com/Ryoku-dev/ryoku/blob/main/docs/updates.md"
+    ],
+    [
+     "Mainstream OS",
+     "https://github.com/MainstreamOS/MainstreamOS.github.io/blob/main/PRIVACY_POLICY.md"
+    ],
+    [
+     "CachyOS",
+     "https://github.com/CachyOS/CachyOS-Live-ISO/blob/master/CHANGELOG.md"
+    ]
+   ]
+  },
+  {
+   "title": "Base and packages",
+   "rows": [
+    [
+     "Stands on",
+     "Void Linux, glibc",
+     "Arch Linux",
+     "Arch, CachyOS or Void; Fedora experimental",
+     "Arch Linux",
+     "Arch Linux"
+    ],
+    [
+     "Init",
+     "runit",
+     "systemd",
+     "systemd; runit on Void",
+     "systemd",
+     "systemd"
+    ],
+    [
+     "Package manager",
+     "xbps",
+     "pacman",
+     "the base's: pacman, xbps or dnf",
+     "pacman",
+     "pacman"
+    ],
+    [
+     "Builds itself",
+     "24 packages from 13 templates",
+     "its desktop, kernel and picks",
+     "its desktop, one repository per base",
+     "its desktop and kernels",
+     "much of Arch again, for newer CPUs"
+    ],
+    [
+     "Processor it is built for",
+     "any x86-64; one extra kernel for Zen 4 and 5",
+     "x86-64, and ARM64 images",
+     "x86-64",
+     "x86-64; one extra kernel for x86-64-v3",
+     "x86-64, v3, v4 and Zen 4/5 repositories"
+    ],
+    [
+     "Signed",
+     "packages, RSA-4096",
+     "packages, images and mirror",
+     "packages, in each base's format",
+     "packages and images",
+     "packages"
+    ],
+    [
+     "More software from",
+     "Void's repositories, Flatpak",
+     "Arch's repositories; AUR and Flatpak if wanted",
+     "the base's repositories, its own store",
+     "Arch's repositories, its software store; AUR off by default",
+     "Arch's repositories, AUR, Flatpak, AppImage"
+    ]
+   ],
+   "note": "",
+   "sources": [
+    [
+     "xcyOS",
+     "https://github.com/xcyOS/xcyOS/blob/main/release/README.md"
+    ],
+    [
+     "Omarchy",
+     "https://github.com/omacom/omarchy/blob/HEAD/manual/49-security.md"
+    ],
+    [
+     "Ryoku",
+     "https://github.com/Ryoku-dev/ryoku/blob/main/docs/install-without-iso.md"
+    ],
+    [
+     "Mainstream OS",
+     "https://github.com/MainstreamOS/packages"
+    ],
+    [
+     "CachyOS",
+     "https://github.com/CachyOS/wiki/blob/HEAD/src/content/docs/features/optimized_repos.mdx"
+    ]
+   ]
+  },
+  {
+   "title": "The desktop",
+   "rows": [
+    [
+     "Compositor",
+     "`xcywm`, its own, grown from driftwm",
+     "Hyprland",
+     "Hyprland, niri or Umbriel; on Void niri or Umbriel",
+     "Hyprland",
+     "the chosen desktop's"
+    ],
+    [
+     "Windows",
+     "free on an endless canvas you pan and zoom",
+     "tiled, on workspaces",
+     "the compositor's way",
+     "four automatic layouts and a floating one, per workspace",
+     "the desktop's way"
+    ],
+    [
+     "Shell",
+     "its own, in Rust, drawing every pixel itself",
+     "its own, on Quickshell",
+     "its own, on Quickshell with a Go daemon",
+     "grown from illogical-impulse, on Quickshell",
+     "the desktop's"
+    ],
+    [
+     "Compositor and shell",
+     "one workspace, one version, one typed protocol",
+     "separate projects",
+     "separate projects",
+     "separate projects",
+     "the desktop's"
+    ],
+    [
+     "Desktops to choose from",
+     "one",
+     "one",
+     "one, on three compositors",
+     "one",
+     "17 or more"
+    ],
+    [
+     "Themes",
+     "wallpaper and accent, across the apps",
+     "whole themes, many made by users",
+     "from the wallpaper; seven bar styles and a store",
+     "from the wallpaper",
+     "the desktop's"
+    ],
+    [
+     "Settings",
+     "in the shell, and `xcy` in a terminal",
+     "the Omarchy menu",
+     "Ryoku Settings, and `ryoku`",
+     "an app of 23 pages",
+     "the desktop's, beside its own tools"
+    ]
+   ],
+   "note": "",
+   "sources": [
+    [
+     "xcyOS",
+     "https://github.com/xcyOS/xcyOS/blob/main/xcywm/README.md"
+    ],
+    [
+     "Omarchy",
+     "https://github.com/omacom/omarchy/blob/HEAD/manual/01-welcome-to-omarchy.md"
+    ],
+    [
+     "Ryoku",
+     "https://github.com/Ryoku-dev/ryoku/blob/main/docs/compositors.md"
+    ],
+    [
+     "Mainstream OS",
+     "https://github.com/MainstreamOS/MainstreamOS.github.io/blob/main/FEATURES.md"
+    ],
+    [
+     "CachyOS",
+     "https://github.com/CachyOS/wiki/blob/HEAD/src/content/docs/installation/desktop_environments.mdx"
+    ]
+   ]
+  },
+  {
+   "title": "The kernel",
+   "rows": [
+    [
+     "Default",
+     "its own 7.3.10, on the CachyOS tree",
+     "its own 7.3.10",
+     "the base's own",
+     "its own 7.3.9: Arch's with more hardware fixes",
+     "its own"
+    ],
+    [
+     "Scheduler",
+     "BORE",
+     "BORE",
+     "the base's",
+     "the stock EEVDF",
+     "the stock EEVDF"
+    ],
+    [
+     "Built with",
+     "Clang, ThinLTO, `-O3`, 1000 Hz",
+     "`-O3`; its recipe names no ThinLTO",
+     "the base's",
+     "GCC, as Arch does",
+     "Clang, ThinLTO, 1000 Hz"
+    ],
+    [
+     "Tuned from recorded runs",
+     "not yet; the recipe can take a profile",
+     "no profile in its recipe",
+     "with CachyOS's kernel",
+     "the performance build: AutoFDO and Propeller",
+     "AutoFDO and Propeller"
+    ],
+    [
+     "Others on offer",
+     "one for Zen 4 and 5; Void's own as the rescue",
+     "variants with EEVDF and MuQSS; Arch's",
+     "CachyOS's, on Arch and Void",
+     "a performance build: BORE, ThinLTO, `-O3`, 1000 Hz, x86-64-v3",
+     "BORE, BMQ, real-time, hardened, LTS, server, handheld"
+    ]
+   ],
+   "note": "Mainstream OS's kernels are in its current source, which is newer than release 4.1.2.",
+   "sources": [
+    [
+     "xcyOS",
+     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/KERNEL.md"
+    ],
+    [
+     "Omarchy",
+     "https://github.com/omacom/omarchy-pkgs/blob/HEAD/pkgbuilds/linux-omarchy/PKGBUILD"
+    ],
+    [
+     "Ryoku",
+     "https://github.com/Ryoku-dev/ryoku/blob/main/docs/kernels.md"
+    ],
+    [
+     "Mainstream OS",
+     "https://github.com/MainstreamOS/packages"
+    ],
+    [
+     "CachyOS",
+     "https://github.com/CachyOS/linux-cachyos"
+    ]
+   ]
+  },
+  {
+   "title": "Updates and going back",
+   "rows": [
+    [
+     "Update with",
+     "`xcy update`",
+     "`omarchy update`, or the menu",
+     "`ryoku update`",
+     "one button in Settings",
+     "pacman, or its package installer"
+    ],
+    [
+     "Kept first",
+     "a btrfs snapshot, and one after",
+     "a btrfs snapshot",
+     "a btrfs snapshot, and one after",
+     "a btrfs snapshot, and one after",
+     "a btrfs snapshot, and one after; not with systemd-boot yet"
+    ],
+    [
+     "The switch",
+     "package by package",
+     "package by package",
+     "package by package",
+     "package by package",
+     "package by package"
+    ],
+    [
+     "If it no longer boots",
+     "goes back by itself after two failed boots",
+     "pick a snapshot",
+     "goes back by itself after two failed boots; to the snapshot after a third",
+     "pick a snapshot",
+     "pick a snapshot"
+    ],
+    [
+     "Go back to a release",
+     "`xcy rollback --to`; none on stable yet",
+     "not stated",
+     "`ryoku rollback`, ten kept",
+     "not stated",
+     "not stated"
+    ],
+    [
+     "Repair without a USB stick",
+     "a rescue kernel in the boot menu",
+     "snapshots in the boot menu",
+     "snapshots in the boot menu",
+     "snapshots at boot, and a repair button",
+     "a recovery system of about 70 MB in the boot menu"
+    ]
+   ],
+   "note": "",
+   "sources": [
+    [
+     "xcyOS",
+     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/XCY.md"
+    ],
+    [
+     "Omarchy",
+     "https://github.com/omacom/omarchy/blob/HEAD/manual/48-system-snapshots.md"
+    ],
+    [
+     "Ryoku",
+     "https://github.com/Ryoku-dev/ryoku/blob/main/docs/updates.md"
+    ],
+    [
+     "Mainstream OS",
+     "https://github.com/MainstreamOS/MainstreamOS.github.io/blob/main/FEATURES.md"
+    ],
+    [
+     "CachyOS",
+     "https://github.com/CachyOS/wiki/blob/HEAD/src/content/docs/features/cachyos_recovery.mdx"
+    ]
+   ]
+  },
+  {
+   "title": "Installing and booting",
+   "rows": [
+    [
+     "Installer",
+     "text, 23 screens",
+     "text, a few questions; or unattended",
+     "graphical or text",
+     "graphical",
+     "graphical"
+    ],
+    [
+     "Without a network",
+     "yes",
+     "yes",
+     "yes, from the offline images",
+     "yes",
+     "no"
+    ],
+    [
+     "File systems for `/`",
+     "btrfs, ext4, XFS",
+     "btrfs",
+     "btrfs",
+     "btrfs",
+     "btrfs, ext4, XFS, F2FS, ZFS"
+    ],
+    [
+     "Disk encryption",
+     "LUKS2, optional",
+     "LUKS, always on",
+     "LUKS2, optional",
+     "LUKS, optional",
+     "LUKS2, optional"
+    ],
+    [
+     "Firmware",
+     "BIOS or UEFI",
+     "BIOS or UEFI",
+     "UEFI; the Void image also BIOS",
+     "BIOS or UEFI",
+     "BIOS or UEFI"
+    ],
+    [
+     "Boot loader",
+     "Limine or GRUB",
+     "systemd-boot; Limine on BIOS",
+     "Limine; GRUB on Fedora",
+     "Limine",
+     "Limine, systemd-boot, GRUB or rEFInd"
+    ],
+    [
+     "Secure Boot",
+     "off to install; own keys afterwards",
+     "off to install; from its menu afterwards",
+     "off to install; own keys afterwards, on Arch and CachyOS",
+     "must stay off",
+     "own keys, by its guide"
+    ],
+    [
+     "Beside another system",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    [
+     "Turns an existing install into it",
+     "from Void",
+     "not stated",
+     "from Arch, CachyOS, Void or Fedora",
+     "from Arch",
+     "its repositories can be added to Arch"
+    ],
+    [
+     "Firewall after install",
+     "on",
+     "on",
+     "not stated",
+     "on",
+     "on"
+    ]
+   ],
+   "note": "",
+   "sources": [
+    [
+     "xcyOS",
+     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/XCY.md"
+    ],
+    [
+     "Omarchy",
+     "https://github.com/omacom/omarchy/blob/HEAD/manual/02-getting-started.md"
+    ],
+    [
+     "Ryoku",
+     "https://github.com/Ryoku-dev/ryoku/blob/main/installation/README.md"
+    ],
+    [
+     "Mainstream OS",
+     "https://mainstreamos.org/"
+    ],
+    [
+     "CachyOS",
+     "https://github.com/CachyOS/cachyos-calamares/blob/HEAD/src/modules/partition/partition.conf"
+    ]
+   ]
+  },
+  {
+   "title": "Hardware and games",
+   "rows": [
+    [
+     "Machines",
+     "x86-64 PCs",
+     "x86-64 PCs, Apple Silicon and Intel Macs, Snapdragon laptops, DGX Spark, Raspberry Pi 4",
+     "x86-64 PCs",
+     "x86-64 PCs; Intel Macs with a T2 chip, experimental",
+     "x86-64 PCs, handhelds; a guide for T2 Macs"
+    ],
+    [
+     "NVIDIA",
+     "the driver branch for the card's generation",
+     "the open or the 580 driver, by the card",
+     "the open driver from Turing on, the older one before",
+     "by the exact model; a legacy image back to the GeForce 400 series",
+     "by its hardware detection, old branches included"
+    ],
+    [
+     "Games",
+     "a gaming mode and a package group",
+     "installers for Steam, Epic, Battle.net and more",
+     "gamescope, gamemode; CachyOS's gaming set on Arch",
+     "a full-screen Steam session, its own Proton",
+     "a handheld edition, its own Proton and Wine"
+    ],
+    [
+     "Tested on",
+     "virtual machines; no release image on real hardware yet",
+     "a published list of machines",
+     "not stated",
+     "not stated",
+     "not stated"
+    ]
+   ],
+   "note": "",
+   "sources": [
+    [
+     "xcyOS",
+     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/LAB.md"
+    ],
+    [
+     "Omarchy",
+     "https://github.com/omacom/omarchy/blob/HEAD/manual/03-omarchy-on.md"
+    ],
+    [
+     "Ryoku",
+     "https://github.com/Ryoku-dev/ryoku/blob/main/docs/installation-hardware.md"
+    ],
+    [
+     "Mainstream OS",
+     "https://github.com/MainstreamOS/MainstreamOS.github.io/blob/main/FEATURES.md"
+    ],
+    [
+     "CachyOS",
+     "https://github.com/CachyOS/wiki/blob/HEAD/src/content/docs/features/chwd/chwd.mdx"
+    ]
+   ]
+  },
+  {
+   "title": "Size and needs",
+   "rows": [
+    [
+     "Image",
+     "none yet; the lab's is 5.77 GB, everything offline",
+     "6.43 GB, by others' readings",
+     "about 7 GB each, everything offline; one small online installer",
+     "3.2 GB",
+     "not stated"
+    ],
+    [
+     "Memory, at least",
+     "not measured",
+     "not stated",
+     "4 GB",
+     "4 GB",
+     "3 GB"
+    ],
+    [
+     "Disk, at least",
+     "16 GiB, or the installer stops",
+     "not stated",
+     "32 GB",
+     "25 GB",
+     "30 GB"
+    ],
+    [
+     "Memory at rest",
+     "541 MB in a virtual machine without 3D",
+     "not stated",
+     "under 1 GB, by its README",
+     "about 1.5 GB, by its documentation",
+     "not stated"
+    ]
+   ],
+   "note": "The memory figures are each project's own, from different machines and different methods. They do not rank anything.",
+   "sources": [
+    [
+     "xcyOS",
+     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/NUMBERS.md"
+    ],
+    [
+     "Omarchy",
+     "https://tuxai.dev/omarchy-4-6/"
+    ],
+    [
+     "Ryoku",
+     "https://github.com/Ryoku-dev/ryoku#hardware"
+    ],
+    [
+     "Mainstream OS",
+     "https://mainstreamos.org/"
+    ],
+    [
+     "CachyOS",
+     "https://github.com/CachyOS/wiki/blob/HEAD/src/content/docs/installation/installation_prepare.mdx"
+    ]
+   ]
+  },
+  {
+   "title": "In one line each",
+   "rows": [
+    [
+     "Ahead in",
+     "one owner for compositor, shell, kernel recipe and system tool",
+     "finish, manual, range of machines, encryption by default",
+     "themes, choice of base, converting an existing system",
+     "ease for a newcomer, older NVIDIA cards",
+     "speed from newer CPUs, choice of kernels and file systems"
+    ],
+    [
+     "The price",
+     "the youngest: no image, nothing on stable, few machines seen",
+     "its way of working, or your own changes on top",
+     "more moving parts and memory for a richer shell",
+     "Secure Boot stays off; one desktop",
+     "the desktop's look and fit are left to you"
+    ],
+    [
+     "Choose it for",
+     "an endless canvas, a small base and runit",
+     "a developer workstation today",
+     "a rich desktop on the base you like",
+     "a first Linux, or a gaming PC",
+     "the most from a recent CPU"
+    ]
+   ],
+   "note": "\"Ahead in\" and \"the price\" are our reading, not theirs.",
+   "sources": []
+  }
+ ]
+}

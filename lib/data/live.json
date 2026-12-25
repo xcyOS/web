@@ -1,0 +1,584 @@
+{
+ "at": "2026-12-25T17:39:48.481Z",
+ "commits": [
+  {
+   "sha": "f3b4d86efd32dcdd9e9f23fb24e52ae11023c968",
+   "date": "2026-12-25T17:39:07+00:00",
+   "subject": "pins: xcywm and xcy build from 7b17960"
+  },
+  {
+   "sha": "7b179609e0f4b03d28d88ab2853e547eab075d05",
+   "date": "2026-12-25T17:35:19+00:00",
+   "subject": "One comment less in the rename check: the message it prints says the same"
+  },
+  {
+   "sha": "11badec2b8054729cad00da19951d0f7e6de17e2",
+   "date": "2026-12-25T17:34:54+00:00",
+   "subject": "The banner says xcyOS: its name comes from brand.json, and a gate finds a name spelled in halves"
+  }
+ ],
+ "ledger": {
+  "channels": [],
+  "releases": []
+ },
+ "testing": {
+  "channel": "testing",
+  "commit": "fe3d0ad53f71",
+  "date": "2026-12-22T18:11:12Z",
+  "sha256": "cbbde2d3d95fd2a3594e4bf4c2928323892ab6625887a70a9ade52d370fa5651",
+  "packages": [
+   {
+    "name": "claude-desktop-xcyos",
+    "ver": "1.0.0_12",
+    "size": 71883,
+    "installed": 202335,
+    "sha256": "895f370c4d2e14d3809096bda23db69e97d00ba5be45e97346912bd48dab8b84",
+    "desc": "Claude Desktop builder for xcyOS (downloads from Anthropic, never redistributed)",
+    "license": "MIT",
+    "src": "claude-desktop-xcyos",
+    "deps": [
+     "bash>=0",
+     "curl>=0",
+     "gnupg>=0",
+     "binutils>=0",
+     "xz>=0",
+     "zstd>=0",
+     "gawk>=0",
+     "xbps>=0",
+     "xcy>=0.1.0"
+    ],
+    "cmds": [
+     "claude-desktop-perf",
+     "claude-desktop-update"
+    ],
+    "file": "claude-desktop-xcyos-1.0.0_12.x86_64.xbps"
+   },
+   {
+    "name": "greetd",
+    "ver": "0.10.3_3",
+    "size": 476682,
+    "installed": 1671083,
+    "sha256": "3ee29474506466616407d15b747079e9576bd2852d48abfa2e27bcf485d2ace9",
+    "desc": "Minimal and flexible login manager for Wayland (Rust)",
+    "license": "GPL-3.0-or-later",
+    "src": "greetd",
+    "deps": [
+     "pam>=0",
+     "glibc>=2.41_1",
+     "libgcc>=4.4.0_1",
+     "pam-libs>=1.1.6_3"
+    ],
+    "cmds": [
+     "agreety",
+     "fakegreet",
+     "greetd"
+    ],
+    "file": "greetd-0.10.3_3.x86_64.xbps"
+   },
+   {
+    "name": "hardened_malloc",
+    "ver": "14_1",
+    "size": 25243,
+    "installed": 79042,
+    "sha256": "ca47a23b77936779e3b9e971455e5dbbf170e34acf38785a72a42d209dc84733",
+    "desc": "Hardened memory allocator from GrapheneOS (light and default builds)",
+    "license": "MIT",
+    "src": "hardened_malloc",
+    "deps": [
+     "glibc>=2.41_1",
+     "libgcc>=4.4.0_1",
+     "libstdc++>=4.4.0_1"
+    ],
+    "cmds": [],
+    "file": "hardened_malloc-14_1.x86_64.xbps"
+   },
+   {
+    "name": "xcy",
+    "ver": "0.1.0_31",
+    "size": 2567613,
+    "installed": 6283671,
+    "sha256": "038cb71d1472bb94c70e0029e988561ca78160ce6dc6f16782cef1acdf585369",
+    "desc": "xcyOS toolchain - the Rust operating plane (std-only, multi-call)",
+    "license": "GPL-3.0-or-later",
+    "src": "xcy",
+    "deps": [
+     "glibc>=2.41_1",
+     "libgcc>=4.4.0_1"
+    ],
+    "cmds": [
+     "xcy"
+    ],
+    "file": "xcy-0.1.0_31.x86_64.xbps"
+   },
+   {
+    "name": "xcy-base",
+    "ver": "0.1.0_1",
+    "size": 892,
+    "installed": 0,
+    "sha256": "8dd87553d41d5d1f789a76475f53fba9940e17bed2edc507a62a1a8476e1f5fe",
+    "desc": "xcyOS base system metapackage (kernel + runtime defaults)",
+    "license": "BSD-2-Clause",
+    "src": "xcy-base",
+    "deps": [
+     "base-files>=0",
+     "ncurses>=0",
+     "coreutils>=0",
+     "findutils>=0",
+     "diffutils>=0",
+     "libgcc>=0",
+     "dash>=0",
+     "bash>=0",
+     "grep>=0",
+     "gzip>=0",
+     "zstd>=0",
+     "file>=0",
+     "sed>=0",
+     "gawk>=0",
+     "less>=0",
+     "util-linux>=0",
+     "which>=0",
+     "tar>=0",
+     "man-pages>=0",
+     "mdocml>=0",
+     "shadow>=0",
+     "e2fsprogs>=0",
+     "btrfs-progs>=0",
+     "xfsprogs>=0",
+     "f2fs-tools>=0",
+     "dosfstools>=0",
+     "procps-ng>=0",
+     "tzdata>=0",
+     "pciutils>=0",
+     "usbutils>=0",
+     "iana-etc>=0",
+     "openssh>=0",
+     "dhcpcd>=0",
+     "kbd>=0",
+     "iproute2>=0",
+     "iputils>=0",
+     "iw>=0",
+     "wpa_supplicant>=0",
+     "xbps>=0",
+     "nvi>=0",
+     "sudo>=0",
+     "wifi-firmware>=0",
+     "void-artwork>=0",
+     "traceroute>=0",
+     "ethtool>=0",
+     "kmod>=0",
+     "acpid>=0",
+     "eudev>=0",
+     "runit-void>=0",
+     "removed-packages>=0",
+     "glibc-locales>=0",
+     "linux-base>=0",
+     "linux-xcyos>=0",
+     "xcy-defaults>=0",
+     "xcy>=0",
+     "xcy-keyring>=0"
+    ],
+    "cmds": [],
+    "file": "xcy-base-0.1.0_1.x86_64.xbps"
+   },
+   {
+    "name": "xcy-defaults",
+    "ver": "0.1.0_12",
+    "size": 102613,
+    "installed": 273935,
+    "sha256": "0fe4eab47b1efaa8c18250e5f7e2842df854055d0e23c710d580be71828c19af",
+    "desc": "xcyOS runtime defaults (identity, sysctl, services, session autostart, desktop tier, themes)",
+    "license": "BSD-2-Clause",
+    "src": "xcy-defaults",
+    "deps": [
+     "runit>=0",
+     "runit-void>=0",
+     "util-linux>=0",
+     "kmod>=0",
+     "xcy>=0.1.0"
+    ],
+    "cmds": [],
+    "file": "xcy-defaults-0.1.0_12.x86_64.xbps"
+   },
+   {
+    "name": "xcy-greetd",
+    "ver": "0.1.0_3",
+    "size": 2966,
+    "installed": 2729,
+    "sha256": "1a6ba99f785acb3ed1aa58284afa0a79f3265d7cba74a7d7d3010b66b85e7539",
+    "desc": "xcyOS greetd login stack (Rust: greetd + tuigreet, runit service)",
+    "license": "BSD-2-Clause",
+    "src": "xcy-greetd",
+    "deps": [
+     "greetd>=0",
+     "tuigreet>=0",
+     "xcy>=0.1.0"
+    ],
+    "cmds": [],
+    "file": "xcy-greetd-0.1.0_3.x86_64.xbps"
+   },
+   {
+    "name": "linux-xcyos",
+    "ver": "7.3.10_4",
+    "size": 172409007,
+    "installed": 178779656,
+    "sha256": "cdecbe5fc209b7fff69d7e64995a866b842e450199080b586b375225904ca03a",
+    "desc": "xcyOS Linux kernel and modules (7.3.10, BORE + Clang ThinLTO)",
+    "license": "GPL-2.0-only",
+    "src": "linux-xcyos",
+    "deps": [],
+    "cmds": [],
+    "file": "linux-xcyos-7.3.10_4.x86_64.xbps"
+   },
+   {
+    "name": "linux-xcyos-headers",
+    "ver": "7.3.10_4",
+    "size": 14008439,
+    "installed": 65504785,
+    "sha256": "d120ba8fbd55e249c5ed24f1513a29699ded9ebf1355455d09c9dfe57c8ba8c7",
+    "desc": "xcyOS Linux kernel and modules (7.3.10, BORE + Clang ThinLTO) - source headers for 3rd party modules",
+    "license": "GPL-2.0-only",
+    "src": "linux-xcyos",
+    "deps": [
+     "clang>=0",
+     "lld>=0",
+     "llvm>=0",
+     "glibc>=2.41_1",
+     "libcrypto3>=3.5.4_1",
+     "libelf>=0.155_1"
+    ],
+    "cmds": [],
+    "file": "linux-xcyos-headers-7.3.10_4.x86_64.xbps"
+   },
+   {
+    "name": "xcy-tuning",
+    "ver": "0.1.0_3",
+    "size": 4844,
+    "installed": 7482,
+    "sha256": "e9f12250e732f38f106c657c2cb7f0c38b80003351ea43d128398625ca7d634b",
+    "desc": "Runtime settings for the xcyOS kernel on Void Linux (sysctl, KVM, I/O schedulers)",
+    "license": "BSD-2-Clause",
+    "src": "xcy-tuning",
+    "deps": [],
+    "cmds": [],
+    "file": "xcy-tuning-0.1.0_3.x86_64.xbps"
+   },
+   {
+    "name": "linux-xcyos-zen",
+    "ver": "7.3.10_4",
+    "size": 172479068,
+    "installed": 178822253,
+    "sha256": "7cc656f0b6bbc2920296897fd07f7bf75d258b2987f45e00f965e075fac03c93",
+    "desc": "xcyOS Linux kernel and modules (7.3.10, zen-locked, BORE + Clang ThinLTO)",
+    "license": "GPL-2.0-only",
+    "src": "linux-xcyos-zen",
+    "deps": [],
+    "cmds": [],
+    "file": "linux-xcyos-zen-7.3.10_4.x86_64.xbps"
+   },
+   {
+    "name": "linux-xcyos-zen-headers",
+    "ver": "7.3.10_4",
+    "size": 14012814,
+    "installed": 65504825,
+    "sha256": "eb682030f447e2c43fe9ba31452f7251dda6afd3adbecbd4bdde89406634c483",
+    "desc": "xcyOS Linux kernel and modules (7.3.10, zen-locked, BORE + Clang ThinLTO) - source headers for 3rd party modules",
+    "license": "GPL-2.0-only",
+    "src": "linux-xcyos-zen",
+    "deps": [
+     "clang>=0",
+     "lld>=0",
+     "llvm>=0",
+     "glibc>=2.41_1",
+     "libcrypto3>=3.5.4_1",
+     "libelf>=0.155_1"
+    ],
+    "cmds": [],
+    "file": "linux-xcyos-zen-headers-7.3.10_4.x86_64.xbps"
+   },
+   {
+    "name": "xcy-keyring",
+    "ver": "0.1.0_3",
+    "size": 3074,
+    "installed": 3583,
+    "sha256": "e09d08edb0ed451d08f28fdbc8c2aa14f5e79aed4594032fb6e7f3d9a972c701",
+    "desc": "xcyOS repository signing key, repository and release ledger",
+    "license": "BSD-2-Clause",
+    "src": "xcy-keyring",
+    "deps": [],
+    "cmds": [],
+    "file": "xcy-keyring-0.1.0_3.x86_64.xbps"
+   },
+   {
+    "name": "xcy-labwc",
+    "ver": "0.1.0_1",
+    "size": 795,
+    "installed": 0,
+    "sha256": "2ad7d15e39a270ff545b8ce981c98f4e0365f7bef5df4f6798a3ecfac544e6c9",
+    "desc": "xcyOS labwc desktop flavor (light stacking Wayland, software-rendering fallback)",
+    "license": "BSD-2-Clause",
+    "src": "xcy-labwc",
+    "deps": [
+     "labwc>=0",
+     "labwc-menu-generator>=0",
+     "Waybar>=0",
+     "swaylock>=0",
+     "swayidle>=0",
+     "swaybg>=0",
+     "fuzzel>=0",
+     "foot>=0",
+     "dunst>=0",
+     "grim>=0",
+     "slurp>=0",
+     "wl-clipboard>=0",
+     "cliphist>=0",
+     "wlsunset>=0",
+     "wlr-randr>=0",
+     "kanshi>=0",
+     "xdg-desktop-portal>=0",
+     "xdg-desktop-portal-gtk>=0",
+     "xdg-desktop-portal-wlr>=0",
+     "polkit-gnome>=0",
+     "brightnessctl>=0",
+     "playerctl>=0",
+     "libnotify>=0",
+     "qt6-wayland>=0",
+     "qt6ct>=0",
+     "adwaita-icon-theme>=0",
+     "gsettings-desktop-schemas>=0",
+     "dconf>=0",
+     "xcy-defaults>=0.1.0_1",
+     "xcy>=0.1.0"
+    ],
+    "cmds": [],
+    "file": "xcy-labwc-0.1.0_1.x86_64.xbps"
+   },
+   {
+    "name": "xcyde",
+    "ver": "0.1.0_2",
+    "size": 727,
+    "installed": 0,
+    "sha256": "c0bec41f9c6102d829ccd58001267024d49c0d44cb0790698f47fa25f1d48ee8",
+    "desc": "xcyOS desktop flavor (xcywm canvas compositor + xcysh)",
+    "license": "BSD-2-Clause",
+    "src": "xcyde",
+    "deps": [
+     "xcywm>=0.1.0",
+     "xcysh>=0.1.0",
+     "xcywm-apps>=0",
+     "xcygreet>=0.1.0",
+     "xwayland-satellite>=0",
+     "kitty>=0",
+     "grim>=0",
+     "slurp>=0",
+     "wl-clipboard>=0",
+     "cliphist>=0",
+     "xdg-desktop-portal>=0",
+     "xdg-desktop-portal-gtk>=0",
+     "xdg-desktop-portal-wlr>=0",
+     "brightnessctl>=0",
+     "playerctl>=0",
+     "qt6ct>=0",
+     "adwaita-icon-theme>=0",
+     "gsettings-desktop-schemas>=0",
+     "dconf>=0",
+     "xcy-defaults>=0.1.0_1",
+     "xcy>=0.1.0"
+    ],
+    "cmds": [],
+    "file": "xcyde-0.1.0_2.x86_64.xbps"
+   },
+   {
+    "name": "xcywm",
+    "ver": "0.1.0_31",
+    "size": 7616774,
+    "installed": 20863158,
+    "sha256": "98c28eaae910b0c34bd9eba496558a3276a552e524fc14ff7267bc22a1869762",
+    "desc": "Trackpad-first infinite canvas Wayland compositor (the xcyOS desktop)",
+    "license": "GPL-3.0-or-later, MIT",
+    "src": "xcywm",
+    "deps": [
+     "dbus>=0",
+     "xwayland-satellite>=0",
+     "glibc>=2.41_1",
+     "libdisplay-info>=0.3.0_1",
+     "libgbm>=9.0_1",
+     "libgcc>=4.4.0_1",
+     "libinput>=1.2.0_1",
+     "libseat>=0.3.0_1",
+     "eudev-libudev>=1.6_1",
+     "libxkbcommon>=0.2.0_1"
+    ],
+    "cmds": [
+     "xcywm",
+     "xcywm-session"
+    ],
+    "file": "xcywm-0.1.0_31.x86_64.xbps"
+   },
+   {
+    "name": "xcywm-apps",
+    "ver": "0.1.0_31",
+    "size": 575,
+    "installed": 0,
+    "sha256": "b7b31a14d06621effdaafc2b2651df01029daa1415e70609fa38669cb57f4b56",
+    "desc": "Apps of the xcyOS desktop (files, images, player, screenshots)",
+    "license": "MIT",
+    "src": "xcywm",
+    "deps": [
+     "xcyfiles-0.1.0_31",
+     "xcyview-0.1.0_31",
+     "xcyplay-0.1.0_31",
+     "xcyshot-0.1.0_31"
+    ],
+    "cmds": [],
+    "file": "xcywm-apps-0.1.0_31.x86_64.xbps"
+   },
+   {
+    "name": "xcyfiles",
+    "ver": "0.1.0_31",
+    "size": 3325918,
+    "installed": 8708576,
+    "sha256": "dcd43d5f2ef0be1f89fc424fb9196404abc65500d69bed17979461a43dccda80",
+    "desc": "File manager and file chooser portal of the xcyOS desktop",
+    "license": "MIT, OFL-1.1",
+    "src": "xcywm",
+    "deps": [
+     "xdg-desktop-portal>=0",
+     "bsdtar>=0",
+     "gvfs>=0",
+     "udisks2>=0",
+     "glibc>=2.41_1",
+     "libgcc>=4.4.0_1",
+     "libxkbcommon>=0.2.0_1"
+    ],
+    "cmds": [
+     "xcyfiles"
+    ],
+    "file": "xcyfiles-0.1.0_31.x86_64.xbps"
+   },
+   {
+    "name": "xcygreet",
+    "ver": "0.1.0_31",
+    "size": 1480666,
+    "installed": 4124548,
+    "sha256": "df3043a84953c44d54481a5390305bf227d207942e1bc95e77966da515f64353",
+    "desc": "Login screen of the xcyOS desktop (greetd greeter)",
+    "license": "MIT, OFL-1.1",
+    "src": "xcywm",
+    "deps": [
+     "xcy-greetd>=0",
+     "xcywm-0.1.0_31",
+     "glibc>=2.41_1",
+     "libgcc>=4.4.0_1",
+     "libxkbcommon>=0.2.0_1"
+    ],
+    "cmds": [
+     "xcygreet"
+    ],
+    "file": "xcygreet-0.1.0_31.x86_64.xbps"
+   },
+   {
+    "name": "xcyplay",
+    "ver": "0.1.0_31",
+    "size": 1711107,
+    "installed": 4714641,
+    "sha256": "4cd2540a28c37ea9b3231d6e3452d7b56b387aecb29c14f1f23417d031e45a22",
+    "desc": "Video and music player of the xcyOS desktop (libmpv)",
+    "license": "MIT, OFL-1.1",
+    "src": "xcywm",
+    "deps": [
+     "mpv>=0",
+     "glibc>=2.41_1",
+     "libgcc>=4.4.0_1",
+     "libxkbcommon>=0.2.0_1"
+    ],
+    "cmds": [
+     "xcyplay"
+    ],
+    "file": "xcyplay-0.1.0_31.x86_64.xbps"
+   },
+   {
+    "name": "xcysh",
+    "ver": "0.1.0_31",
+    "size": 11562693,
+    "installed": 32295432,
+    "sha256": "8950e7df96304e8ddc6d402964a7bca37f7d3fa5b2c8e9a601f0090c667be9cf",
+    "desc": "Desktop shell of xcyOS: bar, launcher, dock, lock screen, notifications",
+    "license": "GPL-3.0-or-later, MIT, OFL-1.1, Unicode-3.0",
+    "src": "xcywm",
+    "deps": [
+     "elogind>=0",
+     "libxkbcommon>=0",
+     "dbus>=0",
+     "glibc>=2.41_1",
+     "libgcc>=4.4.0_1",
+     "pam-libs>=1.1.6_3",
+     "libxkbcommon>=0.2.0_1"
+    ],
+    "cmds": [
+     "xcywm-agents",
+     "xcywm-game",
+     "xcysh",
+     "xcywm-updates"
+    ],
+    "file": "xcysh-0.1.0_31.x86_64.xbps"
+   },
+   {
+    "name": "xcyshot",
+    "ver": "0.1.0_31",
+    "size": 2464572,
+    "installed": 6526372,
+    "sha256": "afdd9e21fceeefefb1ecf4c39a860bcfe303bd1702dcd910964e1e35e516c423",
+    "desc": "Screenshots, marks, colour picker, OCR and QR for the xcyOS desktop",
+    "license": "GPL-3.0-or-later, MIT, OFL-1.1",
+    "src": "xcywm",
+    "deps": [
+     "wl-clipboard>=0",
+     "glibc>=2.41_1",
+     "libgcc>=4.4.0_1",
+     "libxkbcommon>=0.2.0_1"
+    ],
+    "cmds": [
+     "xcyshot"
+    ],
+    "file": "xcyshot-0.1.0_31.x86_64.xbps"
+   },
+   {
+    "name": "xcyview",
+    "ver": "0.1.0_31",
+    "size": 2141441,
+    "installed": 5713861,
+    "sha256": "425e4532028f4e2f6d7e22f304dce36fa4f4091f7eb5b02961a0c0add2b7306b",
+    "desc": "Image viewer and quick editor of the xcyOS desktop",
+    "license": "MIT, OFL-1.1",
+    "src": "xcywm",
+    "deps": [
+     "glibc>=2.41_1",
+     "libgcc>=4.4.0_1",
+     "libxkbcommon>=0.2.0_1"
+    ],
+    "cmds": [
+     "xcyview"
+    ],
+    "file": "xcyview-0.1.0_31.x86_64.xbps"
+   }
+  ],
+  "sources": [
+   {
+    "file": "greetd-0.10.3_3-source.tar",
+    "size": 28508160,
+    "shown": "greetd-0.10.3_3-source.tar"
+   },
+   {
+    "file": "linux-xcyos-7.3.10_4-source.tar",
+    "size": 270684160,
+    "shown": "linux-xcyos-7.3.10_4-source.tar"
+   },
+   {
+    "file": "linux-xcyos-zen-7.3.10_4-source.tar",
+    "size": 270284800,
+    "shown": "linux-xcyos-zen-7.3.10_4-source.tar"
+   }
+  ]
+ },
+ "stable": null
+}

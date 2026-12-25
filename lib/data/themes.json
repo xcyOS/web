@@ -1,0 +1,23 @@
+[
+["xcy-noir","near-black, one red · default",{"bg":"#08090c","ink":"#eceff4","sig":"#ff2a4b","two":"#a9b4c6","alert":"#ffb05c","ice":"#7fb4e6","vio":"#c39bf0","pat":"grid","tick":18,"glow":1.2}],
+["phosphor","p1 green",{"bg":"#000000","ink":"#ffffff","sig":"#7fd18b","two":"#be9e76","alert":"#e2847a","ice":"#73b8fa","vio":"#ad8ffa"}],
+["signal","mint on slate",{"bg":"#020404","ink":"#f1fbf6","sig":"#9fb5a5","two":"#c9a77c","alert":"#df8f86","ice":"#8fb7c9","vio":"#a99bc9","pat":"dots"}],
+["amber","warm tube",{"bg":"#060300","ink":"#fff3df","sig":"#e0ae62","two":"#8fb48a","alert":"#ee8264","ice":"#c9b48a","vio":"#c08a6a","pat":"lines","scan":9,"glow":1.3,"fringe":0,"head":"#c9a878"}],
+["ice","cold steel",{"bg":"#010408","ink":"#eef7ff","sig":"#93bde0","two":"#d6c08a","alert":"#ec8f98","ice":"#a9e2f5","vio":"#a7a8f0","pat":"diag","rad":3}],
+["cobalt","deep blue",{"bg":"#01030c","ink":"#eef2ff","sig":"#86a8f2","two":"#f0b27a","alert":"#f58a95","ice":"#6fd3ee","vio":"#b494f8","tick":22}],
+["cyan","coolant",{"bg":"#000506","ink":"#eafffd","sig":"#7fd6d0","two":"#e6a5b8","alert":"#f0897c","ice":"#8fc4ff","vio":"#a5a0f0","pat":"dots","rad":6,"led":1}],
+["violet","ultraviolet",{"bg":"#04020a","ink":"#f6f1ff","sig":"#b1a3e6","two":"#7fcfb4","alert":"#f28aa6","ice":"#8bb8f5","vio":"#d59cf0","pat":"diag","glow":1.4}],
+["rose","soft alarm",{"bg":"#070204","ink":"#fff1f4","sig":"#e0a3b4","two":"#a9bd8f","alert":"#ff8a70","ice":"#a9b8e8","vio":"#cf9ce0","rad":8,"led":1,"scan":2}],
+["ember","hot copper",{"bg":"#070301","ink":"#fff2e8","sig":"#e69a62","two":"#7fb0b5","alert":"#ff7a66","ice":"#8cb6c9","vio":"#c98ab0","pat":"lines","tick":10,"glow":1.2}],
+["mono","paper white",{"bg":"#000000","ink":"#ffffff","sig":"#cfcfcf","two":"#9f9f9f","alert":"#e8e8e8","ice":"#b5b5b5","vio":"#8c8c8c","pat":"none","fringe":0,"scan":3,"glow":0.4}],
+["acid","lime and magenta",{"bg":"#030500","ink":"#fbffe9","sig":"#c4ee4f","two":"#ff7ad1","alert":"#ff7f6b","ice":"#6ff0c8","vio":"#d08bff","tick":28,"scan":7,"head":"#ff9add"}],
+["neon","arcade after dark",{"bg":"#06010b","ink":"#fdefff","sig":"#ff79d2","two":"#5fe3f7","alert":"#ffb05c","ice":"#6fc1ff","vio":"#b78bff","glow":1.8,"fringe":2,"head":"#7fe6f7"}],
+["sakura","blossom, green tea",{"bg":"#060305","ink":"#fff4f8","sig":"#f5b5cb","two":"#a8cf9a","alert":"#f58c86","ice":"#bcd3f2","vio":"#d8b4ee","pat":"dots","rad":10,"led":1,"scan":0,"fringe":0,"head":"#c4dcb9"}],
+["solar","noon on brass",{"bg":"#060500","ink":"#fffbe8","sig":"#ecca4e","two":"#66c2cf","alert":"#f58a5c","ice":"#8fd4d8","vio":"#c7a2e8","pat":"lines","tick":18,"head":"#d9c98f"}],
+["blood","red alert",{"bg":"#070000","ink":"#ffeceb","sig":"#f5736b","two":"#d9b277","alert":"#ffa23f","ice":"#c7a3a0","vio":"#e07fae","scan":10,"glow":1.5,"tick":8,"head":"#d8a29d"}],
+["arctic","polar night, lichen",{"bg":"#070b11","ink":"#e6eef8","sig":"#a6c291","two":"#88c0d0","alert":"#dd8790","ice":"#86a9d2","vio":"#b995c4","pat":"none","rad":5,"led":1,"scan":0,"fringe":0,"glow":0.5,"head":"#a9bdd4"}],
+["moss","forest floor",{"bg":"#040602","ink":"#f3ecd8","sig":"#aebb6a","two":"#dca55c","alert":"#ea7f63","ice":"#88b8a4","vio":"#cc90a4","pat":"diag","rad":2,"scan":3,"fringe":0,"head":"#d3bf95"}],
+["plasma","arc and orchid",{"bg":"#05020c","ink":"#f3edff","sig":"#ffa06a","two":"#b49cff","alert":"#ff7a9c","ice":"#74c8ff","vio":"#c38bff","glow":1.6,"tick":24,"head":"#c5b3ff"}],
+["midnight","navy and gold",{"bg":"#03081a","ink":"#edf1ff","sig":"#eac374","two":"#7da5f5","alert":"#f58792","ice":"#79c8ee","vio":"#ae97f2","pat":"dots","rad":3,"scan":2,"head":"#a9bdf0"}],
+["abyss","deep sea, coral",{"bg":"#000b0c","ink":"#e4fffb","sig":"#56dcc0","two":"#ff9e83","alert":"#ff7d8c","ice":"#62c0e8","vio":"#9fa6f5","pat":"lines","rad":4,"led":1,"glow":1.5,"head":"#ffb8a3"}]
+]

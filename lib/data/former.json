@@ -1,0 +1,21 @@
+[
+ {
+  "system": "kyznOS",
+  "id": "kyzn",
+  "tool": "kz",
+  "desktop": "kzde",
+  "compositor": "kzwm",
+  "shell": "kzsh",
+  "greeter": "kzgreet",
+  "files": "kzfiles",
+  "viewer": "kzview",
+  "player": "kzplay",
+  "shot": "kzshot",
+  "look": "kyzn-noir",
+  "tagline": "Zero overhead. Void underneath.",
+  "domain": "kyzn.cc",
+  "repository": "avoidableslop/kyznOS",
+  "site_repository": "avoidableslop/kyznOS-web",
+  "packages": "https://github.com/avoidableslop/kyznOS/releases/download"
+ }
+]

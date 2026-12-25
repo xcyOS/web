@@ -1,0 +1,19 @@
+{
+ "system": "xcyOS",
+ "id": "xcyos",
+ "tool": "xcy",
+ "desktop": "xcyde",
+ "compositor": "xcywm",
+ "shell": "xcysh",
+ "greeter": "xcygreet",
+ "files": "xcyfiles",
+ "viewer": "xcyview",
+ "player": "xcyplay",
+ "shot": "xcyshot",
+ "look": "xcy-noir",
+ "tagline": "Zero overhead. Void underneath.",
+ "domain": "os.xcy.cx",
+ "repository": "xcyOS/xcyOS",
+ "site_repository": "xcyOS/web",
+ "packages": "https://github.com/xcyOS/pkgs/releases/download"
+}

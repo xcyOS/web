@@ -1,0 +1,7309 @@
+{
+ "sha": "f3b4d86efd32dcdd9e9f23fb24e52ae11023c968",
+ "date": "2026-12-25",
+ "history": 5,
+ "tree": {
+  "files": 1716,
+  "lines": 421666,
+  "rust": 346472,
+  "rustFiles": 990,
+  "bytes": 32828417,
+  "dirs": [
+   {
+    "k": "xcywm",
+    "n": 289793,
+    "f": 958,
+    "kids": [
+     {
+      "k": "compositor",
+      "n": 141788,
+      "f": 435
+     },
+     {
+      "k": "shell",
+      "n": 103228,
+      "f": 390
+     },
+     {
+      "k": "apps",
+      "n": 25053,
+      "f": 101
+     },
+     {
+      "k": "login",
+      "n": 3016,
+      "f": 21
+     },
+     {
+      "k": "ipc",
+      "n": 1293,
+      "f": 6
+     }
+    ]
+   },
+   {
+    "k": "tools",
+    "n": 113096,
+    "f": 521,
+    "kids": [
+     {
+      "k": "crates",
+      "n": 112542,
+      "f": 515
+     },
+     {
+      "k": ".spectra",
+      "n": 6,
+      "f": 1
+     }
+    ]
+   },
+   {
+    "k": "system",
+    "n": 8977,
+    "f": 162,
+    "kids": [
+     {
+      "k": "srcpkgs",
+      "n": 8930,
+      "f": 159
+     },
+     {
+      "k": "common",
+      "n": 4,
+      "f": 1
+     }
+    ]
+   },
+   {
+    "k": "docs",
+    "n": 6684,
+    "f": 40,
+    "kids": [
+     {
+      "k": "xcyos",
+      "n": 2672,
+      "f": 13
+     },
+     {
+      "k": "assets",
+      "n": 1779,
+      "f": 25
+     }
+    ]
+   },
+   {
+    "k": "installation",
+    "n": 655,
+    "f": 19,
+    "kids": [
+     {
+      "k": "mklive",
+      "n": 592,
+      "f": 17
+     }
+    ]
+   },
+   {
+    "k": "release",
+    "n": 129,
+    "f": 1,
+    "kids": []
+   }
+  ],
+  "largest": [
+   {
+    "path": "tools/crates/xcy-install/src/install.rs",
+    "n": 2968
+   },
+   {
+    "path": "tools/crates/xcy-ops/src/selftest.rs",
+    "n": 2802
+   },
+   {
+    "path": "xcywm/shell/shell/src/bar.rs",
+    "n": 2202
+   },
+   {
+    "path": "xcywm/compositor/src/tests/window_animation.rs",
+    "n": 2155
+   },
+   {
+    "path": "xcywm/compositor/src/render/blur.rs",
+    "n": 2003
+   },
+   {
+    "path": "tools/crates/xcy/src/doctor.rs",
+    "n": 1898
+   },
+   {
+    "path": "xcywm/compositor/src/tests/relaunch.rs",
+    "n": 1897
+   },
+   {
+    "path": "xcywm/compositor/src/tests/client.rs",
+    "n": 1881
+   },
+   {
+    "path": "xcywm/shell/shell/src/shot.rs",
+    "n": 1850
+   },
+   {
+    "path": "xcywm/shell/shell/px/src/gfx.rs",
+    "n": 1795
+   },
+   {
+    "path": "xcywm/shell/shell/src/launcher.rs",
+    "n": 1698
+   },
+   {
+    "path": "tools/crates/xcy-qa/src/lab.rs",
+    "n": 1693
+   },
+   {
+    "path": "xcywm/compositor/src/stage/tests.rs",
+    "n": 1670
+   },
+   {
+    "path": "xcywm/shell/shell/src/widgets.rs",
+    "n": 1664
+   }
+  ]
+ },
+ "tests": 2123,
+ "testsAll": 6663,
+ "rustVersion": "1.99.0",
+ "commits": [
+  {
+   "sha": "f3b4d86efd32dcdd9e9f23fb24e52ae11023c968",
+   "date": "2026-12-25T17:39:07+00:00",
+   "subject": "pins: xcywm and xcy build from 7b17960",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "7b179609e0f4b03d28d88ab2853e547eab075d05",
+   "date": "2026-12-25T17:35:19+00:00",
+   "subject": "One comment less in the rename check: the message it prints says the same",
+   "body": "",
+   "files": 1,
+   "add": 0,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "11badec2b8054729cad00da19951d0f7e6de17e2",
+   "date": "2026-12-25T17:34:54+00:00",
+   "subject": "The banner says xcyOS: its name comes from brand.json, and a gate finds a name spelled in halves",
+   "body": "",
+   "files": 4,
+   "add": 53,
+   "del": 40,
+   "areas": [
+    "docs",
+    "tools"
+   ]
+  },
+  {
+   "sha": "91e071101dc933f2dff81d093afa3706c06451a3",
+   "date": "2026-12-25T17:28:53+00:00",
+   "subject": "pins: xcywm and xcy build from fd408df",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "fd408df6a3fcb85427f47bc1a1dc3c13a88ed7c5",
+   "date": "2026-12-25T17:28:51+00:00",
+   "subject": "xcyOS: the desktop, the tool, the packages and the image builder in one tree",
+   "body": "",
+   "files": 1716,
+   "add": 421665,
+   "del": 0,
+   "areas": [
+    "xcywm",
+    "tools",
+    "system",
+    "docs"
+   ]
+  }
+ ],
+ "commands": [
+  {
+   "s": "BUILD",
+   "c": "sync",
+   "k": "outward",
+   "w": "the ONLY writer of upstream coordinates",
+   "sub": []
+  },
+  {
+   "s": "BUILD",
+   "c": "upstream",
+   "k": "read",
+   "w": "upstream chain: resolve, inspect, drift-gate",
+   "sub": []
+  },
+  {
+   "s": "BUILD",
+   "c": "bootstrap",
+   "k": "outward",
+   "w": "workspace bring-up (clone + overlay + seed)",
+   "sub": []
+  },
+  {
+   "s": "BUILD",
+   "c": "build",
+   "k": "root",
+   "w": "xgensum + xbps-src (+ digest ledger; --sandbox fails closed)",
+   "sub": []
+  },
+  {
+   "s": "BUILD",
+   "c": "flavor",
+   "k": "local",
+   "w": "regenerate a locked-flavor template",
+   "sub": []
+  },
+  {
+   "s": "BUILD",
+   "c": "export",
+   "k": "local",
+   "w": "write a public copy of the image builder or the kernel recipe",
+   "sub": [
+    {
+     "c": "export --to",
+     "k": "local",
+     "w": "write a public copy into the checkout you name (never commits)"
+    }
+   ]
+  },
+  {
+   "s": "BUILD",
+   "c": "iso",
+   "k": "root",
+   "w": "the native mklive plane (v6) + boot-QA (v7)",
+   "sub": [
+    {
+     "c": "iso build",
+     "k": "root",
+     "w": "build an image (one edition)"
+    },
+    {
+     "c": "iso offline-repo",
+     "k": "outward",
+     "w": "the offline repository of an edition (packages from Void's mirrors)"
+    },
+    {
+     "c": "iso verify",
+     "k": "read",
+     "w": "check a built image"
+    },
+    {
+     "c": "iso prepare",
+     "k": "outward",
+     "w": "the mklive fork (cloned from GitHub), the signing key and local repository"
+    },
+    {
+     "c": "iso sources",
+     "k": "outward",
+     "w": "the source archive of an image (downloads it from upstream)"
+    },
+    {
+     "c": "iso postsetup",
+     "k": "root",
+     "w": "the image's postsetup hook on a root (mklive runs it)"
+    },
+    {
+     "c": "iso qa",
+     "k": "root",
+     "w": "boot an image to its session markers"
+    },
+    {
+     "c": "iso flash",
+     "k": "root",
+     "w": "write an image to a device (destroys it)"
+    }
+   ]
+  },
+  {
+   "s": "REPOSITORY (xcy repo …)",
+   "c": "repo",
+   "k": "outward",
+   "w": "repository factory + health",
+   "sub": [
+    {
+     "c": "repo publish",
+     "k": "outward",
+     "w": "sign and upload packages and the index"
+    },
+    {
+     "c": "repo lint",
+     "k": "read",
+     "w": "lint the templates"
+    },
+    {
+     "c": "repo outdated",
+     "k": "outward",
+     "w": "released packages behind the templates (asks GitHub)"
+    },
+    {
+     "c": "repo plan --since",
+     "k": "read",
+     "w": "what a build of the changes since a commit would build"
+    },
+    {
+     "c": "repo plan",
+     "k": "outward",
+     "w": "what the release still lacks (asks GitHub)"
+    },
+    {
+     "c": "repo build --dry-run",
+     "k": "read",
+     "w": "the queue repo build would run: built, reused or refused"
+    },
+    {
+     "c": "repo build",
+     "k": "root",
+     "w": "every changed package once, in dependency order (xbps-src); unchanged ones reused"
+    },
+    {
+     "c": "repo staged",
+     "k": "read",
+     "w": "packages built and not yet released"
+    },
+    {
+     "c": "repo shlibs",
+     "k": "read",
+     "w": "shared-library dependencies of the packages"
+    },
+    {
+     "c": "repo sources",
+     "k": "outward",
+     "w": "write the source bundles of the GPL packages (cargo vendor downloads their crates)"
+    },
+    {
+     "c": "repo licenses --write",
+     "k": "outward",
+     "w": "make xcywm/THIRD-PARTY-LICENSES (cargo metadata downloads crates)"
+    },
+    {
+     "c": "repo licenses",
+     "k": "read",
+     "w": "whether xcywm/THIRD-PARTY-LICENSES matches Cargo.lock"
+    },
+    {
+     "c": "repo gate",
+     "k": "outward",
+     "w": "whether the release serves every template (asks GitHub)"
+    },
+    {
+     "c": "repo promote",
+     "k": "outward",
+     "w": "copy the tested packages onto stable and freeze a release"
+    },
+    {
+     "c": "repo prune",
+     "k": "outward",
+     "w": "delete superseded packages from the GitHub release"
+    },
+    {
+     "c": "repo health",
+     "k": "read",
+     "w": "this machine's repositories and keys"
+    },
+    {
+     "c": "repo key check",
+     "k": "read",
+     "w": "whether a signing key is the one xcy-keyring ships"
+    },
+    {
+     "c": "repo key show",
+     "k": "read",
+     "w": "the keyring's and a key's fingerprints"
+    },
+    {
+     "c": "repo key new",
+     "k": "local",
+     "w": "a new signing key and the keyring plist for it"
+    },
+    {
+     "c": "repo key",
+     "k": "read",
+     "w": "the signing key against the keyring"
+    }
+   ]
+  },
+  {
+   "s": "QUALITY",
+   "c": "selftest",
+   "k": "local",
+   "w": "the repo quality gate",
+   "sub": [
+    {
+     "c": "selftest --list",
+     "k": "read",
+     "w": "the gates, their areas and desktops"
+    }
+   ]
+  },
+  {
+   "s": "QUALITY",
+   "c": "incident",
+   "k": "read",
+   "w": "failed runs, their likely causes, a redacted bug report",
+   "sub": [
+    {
+     "c": "incident list",
+     "k": "read",
+     "w": "failed runs, newest first, with likely causes"
+    },
+    {
+     "c": "incident show",
+     "k": "read",
+     "w": "one failed run as written"
+    },
+    {
+     "c": "incident hints",
+     "k": "read",
+     "w": "match any text against the known failures"
+    },
+    {
+     "c": "incident bundle",
+     "k": "local",
+     "w": "a redacted tar of one incident for a bug report"
+    }
+   ]
+  },
+  {
+   "s": "QUALITY",
+   "c": "agent",
+   "k": "read",
+   "w": "the toolchain for AI agents: state, next steps, safety classes",
+   "sub": [
+    {
+     "c": "agent brief",
+     "k": "read",
+     "w": "the checkout's state and what to run next"
+    },
+    {
+     "c": "agent commands",
+     "k": "read",
+     "w": "this table"
+    },
+    {
+     "c": "agent hints",
+     "k": "read",
+     "w": "the known-failure table"
+    },
+    {
+     "c": "agent steps",
+     "k": "read",
+     "w": "the playbook of every step"
+    },
+    {
+     "c": "agent explain",
+     "k": "read",
+     "w": "everything known of a command, gate, step or failure"
+    },
+    {
+     "c": "agent may",
+     "k": "read",
+     "w": "whether an agent may run a command alone"
+    }
+   ]
+  },
+  {
+   "s": "QUALITY",
+   "c": "doctor",
+   "k": "read",
+   "w": "post-boot verification of every xcyOS layer",
+   "sub": [
+    {
+     "c": "doctor --fix",
+     "k": "system",
+     "w": "repair what the doctor names"
+    }
+   ]
+  },
+  {
+   "s": "QUALITY",
+   "c": "audit",
+   "k": "read",
+   "w": "pkgdb-vs-filesystem integrity (v6)",
+   "sub": []
+  },
+  {
+   "s": "QUALITY",
+   "c": "gate",
+   "k": "system",
+   "w": "the authorization policy (gate.toml to polkit rules)",
+   "sub": []
+  },
+  {
+   "s": "QUALITY",
+   "c": "lab",
+   "k": "outward",
+   "w": "the lab: VirtualBox machines on the lab PC (outward)",
+   "sub": [
+    {
+     "c": "lab release",
+     "k": "outward",
+     "w": "build, gate and publish the repository on the lab VM (--channel testing)"
+    }
+   ]
+  },
+  {
+   "s": "QUALITY",
+   "c": "lab-agent",
+   "k": "system",
+   "w": "the guest side of the lab channel (on a lab VM only)",
+   "sub": []
+  },
+  {
+   "s": "QUALITY",
+   "c": "bench",
+   "k": "read",
+   "w": "frame-time and per-app before/after analysis",
+   "sub": []
+  },
+  {
+   "s": "REPRODUCIBILITY (v7 — the odyssey-challenge model, native)",
+   "c": "challenge",
+   "k": "system",
+   "w": "reproducibility manifests + rebuild attestations (v7)",
+   "sub": []
+  },
+  {
+   "s": "MAINTENANCE (v7, audited in v8)",
+   "c": "report",
+   "k": "local",
+   "w": "redaction-first bug-report bundle (v7)",
+   "sub": []
+  },
+  {
+   "s": "MAINTENANCE (v7, audited in v8)",
+   "c": "gc",
+   "k": "local",
+   "w": "workspace garbage collection (dry-run default)",
+   "sub": [
+    {
+     "c": "gc --go",
+     "k": "local",
+     "w": "delete unreferenced work/ entries"
+    }
+   ]
+  },
+  {
+   "s": "MAINTENANCE (v7, audited in v8)",
+   "c": "env",
+   "k": "read",
+   "w": "the build plane's coordinates (v7)",
+   "sub": []
+  },
+  {
+   "s": "MAINTENANCE (v7, audited in v8)",
+   "c": "hash",
+   "k": "read",
+   "w": "file/tree digest — input addressing (v7)",
+   "sub": []
+  },
+  {
+   "s": "MAINTENANCE (v7, audited in v8)",
+   "c": "crash",
+   "k": "system",
+   "w": "crashed programs and kernel crash logs",
+   "sub": [
+    {
+     "c": "crash remove",
+     "k": "system",
+     "w": "delete kept crash records and cores"
+    },
+    {
+     "c": "crash gc",
+     "k": "system",
+     "w": "delete the crash records and cores past the limits"
+    }
+   ]
+  },
+  {
+   "s": "DESKTOP",
+   "c": "theme",
+   "k": "system",
+   "w": "curated palettes: the desktop's accent, the boot and greeter colours",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "wallpaper",
+   "k": "system",
+   "w": "the wallpaper xcysh keeps",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "config",
+   "k": "system",
+   "w": "per-format config engines (hylua + ini + kdl)",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "svc",
+   "k": "system",
+   "w": "runit bindings (Void semantics, conflict-aware)",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "logs",
+   "k": "read",
+   "w": "the system log (socklog), by service and boot",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "nightlight",
+   "k": "read",
+   "w": "night light with a schedule from the time zone",
+   "sub": [
+    {
+     "c": "nightlight status",
+     "k": "read",
+     "w": "the night light settings and whether it is on"
+    }
+   ]
+  },
+  {
+   "s": "DESKTOP",
+   "c": "usvc",
+   "k": "read",
+   "w": "per-user services (PipeWire, the update check, the file index) under Turnstile",
+   "sub": [
+    {
+     "c": "usvc list",
+     "k": "read",
+     "w": "the user services and their state"
+    }
+   ]
+  },
+  {
+   "s": "DESKTOP",
+   "c": "help",
+   "k": "read",
+   "w": "the command overview",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "settings",
+   "k": "system",
+   "w": "the user's xcy settings: export, import, reset",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "display",
+   "k": "system",
+   "w": "the panel's brightness, on the backlight that drives it",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "search",
+   "k": "system",
+   "w": "file names under HOME for the launcher",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "greeter",
+   "k": "system",
+   "w": "the login screen: tuigreet or xcygreet",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "power",
+   "k": "system",
+   "w": "power profile, CPU layer, ASPM, lid, charge limit",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "a11y",
+   "k": "system",
+   "w": "accessibility switches",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "ime",
+   "k": "system",
+   "w": "input methods (fcitx5)",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "term",
+   "k": "system",
+   "w": "open the first terminal that works here",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "welcome",
+   "k": "system",
+   "w": "hardware hints and next steps for a new machine",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "shell",
+   "k": "system",
+   "w": "the desktop shell: its supervisor (launch, status)",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "gaming",
+   "k": "system",
+   "w": "a reversible gaming profile, kept across boots",
+   "sub": []
+  },
+  {
+   "s": "DESKTOP",
+   "c": "browser-ram",
+   "k": "system",
+   "w": "browser profiles in RAM",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "install",
+   "k": "root",
+   "w": "the installer (root)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "adopt",
+   "k": "system",
+   "w": "turn a stock Void install into xcyOS (root)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "update",
+   "k": "system",
+   "w": "update orchestrator (root)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "verify",
+   "k": "read",
+   "w": "installed set vs the defaults; removed defaults stay removed",
+   "sub": [
+    {
+     "c": "verify --fix",
+     "k": "system",
+     "w": "repair the files verify names"
+    }
+   ]
+  },
+  {
+   "s": "SYSTEM",
+   "c": "pkg",
+   "k": "read",
+   "w": "packages: plain verbs over xbps, with undo",
+   "sub": [
+    {
+     "c": "pkg history",
+     "k": "read",
+     "w": "what the package verbs did"
+    }
+   ]
+  },
+  {
+   "s": "SYSTEM",
+   "c": "firstboot",
+   "k": "system",
+   "w": "hardware inventory + recommendations (v6)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "rollback",
+   "k": "system",
+   "w": "a snapper snapshot, or a frozen release of the package set",
+   "sub": [
+    {
+     "c": "rollback --list",
+     "k": "read",
+     "w": "the frozen releases to roll back to"
+    }
+   ]
+  },
+  {
+   "s": "SYSTEM",
+   "c": "track",
+   "k": "system",
+   "w": "follow a channel or stay on a frozen release",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "boot",
+   "k": "system",
+   "w": "regenerate /boot/limine.conf; firmware boot entries",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "inspect",
+   "k": "read",
+   "w": "image forensics: ISO, kernel, initrd, ext, diff",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "vm-guest",
+   "k": "system",
+   "w": "hypervisor detection + guest agents",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "gpu",
+   "k": "read",
+   "w": "GPU drivers + boot-time nouveau/nvidia policy",
+   "sub": [
+    {
+     "c": "gpu status",
+     "k": "read",
+     "w": "the GPUs and their drivers"
+    }
+   ]
+  },
+  {
+   "s": "SYSTEM",
+   "c": "session",
+   "k": "system",
+   "w": "the desktop session: status, XDG autostart and the session verbs",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "input",
+   "k": "system",
+   "w": "keyboard layout, repeat, touchpad and pointer",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "locale",
+   "k": "system",
+   "w": "the language and the regional formats",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "users",
+   "k": "system",
+   "w": "accounts and admins (wheel)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "zram",
+   "k": "system",
+   "w": "compressed swap in memory and swappiness",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "privacy",
+   "k": "system",
+   "w": "telemetry, recent files, MAC address",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "firewall",
+   "k": "system",
+   "w": "the host firewall (nftables)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "usb",
+   "k": "system",
+   "w": "USBGuard: block or reject unknown USB devices (hash-bound rules)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "dns",
+   "k": "system",
+   "w": "encrypted DNS (DNS-over-TLS + DNSSEC through unbound)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "net",
+   "k": "system",
+   "w": "Wi-Fi: backend, country, power save, BSSID pins",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "bt",
+   "k": "system",
+   "w": "Bluetooth devices",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "timedated",
+   "k": "system",
+   "w": "org.freedesktop.timedate1 for runit (D-Bus activated)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "apparmor",
+   "k": "system",
+   "w": "AppArmor (complain or enforce, per profile; off until enabled)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "harden",
+   "k": "system",
+   "w": "kernel hardening (sysctl + modules) and hardened_malloc, as trials",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "trial",
+   "k": "system",
+   "w": "keep or undo a change that reverts on its own",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "about",
+   "k": "read",
+   "w": "this machine, and a redacted copy",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "apps",
+   "k": "read",
+   "w": "default apps as roles: browser, files, terminal, editor, viewers, MIME",
+   "sub": [
+    {
+     "c": "apps list",
+     "k": "read",
+     "w": "the default app of each role"
+    }
+   ]
+  },
+  {
+   "s": "SYSTEM",
+   "c": "open",
+   "k": "system",
+   "w": "start the default app of a role",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "fingerprint",
+   "k": "system",
+   "w": "fingerprint sign-in (fprintd)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "securitykey",
+   "k": "system",
+   "w": "FIDO2/U2F keys for sudo and doas",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "secureboot",
+   "k": "system",
+   "w": "Secure Boot with owner keys (sbctl)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "info",
+   "k": "read",
+   "w": "render /usr/share/xcyos/os-info.json",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "x3d",
+   "k": "system",
+   "w": "read/switch the 9950X3D vcache mode (root to write)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "scx",
+   "k": "system",
+   "w": "sched_ext schedulers through scx-loader, opt-in (root to change)",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "profile",
+   "k": "system",
+   "w": "runtime tuning profiles",
+   "sub": []
+  },
+  {
+   "s": "SYSTEM",
+   "c": "kernel",
+   "k": "system",
+   "w": "installed kernels, kernel choice and the rescue kernel; safe cleanup",
+   "sub": []
+  },
+  {
+   "s": "META",
+   "c": "applets",
+   "k": "read",
+   "w": "the multi-call applet map (v6/v7)",
+   "sub": []
+  },
+  {
+   "s": "META",
+   "c": "completions",
+   "k": "read",
+   "w": "emit a shell completion script",
+   "sub": []
+  },
+  {
+   "s": "META",
+   "c": "tree",
+   "k": "read",
+   "w": "print the full command hierarchy",
+   "sub": []
+  },
+  {
+   "s": "META",
+   "c": "version",
+   "k": "read",
+   "w": "print version",
+   "sub": []
+  }
+ ],
+ "gates": [
+  {
+   "id": "spectra-ratchet",
+   "area": "code",
+   "w": "spectra's defect count per workspace, file and rule never rises above the committed baseline"
+  },
+  {
+   "id": "comment-budget",
+   "area": "code",
+   "w": "the comment lines of each area only fall (a comment says why, never what) and all Rust lines stay under one ceiling; files over 25% comment are named"
+  },
+  {
+   "id": "tree-audit",
+   "area": "packages",
+   "w": "every package directory has a template"
+  },
+  {
+   "id": "template-lint",
+   "area": "packages",
+   "w": "the xlint subset that matters offline"
+  },
+  {
+   "id": "tpllint",
+   "area": "packages",
+   "w": "manifests, duplicate packages, checksums, distfiles, make_dirs owners"
+  },
+  {
+   "id": "naming-lint",
+   "area": "packages",
+   "w": "no package names that collide by case"
+  },
+  {
+   "id": "placeholder-drift",
+   "area": "tree",
+   "w": "no placeholders or drift markers left"
+  },
+  {
+   "id": "shell-residue",
+   "area": "tree",
+   "w": "no shell scripts beyond the allowlisted shims (ADR-042)"
+  },
+  {
+   "id": "kernel-policy",
+   "area": "kernel",
+   "w": "kernel templates follow the policy"
+  },
+  {
+   "id": "kconfig-lockstep",
+   "area": "kernel",
+   "w": "REQUIRED_CONFIG, template and tweaks agree"
+  },
+  {
+   "id": "doctor-families",
+   "area": "system",
+   "w": "doctor carries every check family"
+  },
+  {
+   "id": "tuning-lockstep",
+   "area": "kernel",
+   "w": "xcy-tuning ships the sysctl and I/O scheduler settings xcy-defaults does"
+  },
+  {
+   "id": "version-lockstep",
+   "area": "packages",
+   "w": "workspace version equals the xcy template's"
+  },
+  {
+   "id": "os-info-keys",
+   "area": "system",
+   "w": "os-info.json keys match xcy info"
+  },
+  {
+   "id": "asset-lockstep",
+   "area": "desktop",
+   "w": "the themes"
+  },
+  {
+   "id": "applet-lockstep",
+   "area": "packages",
+   "w": "templates install the multi-call symlinks"
+  },
+  {
+   "id": "xcywm-autostart",
+   "area": "desktop",
+   "w": "xcywm's autostart runs every xcy step"
+  },
+  {
+   "id": "theme-reach",
+   "area": "desktop",
+   "w": "one theme reaches every surface (ADR-X22)"
+  },
+  {
+   "id": "lab-screen-plan",
+   "area": "lab",
+   "w": "the lab knows every installer screen"
+  },
+  {
+   "id": "lab-agent-fence",
+   "area": "lab",
+   "w": "no package or overlay ships the lab agent (ADR-X33)"
+  },
+  {
+   "id": "stage-only-in-tests",
+   "area": "code",
+   "w": "only tests stand on a stage (ADR-X34)"
+  },
+  {
+   "id": "firewall-first",
+   "area": "system",
+   "w": "the firewall loads before the network"
+  },
+  {
+   "id": "old-names",
+   "area": "docs",
+   "w": "no tracked file carries a name from before a rename (ADR-X54, ADR-X90), outside docs/xcyos/RENAMES.md"
+  },
+  {
+   "id": "secrets",
+   "area": "docs",
+   "w": "no tracked file is or holds a private key, an API token or a Windows home folder with a user name"
+  },
+  {
+   "id": "agents-doc",
+   "area": "docs",
+   "w": "AGENTS.md names every command an agent may meet, with its class (ADR-X58)"
+  },
+  {
+   "id": "overlay-hygiene",
+   "area": "packages",
+   "w": "overlay files are clean"
+  },
+  {
+   "id": "claude-desktop",
+   "area": "packages",
+   "w": "the Claude Desktop builder's launcher, root and perf tests (ADR-X68)"
+  },
+  {
+   "id": "licence-notices",
+   "area": "packages",
+   "w": "every package ships its licence texts; xcyde's third-party notices match Cargo.lock (licence audit 2026-12-20)"
+  },
+  {
+   "id": "subpackage-links",
+   "area": "packages",
+   "w": "subpackage links resolve"
+  },
+  {
+   "id": "ignored-not-tracked",
+   "area": "tree",
+   "w": "nothing .gitignore names is tracked"
+  },
+  {
+   "id": "missing-referents",
+   "area": "desktop",
+   "w": "what binds, autostart and themes start is in the manifest (ADR-X28)"
+  },
+  {
+   "id": "default-apps",
+   "area": "desktop",
+   "w": "the default applications are shipped"
+  },
+  {
+   "id": "flavor-manifests",
+   "area": "iso",
+   "w": "every flavor manifest is complete"
+  },
+  {
+   "id": "session-assets",
+   "area": "desktop",
+   "w": "session entries, profile hook and greeter assets"
+  },
+  {
+   "id": "qa-markers",
+   "area": "lab",
+   "w": "emitted QA markers match what qa expects"
+  },
+  {
+   "id": "test-isolation",
+   "area": "code",
+   "w": "tests use unique temp roots (ADR-056)"
+  },
+  {
+   "id": "rust-tiers-doc",
+   "area": "docs",
+   "w": "the Rust tiers doc matches the crates"
+  },
+  {
+   "id": "upstream-map",
+   "area": "packages",
+   "w": "every upstream group is mapped"
+  },
+  {
+   "id": "recipe-hygiene",
+   "area": "packages",
+   "w": "templates hold no trick characters and pin their distfiles (ADR-050)"
+  },
+  {
+   "id": "contracts",
+   "area": "system",
+   "w": "the Odyssey/Ryoku teardown contracts"
+  },
+  {
+   "id": "unsafe-fence",
+   "area": "code",
+   "w": "unsafe stands only in xcy-sys, each block under a SAFETY comment (ADR-X15)"
+  },
+  {
+   "id": "std-only",
+   "area": "code",
+   "w": "no crate from outside the workspace and no build script, but serde, serde_json and toml in the developer-only crates (ADR-025, ADR-X80)"
+  },
+  {
+   "id": "install-tree",
+   "area": "code",
+   "w": "the installed xcy (--no-default-features) links no crate from outside the workspace (ADR-X80)"
+  },
+  {
+   "id": "version-markers",
+   "area": "packages",
+   "w": "the kernel version is written in upstream.env and nowhere else (ADR-X03)"
+  },
+  {
+   "id": "xbps-shadowing",
+   "area": "packages",
+   "w": "ignorepkg and virtualpkg lines are the reviewed ones"
+  },
+  {
+   "id": "runit-run-files",
+   "area": "packages",
+   "w": "a shipped runit run file has a shebang, ends in exec and is installed 755"
+  },
+  {
+   "id": "no-setuid",
+   "area": "packages",
+   "w": "no template installs a set-user-id or set-group-id file"
+  },
+  {
+   "id": "patch-ledger",
+   "area": "packages",
+   "w": "every patch in the tree has its line in a ledger or a document"
+  },
+  {
+   "id": "initramfs-compressor",
+   "area": "packages",
+   "w": "the initramfs compressor dracut is told to use is a dependency of xcy-base"
+  },
+  {
+   "id": "xcywm-wallpaper",
+   "area": "packages",
+   "w": "xcywm's system config draws no canvas background over the shell's wallpaper layer"
+  },
+  {
+   "id": "clipboard-watcher",
+   "area": "packages",
+   "w": "each desktop runs one clipboard-history watcher"
+  },
+  {
+   "id": "edition-closure",
+   "area": "iso",
+   "w": "each edition's image carries its desktops and none of the other's (ADR-X56)"
+  },
+  {
+   "id": "gate-registry",
+   "area": "code",
+   "w": "every gate has one id and runs under at least one release edition (ADR-X57)"
+  },
+  {
+   "id": "no-dangling",
+   "area": "tree",
+   "w": "every file of the tree a template installs and every local link of a document exists"
+  },
+  {
+   "id": "followable-advice",
+   "area": "desktop",
+   "w": "the scripts the desktop's docs name are installed, and its texts name no systemd tool"
+  }
+ ],
+ "crates": [
+  {
+   "name": "xcy-boot",
+   "at": "tools/crates/xcy-boot",
+   "n": 6470,
+   "deps": [
+    "xcy-common",
+    "xcy-distro",
+    "xcy-disk"
+   ],
+   "w": "booting: Limine and GRUB, the kernel command line, snapshots menu, boot guard, rescue kernel, EFI entries"
+  },
+  {
+   "name": "xcy-common",
+   "at": "tools/crates/xcy-common",
+   "n": 13504,
+   "deps": [],
+   "w": "Shared tables and helpers for the xcy xcyOS toolchain"
+  },
+  {
+   "name": "xcy-desktop",
+   "at": "tools/crates/xcy-desktop",
+   "n": 1337,
+   "deps": [
+    "xcy-common",
+    "xcy-distro"
+   ],
+   "w": "xcy-desktop engine"
+  },
+  {
+   "name": "xcy-disk",
+   "at": "tools/crates/xcy-disk",
+   "n": 2151,
+   "deps": [
+    "xcy-common"
+   ],
+   "w": "disks: partition tables, superblocks, the partitions already on a disk"
+  },
+  {
+   "name": "xcy-distro",
+   "at": "tools/crates/xcy-distro",
+   "n": 3021,
+   "deps": [
+    "xcy-common"
+   ],
+   "w": "what the distribution is made of: package sets, services, default apps, keys, kernels, GPUs, shells"
+  },
+  {
+   "name": "xcy-gate",
+   "at": "tools/crates/xcy-gate",
+   "n": 3877,
+   "deps": [
+    "xcy-common",
+    "xcy-sys"
+   ],
+   "w": "xcy gate — the declarative authorization policy of xcyOS (gate.toml), compiled to polkit rules today and decided natively by the xcy-gate daemon (ADR-X15)"
+  },
+  {
+   "name": "xcy-install",
+   "at": "tools/crates/xcy-install",
+   "n": 13203,
+   "deps": [
+    "xcy-common",
+    "xcy-live",
+    "xcy-tui",
+    "xcy-distro",
+    "xcy-disk",
+    "xcy-boot",
+    "xcy-net"
+   ],
+   "w": "xcy-install engine"
+  },
+  {
+   "name": "xcy-iso",
+   "at": "tools/crates/xcy-iso",
+   "n": 7471,
+   "deps": [
+    "xcy-common",
+    "xcy-distro",
+    "xcy-disk"
+   ],
+   "w": "mklive driver, postsetup hook, ISO verification, safe USB flash (std-only Rust)"
+  },
+  {
+   "name": "xcy-live",
+   "at": "tools/crates/xcy-live",
+   "n": 13441,
+   "deps": [
+    "xcy-common",
+    "xcy-gate",
+    "xcy-sysmaint",
+    "xcy-distro",
+    "xcy-power",
+    "xcy-secure",
+    "xcy-net",
+    "xcy-boot"
+   ],
+   "w": "session launcher, firstboot probe, the desktop's system pages (std-only Rust)"
+  },
+  {
+   "name": "xcy-net",
+   "at": "tools/crates/xcy-net",
+   "n": 1488,
+   "deps": [
+    "xcy-common",
+    "xcy-secure"
+   ],
+   "w": "the network: Wi-Fi backend and radio, encrypted DNS, the host firewall, Bluetooth"
+  },
+  {
+   "name": "xcy-ops",
+   "at": "tools/crates/xcy-ops",
+   "n": 16619,
+   "deps": [
+    "xcy-common",
+    "xcy-iso",
+    "xcy-gate",
+    "xcy-distro",
+    "xcy-sysmaint"
+   ],
+   "w": "xcy-ops engine"
+  },
+  {
+   "name": "xcy-power",
+   "at": "tools/crates/xcy-power",
+   "n": 996,
+   "deps": [
+    "xcy-common"
+   ],
+   "w": "power: zram and swappiness, backlight across reboots, the ACPI GPE guard"
+  },
+  {
+   "name": "xcy-qa",
+   "at": "tools/crates/xcy-qa",
+   "n": 9770,
+   "deps": [
+    "xcy-common",
+    "xcy-iso",
+    "xcy-distro"
+   ],
+   "w": "xcy iso qa — automated boot verification of built ISOs (marker protocol over QEMU serial)"
+  },
+  {
+   "name": "xcy-secure",
+   "at": "tools/crates/xcy-secure",
+   "n": 3462,
+   "deps": [
+    "xcy-common"
+   ],
+   "w": "guards: hardening on a trial, hardened malloc, AppArmor, USBGuard, sign-in hardware, privacy"
+  },
+  {
+   "name": "xcy-sys",
+   "at": "tools/crates/xcy-sys",
+   "n": 173,
+   "deps": [],
+   "w": "xcy-sys — the one crate of the xcy workspace that may use unsafe: receiving file descriptors over a unix socket (SCM_RIGHTS), which std has not stabilised (ADR-X15)"
+  },
+  {
+   "name": "xcy-sysmaint",
+   "at": "tools/crates/xcy-sysmaint",
+   "n": 1859,
+   "deps": [
+    "xcy-common"
+   ],
+   "w": "xcy report · gc · env · hash — the system-maintenance applets (redaction-first bug reports, workspace GC, tree hashing)"
+  },
+  {
+   "name": "xcy-tui",
+   "at": "tools/crates/xcy-tui",
+   "n": 809,
+   "deps": [
+    "xcy-common"
+   ],
+   "w": "terminal screens: raw mode, keys, colour, layout (no dependencies)"
+  },
+  {
+   "name": "xcy",
+   "at": "tools/crates/xcy",
+   "n": 11284,
+   "deps": [
+    "xcy-common",
+    "xcy-ops",
+    "xcy-desktop",
+    "xcy-install",
+    "xcy-iso",
+    "xcy-live",
+    "xcy-qa",
+    "xcy-sysmaint",
+    "xcy-gate",
+    "xcy-distro",
+    "xcy-boot",
+    "xcy-power",
+    "xcy-secure",
+    "xcy-net"
+   ],
+   "w": "the Rust operating plane"
+  },
+  {
+   "name": "xcyfiles",
+   "at": "xcywm/apps/files",
+   "n": 13964,
+   "deps": [
+    "xcywm-px"
+   ],
+   "w": "File manager for Wayland and the file dialog of every app"
+  },
+  {
+   "name": "xcyplay",
+   "at": "xcywm/apps/play",
+   "n": 1835,
+   "deps": [
+    "xcywm-px"
+   ],
+   "w": "Video and music player for Wayland (libmpv, loaded at run time)"
+  },
+  {
+   "name": "xcyshot",
+   "at": "xcywm/apps/shot",
+   "n": 3537,
+   "deps": [
+    "xcywm-px",
+    "xcywm-ipc"
+   ],
+   "w": "Screenshot tool for Wayland: freeze the screen, select, mark up, copy, save, read text and QR"
+  },
+  {
+   "name": "xcyview",
+   "at": "xcywm/apps/view",
+   "n": 2358,
+   "deps": [
+    "xcywm-px"
+   ],
+   "w": "Fast image viewer and quick editor for Wayland"
+  },
+  {
+   "name": "xcywm",
+   "at": "xcywm/compositor",
+   "n": 131949,
+   "deps": [
+    "xcywm-ipc"
+   ],
+   "w": "A trackpad-first infinite canvas Wayland compositor"
+  },
+  {
+   "name": "xcywm-ipc",
+   "at": "xcywm/ipc",
+   "n": 1283,
+   "deps": [],
+   "w": "The xcywm IPC protocol types, shared by the compositor and its clients"
+  },
+  {
+   "name": "xcygreet",
+   "at": "xcywm/login",
+   "n": 2481,
+   "deps": [
+    "xcywm-px"
+   ],
+   "w": "Login screen: a greetd greeter inside xcywm"
+  },
+  {
+   "name": "xcywm-agents",
+   "at": "xcywm/shell/shell/agents",
+   "n": 1977,
+   "deps": [
+    "xcywm-px",
+    "xcywm-ipc"
+   ],
+   "w": "The xcyde desktop's services: polkit password window, drive and phone automount"
+  },
+  {
+   "name": "xcywm-dev",
+   "at": "xcywm/shell/shell/dev",
+   "n": 1283,
+   "deps": [],
+   "w": "Developer tools of the xcywm repository: documentation and translation checks"
+  },
+  {
+   "name": "xcywm-game",
+   "at": "xcywm/shell/shell/game",
+   "n": 3645,
+   "deps": [
+    "xcywm-gpu",
+    "xcywm-ipc",
+    "xcywm-px"
+   ],
+   "w": "The game list, the launch wrapper and the table of why games fail"
+  },
+  {
+   "name": "xcywm-gpu",
+   "at": "xcywm/shell/shell/gpu",
+   "n": 592,
+   "deps": [
+    "xcywm-px"
+   ],
+   "w": "The truth about the graphics cards of a machine and the environment a game needs to run on the one chosen (shared by the shell and the game launcher)"
+  },
+  {
+   "name": "xcywm-px",
+   "at": "xcywm/shell/shell/px",
+   "n": 10746,
+   "deps": [],
+   "w": "Canvas, styles, fonts, theme and immediate-mode UI shared by the xcyde shell and its modules"
+  },
+  {
+   "name": "xcywm-updates",
+   "at": "xcywm/shell/shell/updates",
+   "n": 733,
+   "deps": [
+    "xcywm-px"
+   ],
+   "w": "One model of every update (the desktop, apps, the system, firmware) and its xbps, Flatpak and fwupd readers"
+  }
+ ],
+ "adrs": [
+  {
+   "id": "ADR-001",
+   "t": "Packaging strategy v2: overlay-first, fork on demand",
+   "d": "2026-11-20",
+   "l": 14
+  },
+  {
+   "id": "ADR-002",
+   "t": "\"Rust-centric\" means infrastructure, not userspace rewrites",
+   "d": "",
+   "l": 25
+  },
+  {
+   "id": "ADR-003",
+   "t": "glibc-only channel for v1.0",
+   "d": "",
+   "l": 33
+  },
+  {
+   "id": "ADR-005",
+   "t": "Portable base kernel + micro-arch flavors",
+   "d": "",
+   "l": 44
+  },
+  {
+   "id": "ADR-006",
+   "t": "Pre-patched tarball as the kernel base",
+   "d": "",
+   "l": 55
+  },
+  {
+   "id": "ADR-007",
+   "t": "CPU mitigations stay ON by default",
+   "d": "",
+   "l": 66
+  },
+  {
+   "id": "ADR-008",
+   "t": "Tick policy: NO_HZ_IDLE at 1000 Hz, full preemption",
+   "d": "",
+   "l": 71
+  },
+  {
+   "id": "ADR-009",
+   "t": "zram via runit oneshot, not zram-generator",
+   "d": "",
+   "l": 77
+  },
+  {
+   "id": "ADR-010",
+   "t": "GitHub Releases as the binary repository host",
+   "d": "",
+   "l": 86
+  },
+  {
+   "id": "ADR-011",
+   "t": "Zero-download build-queue discovery",
+   "d": "",
+   "l": 92
+  },
+  {
+   "id": "ADR-012",
+   "t": "Upstream names for gap-filling templates",
+   "d": "",
+   "l": 98
+  },
+  {
+   "id": "ADR-013",
+   "t": "Session model: runit-native, no uwsm",
+   "d": "",
+   "l": 105
+  },
+  {
+   "id": "ADR-014",
+   "t": "ISO session bootstrap via mklive extension points, not a fork of its logic",
+   "d": "",
+   "l": 112
+  },
+  {
+   "id": "ADR-015",
+   "t": "NVIDIA stack: Void nonfree, open modules, clang-built DKMS",
+   "d": "",
+   "l": 120
+  },
+  {
+   "id": "ADR-016",
+   "t": "Upstream sync is verified before it lands",
+   "d": "",
+   "l": 127
+  },
+  {
+   "id": "ADR-017",
+   "t": "Kernel debug policy and sched_ext exclude each other",
+   "d": "",
+   "l": 133
+  },
+  {
+   "id": "ADR-018",
+   "t": "Installer: LUKS end-to-end, XFS option, repo-key staging",
+   "d": "",
+   "l": 139
+  },
+  {
+   "id": "ADR-019",
+   "t": "ISO builds run inside a private mount namespace with /boot covered",
+   "d": "",
+   "l": 147
+  },
+  {
+   "id": "ADR-020",
+   "t": "Repository hygiene gate before publish",
+   "d": "",
+   "l": 156
+  },
+  {
+   "id": "ADR-021",
+   "t": "Machine-readable output is a first-class interface",
+   "d": "",
+   "l": 163
+  },
+  {
+   "id": "ADR-022",
+   "t": "Rust absorbs discovery and analysis; the shell stays the single writer",
+   "d": "",
+   "l": 170
+  },
+  {
+   "id": "ADR-023",
+   "t": "`doctor --fix` is restricted to idempotent, reversible, non-package actions",
+   "d": "",
+   "l": 176
+  },
+  {
+   "id": "ADR-024",
+   "t": "Boot-health history: kernel.d hooks write events, doctor writes runs, --trend reads both",
+   "d": "",
+   "l": 190
+  },
+  {
+   "id": "ADR-025",
+   "t": "Toolchain policy: edition 2024, zero-dependency, test-gated",
+   "d": "",
+   "l": 198
+  },
+  {
+   "id": "ADR-026",
+   "t": "Kernel hygiene is a first-class user command",
+   "d": "",
+   "l": 206
+  },
+  {
+   "id": "ADR-027",
+   "t": "Coherence gates run before anything builds or ships",
+   "d": "",
+   "l": 214
+  },
+  {
+   "id": "ADR-028",
+   "t": "The Rust toolchain absorbs the shell/Python layer (one writer, one implementation)",
+   "d": "",
+   "l": 221
+  },
+  {
+   "id": "ADR-029",
+   "t": "Shell survives only where it wraps shell",
+   "d": "",
+   "l": 229
+  },
+  {
+   "id": "ADR-030",
+   "t": "No xcy daemon: on-demand CLI only",
+   "d": "",
+   "l": 232
+  },
+  {
+   "id": "ADR-031",
+   "t": "Themes are curated palettes, not extracted ones",
+   "d": "",
+   "l": 238
+  },
+  {
+   "id": "ADR-032",
+   "t": "`xcy svc`: runit bindings with Void semantics",
+   "d": "",
+   "l": 246
+  },
+  {
+   "id": "ADR-033",
+   "t": "`xcy update` is recommended, not enforced",
+   "d": "",
+   "l": 253
+  },
+  {
+   "id": "ADR-034",
+   "t": "Three-tier config ownership",
+   "d": "",
+   "l": 260
+  },
+  {
+   "id": "ADR-036",
+   "t": "xcy is a multi-call binary (busybox pattern) with verified exec contracts",
+   "d": "",
+   "l": 273
+  },
+  {
+   "id": "ADR-037",
+   "t": "The ISO pipeline is native (`xcy iso`); mklive stays upstream shell",
+   "d": "",
+   "l": 285
+  },
+  {
+   "id": "ADR-038",
+   "t": "Migrations are a compiled Rust registry",
+   "d": "",
+   "l": 296
+  },
+  {
+   "id": "ADR-039",
+   "t": "`xcy firstboot`: hardware inventory from sysfs, recommendations — not surprise installs",
+   "d": "",
+   "l": 303
+  },
+  {
+   "id": "ADR-040",
+   "t": "`xcy audit`: integrity from the package manager's own database",
+   "d": "",
+   "l": 311
+  },
+  {
+   "id": "ADR-041",
+   "t": "The session launcher is native and measurable",
+   "d": "",
+   "l": 320
+  },
+  {
+   "id": "ADR-042",
+   "t": "The full-native line, drawn precisely",
+   "d": "",
+   "l": 327
+  },
+  {
+   "id": "ADR-043",
+   "t": "Maximal Rust, honestly tiered",
+   "d": "",
+   "l": 335
+  },
+  {
+   "id": "ADR-045",
+   "t": "The three-tier config model extends to KDL",
+   "d": "",
+   "l": 351
+  },
+  {
+   "id": "ADR-046",
+   "t": "The session selection plane: session.conf + greetd (Rust)",
+   "d": "",
+   "l": 356
+  },
+  {
+   "id": "ADR-047",
+   "t": "Challenge: signed manifests and rebuild attestations",
+   "d": "",
+   "l": 363
+  },
+  {
+   "id": "ADR-048",
+   "t": "ISO boot QA is a release gate, not a vibe",
+   "d": "",
+   "l": 373
+  },
+  {
+   "id": "ADR-049",
+   "t": "Sandboxed builds fail closed",
+   "d": "",
+   "l": 382
+  },
+  {
+   "id": "ADR-050",
+   "t": "Recipe hygiene gates: charset threats and distfile pinning",
+   "d": "",
+   "l": 390
+  },
+  {
+   "id": "ADR-051",
+   "t": "Input-addressed digests (the Axiom store pattern)",
+   "d": "",
+   "l": 397
+  },
+  {
+   "id": "ADR-052",
+   "t": "`xcy report` is redaction-first",
+   "d": "",
+   "l": 405
+  },
+  {
+   "id": "ADR-053",
+   "t": "`xcy gc` / `xcy env` / `xcy hash` — the maintenance applets",
+   "d": "",
+   "l": 412
+  },
+  {
+   "id": "ADR-054",
+   "t": "The tar writer is std-only ustar",
+   "d": "",
+   "l": 418
+  },
+  {
+   "id": "ADR-055",
+   "t": "Flavors are package sets, not forks",
+   "d": "",
+   "l": 425
+  },
+  {
+   "id": "ADR-056",
+   "t": "Test isolation: unique temp roots",
+   "d": "",
+   "l": 430
+  },
+  {
+   "id": "ADR-057",
+   "t": "The quality gate: pinned toolchain, fmt, clippy, no live panics",
+   "d": "",
+   "l": 438
+  },
+  {
+   "id": "ADR-058",
+   "t": "Checksum honesty: every upstream template carries a computed sha256",
+   "d": "",
+   "l": 445
+  },
+  {
+   "id": "ADR-059",
+   "t": "The locker decision: hyprlock shared, waylock removed",
+   "d": "",
+   "l": 452
+  },
+  {
+   "id": "ADR-X01",
+   "t": "Stock Void base; the toolchain channel is opt-in and later",
+   "d": "2026-12-05",
+   "l": 461
+  },
+  {
+   "id": "ADR-X02",
+   "t": "Forks are shadowed with ignorepkg + virtualpkg",
+   "d": "",
+   "l": 469
+  },
+  {
+   "id": "ADR-X03",
+   "t": "Installer-first live image with an offline signed repository",
+   "d": "",
+   "l": 477
+  },
+  {
+   "id": "ADR-X04",
+   "t": "Limine is the default bootloader; GRUB stays as fallback",
+   "d": "",
+   "l": 483
+  },
+  {
+   "id": "ADR-X05",
+   "t": "Every update is reversible",
+   "d": "",
+   "l": 489
+  },
+  {
+   "id": "ADR-X06",
+   "t": "The live cmdline always carries a serial console",
+   "d": "",
+   "l": 520
+  },
+  {
+   "id": "ADR-X07",
+   "t": "The port keeps the gates, and the gates must pass on any dev host",
+   "d": "",
+   "l": 525
+  },
+  {
+   "id": "ADR-X08",
+   "t": "The live ISO must work well in virtual machines",
+   "d": "",
+   "l": 531
+  },
+  {
+   "id": "ADR-X09",
+   "t": "One ISO: a usable live desktop plus a full installer",
+   "d": "",
+   "l": 538
+  },
+  {
+   "id": "ADR-X10",
+   "t": "Image forensics are part of the toolchain",
+   "d": "",
+   "l": 544
+  },
+  {
+   "id": "ADR-X11",
+   "t": "Boot QA runs in VirtualBox on the host",
+   "d": "",
+   "l": 552
+  },
+  {
+   "id": "ADR-X12",
+   "t": "No CI: every gate runs locally",
+   "d": "",
+   "l": 558
+  },
+  {
+   "id": "ADR-X13",
+   "t": "Build what Void can build; install what the ISO ran; validate configs with the real programs",
+   "d": "",
+   "l": 564
+  },
+  {
+   "id": "ADR-X14",
+   "t": "GPU drivers are chosen per machine, and nouveau-vs-nvidia per boot",
+   "d": "",
+   "l": 580
+  },
+  {
+   "id": "ADR-X15",
+   "t": "xcy gate: one declarative authorization policy, polkit kept as the engine until the native daemon proves itself",
+   "d": "",
+   "l": 597
+  },
+  {
+   "id": "ADR-X16",
+   "t": "Ly is a fully supported, opt-in login manager; greetd stays the default",
+   "d": "",
+   "l": 647
+  },
+  {
+   "id": "ADR-X18",
+   "t": "One ISO with every desktop; the installer chooses",
+   "d": "",
+   "l": 658
+  },
+  {
+   "id": "ADR-X19",
+   "t": "The installer screens are Ryoku's, rewritten in Rust",
+   "d": "",
+   "l": 666
+  },
+  {
+   "id": "ADR-X22",
+   "t": "One theme reaches every surface",
+   "d": "",
+   "l": 690
+  },
+  {
+   "id": "ADR-X21",
+   "t": "App roles: one registry, one stored choice, callers go through `xcy open`",
+   "d": "",
+   "l": 707
+  },
+  {
+   "id": "ADR-X23",
+   "t": "Event-driven shell state and typed settings rows",
+   "d": "",
+   "l": 732
+  },
+  {
+   "id": "ADR-X24",
+   "t": "labwc: the light desktop and the software-rendering fallback",
+   "d": "",
+   "l": 741
+  },
+  {
+   "id": "ADR-X26",
+   "t": "Settings pages as data, second round; the session verbs",
+   "d": "",
+   "l": 752
+  },
+  {
+   "id": "ADR-X25",
+   "t": "Surviving failure: supervised shell, guarded updates, logs",
+   "d": "",
+   "l": 778
+  },
+  {
+   "id": "ADR-X27",
+   "t": "Early boot counting, crash capture, hardware keys, accessibility",
+   "d": "",
+   "l": 830
+  },
+  {
+   "id": "ADR-X30",
+   "t": "Switcher, display profiles, graphical greeter, file search",
+   "d": "",
+   "l": 895
+  },
+  {
+   "id": "ADR-X28",
+   "t": "Lessons from Neko Void and d77void",
+   "d": "",
+   "l": 910
+  },
+  {
+   "id": "ADR-X31",
+   "t": "Kernel choice and a rescue kernel, doas, 32-bit UEFI",
+   "d": "",
+   "l": 947
+  },
+  {
+   "id": "ADR-X29",
+   "t": "Third-party shells as frontends",
+   "d": "2026-12-19",
+   "l": 995
+  },
+  {
+   "id": "ADR-X32",
+   "t": "Contracts from the December audits",
+   "d": "",
+   "l": 1000
+  },
+  {
+   "id": "ADR-X33",
+   "t": "The VM test harness: a serial channel, one install, parallel scenarios",
+   "d": "2026-12-10",
+   "l": 1049
+  },
+  {
+   "id": "ADR-X34",
+   "t": "A stage for the installer: every command recorded, every pair of options installed",
+   "d": "2026-12-10",
+   "l": 1095
+  },
+  {
+   "id": "ADR-X35",
+   "t": "The real tools without a boot, and what a healthy system does not have",
+   "d": "2026-12-10",
+   "l": 1142
+  },
+  {
+   "id": "ADR-X36",
+   "t": "The kernel command line from snippets",
+   "d": "2026-12-10",
+   "l": 1176
+  },
+  {
+   "id": "ADR-X37",
+   "t": "Progress events and a timing table for install and update",
+   "d": "2026-12-10",
+   "l": 1211
+  },
+  {
+   "id": "ADR-X38",
+   "t": "The boot partition as a function of the installed state",
+   "d": "2026-12-10",
+   "l": 1226
+  },
+  {
+   "id": "ADR-X39",
+   "t": "Package manifests: what each overlay package ships",
+   "d": "2026-12-24",
+   "l": 1254
+  },
+  {
+   "id": "ADR-X40",
+   "t": "Triggers: work planned from the files a transaction changed",
+   "d": "",
+   "l": 1260
+  },
+  {
+   "id": "ADR-X41",
+   "t": "`xcy repo publish` as a transaction",
+   "d": "2026-12-10",
+   "l": 1266
+  },
+  {
+   "id": "ADR-X42",
+   "t": "`xcy repo plan`: the queue and the revisions to raise",
+   "d": "2026-12-10",
+   "l": 1290
+  },
+  {
+   "id": "ADR-X43",
+   "t": "What selftest can decide about templates offline",
+   "d": "2026-12-10",
+   "l": 1301
+  },
+  {
+   "id": "ADR-X44",
+   "t": "The lab on more than one machine",
+   "d": "2026-12-10",
+   "l": 1309
+  },
+  {
+   "id": "ADR-X45",
+   "t": "Full disks, a damaged index, a cut while the menu is written, names down",
+   "d": "2026-12-10",
+   "l": 1322
+  },
+  {
+   "id": "ADR-X46",
+   "t": "One planner for the three disk strategies; staged installs beside another system",
+   "d": "",
+   "l": 1331
+  },
+  {
+   "id": "ADR-X47",
+   "t": "`xcy adopt`: a stock Void install becomes xcyOS, and back",
+   "d": "",
+   "l": 1366
+  },
+  {
+   "id": "ADR-X48",
+   "t": "The lab round runs side by side",
+   "d": "",
+   "l": 1391
+  },
+  {
+   "id": "ADR-X49",
+   "t": "The kernel takes reviewed patches of other kernels, by a pinned list",
+   "d": "",
+   "l": 1409
+  },
+  {
+   "id": "ADR-X50",
+   "t": "The package for installed systems is built without the developer commands",
+   "d": "",
+   "l": 1431
+  },
+  {
+   "id": "ADR-X51",
+   "t": "Only xcy's own polkit action remembers the password",
+   "d": "",
+   "l": 1442
+  },
+  {
+   "id": "ADR-X52",
+   "t": "Our compositor and shell are the desktop the installer offers first",
+   "d": "",
+   "l": 1453
+  },
+  {
+   "id": "ADR-X53",
+   "t": "xcygreet is the login screen of the xcyOS desktop",
+   "d": "",
+   "l": 1456
+  },
+  {
+   "id": "ADR-X57",
+   "t": "The toolchain runs as a job graph, selects by edition, and leaves incidents",
+   "d": "2026-12-13",
+   "l": 1489
+  },
+  {
+   "id": "ADR-X58",
+   "t": "AI agents operate the toolchain",
+   "d": "2026-12-13",
+   "l": 1515
+  },
+  {
+   "id": "ADR-X59",
+   "t": "A playbook for every step, and incidents that close",
+   "d": "2026-12-13",
+   "l": 1528
+  },
+  {
+   "id": "ADR-X60",
+   "t": "Snapshots are cleaned on a confirmed boot, never by the update",
+   "d": "",
+   "l": 1553
+  },
+  {
+   "id": "ADR-X61",
+   "t": "kitty is the default terminal, Ghostty a choice, foot the fallback",
+   "d": "",
+   "l": 1562
+  },
+  {
+   "id": "ADR-X62",
+   "t": "One wallpaper, drawn by the compositor",
+   "d": "2026-12-17",
+   "l": 1571
+  },
+  {
+   "id": "ADR-X63",
+   "t": "The shell colours the apps, xcy forwards",
+   "d": "2026-12-17",
+   "l": 1582
+  },
+  {
+   "id": "ADR-X64",
+   "t": "runit services that finished exit",
+   "d": "2026-12-17",
+   "l": 1592
+  },
+  {
+   "id": "ADR-X65",
+   "t": "xcy-maint runs the snapper cleanup",
+   "d": "2026-12-17",
+   "l": 1602
+  },
+  {
+   "id": "ADR-X66",
+   "t": "Every install updates from the public xcyOS repository",
+   "d": "2026-12-17",
+   "l": 1610
+  },
+  {
+   "id": "ADR-X67",
+   "t": "Kernel hot-path debug off; rcu_nocbs and audit=0 as snippets",
+   "d": "2026-12-17",
+   "l": 1622
+  },
+  {
+   "id": "ADR-X68",
+   "t": "Claude Desktop is built on the machine, never redistributed; apps are measured before and after",
+   "d": "2026-12-17",
+   "l": 1634
+  },
+  {
+   "id": "ADR-X69",
+   "t": "the toolchain joins xcyOS as `xcy`",
+   "d": "2026-12-19",
+   "l": 1660
+  },
+  {
+   "id": "ADR-X70",
+   "t": "the desktop packages build from the monorepo's xcywm workspace",
+   "d": "2026-12-19",
+   "l": 1668
+  },
+  {
+   "id": "ADR-X71",
+   "t": "the brand's three spellings, and the last xcyOS names go",
+   "d": "2026-12-19",
+   "l": 1676
+  },
+  {
+   "id": "ADR-X72",
+   "t": "one product: one delivery path, one version, one NOTICE, one fresh history",
+   "d": "2026-12-19",
+   "l": 1683
+  },
+  {
+   "id": "ADR-X73",
+   "t": "the package repository and the kernel, made whole",
+   "d": "2026-12-20",
+   "l": 1706
+  },
+  {
+   "id": "ADR-X74",
+   "t": "licence compliance of the packages and the images",
+   "d": "2026-12-20",
+   "l": 1748
+  },
+  {
+   "id": "ADR-X75",
+   "t": "what the Odyssey Reise and Ryoku 2.0.4 teardowns added",
+   "d": "2026-12-20",
+   "l": 1784
+  },
+  {
+   "id": "ADR-X76",
+   "t": "three ideas from Kira Linux, read natively",
+   "d": "2026-12-20",
+   "l": 1805
+  },
+  {
+   "id": "ADR-X77",
+   "t": "D2: the desktop is the shell's, the system is `xcy`'s",
+   "d": "2026-12-21",
+   "l": 1841
+  },
+  {
+   "id": "ADR-X78",
+   "t": "labwc and the classic frontend retired",
+   "d": "2026-12-21",
+   "l": 1848
+  },
+  {
+   "id": "ADR-X79",
+   "t": "the monitor layout is xcywm's alone",
+   "d": "2026-12-21",
+   "l": 1859
+  },
+  {
+   "id": "ADR-X80",
+   "t": "D3: serde, serde_json and toml in developer-only code",
+   "d": "2026-12-21",
+   "l": 1871
+  },
+  {
+   "id": "ADR-X81",
+   "t": "a lab round that proved nothing exits 4",
+   "d": "2026-12-22",
+   "l": 1891
+  },
+  {
+   "id": "ADR-X82",
+   "t": "xcywm knows what a game is",
+   "d": "2026-12-22",
+   "l": 1898
+  },
+  {
+   "id": "ADR-X85",
+   "t": "one answer to \"Limine or GRUB\", and a boot is good for what it booted",
+   "d": "2026-12-21",
+   "l": 1910
+  },
+  {
+   "id": "ADR-X86",
+   "t": "the desktop's tests gate a release, and a gate that cannot run is not a pass",
+   "d": "2026-12-22",
+   "l": 1929
+  },
+  {
+   "id": "ADR-X87",
+   "t": "one owner per job: the second copies are gone",
+   "d": "2026-12-22",
+   "l": 1941
+  },
+  {
+   "id": "ADR-X88",
+   "t": "an install carries what its machine can use",
+   "d": "2026-12-22",
+   "l": 1968
+  },
+  {
+   "id": "ADR-X89",
+   "t": "one boot menu call after an update, one desktop in the installer",
+   "d": "2026-12-22",
+   "l": 2005
+  },
+  {
+   "id": "ADR-X90",
+   "t": "the project is xcyOS",
+   "d": "2026-12-23",
+   "l": 2014
+  },
+  {
+   "id": "ADR-X91",
+   "t": "the repository is xcyOS/xcyOS",
+   "d": "2026-12-23",
+   "l": 2033
+  },
+  {
+   "id": "ADR-X92",
+   "t": "the desktop is xcyde",
+   "d": "2026-12-23",
+   "l": 2046
+  },
+  {
+   "id": "ADR-X93",
+   "t": "an image is released with its exact source, and without Void's logo",
+   "d": "2026-12-23",
+   "l": 2055
+  },
+  {
+   "id": "ADR-X94",
+   "t": "the names are one file, and a rename is one command",
+   "d": "2026-12-23",
+   "l": 2082
+  },
+  {
+   "id": "ADR-X95",
+   "t": "386,000 lines, and the rules a bug hunt left behind",
+   "d": "2026-12-23",
+   "l": 2108
+  },
+  {
+   "id": "ADR-X96",
+   "t": "375,000 lines, and a live image without an image inside",
+   "d": "2026-12-24",
+   "l": 2118
+  },
+  {
+   "id": "ADR-X97",
+   "t": "366,000 lines, and package manifests withdrawn",
+   "d": "2026-12-24",
+   "l": 2132
+  },
+  {
+   "id": "ADR-X98",
+   "t": "347,500 lines, and one line width of 160",
+   "d": "2026-12-24",
+   "l": 2143
+  },
+  {
+   "id": "ADR-X99",
+   "t": "the public copies are written by one command",
+   "d": "2026-12-24",
+   "l": 2165
+  },
+  {
+   "id": "ADR-X100",
+   "t": "the project is xcyOS again",
+   "d": "2026-12-24",
+   "l": 2180
+  }
+ ],
+ "adrCount": 157,
+ "policy": [
+  {
+   "g": "CPU & platform (portable baseline; reference-rig extras)",
+   "items": [
+    {
+     "s": "GENERIC_CPU",
+     "v": "y",
+     "w": "GENERIC_CPU is written here for base-patch trees; do_configure() also probes arch/x86/Kconfig.cpu and skips it (with a message) if the symbol is absent, so this line is safe either way. The zen flavor ignores it."
+    },
+    {
+     "s": "NR_CPUS",
+     "v": "256",
+     "w": ""
+    },
+    {
+     "s": "SCHED_MC",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "SCHED_MC_PRIO",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "SCHED_SMT",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "ACPI_CPPC_LIB",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "X86_AMD_PSTATE",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "AMD_3D_VCACHE",
+     "v": "y",
+     "w": "(no AMD_PSTATE_UT line: that symbol does not exist, and the real one,  X86_AMD_PSTATE_UT, runs mode-switch tests at boot when built in; it stays  a module and do_configure refuses it as y)"
+    },
+    {
+     "s": "EFI_MIXED",
+     "v": "y",
+     "w": "(AMD_3D_VCACHE is the amd_x3d_vcache sysfs driver — harmless on non-X3D  hardware, mandatory for 9950X3D cache/frequency mode switching.  amd_pstate=active (EPP) is the kernel default since v6.x — the driver's  Kconfig default mode is 3 = active; no boot parameter needed. The legacy  amd_pstate.shared_mem=1 parameter was REMOVED from the kernel in v6.1 and  must never appear in our cmdline — audit pass 2.) 32-bit UEFI on a 64-bit CPU (Bay Trail tablets and laptops, ADR-X31): without EFI_MIXED the kernel ignores 32-bit firmware, /sys/firmware/efi is absent, the installer sees BIOS and efibootmgr cannot work. Void's seed config has it; written here so the policy says it."
+    }
+   ]
+  },
+  {
+   "g": "Compiler: Clang ThinLTO + -O3",
+   "items": [
+    {
+     "s": "LTO_CLANG_THIN",
+     "v": "y",
+     "w": "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3 comes from the base patch layer (PKGBUILD equivalent: _cc_harder=yes). If it disappears after a patch-layer refresh, the -O3 in KCFLAGS still applies (last flag wins)."
+    },
+    {
+     "s": "LTO_NONE",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "CC_OPTIMIZE_FOR_PERFORMANCE_O3",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "CC_OPTIMIZE_FOR_PERFORMANCE",
+     "v": "n",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "g": "Scheduler & tick",
+   "items": [
+    {
+     "s": "SCHED_BORE",
+     "v": "y",
+     "w": "BORE 7.0.0 via 7.3/sched/0001-bore-cachy.patch (the base's kernel-patches, verified pass 3; standalone upstream: firelzrd/bore-scheduler, which also publishes 7.0.1-testing for 7.4-rc4). A PRJC experiment (XCYOS_SCHED=prjc) must swap SCHED_BORE for the PRJC symbols — see patches/README.md + ADR-006."
+    },
+    {
+     "s": "PREEMPT",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "PREEMPT_VOLUNTARY",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "HZ_1000",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "HZ_250",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "HZ_PERIODIC",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "NO_HZ_IDLE",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "NO_HZ_FULL",
+     "v": "n",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "g": "Memory",
+   "items": [
+    {
+     "s": "LRU_GEN",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "LRU_GEN_ENABLED",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "ZRAM",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "ZRAM_BACKEND_ZSTD",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "ZRAM_BACKEND_LZ4",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "TRANSPARENT_HUGEPAGE",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "TRANSPARENT_HUGEPAGE_MADVISE",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "TRANSPARENT_HUGEPAGE_ALWAYS",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "MODULE_COMPRESS_ZSTD",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "MODULE_COMPRESS_GZIP",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "MODULE_COMPRESS_ALL",
+     "v": "n",
+     "w": "modules_install must leave plain .ko files: files/mv-debug splits their debug info, signs them and only then compresses them. With COMPRESS_ALL on it found no .ko and every module shipped unsigned (the linux-ether 7.3.7 failure: MODULE_SIG=y, 0 of 123 modules signed, tainted boots). do_install refuses a build with an unsigned module."
+    },
+    {
+     "s": "ZRAM_DEF_COMP_ZSTD",
+     "v": "y",
+     "w": "zstd for zram devices made by hand (xcy-zram already asks for it; the seed default is lzo)"
+    },
+    {
+     "s": "ZRAM_DEF_COMP_LZO",
+     "v": "n",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "g": "I/O scheduler",
+   "items": [
+    {
+     "s": "MQ_IOSCHED_ADIOS",
+     "v": "y",
+     "w": "ADIOS ships inside the base base layer (the pre-patched tarball). If a patch-layer refresh drops it, DELETE the next two lines — the udev rule in xcy-defaults still falls back per-device, and the template assertion list excludes ADIOS for exactly this reason."
+    },
+    {
+     "s": "MQ_IOSCHED_DEFAULT_ADIOS",
+     "v": "y",
+     "w": "the default is the bool of its own (7.3.10 has no DEFAULT_IOSCHED string: that line never held, the drift check found it)"
+    },
+    {
+     "s": "IOSCHED_BFQ",
+     "v": "y",
+     "w": "BFQ for rotating disks: both udev rules in xcy-defaults write it (60-xcyos-iosched.rules), so it is held here, built in, rather than left to the seed."
+    }
+   ]
+  },
+  {
+   "g": "Networking",
+   "items": [
+    {
+     "s": "TCP_CONG_BBR",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "DEFAULT_BBR",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "DEFAULT_TCP_CONG",
+     "v": "bbr",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "g": "GPU: portable by default, NVIDIA-reference first",
+   "items": [
+    {
+     "s": "DRM_AMDGPU",
+     "v": "m",
+     "w": ""
+    },
+    {
+     "s": "DRM_I915",
+     "v": "m",
+     "w": ""
+    },
+    {
+     "s": "DRM_XE",
+     "v": "m",
+     "w": ""
+    },
+    {
+     "s": "DRM_NOUVEAU",
+     "v": "m",
+     "w": ""
+    },
+    {
+     "s": "IWLMVM",
+     "v": "m",
+     "w": "Intel Wi-Fi: MVM for older cards, MLD for Wi-Fi 7 (BE200/BE201) and newer. Without MLD iwlwifi loads, finds no op-mode and the card is dead (the Odyssey RC shipped IWLMLD=n). In the seed today; held here so a seed refresh cannot drop it."
+    },
+    {
+     "s": "IWLMLD",
+     "v": "m",
+     "w": ""
+    },
+    {
+     "s": "DRM_SIMPLEDRM",
+     "v": "m",
+     "w": "a module, as DRM itself is (CONFIG_DRM=m caps every DRM driver at m); FB_EFI draws the console until it loads"
+    },
+    {
+     "s": "SYSFB_SIMPLEFB",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "FB_EFI",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "I2C_NVIDIA_GPU",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "ZONE_DEVICE",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "HMM_MIRROR",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "DMABUF_HEAPS",
+     "v": "y",
+     "w": "(DRM_TTM and DRM_TTM_HELPER are not set here: prompt-less, selected by the drivers that need them) DMA-BUF heaps (/dev/dma_heap/system and .../reserved): how user space asks the kernel for buffers it can hand between devices without a copy. libcamera and PipeWire's camera path, some video decoders and capture tools allocate from them. Void's seed configuration leaves them off; they cost a few kilobytes and nothing when unused. The CMA heap needs CMA, which the seed has on (CONFIG_CMA, CONFIG_DMA_CMA)."
+    },
+    {
+     "s": "DMABUF_HEAPS_SYSTEM",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "DMABUF_HEAPS_CMA",
+     "v": "y",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "g": "Gaming",
+   "items": [
+    {
+     "s": "NTSYNC",
+     "v": "y",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "g": "sched_ext, BTF and the debug policy",
+   "items": [
+    {
+     "s": "DEBUG_INFO_NONE",
+     "v": "n",
+     "w": "sched_ext (scx_lavd, scx_bpfland, ... from Void's scx package; the opt-in runit service is `scx` in xcy-defaults) hard-depends on DEBUG_INFO_BTF (kernel/Kconfig.preempt: \"depends on BPF_SYSCALL && BPF_JIT && DEBUG_INFO_BTF\"). Until 2026-12-10 this section said DEBUG_INFO_NONE, which silently removed BTF and sched_ext from a seed config that has both. BTF needs DWARF at build time only: the installed kernel carries the compact .BTF section, and the template moves the DWARF itself into the -dbg package (mv-debug), which the ISO does not carry. bpftrace and perf gain CO-RE from the same BTF."
+    },
+    {
+     "s": "DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "DEBUG_INFO_BTF",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "DEBUG_INFO_BTF_MODULES",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "BPF_SYSCALL",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "BPF_JIT",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "SCHED_CLASS_EXT",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "DEBUG_PREEMPT",
+     "v": "n",
+     "w": "(SLUB_DEBUG stays as the seed has it: it is visible only with EXPERT, so --disable never held; the slub_debug= switch is off unless booted with it) Runtime self-checks from Void's seed that cost every machine on hot paths and find kernel bugs, not ours: DEBUG_PREEMPT checks preempt_count on each this_cpu access, DEBUG_LIST checks every list add/del, DEBUG_VIRTUAL checks every virt/phys translation. A 100 s trace on the first real install (12-17) put them on the compositor's hot path. LIST_HARDENED (the cheap list checks) and BUG_ON_DATA_CORRUPTION stay. DEBUG_SG checks every scatterlist walk (each GPU buffer and block request), DEBUG_NOTIFIERS every notifier call. VIRT_CPU_ACCOUNTING_GEN is context tracking on every kernel entry and exit, worth it only with nohz_full (section 3 turns that off): the tick-based accounting is enough for a desktop. Asserted off by the template and `xcy selftest` (kconfig-lockstep, sys::REQUIRED_OFF)."
+    },
+    {
+     "s": "DEBUG_LIST",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "DEBUG_VIRTUAL",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "DEBUG_SG",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "DEBUG_NOTIFIERS",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "TICK_CPU_ACCOUNTING",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "VIRT_CPU_ACCOUNTING_GEN",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "IKCONFIG",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "IKCONFIG_PROC",
+     "v": "y",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "g": "Memory and power",
+   "items": [
+    {
+     "s": "CGROUP_DMEM",
+     "v": "y",
+     "w": "CGROUP_DMEM: the device-memory cgroup controller (VRAM accounting and protection per cgroup); off in the seed. RCU_NOCB_CPU + RCU_LAZY: batched RCU callbacks, a measurable battery gain on idle laptops. The seed has both, but only through its NO_HZ_FULL (\"depends on RCU_EXPERT || NO_HZ_FULL\"), which section 3 turns off: so every xcyOS kernel before 7.3.8_2 lost them without a word (the build's assertion found it). RCU_EXPERT is the other way in; it only shows the options, their defaults stay. No CPU is offloaded by default (RCU_NOCB_CPU_DEFAULT_ALL stays off): xcy-defaults ships `rcu_nocbs=all` as a command-line snippet (/usr/lib/xcyos/cmdline.d/40-xcyos-rcu.conf), so an administrator can mask it without a rebuild."
+    },
+    {
+     "s": "RCU_EXPERT",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "RCU_NOCB_CPU",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "RCU_NOCB_CPU_DEFAULT_ALL",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "RCU_LAZY",
+     "v": "y",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "g": "Sensors of AM5 and recent Intel boards",
+   "items": [
+    {
+     "s": "SENSORS_NCT6775",
+     "v": "m",
+     "w": "Super-I/O chips behind fan and temperature readings; modules, loaded on demand. All in the seed; policy for the same reason as section 10."
+    },
+    {
+     "s": "SENSORS_NCT6683",
+     "v": "m",
+     "w": ""
+    },
+    {
+     "s": "SENSORS_IT87",
+     "v": "m",
+     "w": ""
+    },
+    {
+     "s": "SENSORS_K10TEMP",
+     "v": "m",
+     "w": ""
+    },
+    {
+     "s": "SENSORS_ASUS_EC",
+     "v": "m",
+     "w": ""
+    },
+    {
+     "s": "SENSORS_ASUS_WMI",
+     "v": "m",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "g": "Boot image and security modules",
+   "items": [
+    {
+     "s": "KERNEL_ZSTD",
+     "v": "y",
+     "w": "A zstd bzImage unpacks faster at boot than the seed's gzip (GRUB, Limine and the EFI stub do not read the payload; xcy-image decodes zstd)."
+    },
+    {
+     "s": "KERNEL_GZIP",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "LSM",
+     "v": "landlock,lockdown,yama,bpf",
+     "w": "The security modules and their order, held here: ether's string lost bpf through an inherited seed. lockdown is listed but stays in mode none unless lockdown= asks; AppArmor is added at boot by `xcy apparmor on` (lsm=landlock,lockdown,yama,apparmor,bpf), never security=. `integrity` left with rev 4: 6.9 split it into ima and evm, and 7.x ignores the name."
+    }
+   ]
+  },
+  {
+   "g": "Trust keyrings and the panic screen",
+   "items": [
+    {
+     "s": "SYSTEM_TRUSTED_KEYRING",
+     "v": "y",
+     "w": "The keyrings Void's 6.18.69 config carries, held so a DKMS module (NVIDIA) can later be signed with a Machine Owner Key the firmware enrolled: the platform keyring takes the UEFI db, the machine keyring the MOK list, and both feed the secondary keyring module signatures are checked against. Revoked keys (dbx) land in the blacklist keyring. LOAD_UEFI_KEYS follows from the platform keyring on EFI (def_bool), asserted all the same."
+    },
+    {
+     "s": "SECONDARY_TRUSTED_KEYRING",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "SYSTEM_BLACKLIST_KEYRING",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "SYSTEM_REVOCATION_LIST",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "INTEGRITY_SIGNATURE",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "INTEGRITY_ASYMMETRIC_KEYS",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "INTEGRITY_PLATFORM_KEYRING",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "INTEGRITY_MACHINE_KEYRING",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "LOAD_UEFI_KEYS",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "DRM_PANIC",
+     "v": "y",
+     "w": "A kernel panic under the desktop draws its message on the screen (where the driver supports it) instead of freezing the last frame; pstore keeps the log for the next boot either way."
+    }
+   ]
+  },
+  {
+   "g": "Idle wakeups, boot time and the live medium",
+   "items": [
+    {
+     "s": "KFENCE_DEFERRABLE",
+     "v": "y",
+     "w": "KFENCE samples one heap allocation every 100 ms. Its timer woke an idle machine ten times a second for that; a deferrable one waits for the next wakeup. The checks stay."
+    },
+    {
+     "s": "RAID6_PQ_BENCHMARK",
+     "v": "n",
+     "w": "btrfs loads raid6_pq, which timed every implementation on each boot to choose one; without the benchmark it takes the widest the CPU has."
+    },
+    {
+     "s": "IKHEADERS",
+     "v": "n",
+     "w": "kheaders.ko: 4.7 MiB per kernel for tools without BTF (section 9 has it)."
+    },
+    {
+     "s": "SQUASHFS_CHOICE_DECOMP_BY_MOUNT",
+     "v": "n",
+     "w": "The live system is a squashfs. The seed picks the decompressor by a mount option nobody passes, and its default is a single one for all CPUs, with a copy through one shared buffer."
+    },
+    {
+     "s": "SQUASHFS_COMPILE_DECOMP_SINGLE",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "SQUASHFS_COMPILE_DECOMP_MULTI",
+     "v": "y",
+     "w": ""
+    },
+    {
+     "s": "SQUASHFS_FILE_CACHE",
+     "v": "n",
+     "w": ""
+    },
+    {
+     "s": "SQUASHFS_FILE_DIRECT",
+     "v": "y",
+     "w": ""
+    }
+   ]
+  }
+ ],
+ "patches": [
+  {
+   "v": "skip",
+   "p": "0010-archlinux-base",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0011-kbuild-optimize-for-performance-o3",
+   "w": "Arch base and O3: ours come from the base tree and the policy fragment"
+  },
+  {
+   "v": "skip",
+   "p": "0110-bore-7.0.1",
+   "w": "BORE and ADIOS come from CachyOS; two copies would conflict"
+  },
+  {
+   "v": "skip",
+   "p": "0130-sched-detach-tasks",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0140-sched-always-inline",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "defer",
+   "p": "0146-sched-fair-revert-default-cgroup-mode-concur",
+   "w": "scheduler change without a description; the series does not apply whole beside BORE (0152 conflicts)"
+  },
+  {
+   "v": "defer",
+   "p": "0147-sched-fair-reweight-current-task-at-enqueue",
+   "w": "scheduler change without a description; the series does not apply whole beside BORE (0152 conflicts)"
+  },
+  {
+   "v": "skip",
+   "p": "0149-sched-cache-ignore-non-fair-current-in-alb-break-llc",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0150-adios-3.3.0r2",
+   "w": "BORE and ADIOS come from CachyOS; two copies would conflict"
+  },
+  {
+   "v": "defer",
+   "p": "0151-sched-eevdf-fix-vprot-across-reweighting",
+   "w": "scheduler change without a description; the series does not apply whole beside BORE (0152 conflicts)"
+  },
+  {
+   "v": "defer",
+   "p": "0152-sched-fair-reweight-current-task-only-for-a-common-cgroup",
+   "w": "scheduler change without a description; the series does not apply whole beside BORE (0152 conflicts)"
+  },
+  {
+   "v": "defer",
+   "p": "0153-sched-fair-reweight-current-task-at-dequeue-and-weight-change",
+   "w": "scheduler change without a description; the series does not apply whole beside BORE (0152 conflicts)"
+  },
+  {
+   "v": "defer",
+   "p": "0154-sched-fair-limit-positive-lag-of-delayed-wakeup",
+   "w": "scheduler change without a description; the series does not apply whole beside BORE (0152 conflicts)"
+  },
+  {
+   "v": "skip",
+   "p": "0202-revert-powercap-intel-rapl-expose-all-package-cpus-in-pmu-cpumask",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "take",
+   "p": "0220-x86-amd-zen5-tlb-sizes",
+   "w": "Zen 5 reports its L2 TLB sizes in units of 32 (CPUID 8000_0021 EAX bit 14); read: three small hunks in amd.c and common.c, only the reported sizes change"
+  },
+  {
+   "v": "defer",
+   "p": "0290-zstd-bmi2-fallback-aliases",
+   "w": "zstd in the compression path of btrfs and zswap, no description or upstream link: wait for upstream review"
+  },
+  {
+   "v": "defer",
+   "p": "0291-zstd-bmi2-cpu-feature-dispatch",
+   "w": "zstd in the compression path of btrfs and zswap, no description or upstream link: wait for upstream review"
+  },
+  {
+   "v": "defer",
+   "p": "0292-crypto-zstd-defer-cstream-init",
+   "w": "zstd in the compression path of btrfs and zswap, no description or upstream link: wait for upstream review"
+  },
+  {
+   "v": "defer",
+   "p": "0293-crypto-zstd-defer-dstream-init",
+   "w": "zstd in the compression path of btrfs and zswap, no description or upstream link: wait for upstream review"
+  },
+  {
+   "v": "skip",
+   "p": "0296-efi-secure-boot-lockdown",
+   "w": "Secure Boot lockdown policy: a distribution decision xcyOS has not made, not a fix"
+  },
+  {
+   "v": "skip",
+   "p": "0298-lockdown-early-acpi-checks",
+   "w": "Secure Boot lockdown policy: a distribution decision xcyOS has not made, not a fix"
+  },
+  {
+   "v": "defer",
+   "p": "0302-btrfs-zstd-decompress-direct-to-page",
+   "w": "btrfs decompression writes straight into the page cache, no description or upstream link: data path, wait for upstream review"
+  },
+  {
+   "v": "defer",
+   "p": "0320-vfs-open-consume-path-reference",
+   "w": "VFS open path reference counting, no description: wait for upstream review"
+  },
+  {
+   "v": "defer",
+   "p": "0350-drm-edid-populate-monitor-range-from-displayid-adaptive-sync",
+   "w": "does not apply to cachyos-7.3.8-1"
+  },
+  {
+   "v": "skip",
+   "p": "0351-revert-drm-nouveau-devinit-gf100-avoid-double-running-vbios-scripts",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0400-drm-i915-alpm-limit-pr-alpm-to-panel-replay",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "skip",
+   "p": "0401-psr2-early-transport-panels",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "skip",
+   "p": "0402-drm-i915-quirk-panel-replay-exit-on-flush",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "skip",
+   "p": "0403-drm-i915-quirk-dell-xps14-ptl-panel-replay-exit-on-flush",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "skip",
+   "p": "0404-drm-i915-quirk-dell-xps16-ptl-psr1-only",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "skip",
+   "p": "0405-drm-i915-quirk-dell-xps13-dx13260-ptl-psr1-only",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "skip",
+   "p": "0406-drm-i915-quirk-dell-xps13-dx13260-wcl-psr-and-panel-replay-off",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "skip",
+   "p": "0407-drm-i915-quirk-hp-omnibook-ultra-14-ptl-psr1-only",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "skip",
+   "p": "0408-drm-i915-quirk-dell-xps13-dx13260-wcl-balsa2-psr1-only",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "skip",
+   "p": "0409-drm-i915-quirk-dell-latitude-9440-rpl-psr1-only",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "defer",
+   "p": "0450-amd-hdmi-vrr-allm",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "defer",
+   "p": "0451-amd-vtem-tmds-links",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "defer",
+   "p": "0453-amd-vtem-null-sink",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "defer",
+   "p": "0455-amd-hdmi-frl-cap-on-nondestructive-verify",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "skip",
+   "p": "0460-vesa-displayid-dsc-bpp",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "defer",
+   "p": "0461-vesa-dsc-passthru-mode-match-fix",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "skip",
+   "p": "0462-amd-dsc-max-qp-vesa-dsc-1.1",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0475-revert-drm-i915-dp-as-sdp-vrr-or-pr",
+   "w": "Intel laptop panel quirk (PSR, Panel Replay) for one model"
+  },
+  {
+   "v": "skip",
+   "p": "0476-drm-i915-dp-wake-edp-sink-on-dpcd-init",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0479-amd-hdmi-allm-hf-vsif-in-vsp-infopacket",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "defer",
+   "p": "0480-amd-display-stream-update-only-when-changed",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "defer",
+   "p": "0482-amd-display-hdmi-vrr-vtem-info-packet-slot",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "defer",
+   "p": "0483-amd-display-hdmi-frl-polling-serialize-against-link-detect",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "defer",
+   "p": "0484-amd-display-hdmi-frl-polling-skip-link-down",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "defer",
+   "p": "0485-amd-display-refresh-cached-hdmi-freesync-state",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "defer",
+   "p": "0486-amd-display-reject-invalid-per-mode-freesync-timing",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "defer",
+   "p": "0487-amd-display-align-vrr-timing-gate-with-freesync-module",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "defer",
+   "p": "0488-amd-display-vrr-timing-gate-round-like-freesync-module",
+   "w": "AMD HDMI VRR, ALLM and FRL series: half of it conflicts with cachyos-7.3.8-1, and it needs an AMD GPU on HDMI to test"
+  },
+  {
+   "v": "skip",
+   "p": "0517-hda-realtek-rog-strix-g733zw-speakers",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0518-asoc-amd-yc-acer-aspire-a314-23p",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0519-asoc-amd-yc-msi-crosshair-a16-hx-d8wgkg",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0520-hda-cs420x-macbookair7-2-quirk-fix",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0521-xps13-sof-quirk",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0522-hda-realtek-legion-16irx9h-codec-ssid-38cd",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0523-hda-realtek-legion-16irx9h-codec-ssid-38cb",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0524-asoc-sdw-utils-cs42l45-line-in-out-jacks",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0549-media-imx471-analog-gain-max-960",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0550-media-ipu7-clean-up-mmus-after-auxiliary-devices",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0551-usbio-reset-resume-sabre",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0552-ipu-bridge-revert-himax-hm1092",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0565-i2c-asue140d-touchpad-100khz",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0567-hid-magicmouse-null-deref-without-input-device",
+   "w": "audio, camera or input quirk for one laptop model"
+  },
+  {
+   "v": "defer",
+   "p": "0605-thunderbolt-pcie-rescan-after-tunnel",
+   "w": "Thunderbolt: new deferred PCI rescan with its own reference counting on every host; wants a machine with USB4 to test"
+  },
+  {
+   "v": "take",
+   "p": "0609-usb-typec-ucsi-recover-from-silent-ppm-completion",
+   "w": "USB-C: after a command timeout, poll once before giving up; read: acts only on the path that failed before"
+  },
+  {
+   "v": "skip",
+   "p": "0610-usb-typec-ucsi-acpi-early-cci-poll-dell-xps",
+   "w": "Dell XPS quirk; does not apply"
+  },
+  {
+   "v": "skip",
+   "p": "0611-usb-xhci-give-back-tds-and-clean-up-ep0-after-disconnect",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0612-usb-xhci-keep-port-link-inactive-and-connected-flags-in-sync-when-polled",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0620-usb-string-sanitize",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0662-iwlwifi-mld-skip-tx-when-firmware-dead",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "defer",
+   "p": "0668-btintel-pcie-dstate-races",
+   "w": "Intel Bluetooth over PCIe races: plausible, no machine here to test"
+  },
+  {
+   "v": "take",
+   "p": "0669-btusb-mt7927-13d3-3589-sapphire-x870ea",
+   "w": "Bluetooth id of an AM5 board (Sapphire X870EA); read: two table lines"
+  },
+  {
+   "v": "defer",
+   "p": "0670-btintel-pcie-fix-rx-hdev-publication-race",
+   "w": "Intel Bluetooth over PCIe races: plausible, no machine here to test"
+  },
+  {
+   "v": "skip",
+   "p": "0680-wifi-brcmfmac-pcie-ignore-missing-d3-ack-without-wowl",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0681-wifi-ath12k-set-cmd-scan-priority",
+   "w": "Wi-Fi quirk for one chip, no description"
+  },
+  {
+   "v": "skip",
+   "p": "0682-wifi-ath10k-qca6174-hw3-2-hw-restart-disconnect",
+   "w": "Wi-Fi quirk for one chip, no description"
+  },
+  {
+   "v": "skip",
+   "p": "0702-ahci-jmb585-32bit-dma-revert",
+   "w": "quirk for one storage controller or one Intel GPU"
+  },
+  {
+   "v": "skip",
+   "p": "0705-pci-toshiba-ahci-ssd-dma-alias-quirk",
+   "w": "quirk for one storage controller or one Intel GPU"
+  },
+  {
+   "v": "skip",
+   "p": "0707-pci-intel-dg1-4905-no-flr-no-bus-reset",
+   "w": "quirk for one storage controller or one Intel GPU"
+  },
+  {
+   "v": "take",
+   "p": "0708-pci-amd-acp-hd-audio-no-async-suspend",
+   "w": "AMD ACP and HD Audio power up in a race after suspend (Dragon Range, Fire Range); read: a PCI quirk for two device ids"
+  },
+  {
+   "v": "skip",
+   "p": "0711-iommu-amd-perfopt-support",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0712-drm-amdgpu-perfopt-in-identity-domain",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0714-drm-amdgpu-add-apu-sysfs-file",
+   "w": "new sysfs files only Omarchy tools read"
+  },
+  {
+   "v": "skip",
+   "p": "0715-drm-i915-add-dgfx-sysfs-file",
+   "w": "new sysfs files only Omarchy tools read"
+  },
+  {
+   "v": "skip",
+   "p": "0716-drm-xe-add-dgfx-sysfs-file",
+   "w": "new sysfs files only Omarchy tools read"
+  },
+  {
+   "v": "skip",
+   "p": "0770-acpi-pm-acer-swift3-sf314-56g-power-resource",
+   "w": "ACPI power quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0771-gpiolib-acpi-quirk-irq-active-low-dell-xps",
+   "w": "ACPI power quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0772-acpi-pm-casper-excalibur-g900-power-resource",
+   "w": "ACPI power quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0773-acpi-pm-acer-aspire-a515-53g-power-resource",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "0776-acpi-pm-s2idle-ixx-gpe-wake-indicator",
+   "w": "ACPI power quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0777-acpi-pm-sleep-drop-unused-sleep-no-lps0",
+   "w": "ACPI power quirk for one laptop model"
+  },
+  {
+   "v": "skip",
+   "p": "0778-acpi-pm-avoid-initializing-power-management-for-absent-devices",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "take",
+   "p": "0801-amd-pmf-util-unbind-use-after-free",
+   "w": "amd-pmf: the ioctl kept a device pointer past unbind; read: takes it under the lock instead"
+  },
+  {
+   "v": "skip",
+   "p": "0803-acpi-battery-hook-api-acpi-prefix",
+   "w": "battery hook rework for Apple hardware; the series conflicts"
+  },
+  {
+   "v": "skip",
+   "p": "0804-acpi-battery-unified-hooks-acpi-sbs",
+   "w": "battery hook rework for Apple hardware; the series conflicts"
+  },
+  {
+   "v": "skip",
+   "p": "0805-hwmon-applesmc-charge-control-end-threshold",
+   "w": "battery hook rework for Apple hardware; the series conflicts"
+  },
+  {
+   "v": "skip",
+   "p": "0850-futex-wait-multiple",
+   "w": "futex_wait_multiple: NTSYNC replaces it, and the series conflicts"
+  },
+  {
+   "v": "skip",
+   "p": "0851-futex-wait-multiple-fixes",
+   "w": "futex_wait_multiple: NTSYNC replaces it, and the series conflicts"
+  },
+  {
+   "v": "skip",
+   "p": "0852-futex-wait-multiple-abi-fixes",
+   "w": "futex_wait_multiple: NTSYNC replaces it, and the series conflicts"
+  },
+  {
+   "v": "defer",
+   "p": "0860-module-add-module-kallsyms-on-each-addr",
+   "w": "ftrace and kallsyms for modules, no description; the series conflicts"
+  },
+  {
+   "v": "defer",
+   "p": "0861-ftrace-drop-weak-function-locations-of-modules",
+   "w": "ftrace and kallsyms for modules, no description; the series conflicts"
+  },
+  {
+   "v": "defer",
+   "p": "0863-ftrace-free-empty-module-page-group",
+   "w": "ftrace and kallsyms for modules, no description; the series conflicts"
+  },
+  {
+   "v": "defer",
+   "p": "8204-mm-opportunistic-compaction",
+   "w": "core memory management (opportunistic compaction), not upstream; most of the series conflicts with cachyos-7.3.8-1"
+  },
+  {
+   "v": "defer",
+   "p": "8205-mm-hint-uses-allocation-order",
+   "w": "core memory management (opportunistic compaction), not upstream; most of the series conflicts with cachyos-7.3.8-1"
+  },
+  {
+   "v": "defer",
+   "p": "8206-mm-carry-order-and-hint-in-one-word",
+   "w": "core memory management (opportunistic compaction), not upstream; most of the series conflicts with cachyos-7.3.8-1"
+  },
+  {
+   "v": "defer",
+   "p": "8207-mm-classify-huge-page-allocations-as-failable",
+   "w": "core memory management (opportunistic compaction), not upstream; most of the series conflicts with cachyos-7.3.8-1"
+  },
+  {
+   "v": "skip",
+   "p": "8209-xe-shrinker-use-opportunistic-hint",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8210-xe-shrinker-single-backup-decision",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8211-xe-shrinker-skip-active-vm",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8212-xe-shrinker-backup-in-kswapd-only",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8213-xe-hibernation-writeback-gated",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8214-xe-shrinker-protect-only-small-active-vms",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8218-xe-shrinker-protect-active-vms-until-kswapd-fails",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8219-xe-oom-wait-for-victim-gpu-memory",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "defer",
+   "p": "8220-mm-page_alloc-clear-kswapd-failures-when-a-zone-recovers",
+   "w": "core memory management (opportunistic compaction), not upstream; most of the series conflicts with cachyos-7.3.8-1"
+  },
+  {
+   "v": "skip",
+   "p": "8221-xe-shrinker-dont-abort-walk-on-ebusy",
+   "w": "already in the base tree (cachyos-7.3.8-1)"
+  },
+  {
+   "v": "skip",
+   "p": "8222-xe-shrinker-stop-walk-at-budget-after-ebusy",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8223-drm-xe-bo-add-addr-iter",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8224-drm-xe-display-dpt-remapped-addr-iter",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8225-xe-shrinker-active-vm-ram-divisor",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8226-xe-shrinker-skip-repeat-walks-when-all-kept",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "defer",
+   "p": "8227-drm-ttm-lru-cursor-skip-bulk-range",
+   "w": "TTM change tied to the Xe shrinker series, not upstream"
+  },
+  {
+   "v": "skip",
+   "p": "8228-xe-shrinker-skip-protected-vm-lru-range",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "skip",
+   "p": "8229-drm-ttm-xe-no-retry-at-beneficial-order",
+   "w": "Intel Xe shrinker series"
+  },
+  {
+   "v": "defer",
+   "p": "8230-mm-swap-in-lru-drain-for-synchronous-swap",
+   "w": "core memory management (opportunistic compaction), not upstream; most of the series conflicts with cachyos-7.3.8-1"
+  },
+  {
+   "v": "skip",
+   "p": "ipu7-0004-ipu7-psys-register-device-bus",
+   "w": "for Omarchy's out-of-tree camera driver package, not the kernel tree"
+  },
+  {
+   "v": "skip",
+   "p": "ipu7-0005-ipu7-psys-harden-userptr-pinning",
+   "w": "for Omarchy's out-of-tree camera driver package, not the kernel tree"
+  },
+  {
+   "v": "skip",
+   "p": "nvidia-0011-publish-display-events-without-waiting-for-drm-locks",
+   "w": "for the NVIDIA driver package, not the kernel tree"
+  },
+  {
+   "v": "skip",
+   "p": "nvidia580-0001-Enable-atomic-kernel-modesetting-by-default",
+   "w": "for the NVIDIA driver package, not the kernel tree"
+  },
+  {
+   "v": "skip",
+   "p": "nvidia580-0002-Fix-hardware-cursor-crash",
+   "w": "for the NVIDIA driver package, not the kernel tree"
+  }
+ ],
+ "lock": [
+  {
+   "k": "KERNEL_VERSION",
+   "v": "7.3.10"
+  },
+  {
+   "k": "BASE_TAG",
+   "v": "cachyos-7.3.10-1"
+  },
+  {
+   "k": "BASE_TARBALL",
+   "v": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.10-1/cachyos-7.3.10-1.tar.gz"
+  },
+  {
+   "k": "BASE_TARBALL_ASC",
+   "v": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.10-1/cachyos-7.3.10-1.tar.gz.asc"
+  },
+  {
+   "k": "PATCH_MAJOR",
+   "v": "7.3"
+  },
+  {
+   "k": "SCHED",
+   "v": "bore"
+  },
+  {
+   "k": "PATCHES_COMMIT",
+   "v": "fa940361a8192a92a08a0b5199deb06b26955265"
+  },
+  {
+   "k": "PATCH_SCHED",
+   "v": "https://raw.githubusercontent.com/CachyOS/kernel-patches/fa940361a8192a92a08a0b5199deb06b26955265/7.3/sched/0001-bore-cachy.patch"
+  },
+  {
+   "k": "PATCH_SCHED_SHA256",
+   "v": "897648e66fbd31bd02f4a5c90fd0eaa30af21b853ddbf48d68a23a1c441687dc"
+  },
+  {
+   "k": "PATCH_DKMS",
+   "v": "https://raw.githubusercontent.com/CachyOS/kernel-patches/fa940361a8192a92a08a0b5199deb06b26955265/7.3/misc/dkms-clang.patch"
+  },
+  {
+   "k": "PATCH_DKMS_SHA256",
+   "v": "6f45ef083841792e88fbadbfefb0630abd738a131f9782333fbc61f8b6712b4b"
+  },
+  {
+   "k": "BASE_SHA256",
+   "v": "b894c1f27a8698f5679a2e2b92f5cba5474be528d4511257f7e09dbef83d978a"
+  },
+  {
+   "k": "EXTRA_PATCHES",
+   "v": "x-omarchy-0220-x86-amd-zen5-tlb-sizes.patch x-omarchy-0609-usb-typec-ucsi-recover-from-silent-ppm-completion.patch x-omarchy-0669-btusb-mt7927-13d3-3589-sapphire-x870ea.patch x-omarchy-0708-pci-amd-acp-hd-audio-no-async-suspend.patch x-omarchy-0801-amd-pmf-util-unbind-use-after-free.patch"
+  }
+ ],
+ "sysctl": [
+  {
+   "k": "kernel.nmi_watchdog",
+   "v": "0",
+   "w": "reclaim the perf-counter watchdog tick",
+   "g": "Latency / responsiveness"
+  },
+  {
+   "k": "kernel.sched_autogroup_enabled",
+   "v": "1",
+   "w": "desktop session grouping under BORE",
+   "g": "Latency / responsiveness"
+  },
+  {
+   "k": "kernel.split_lock_mitigate",
+   "v": "0",
+   "w": "do not throttle split-lock offenders (gaming: avoids 10x-slowdown penalty on misbehaving engines; audit: 8.4)",
+   "g": "Latency / responsiveness"
+  },
+  {
+   "k": "vm.swappiness",
+   "v": "100",
+   "w": "with zram there is no disk I/O penalty; reclaiming cold pages into compressed RAM frees DRAM for page cache",
+   "g": "Memory (zram-first policy)"
+  },
+  {
+   "k": "vm.vfs_cache_pressure",
+   "v": "50",
+   "w": "keep dentry/inode cache resident",
+   "g": "Memory (zram-first policy)"
+  },
+  {
+   "k": "vm.page-cluster",
+   "v": "0",
+   "w": "zram swaps single pages, not clusters",
+   "g": "Memory (zram-first policy)"
+  },
+  {
+   "k": "vm.max_map_count",
+   "v": "2147483642",
+   "w": "SteamOS-style ceiling for game allocators",
+   "g": "Memory (zram-first policy)"
+  },
+  {
+   "k": "vm.dirty_bytes",
+   "v": "268435456",
+   "w": "256 MB dirty ceiling: smoother writeback",
+   "g": "Memory (zram-first policy)"
+  },
+  {
+   "k": "vm.dirty_background_bytes",
+   "v": "67108864",
+   "w": "64 MB background start",
+   "g": "Memory (zram-first policy)"
+  },
+  {
+   "k": "fs.inotify.max_user_instances",
+   "v": "1024",
+   "w": "1024 inotify instances per user (default 128): IDEs, Steam, Syncthing and Electron apps each take some; watches already scale with RAM since 5.11",
+   "g": "Memory (zram-first policy)"
+  },
+  {
+   "k": "net.core.default_qdisc",
+   "v": "cake",
+   "w": "flow-isolating qdisc on desktop links",
+   "g": "Networking (low latency)"
+  },
+  {
+   "k": "net.ipv4.tcp_congestion_control",
+   "v": "bbr",
+   "w": "",
+   "g": "Networking (low latency)"
+  },
+  {
+   "k": "net.ipv4.tcp_fastopen",
+   "v": "3",
+   "w": "",
+   "g": "Networking (low latency)"
+  },
+  {
+   "k": "net.core.netdev_max_backlog",
+   "v": "16384",
+   "w": "",
+   "g": "Networking (low latency)"
+  }
+ ],
+ "defaults": [
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/60-xcyos-ddc.rules",
+   "f": "60-xcyos-ddc.rules",
+   "w": "xcyOS: external monitor brightness over DDC/CI (ddcutil, xcy display): the i2c buses belong to the i2c group, which installed people join."
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/60-xcyos-iosched.rules",
+   "f": "60-xcyos-iosched.rules",
+   "w": "/usr/lib/udev/rules.d/60-xcyos-iosched.rules — I/O scheduler policy ADIOS is compiled in by the base base layer. If a kernel build lacks it, udev silently ignores the write and the…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/61-xcyos-input.rules",
+   "f": "61-xcyos-input.rules",
+   "w": "xcyOS: virtual input devices for the session (gamepad mappers, remote desktops, dictation typing); backlight control is 90-xcyos-backlight.rules"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/61-xcyos-udisks-loop.rules",
+   "f": "61-xcyos-udisks-loop.rules",
+   "w": "61-xcyos-udisks-loop.rules -- loop devices are not desktop drives  Image tools (xcy iso, void-mklive, xbps-src, losetup by hand) attach"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/90-xcyos-backlight.rules",
+   "f": "90-xcyos-backlight.rules",
+   "w": "90-xcyos-backlight.rules -- let the video group set the panel and keyboard brightness (xcy display brightness, the shell's idle dim). "
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/cmdline-40-xcyos-no-audit.conf",
+   "f": "cmdline-40-xcyos-no-audit.conf",
+   "w": "No audit daemon runs on xcyOS: audit=0 disarms the per-syscall audit hooks (AUDITSYSCALL). `xcy apparmor on` masks this file, because AppArmor reports its denials through audit."
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/cmdline-40-xcyos-rcu.conf",
+   "f": "cmdline-40-xcyos-rcu.conf",
+   "w": "RCU callbacks in kthreads on every CPU instead of softirq on whichever CPU ran the compositor (about 3,000 RCU softirqs/s on the first real install), and RCU_LAZY batching only works on…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/dkms-clang.conf",
+   "f": "dkms-clang.conf",
+   "w": "/etc/dkms/framework.conf.d/clang.conf -- clang-built (ThinLTO) kernels. Out-of-tree modules (nvidia-dkms, zfs, ...) must be compiled with the same compiler family as the kernel, or…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/dracut-xcyos.conf",
+   "f": "dracut-xcyos.conf",
+   "w": "/usr/lib/dracut/dracut.conf.d/60-xcyos.conf -- initramfs policy No GPU drivers in the initramfs: they load in stage 1, after `xcy gpu policy` has decided nouveau vs nvidia for this boot…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/gate.toml",
+   "f": "gate.toml",
+   "w": "/etc/xcyos/gate.toml - who may do what, with or without a password.  xcyOS authorization policy (ADR-X15). After editing, run:"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/limits-xcyos-core.conf",
+   "f": "limits-xcyos-core.conf",
+   "w": "/etc/security/limits.d/20-xcyos-core.conf -- crash capture (ADR-X27)  Linux starts every process with a soft core limit of 0, which would make"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/limits-xcyos-esync.conf",
+   "f": "limits-xcyos-esync.conf",
+   "w": "/etc/security/limits.d/10-xcyos-esync.conf -- open-file limits for Wine esync (Steam/Proton, Lutris, Bottles fail on Wine games without them; Odyssey ODY-247)."
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/mimeapps.list",
+   "f": "mimeapps.list",
+   "w": "mimeapps.list -- written by `xcy apps` from the system's choices (/etc/xcyos/apps.conf; a role nobody chose gets its default). ~/.config/mimeapps.list and every app's \"open with\" win…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/modprobe-xcyos-bluetooth.conf",
+   "f": "modprobe-xcyos-bluetooth.conf",
+   "w": "xcyOS Bluetooth reliability (parity audit, Ryoku's defaults): controllers that stall with ERTM (many gamepads and headsets) USB Bluetooth chips that drop off the bus when autosuspended"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/modprobe-xcyos-kvm.conf",
+   "f": "modprobe-xcyos-kvm.conf",
+   "w": "/usr/lib/modprobe.d/xcy-kvm.conf -- KVM loads without claiming VT-x/AMD-V until a VM starts, so VirtualBox (and other hypervisors) can run while kvm is loaded (kernel >= 6.12; an idea…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/modules-load-xcyos-i2c.conf",
+   "f": "modules-load-xcyos-i2c.conf",
+   "w": "xcyOS: /dev/i2c-* for DDC/CI monitor control (ddcutil) uinput for virtual input devices (61-xcyos-input.rules)"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/modules-load-xcyos-pstore.conf",
+   "f": "modules-load-xcyos-pstore.conf",
+   "w": "/usr/lib/modules-load.d/xcy-pstore.conf -- the EFI pstore backend (ADR-X27): the kernel keeps the log of an oops or a panic in an EFI variable, and the boot guard service moves it to…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/sysctl-50-xcyos-coredump.conf",
+   "f": "sysctl-50-xcyos-coredump.conf",
+   "w": "/usr/lib/sysctl.d/50-xcyos-coredump.conf -- crash capture (ADR-X27)  Cores are piped to `xcy crash collect`, which keeps them compressed under"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/sysctl-99-xcyos.conf",
+   "f": "sysctl-99-xcyos.conf",
+   "w": "/usr/lib/sysctl.d/99-xcyos.conf -- xcyOS runtime policy Rationale per line below. Values assume the xcy-zram service is active (zstd zram swap) and are tuned for a"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/xbps-d-noextract-firmware.conf",
+   "f": "xbps-d-noextract-firmware.conf",
+   "w": "18-xcyos-firmware.conf -- firmware no PC can use (ADR-X88). Switch ASICs of data centres, phone and router chips, and Intel Wi-Fi firmware replaced by a newer file for the same chip…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/xbps-d-noextract-grub.conf",
+   "f": "xbps-d-noextract-grub.conf",
+   "w": "19-xcyos-grub.conf -- one update-grub: the xcy applet. Void's grub package ships /usr/bin/update-grub. xcyOS's update-grub is a symlink to xcy (it refreshes limine.conf on a Limine…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/xbps-d-noextract-pam.conf",
+   "f": "xbps-d-noextract-pam.conf",
+   "w": "17-xcyos-pam.conf -- keep the xcyOS login PAM stack across updates. /etc/pam.d/login is a symlink to /usr/share/xcyos/pam.d/login (Void's stack plus gnome-keyring, P0-5); without this…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/xbps-d-noextract-shell.conf",
+   "f": "xbps-d-noextract-shell.conf",
+   "w": "16-xcyos-shell.conf -- one owner of org.freedesktop.Notifications. The desktop shell (ADR-X20) is the notification server. An older install may still carry dunst; its D-Bus activation…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/xbps-d-noextract.conf",
+   "f": "xbps-d-noextract.conf",
+   "w": "15-xcyos-identity.conf -- keep our /etc/os-release across updates. /etc/os-release is owned by Void's base-files; without this noextract rule, a base-files update would silently revert…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/xbps-kernel-ignore.conf",
+   "f": "xbps-kernel-ignore.conf",
+   "w": "/usr/share/xbps.d/10-linux-xcyos.conf -- xcyOS ships its own kernel. Ignored packages satisfy dependencies without being installed (xbps.d(5)): base-system depends on `linux`, and dkms…"
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/xcywm-portals.conf",
+   "f": "xcywm-portals.conf",
+   "w": "xcywm-portals.conf -- portal selection for the xcywm session (xcyOS desktop, 2026-12-10) "
+  },
+  {
+   "p": "system/srcpkgs/xcy-defaults/files/xdg-terminals.list",
+   "f": "xdg-terminals.list",
+   "w": "xdg-terminal-exec: the terminal desktop entries to try, in order. xcy-terminal.desktop runs `xcy term`, which opens the terminal role of `xcy apps` (or the first one that works here).…"
+  }
+ ],
+ "services": [
+  {
+   "n": "dbus",
+   "on": "every boot",
+   "w": ""
+  },
+  {
+   "n": "polkitd",
+   "on": "every boot",
+   "w": ""
+  },
+  {
+   "n": "NetworkManager",
+   "on": "every boot",
+   "w": ""
+  },
+  {
+   "n": "xcy-zram",
+   "on": "on, off stays off",
+   "w": ""
+  },
+  {
+   "n": "xcy-firstboot",
+   "on": "every boot",
+   "w": ""
+  },
+  {
+   "n": "xcy-guard",
+   "on": "every boot",
+   "w": ""
+  },
+  {
+   "n": "xcy-backlight",
+   "on": "on, off stays off",
+   "w": ""
+  },
+  {
+   "n": "xcy-greeter-guard",
+   "on": "every boot",
+   "w": ""
+  },
+  {
+   "n": "xcy-power",
+   "on": "on, off stays off",
+   "w": ""
+  },
+  {
+   "n": "xcy-maint",
+   "on": "on, off stays off",
+   "w": ""
+  },
+  {
+   "n": "xcy-gpe-guard",
+   "on": "on, off stays off",
+   "w": "an ACPI GPE storm is masked and reported"
+  },
+  {
+   "n": "socklog-unix",
+   "on": "every boot",
+   "w": "the system log (socklog-unix: syslog; nanoklogd: the kernel ring buffer)"
+  },
+  {
+   "n": "nanoklogd",
+   "on": "every boot",
+   "w": ""
+  },
+  {
+   "n": "chronyd",
+   "on": "on, off stays off",
+   "w": ""
+  },
+  {
+   "n": "bluetoothd",
+   "on": "on, off stays off",
+   "w": ""
+  },
+  {
+   "n": "power-profiles-daemon",
+   "on": "on, off stays off",
+   "w": ""
+  },
+  {
+   "n": "turnstiled",
+   "on": "every boot",
+   "w": ""
+  },
+  {
+   "n": "nftables",
+   "on": "every boot",
+   "w": ""
+  },
+  {
+   "n": "cupsd",
+   "on": "when it applies",
+   "w": ""
+  },
+  {
+   "n": "earlyoom",
+   "on": "when it applies",
+   "w": "memory-pressure guard: kills the biggest process before the kernel thrashes"
+  },
+  {
+   "n": "nvidia-powerd",
+   "on": "when it applies",
+   "w": "NVIDIA Dynamic Boost: `gpu policy` writes the marker each boot and `svc reconcile` follows it"
+  },
+  {
+   "n": "sshd",
+   "on": "on demand",
+   "w": ""
+  },
+  {
+   "n": "xcy-gate",
+   "on": "on demand",
+   "w": ""
+  }
+ ],
+ "bindings": [
+  {
+   "h": "Pan & zoom",
+   "head": [
+    "Input",
+    "Action",
+    "Context"
+   ],
+   "rows": [
+    [
+     "3-finger swipe",
+     "Pan viewport",
+     "anywhere"
+    ],
+    [
+     "Trackpad scroll",
+     "Pan viewport",
+     "on-canvas"
+    ],
+    [
+     "`Mod` + LMB drag",
+     "Pan viewport",
+     "anywhere"
+    ],
+    [
+     "`Mod+Ctrl+Shift` + arrow",
+     "Pan viewport",
+     "—"
+    ],
+    [
+     "2-finger pinch",
+     "Zoom",
+     "on-canvas"
+    ],
+    [
+     "3-finger pinch",
+     "Zoom",
+     "anywhere"
+    ],
+    [
+     "Mouse wheel",
+     "Zoom",
+     "on-canvas"
+    ],
+    [
+     "`Mod` + scroll",
+     "Zoom at cursor",
+     "anywhere"
+    ],
+    [
+     "`Mod+=` / `Mod+-`",
+     "Zoom in / out",
+     "—"
+    ],
+    [
+     "`Mod+0`",
+     "Reset zoom to 1.0",
+     "—"
+    ]
+   ]
+  },
+  {
+   "h": "Window navigation",
+   "head": [
+    "Input",
+    "Action"
+   ],
+   "rows": [
+    [
+     "`Mod` + arrow",
+     "Focus nearest window in direction; scrolls it just in within a cluster, centers it from another"
+    ],
+    [
+     "4-finger swipe",
+     "Focus nearest window (natural direction)"
+    ],
+    [
+     "`Mod+Ctrl` + LMB drag",
+     "Focus nearest window (natural direction)"
+    ],
+    [
+     "`Alt-Tab` / `Alt-Shift-Tab`",
+     "Cycle windows (MRU)"
+    ],
+    [
+     "4-finger pinch in / `Mod+W`",
+     "Zoom-to-fit (overview)"
+    ],
+    [
+     "4-finger pinch out / `Mod+A`",
+     "Home toggle (`[navigation] home`, the origin by default, and back)"
+    ],
+    [
+     "4-finger hold / `Mod+X`",
+     "Center and focus the window under the pointer"
+    ],
+    [
+     "`Mod+C`",
+     "Center focused window"
+    ],
+    [
+     "`Mod+1-4`",
+     "Jump to bookmarked canvas position"
+    ],
+    [
+     "`Mod+Shift+1-4`",
+     "Save the current position as that bookmark"
+    ]
+   ]
+  },
+  {
+   "h": "Snapping",
+   "head": [
+    "Input",
+    "Action"
+   ],
+   "rows": [
+    [
+     "3-finger doubletap-swipe",
+     "Move window"
+    ],
+    [
+     "`Alt` + LMB drag",
+     "Move window"
+    ],
+    [
+     "`Alt+Shift` + LMB drag",
+     "Move snapped windows"
+    ],
+    [
+     "`Alt` + 3-finger swipe",
+     "Resize snapped window"
+    ],
+    [
+     "`Alt+Shift` + 3-finger swipe",
+     "Resize window"
+    ],
+    [
+     "`Alt` + RMB drag",
+     "Resize snapped window"
+    ],
+    [
+     "`Alt+Shift` + RMB drag",
+     "Resize window"
+    ],
+    [
+     "`Alt` + MMB click / `Mod+M`",
+     "Maximize snapped window (or restore)"
+    ],
+    [
+     "`Alt+Shift` + MMB click / `Mod+Shift+M`",
+     "Maximize window"
+    ],
+    [
+     "`Mod` + MMB click",
+     "Fill free space (press again to undo)"
+    ],
+    [
+     "`Mod` + 4-finger pinch in / `Mod+Shift+W`",
+     "Zoom-to-fit snapped windows"
+    ],
+    [
+     "`Mod+F`",
+     "Toggle fullscreen"
+    ],
+    [
+     "`Mod+Shift` + arrow",
+     "Move to the next snap stop"
+    ],
+    [
+     "`Mod+Ctrl` + arrow",
+     "Resize to the next snap stop"
+    ]
+   ]
+  },
+  {
+   "h": "Touchscreen",
+   "head": [
+    "Input",
+    "Action",
+    "Context"
+   ],
+   "rows": [
+    [
+     "1-finger swipe",
+     "Pan viewport",
+     "on-canvas"
+    ],
+    [
+     "2-finger swipe",
+     "Pan viewport",
+     "on-canvas"
+    ],
+    [
+     "3-finger swipe",
+     "Pan viewport",
+     "anywhere"
+    ],
+    [
+     "2-finger pinch",
+     "Zoom",
+     "on-canvas"
+    ],
+    [
+     "3-finger pinch",
+     "Zoom",
+     "anywhere"
+    ],
+    [
+     "4-finger swipe",
+     "Focus nearest window",
+     "anywhere"
+    ],
+    [
+     "4-finger pinch in / out",
+     "Zoom-to-fit / home toggle",
+     "anywhere"
+    ],
+    [
+     "3-finger tap",
+     "Center window",
+     "anywhere"
+    ],
+    [
+     "3-finger double-tap",
+     "Maximize snapped window",
+     "on-window"
+    ],
+    [
+     "3-finger doubletap-swipe",
+     "Move window (hold: cluster)",
+     "on-window"
+    ],
+    [
+     "3-finger hold-swipe",
+     "Resize snapped window",
+     "on-window"
+    ]
+   ]
+  },
+  {
+   "h": "Multi-monitor",
+   "head": [
+    "Input",
+    "Action"
+   ],
+   "rows": [
+    [
+     "`Mod+Alt` + arrow",
+     "Send window to adjacent output"
+    ]
+   ]
+  }
+ ],
+ "shell": [
+  {
+   "h": "Modules",
+   "head": [
+    "Module",
+    "What",
+    "Needs"
+   ],
+   "rows": [
+    [
+     "xcyfiles",
+     "file manager, the file dialog of every app, «show in folder»",
+     "any Wayland compositor"
+    ],
+    [
+     "xcyview",
+     "image viewer and quick editor",
+     "any Wayland compositor"
+    ],
+    [
+     "xcyplay",
+     "video and music player",
+     "libmpv"
+    ],
+    [
+     "xcyshot",
+     "screenshots: freeze, select, mark up, read text and QR",
+     "layer-shell, grim"
+    ],
+    [
+     "xcygreet",
+     "the login screen",
+     "greetd"
+    ]
+   ]
+  },
+  {
+   "h": "Resource usage",
+   "head": [
+    "What",
+    "Measured",
+    "Limit in `tools/budget.txt`"
+   ],
+   "rows": [
+    [
+     "xcysh, idle (bar, dock, widgets, notifications, tray)",
+     "10.1-11.9 MB",
+     "11500 KB PSS (minimal), 12500 KB (realistic)"
+    ],
+    [
+     "xcywm-agents, idle",
+     "2.6 MB",
+     "none"
+    ],
+    [
+     "xcyfiles window, empty folder",
+     "7.7 MB",
+     "none"
+    ],
+    [
+     "xcyfiles window, a folder of 30,300 entries",
+     "17-23 MB (0.2 s of CPU to open)",
+     "none"
+    ],
+    [
+     "shell wakeups per second, CPU, threads",
+     "5, 0%, 20",
+     "12 per second, 1% CPU, 24 threads"
+    ],
+    [
+     "binaries on disk: shell, agents, files",
+     "11.6, 5.3, 6.4 MB",
+     "15872 KB (shell), 6656 KB (agents)"
+    ]
+   ]
+  },
+  {
+   "h": "Keys",
+   "head": [
+    "Keys",
+    "Action"
+   ],
+   "rows": [
+    [
+     "`Mod+Space`, `Mod+D`",
+     "launcher (`Tab` switches to the clipboard)"
+    ],
+    [
+     "`Mod+V`",
+     "clipboard: `Ctrl+P` pin, `Del` delete"
+    ],
+    [
+     "`Mod+S`",
+     "shell settings"
+    ],
+    [
+     "`Mod+T`",
+     "kitty"
+    ],
+    [
+     "`Mod+N`, `Mod+Shift+N`",
+     "minimize window, restore the last one"
+    ],
+    [
+     "`Mod+Q`, `Alt+F4`",
+     "close window"
+    ],
+    [
+     "`Mod+F`, `Mod+Shift+F`",
+     "maximize window, fullscreen"
+    ],
+    [
+     "`Mod+C`, `Mod+-`, `Mod+=`",
+     "center the window, zoom out, zoom in"
+    ],
+    [
+     "`Mod+Tab`",
+     "zoom out to show all windows"
+    ],
+    [
+     "`Alt+Tab`, `Alt+Shift+Tab`",
+     "cycle windows"
+    ],
+    [
+     "`Mod+1…4`, `Mod+Shift+1…4`",
+     "jump to a bookmark, save the view as that bookmark"
+    ],
+    [
+     "`Mod+arrows`, `Mod+HJKL`",
+     "focus the nearest window; with `Ctrl` move it"
+    ],
+    [
+     "`Print`, `Mod+Shift+S`",
+     "screenshot overlay; `Ctrl+Print` monitor, `Alt+Print` window, `Shift+Print` start or stop screen recording (needs `wf-recorder`)"
+    ],
+    [
+     "`Mod+E`",
+     "xcyfiles"
+    ],
+    [
+     "`Mod+Escape`",
+     "lock"
+    ],
+    [
+     "`Mod+Shift+E`, `Ctrl+Alt+Del`",
+     "power menu"
+    ],
+    [
+     "`Mod+B`",
+     "hide the bar"
+    ],
+    [
+     "`Mod+Shift+/`",
+     "all key bindings"
+    ],
+    [
+     "`Alt+Shift`",
+     "next keyboard layout (settings → keys → layout)"
+    ]
+   ]
+  },
+  {
+   "h": "Repository layout",
+   "head": [
+    "Path",
+    "Contents"
+   ],
+   "rows": [
+    [
+     "`shell/`",
+     "xcysh, the Rust Wayland shell (cargo workspace)"
+    ],
+    [
+     "`config/kitty/`, `config/fontconfig/`",
+     "terminal and pixel font rendering"
+    ],
+    [
+     "`shell/px`, `shell/agents`",
+     "xcywm-px, the drawing library every module uses; xcywm-agents, the shell's services"
+    ],
+    [
+     "`fonts/`",
+     "bundled pixel fonts (SIL OFL)"
+    ],
+    [
+     "`docs/`",
+     "configuration reference, defaults and security notes (each also in Russian: `*.ru.md`); `docs/assets/` the pictures"
+    ]
+   ]
+  },
+  {
+   "h": "Development",
+   "head": [
+    "Command",
+    "Does"
+   ],
+   "rows": [
+    [
+     "`tools/check.sh`",
+     "build without warnings, i18n checks, the English and Russian docs in step (`xcywm-dev check-docs`), script syntax"
+    ],
+    [
+     "`tools/test.sh [ARGS]`",
+     "`cargo test` in a throwaway home: no test can touch your real `~/.config/xcywm` or `~/.local/state/xcywm`"
+    ],
+    [
+     "`tools/budget.sh [SECONDS] [--live]`",
+     "binary sizes, then idle memory, wakeups, CPU and threads of a fresh shell in a nested xcywm (two fixtures, throwaway home; without a Wayland session it needs weston), each against `tools/budget.txt`; `--live` reports your running shell without failing"
+    ],
+    [
+     "`tools/golden.sh [--update]`",
+     "every screenshot target against its recorded hash; `--update` rebuilds the release shell first so it never records stale pictures"
+    ],
+    [
+     "`tools/power-bench.sh [--seconds 60 --windows 5 --label NAME]`, `--compare A.json B.json`",
+     "battery draw and the processes behind it (no root); a difference inside the noise is reported as noise"
+    ],
+    [
+     "`tools/map.sh [TEXT]`",
+     "every source file with its one-line description"
+    ],
+    [
+     "`xcysh shot [TARGET…] --lang en [--transparent] -o DIR`",
+     "render panels to PNG without a compositor; fails on untranslated text"
+    ],
+    [
+     "`xcywm-agents shot`, `xcyfiles shot`, `xcyview shot`, `xcyplay shot`, `xcyshot shot`",
+     "the same for each module (the first-run setup is the shell's `welcome:STEP` targets)"
+    ],
+    [
+     "`xcygreet shot -o DIR`, `xcygreet --demo`",
+     "the login screen offscreen in each state; `--demo` runs it without greetd (password `xcywm`) in a window over your own session"
+    ],
+    [
+     "`tools/readme-shots-offline.sh`",
+     "the README's screenshots, drawn by the shell and the apps with made-up data"
+    ],
+    [
+     "`tools/deploy.sh`",
+     "build the shell, its services and the apps, put them in `~/.local/bin` ahead of the packages and restart the running shell (refuses while a window is fullscreen)"
+    ]
+   ]
+  }
+ ],
+ "config": [
+  {
+   "s": "General",
+   "keys": [
+    {
+     "k": "mod_key",
+     "d": "\"super\"",
+     "w": "Window manager modifier: \"super\", \"alt\", or \"mod3\" (remap a key onto mod3 in your keymap first)."
+    },
+    {
+     "k": "focus_follows_mouse",
+     "d": "false",
+     "w": "Keyboard focus follows the pointer onto windows, also when a pan or zoom slides a window under a resting cursor; navigation actions keep the focus…"
+    },
+    {
+     "k": "focus_placement",
+     "d": "\"center\"",
+     "w": "Where navigation parks a window within the usable area (the screen minus panels): \"center\", \"top\", \"bottom\", \"left\", \"right\", \"top-left\",…"
+    },
+    {
+     "k": "window_placement",
+     "d": "\"auto\"",
+     "w": "Where a new window opens when no window rule positions it:"
+    },
+    {
+     "k": "autostart",
+     "d": "[]",
+     "w": "Commands run at startup, each through sh -c."
+    }
+   ]
+  },
+  {
+   "s": "[session]",
+   "keys": [
+    {
+     "k": "suspend_on_close",
+     "d": "false",
+     "w": "Suspend instead of close when the app closes a window (title bar ×, in-app quit)."
+    },
+    {
+     "k": "restore_windows",
+     "d": "true",
+     "w": "Bring windows still open at logout back on the next launch (they need a .desktop entry or a relaunch command)."
+    },
+    {
+     "k": "restore_camera",
+     "d": "true",
+     "w": "Restore each output's camera and zoom on the next launch."
+    },
+    {
+     "k": "restore_bookmarks",
+     "d": "true",
+     "w": "Keep bookmarks changed at runtime (set-bookmark, msg bookmark) across restarts."
+    }
+   ]
+  },
+  {
+   "s": "[input.keyboard]",
+   "keys": [
+    {
+     "k": "layout",
+     "d": "\"us\"",
+     "w": "XKB layout (e.g., \"us,ru\" for multi-layout)"
+    },
+    {
+     "k": "remember_layout_per_window",
+     "d": "false",
+     "w": "for multi-layout setups"
+    },
+    {
+     "k": "variant",
+     "d": "\"\"",
+     "w": "XKB variant (e.g., \"dvorak\", or \",\" for two defaults)"
+    },
+    {
+     "k": "options",
+     "d": "\"\"",
+     "w": "XKB options (e.g., \"grp:win_space_toggle\"); grp:alt_shift_toggle / grp:ctrl_shift_toggle break alt+shift / ctrl+shift bindings, so use a tap binding…"
+    },
+    {
+     "k": "model",
+     "d": "\"\"",
+     "w": "XKB model (e.g., \"pc105\")"
+    },
+    {
+     "k": "repeat_rate",
+     "d": "25",
+     "w": "keys/sec"
+    },
+    {
+     "k": "repeat_delay",
+     "d": "200",
+     "w": "ms before repeat starts"
+    },
+    {
+     "k": "layout_independent",
+     "d": "true",
+     "w": "match bindings by physical key across layouts"
+    },
+    {
+     "k": "num_lock",
+     "d": "true",
+     "w": "num lock state on startup"
+    },
+    {
+     "k": "caps_lock",
+     "d": "false",
+     "w": "caps lock state on startup"
+    }
+   ]
+  },
+  {
+   "s": "[input.trackpad]",
+   "keys": [
+    {
+     "k": "tap_to_click",
+     "d": "true",
+     "w": "enable tap-to-click"
+    },
+    {
+     "k": "natural_scroll",
+     "d": "true",
+     "w": "content follows the fingers"
+    },
+    {
+     "k": "tap_and_drag",
+     "d": "true",
+     "w": "double-tap-hold to drag"
+    },
+    {
+     "k": "accel_speed",
+     "d": "0.0",
+     "w": "pointer acceleration (-1.0 to 1.0)"
+    },
+    {
+     "k": "accel_profile",
+     "d": "\"adaptive\"",
+     "w": "\"flat\" or \"adaptive\""
+    },
+    {
+     "k": "click_method",
+     "d": "\"none\"",
+     "w": "\"none\" (device default), \"clickfinger\" (finger count picks the button) or \"button_areas\" (where you press picks the button)"
+    },
+    {
+     "k": "disable_while_typing",
+     "d": "true",
+     "w": "palm rejection"
+    },
+    {
+     "k": "scroll_liftoff_damping",
+     "d": "false",
+     "w": "damp the delta burst a trackpad emits as contact breaks."
+    },
+    {
+     "k": "enable",
+     "d": "true",
+     "w": "false turns the trackpad off; set-trackpad overrides it until a restart or a config edit that changes it"
+    },
+    {
+     "k": "disable_on_external_mouse",
+     "d": "false",
+     "w": "off while an external mouse is connected"
+    }
+   ]
+  },
+  {
+   "s": "[input.mouse]",
+   "keys": [
+    {
+     "k": "accel_speed",
+     "d": "0.0",
+     "w": "pointer acceleration (-1.0 to 1.0)"
+    },
+    {
+     "k": "accel_profile",
+     "d": "\"flat\"",
+     "w": "\"flat\" or \"adaptive\""
+    },
+    {
+     "k": "natural_scroll",
+     "d": "false",
+     "w": "reverse scroll direction"
+    },
+    {
+     "k": "left_handed",
+     "d": "false",
+     "w": "swap left/right buttons"
+    }
+   ]
+  },
+  {
+   "s": "[input.touch]",
+   "keys": [
+    {
+     "k": "enable",
+     "d": "true",
+     "w": "Touchscreen hardware."
+    },
+    {
+     "k": "map_to_output",
+     "d": "\"none\"",
+     "w": "connector name; \"none\" auto-detects."
+    }
+   ]
+  },
+  {
+   "s": "[input.tablet]",
+   "keys": [
+    {
+     "k": "map_to_output",
+     "d": "\"none\"",
+     "w": "Output this tablet maps to; \"none\" auto-detects (libinput tags, physical size, else the internal panel)."
+    }
+   ]
+  },
+  {
+   "s": "[cursor]",
+   "keys": [
+    {
+     "k": "theme",
+     "d": "\"none\"",
+     "w": "XCURSOR_THEME; \"none\" = inherit from environment (e.g."
+    },
+    {
+     "k": "size",
+     "d": "0",
+     "w": "XCURSOR_SIZE; 0 = inherit from environment (e.g."
+    },
+    {
+     "k": "inactive_opacity",
+     "d": "0.5",
+     "w": "cursor opacity on non-active outputs (0.0–1.0)"
+    }
+   ]
+  },
+  {
+   "s": "[navigation]",
+   "keys": [
+    {
+     "k": "trackpad_speed",
+     "d": "1.5",
+     "w": "trackpad pan multiplier (1.0 = direct, 0 = off)"
+    },
+    {
+     "k": "mouse_speed",
+     "d": "1.0",
+     "w": "mouse drag pan multiplier (1.0 = direct, 0 = off)"
+    },
+    {
+     "k": "touch_speed",
+     "d": "1.0",
+     "w": "touchscreen pan multiplier (1.0 = direct, 0 = off)"
+    },
+    {
+     "k": "drift",
+     "d": "0.5",
+     "w": "momentum coast: 0 = off, 1 = floatiest"
+    },
+    {
+     "k": "camera_speed",
+     "d": "0.3",
+     "w": "camera lerp factor, 0-1 (1 = instant)"
+    },
+    {
+     "k": "auto_navigate_on_close",
+     "d": "true",
+     "w": "on close, pan to the newly focused window if it's off screen (false = focus only a visible one)"
+    },
+    {
+     "k": "auto_navigate_on_click",
+     "d": "false",
+     "w": "a click on a partly off-screen window scrolls it just into view"
+    },
+    {
+     "k": "nudge_step",
+     "d": "20",
+     "w": "screen px per nudge-window step at any zoom (also move-to-snap's when there is no stop that way)"
+    },
+    {
+     "k": "resize_step",
+     "d": "20",
+     "w": "screen px per grow-window / shrink-window step at any zoom (also resize-to-snap's shrink when no stop is inside)"
+    },
+    {
+     "k": "pan_step",
+     "d": "100.0",
+     "w": "screen px per pan-viewport step"
+    },
+    {
+     "k": "fullscreen_reveal_ms",
+     "d": "400",
+     "w": "hold the pointer at the top edge of a fullscreen window this long to show the bar over it until the pointer leaves the bar (0 = off; never while a…"
+    },
+    {
+     "k": "home",
+     "d": "[0, 0]",
+     "w": "The canvas point (Y-up) home-toggle goes to."
+    },
+    {
+     "k": "anchors",
+     "d": "[]",
+     "w": "Canvas points (Y-up) that focus-nearest and center-nearest can land on with no window there, and that zoom-to-fit frames."
+    }
+   ]
+  },
+  {
+   "s": "[navigation.edge_pan]",
+   "keys": [
+    {
+     "k": "zone",
+     "d": "100.0",
+     "w": "activation zone width (px from viewport edge)"
+    },
+    {
+     "k": "speed_min",
+     "d": "4.0",
+     "w": "1 = 180 screen px/s: raises the speed inside the zone; the pan starts from 0 at its inner boundary"
+    },
+    {
+     "k": "speed_max",
+     "d": "10.0",
+     "w": "1 = 180 screen px/s at the viewport edge (the usable area's edge, for the bare cursor)"
+    },
+    {
+     "k": "cursor_pan",
+     "d": "false",
+     "w": "also pan when the bare cursor touches an edge"
+    },
+    {
+     "k": "cursor_zone",
+     "d": "20.0",
+     "w": "bare-cursor zone (px), with a window drag's ramp; beside a bar the whole zone pans at speed_max"
+    },
+    {
+     "k": "latency_ms",
+     "d": "120",
+     "w": "delay before panning at an edge shared with another monitor (0 = none)"
+    }
+   ]
+  },
+  {
+   "s": "[canvas]",
+   "keys": [
+    {
+     "k": "size",
+     "d": "\"infinite\"",
+     "w": "The canvas's size:"
+    },
+    {
+     "k": "void",
+     "d": "true",
+     "w": "black beyond the border; false = the background continues"
+    }
+   ]
+  },
+  {
+   "s": "[canvas.outline]",
+   "keys": [
+    {
+     "k": "color",
+     "d": "\"#77767b\"",
+     "w": ""
+    },
+    {
+     "k": "thickness",
+     "d": "1",
+     "w": "screen pixels at every zoom; 0 = no line"
+    },
+    {
+     "k": "opacity",
+     "d": "1.0",
+     "w": "0.0–1.0"
+    }
+   ]
+  },
+  {
+   "s": "[zoom]",
+   "keys": [
+    {
+     "k": "min",
+     "d": "\"fit\"",
+     "w": "how far out the view zooms."
+    },
+    {
+     "k": "max",
+     "d": "1.0",
+     "w": "how far in."
+    },
+    {
+     "k": "step",
+     "d": "1.1",
+     "w": "multiplier per keypress (1.1 = 10% per press)"
+    },
+    {
+     "k": "trackpad_speed",
+     "d": "1.0",
+     "w": "trackpad pinch-zoom multiplier (1.0 = direct, 0 = off)"
+    },
+    {
+     "k": "mouse_speed",
+     "d": "1.0",
+     "w": "mouse-wheel zoom multiplier (1.0 = direct, 0 = off)"
+    },
+    {
+     "k": "touch_speed",
+     "d": "1.0",
+     "w": "touchscreen zoom multiplier (1.0 = direct, 0 = off)"
+    },
+    {
+     "k": "fit_padding",
+     "d": "80.0",
+     "w": "screen px kept around zoom-to-fit"
+    },
+    {
+     "k": "reset_on_new_window",
+     "d": "false",
+     "w": "zoom to 1.0 when a new window opens"
+    },
+    {
+     "k": "reset_on_activation",
+     "d": "true",
+     "w": "zoom to 1.0 when an off-screen window asks for focus"
+    },
+    {
+     "k": "interact_min",
+     "d": "0.5",
+     "w": "zoom below which canvas windows take no pointer input: a left click navigates to the window, a left drag moves it, or resizes it from an edge, a…"
+    }
+   ]
+  },
+  {
+   "s": "[snap]",
+   "keys": [
+    {
+     "k": "enabled",
+     "d": "true",
+     "w": "snap windows together while dragging"
+    },
+    {
+     "k": "gap",
+     "d": "12.0",
+     "w": "canvas px between windows: snapping, auto placement, fill-window, which windows form a snap cluster, and how far past its windows a [canvas] size =…"
+    },
+    {
+     "k": "outer_gap",
+     "d": "12.0",
+     "w": "canvas px from the usable area's edge, for fill-window, focus_placement, focus-nearest and resize-to-snap (maximize-window is edge to edge)."
+    },
+    {
+     "k": "distance",
+     "d": "24.0",
+     "w": "screen px from an edge where snapping starts"
+    },
+    {
+     "k": "break_force",
+     "d": "32.0",
+     "w": "screen px past a snap to break free"
+    },
+    {
+     "k": "corners",
+     "d": "true",
+     "w": "also line up parallel edges (e.g."
+    },
+    {
+     "k": "centers",
+     "d": "false",
+     "w": "also line up midpoints"
+    }
+   ]
+  },
+  {
+   "s": "[decorations]",
+   "keys": [
+    {
+     "k": "bg_color",
+     "d": "\"#ffffff\"",
+     "w": "title bar background"
+    },
+    {
+     "k": "fg_color",
+     "d": "\"#333333\"",
+     "w": "title text + close button × color"
+    },
+    {
+     "k": "corner_radius",
+     "d": "10",
+     "w": "rounded corners; off while the window covers the usable area"
+    },
+    {
+     "k": "shadow",
+     "d": "true",
+     "w": "drop shadow; off while the window covers the usable area"
+    },
+    {
+     "k": "title_bar_height",
+     "d": "25",
+     "w": "xcywm's own title bars (server decorations)."
+    },
+    {
+     "k": "font",
+     "d": "\"Adwaita Sans\"",
+     "w": "title text font family"
+    },
+    {
+     "k": "font_size",
+     "d": "11",
+     "w": "title text size in points"
+    },
+    {
+     "k": "font_weight",
+     "d": "\"medium\"",
+     "w": "thin/extralight/light/regular/medium/ semibold/bold/extrabold/black"
+    },
+    {
+     "k": "title_align",
+     "d": "\"center\"",
+     "w": "\"left\" or \"center\" (long titles left-align)"
+    },
+    {
+     "k": "default_mode",
+     "d": "\"client\"",
+     "w": "Decoration mode for windows without a rule:"
+    },
+    {
+     "k": "border_width",
+     "d": "0",
+     "w": "Borders apply in every mode but \"none\"."
+    },
+    {
+     "k": "border_color",
+     "d": "\"#333333\"",
+     "w": "unfocused border"
+    },
+    {
+     "k": "border_color_focused",
+     "d": "\"#333333\"",
+     "w": "focused border; set it apart from border_color for a focus indicator"
+    },
+    {
+     "k": "opacity",
+     "d": "1.0",
+     "w": "Focus-dependent opacity for windows with no opacity rule or msg opacity of their own."
+    },
+    {
+     "k": "opacity_focused",
+     "d": "1.0",
+     "w": "focused windows"
+    },
+    {
+     "k": "blur",
+     "d": "false",
+     "w": "Frost the backdrop of every window, as the blur rule does for one."
+    }
+   ]
+  },
+  {
+   "s": "[effects]",
+   "keys": [
+    {
+     "k": "blur_radius",
+     "d": "5",
+     "w": "number of Kawase down+up passes (0-8)"
+    },
+    {
+     "k": "blur_strength",
+     "d": "1.5",
+     "w": "per-pass texel spread"
+    },
+    {
+     "k": "animate_blur_fps",
+     "d": "20",
+     "w": "cap (0-144) on re-sampling a background that moves on its own (u_time shaders, wallpaper daemons); 0 freezes it."
+    },
+    {
+     "k": "animation_speed",
+     "d": "0.5",
+     "w": "window animation lerp factor (1 = instant)"
+    },
+    {
+     "k": "animation_scale",
+     "d": "0.95",
+     "w": "open/close grow/shrink amplitude (1 = fade only)"
+    }
+   ]
+  },
+  {
+   "s": "[games]",
+   "keys": [
+    {
+     "k": "apps",
+     "d": "[]",
+     "w": "Games are windows whose app_id is steam_app_* (Steam and Proton) or gamescope, and the ones named here."
+    },
+    {
+     "k": "fullscreen",
+     "d": "true",
+     "w": "a game opens fullscreen; its dialogs don't, and a window rule's fullscreen wins"
+    },
+    {
+     "k": "vrr",
+     "d": "true",
+     "w": "variable refresh rate while a game is on a monitor, unless that monitor's own vrr is set to \"off\" (see Outputs)"
+    }
+   ]
+  },
+  {
+   "s": "[night_light]",
+   "keys": [
+    {
+     "k": "enabled",
+     "d": "false",
+     "w": "A warmer screen at night, built in: xcywm writes the CRTC gamma LUT itself, so no wlsunset or gammastep runs."
+    },
+    {
+     "k": "temperature",
+     "d": "4000",
+     "w": "Colour temperature at night in kelvin, 1000-6500 (6500 = no change)."
+    },
+    {
+     "k": "start",
+     "d": "\"20:00\"",
+     "w": "Local times the night starts and ends (\"HH:MM\"); the span may wrap past midnight, and start = end keeps it on all day."
+    },
+    {
+     "k": "end",
+     "d": "\"07:00\"",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "s": "[palette]",
+   "keys": [
+    {
+     "k": "accent",
+     "d": "\"#7aa2f7\"",
+     "w": "The desktop palette, which xcysh sets through xcywm msg settings whenever its colours change."
+    },
+    {
+     "k": "bg",
+     "d": "\"#121214\"",
+     "w": ""
+    },
+    {
+     "k": "surface",
+     "d": "\"#1e1e22\"",
+     "w": ""
+    },
+    {
+     "k": "text",
+     "d": "\"#e6e6e6\"",
+     "w": ""
+    }
+   ]
+  },
+  {
+   "s": "[background]",
+   "keys": [
+    {
+     "k": "type",
+     "d": "\"default\"",
+     "w": "\"default\" (the dot grid), \"shader\", \"tile\", \"wallpaper\" or \"none\"."
+    },
+    {
+     "k": "path",
+     "d": "\"\"",
+     "w": "The source of type shader, tile and wallpaper (an image or a .glsl file), and the image a shader samples."
+    },
+    {
+     "k": "texture",
+     "d": "\"\"",
+     "w": ""
+    },
+    {
+     "k": "dots",
+     "d": "false",
+     "w": "Draw the dot grid over any background, see-through."
+    },
+    {
+     "k": "mirror_tile",
+     "d": "false",
+     "w": "Tile mode: mirror the image in a 2×2 reflected block, so an image that isn't seamless tiles without seams."
+    },
+    {
+     "k": "cache_shader",
+     "d": "false",
+     "w": "Render a static shader once and pan the result."
+    },
+    {
+     "k": "transparent_shader",
+     "d": "false",
+     "w": "Honor a shader's alpha, so transparent pixels show a layer-shell wallpaper underneath."
+    },
+    {
+     "k": "cache_budget_mb",
+     "d": "128",
+     "w": "Memory (MB) shared by cache_shader and gigapixel TIFF wallpapers."
+    },
+    {
+     "k": "animate_fps",
+     "d": "0",
+     "w": "Frame-rate cap (0-1000) for animated (u_time) shaders; 0 = every frame."
+    }
+   ]
+  },
+  {
+   "s": "[bindings]",
+   "keys": [
+    {
+     "k": "disable_defaults",
+     "d": "[]",
+     "w": "Drop a whole category of built-in bindings (\"keys\", \"mouse\", \"gestures\", \"touch\") and keep only your own entries for it."
+    }
+   ]
+  },
+  {
+   "s": "[mouse]",
+   "keys": [
+    {
+     "k": "resize_on_border",
+     "d": "true",
+     "w": "Drag a window's edge or corner to resize it."
+    },
+    {
+     "k": "decoration_resize_snapped",
+     "d": "true",
+     "w": "A border drag carries the window's snap cluster along, as resize-window-snapped does."
+    },
+    {
+     "k": "decoration_maximize_snapped",
+     "d": "true",
+     "w": "A maximize from the window (its maximize button or a title-bar double-click), the app or a taskbar carries the window's snap cluster along, as…"
+    }
+   ]
+  },
+  {
+   "s": "[gestures]",
+   "keys": [
+    {
+     "k": "swipe_threshold",
+     "d": "12.0",
+     "w": "Trackpad gesture thresholds."
+    },
+    {
+     "k": "pinch_in_threshold",
+     "d": "0.85",
+     "w": "scale below which pinch-in fires (1.0 = no pinch)"
+    },
+    {
+     "k": "pinch_out_threshold",
+     "d": "1.15",
+     "w": "scale above which pinch-out fires (1.0 = no pinch)"
+    }
+   ]
+  },
+  {
+   "s": "[touch]",
+   "keys": [
+    {
+     "k": "swipe_threshold",
+     "d": "15.0",
+     "w": "Touchscreen gesture thresholds; the hardware is set up under [input.touch]."
+    },
+    {
+     "k": "pinch_in_threshold",
+     "d": "0.85",
+     "w": "scale below which pinch-in fires (1.0 = no pinch)"
+    },
+    {
+     "k": "pinch_out_threshold",
+     "d": "1.15",
+     "w": "scale above which pinch-out fires (1.0 = no pinch)"
+    },
+    {
+     "k": "tap_time",
+     "d": "250",
+     "w": "Tap and hold timings: raise them for a deliberate touch, lower them for a snappier one."
+    },
+    {
+     "k": "double_tap_time",
+     "d": "300",
+     "w": "ms for a second tap to make a double-tap"
+    },
+    {
+     "k": "hold_time",
+     "d": "350",
+     "w": "ms of dwell before a drag becomes a hold gesture (hold-swipe, doubletap-hold-swipe)"
+    },
+    {
+     "k": "tap_travel",
+     "d": "2.0",
+     "w": "mm a tap may drift before it becomes a drag"
+    }
+   ]
+  },
+  {
+   "s": "[xwayland]",
+   "keys": [
+    {
+     "k": "enabled",
+     "d": "true",
+     "w": "X11 apps run through xwayland-satellite, started at launch with DISPLAY exported."
+    },
+    {
+     "k": "path",
+     "d": "\"xwayland-satellite\"",
+     "w": "path to xwayland-satellite binary ($PATH lookup works)"
+    }
+   ]
+  },
+  {
+   "s": "[backend]",
+   "keys": [
+    {
+     "k": "render_gpu",
+     "d": "\"auto\"",
+     "w": "Hardware workarounds, all off by default."
+    },
+    {
+     "k": "gpus",
+     "d": "\"all\"",
+     "w": "\"all\": drive monitors on every GPU (external monitor on the discrete GPU's HDMI works)."
+    },
+    {
+     "k": "wait_for_frame_completion",
+     "d": "false",
+     "w": "GPU fence wait before every page flip (already automatic where the driver needs it)"
+    },
+    {
+     "k": "disable_direct_scanout",
+     "d": "false",
+     "w": "always composite with EGL"
+    },
+    {
+     "k": "disable_hardware_cursor",
+     "d": "false",
+     "w": "draw the cursor into the frame (direct scan-out stays on); fixes a stuttering cursor on NVIDIA"
+    },
+    {
+     "k": "max_capture_fps",
+     "d": "0",
+     "w": "FPS cap for screen recording and casting (0 = none; 30 or 60 trims the cost while gaming and streaming); screenshots are never capped"
+    },
+    {
+     "k": "explicit_sync",
+     "d": "true",
+     "w": "offer linux-drm-syncobj-v1 where the driver supports it (needed for smooth NVIDIA clients); false only to debug; read at startup"
+    }
+   ]
+  },
+  {
+   "s": "[output]",
+   "keys": [
+    {
+     "k": "hotplug",
+     "d": "\"extend\"",
+     "w": "Display profiles (xcywm msg displays, docs/ipc.md) are layouts saved for one set of monitors; xcywm writes the saved one back into settings.toml when…"
+    }
+   ]
+  },
+  {
+   "s": "[output.outline]",
+   "keys": [
+    {
+     "k": "color",
+     "d": "\"#77767b\"",
+     "w": "outline color for other monitors' viewports"
+    },
+    {
+     "k": "thickness",
+     "d": "1",
+     "w": "pixels (0 to disable)"
+    },
+    {
+     "k": "opacity",
+     "d": "1.0",
+     "w": "0.0–1.0"
+    }
+   ]
+  }
+ ],
+ "cli": [
+  {
+   "c": "xcywm msg state",
+   "w": "xcywm msg state"
+  },
+  {
+   "c": "xcywm msg bindings",
+   "w": "xcywm msg bindings"
+  },
+  {
+   "c": "xcywm msg subscribe",
+   "w": "xcywm msg subscribe"
+  },
+  {
+   "c": "xcywm msg focus",
+   "w": "xcywm msg focus [OPTIONS] [APP_ID]"
+  },
+  {
+   "c": "xcywm msg move",
+   "w": "xcywm msg move [OPTIONS] [X] [Y]"
+  },
+  {
+   "c": "xcywm msg resize",
+   "w": "xcywm msg resize [OPTIONS] [WIDTH] [HEIGHT]"
+  },
+  {
+   "c": "xcywm msg close",
+   "w": "xcywm msg close [OPTIONS] [APP_ID]"
+  },
+  {
+   "c": "xcywm msg opacity",
+   "w": "xcywm msg opacity [OPTIONS] [VALUE]"
+  },
+  {
+   "c": "xcywm msg pin",
+   "w": "xcywm msg pin [OPTIONS] [on|off]"
+  },
+  {
+   "c": "xcywm msg suspend",
+   "w": "xcywm msg suspend [OPTIONS] [APP_ID]"
+  },
+  {
+   "c": "xcywm msg relaunch",
+   "w": "xcywm msg relaunch [OPTIONS] [APP_ID]"
+  },
+  {
+   "c": "xcywm msg relaunch-command",
+   "w": "xcywm msg relaunch-command [OPTIONS] [APP_ID] [COMMAND]..."
+  },
+  {
+   "c": "xcywm msg camera",
+   "w": "xcywm msg camera [X] [Y]"
+  },
+  {
+   "c": "xcywm msg zoom",
+   "w": "xcywm msg zoom [LEVEL]"
+  },
+  {
+   "c": "xcywm msg bookmark",
+   "w": "xcywm msg bookmark [OPTIONS] [NAME] [X] [Y]"
+  },
+  {
+   "c": "xcywm msg layout",
+   "w": "xcywm msg layout [OPTIONS]"
+  },
+  {
+   "c": "xcywm msg cursor",
+   "w": "xcywm msg cursor"
+  },
+  {
+   "c": "xcywm msg action",
+   "w": "xcywm msg action <SPEC>..."
+  },
+  {
+   "c": "xcywm msg screenshot",
+   "w": "xcywm msg screenshot [OPTIONS] [COMMAND]"
+  },
+  {
+   "c": "xcywm msg screenshot window",
+   "w": "xcywm msg screenshot window [OPTIONS] [APP_ID]"
+  },
+  {
+   "c": "xcywm msg screenshot all",
+   "w": "xcywm msg screenshot all"
+  },
+  {
+   "c": "xcywm msg screenshot region",
+   "w": "xcywm msg screenshot region [OPTIONS] <COORDS>..."
+  },
+  {
+   "c": "xcywm msg debug-counters",
+   "w": "xcywm msg debug-counters"
+  },
+  {
+   "c": "xcywm msg redraw-stats",
+   "w": "xcywm msg redraw-stats"
+  },
+  {
+   "c": "xcywm msg settings",
+   "w": "xcywm msg settings <COMMAND>"
+  },
+  {
+   "c": "xcywm msg settings schema",
+   "w": "xcywm msg settings schema"
+  },
+  {
+   "c": "xcywm msg settings get",
+   "w": "xcywm msg settings get [KEY]"
+  },
+  {
+   "c": "xcywm msg settings set",
+   "w": "xcywm msg settings set <KEY> <VALUE>"
+  },
+  {
+   "c": "xcywm msg settings reset",
+   "w": "xcywm msg settings reset <KEY>"
+  },
+  {
+   "c": "xcywm msg settings apply",
+   "w": "xcywm msg settings apply <CHANGES>..."
+  },
+  {
+   "c": "xcywm msg outputs",
+   "w": "xcywm msg outputs"
+  },
+  {
+   "c": "xcywm msg output",
+   "w": "xcywm msg output <NAME> <POWER>"
+  },
+  {
+   "c": "xcywm msg displays",
+   "w": "xcywm msg displays <COMMAND>"
+  },
+  {
+   "c": "xcywm msg displays list",
+   "w": "xcywm msg displays list [OPTIONS]"
+  },
+  {
+   "c": "xcywm msg displays save",
+   "w": "xcywm msg displays save <NAME>"
+  },
+  {
+   "c": "xcywm msg displays apply",
+   "w": "xcywm msg displays apply <NAME>"
+  },
+  {
+   "c": "xcywm msg displays remove",
+   "w": "xcywm msg displays remove <NAME>"
+  },
+  {
+   "c": "xcywm msg displays cycle",
+   "w": "xcywm msg displays cycle"
+  },
+  {
+   "c": "xcywm msg displays hotplug",
+   "w": "xcywm msg displays hotplug [POLICY]"
+  },
+  {
+   "c": "xcywm msg displays plan",
+   "w": "xcywm msg displays plan <NAME>"
+  },
+  {
+   "c": "xcywm msg displays try",
+   "w": "xcywm msg displays try <CHANGES>..."
+  },
+  {
+   "c": "xcywm msg displays keep",
+   "w": "xcywm msg displays keep"
+  },
+  {
+   "c": "xcywm msg displays revert",
+   "w": "xcywm msg displays revert"
+  }
+ ],
+ "steps": [
+  {
+   "k": "keyboard",
+   "t": "Keyboard layout",
+   "kind": "Select",
+   "w": "Type / to filter · j/k or ↑↓ to move. Sets the console keymap and the desktop layout."
+  },
+  {
+   "k": "locale",
+   "t": "System locale",
+   "kind": "Select",
+   "w": "Language and formats."
+  },
+  {
+   "k": "timezone",
+   "t": "Time zone",
+   "kind": "Select",
+   "w": "Press / to search a Region/City or a fixed offset such as UTC-3."
+  },
+  {
+   "k": "network",
+   "t": "Network",
+   "kind": "Network",
+   "w": ""
+  },
+  {
+   "k": "hardware",
+   "t": "Hardware",
+   "kind": "Hardware",
+   "w": ""
+  },
+  {
+   "k": "gpu",
+   "t": "Graphics mode",
+   "kind": "Select",
+   "w": "An iGPU and an NVIDIA GPU: how should they share the work? Change it later with xcy gpu mode."
+  },
+  {
+   "k": "browser",
+   "t": "Web browser",
+   "kind": "Select",
+   "w": "It becomes the default browser."
+  },
+  {
+   "k": "login-shell",
+   "t": "Login shell",
+   "kind": "Select",
+   "w": "The shell your terminals open."
+  },
+  {
+   "k": "file-manager",
+   "t": "File manager",
+   "kind": "Select",
+   "w": "The app that opens folders and files."
+  },
+  {
+   "k": "login",
+   "t": "Login screen",
+   "kind": "Select",
+   "w": "What greets you on the first console after boot."
+  },
+  {
+   "k": "apps",
+   "t": "Extra software",
+   "kind": "Apps",
+   "w": "Space toggles · everything here installs from the image, offline."
+  },
+  {
+   "k": "apps-bundle",
+   "t": "Default apps",
+   "kind": "Select",
+   "w": "The apps that open your images, PDFs, music, videos and archives. Change them later with xcy apps or in Settings."
+  },
+  {
+   "k": "diskpick",
+   "t": "Target disk",
+   "kind": "Select",
+   "w": "Pick the disk to install onto. Everything after this applies to it."
+  },
+  {
+   "k": "disk",
+   "t": "Disk strategy",
+   "kind": "Select",
+   "w": "Nothing is erased until you confirm."
+  },
+  {
+   "k": "partitions",
+   "t": "Disk layout",
+   "kind": "Layout",
+   "w": ""
+  },
+  {
+   "k": "hostname",
+   "t": "Hostname",
+   "kind": "Hostname",
+   "w": "Letters, digits and dashes."
+  },
+  {
+   "k": "administrator",
+   "t": "Administrator account",
+   "kind": "Admin",
+   "w": "This person can install apps and manage the system."
+  },
+  {
+   "k": "privilege",
+   "t": "Administrator tool",
+   "kind": "Select",
+   "w": "How administrators run commands as root. sudo is what most guides assume; doas is small and simple."
+  },
+  {
+   "k": "root-account",
+   "t": "Root account",
+   "kind": "Root",
+   "w": ""
+  },
+  {
+   "k": "other-people",
+   "t": "Other people",
+   "kind": "People",
+   "w": "Optional accounts for everyone else who uses this computer."
+  },
+  {
+   "k": "encryption",
+   "t": "Disk encryption",
+   "kind": "Encryption",
+   "w": "Encrypt the root with LUKS2? You type its passphrase at every boot."
+  },
+  {
+   "k": "review",
+   "t": "Review",
+   "kind": "Review",
+   "w": "Last safe point, nothing written yet."
+  }
+ ],
+ "matrix": [
+  {
+   "n": "xcywm-ext4-grub",
+   "fs": "ext4",
+   "boot": "grub",
+   "efi": true,
+   "luks": false
+  },
+  {
+   "n": "xcywm-xfs-limine",
+   "fs": "xfs",
+   "boot": "limine",
+   "efi": true,
+   "luks": false
+  },
+  {
+   "n": "xcywm-btrfs-luks",
+   "fs": "btrfs",
+   "boot": "limine",
+   "efi": true,
+   "luks": true
+  },
+  {
+   "n": "xcywm-btrfs-grub-bios",
+   "fs": "btrfs",
+   "boot": "grub",
+   "efi": false,
+   "luks": false
+  },
+  {
+   "n": "xcywm-btrfs-limine-bios",
+   "fs": "btrfs",
+   "boot": "limine",
+   "efi": false,
+   "luks": false
+  },
+  {
+   "n": "xcywm-btrfs-limine",
+   "fs": "btrfs",
+   "boot": "limine",
+   "efi": true,
+   "luks": false
+  }
+ ],
+ "lab": [
+  {
+   "h": "The loop: `xcy lab` (from the development host)",
+   "head": [
+    "Step",
+    "What it does",
+    "Measured (2026-12-10)"
+   ],
+   "rows": [
+    [
+     "`xcy lab sync`",
+     "copies the files git does not ignore (tracked and new) to the VM with the checkout's commit, builds `xcy` there with Void's rust and runs `xcy bootstrap`",
+     "1.5 to 3 min"
+    ],
+    [
+     "`xcy lab test`",
+     "the unit tests on Linux; the only place the Unix-only tests run",
+     "1 to 2 min"
+    ],
+    [
+     "`xcy lab loop`",
+     "the tests that need the real tools and no boot (ADR-X35): the installer's partition, encryption, format, mount and fstab steps on loop devices, and `xcy svc wait` against a runsvdir of the test's own",
+     "5 min"
+    ],
+    [
+     "`xcy lab pkgs [--all]`",
+     "packages `xcy`, then builds the overlay templates whose directory changed since their last good build",
+     "seconds (an hour for the kernel)"
+    ],
+    [
+     "`xcy lab release --channel testing [--dry-run]`",
+     "on the VM: `xcy repo build` (every package once, in dependency order; the kernels in the default masterdir while what needs no kernel builds beside them in masterdir-b; unchanged packages reused), `repo staged`, `repo lint`, and the signed `repo publish` to the named channel, each step logged in buildlogs/",
+     "minutes when only small packages changed; 10 to 13 min a kernel with a warm ccache, about 28 min cold (2026-12-20)"
+    ],
+    [
+     "`xcy lab qa`",
+     "boots the ISO in VirtualBox with BIOS and UEFI and reads the serial markers; exits 1 when one is red (in `cycle` a red boot goes into the incident, not the exit status)",
+     "5 min"
+    ]
+   ]
+  },
+  {
+   "h": "The loop: `xcy lab` (from the development host)",
+   "head": [
+    "Step",
+    "Machine",
+    "What it checks",
+    "Measured"
+   ],
+   "rows": [
+    [
+     "`xcy lab base [--fresh]`",
+     "new, from the ISO",
+     "the install through the installer's screens (xcywm; btrfs, Limine, UEFI), the done screen's Power off, the first boot; then snapshots the machine as `xcy-lab-base`/`installed`. Reused until the ISO changes",
+     "4.5 min, 7 checks"
+    ],
+    [
+     "`xcy lab services`",
+     "clone of the base",
+     "every boot service runs, the user's groups, 26 system commands, AppArmor after a reboot, the sweep of the installed system",
+     "1.5 min, 67 checks"
+    ],
+    [
+     "`xcy lab guard`",
+     "clone",
+     "two unconfirmed boots arm the snapshot, the recovery entry boots it read-only, `xcy rollback`, the restored root (11 checks)",
+     "2 min, 15 checks"
+    ],
+    [
+     "`xcy lab guard-early`",
+     "clone",
+     "two boots without a root land on the snapshot entry (below)",
+     "3.5 min"
+    ],
+    [
+     "`xcy lab kernel-rollback`",
+     "clone",
+     "the running kernel, repackaged as a newer revision, arrives by `xcy update`; the old one waits in `/boot/history`; `xcy rollback` of the snapshot before it; `update`, `track`, `rollback --to`, `kernel add` and `kernel remove` answer \"reboot first\"; the old kernel after the reboot",
+     "not yet run"
+    ],
+    [
+     "`xcy lab fault update-poweroff`",
+     "clone",
+     "a power cut in the middle of `xcy update` (below)",
+     "4 min"
+    ],
+    [
+     "`xcy lab fault install-poweroff`",
+     "new",
+     "a power cut in the middle of the install, then the same install again",
+     "7 min"
+    ],
+    [
+     "`xcy lab fault install-netcut`",
+     "new",
+     "the network cut in the middle of an online install",
+     "5.5 min"
+    ],
+    [
+     "`xcy lab matrix [--only ROW,…]`",
+     "new, one a row",
+     "`xcywm-ext4-grub`, `xcywm-xfs-limine`, `xcywm-btrfs-luks`, `xcywm-btrfs-grub-bios`, `xcywm-btrfs-limine-bios`, `xcywm-btrfs-limine` (only the rows whose desktop the image carries): `xcy install --from-env` with the screens' contract, then what the installed system says it is",
+     "4 to 4.5 min a row"
+    ],
+    [
+     "`xcy lab iso-entries`",
+     "new",
+     "each of the eight entries of the ISO's boot menu boots with its own command line, and the entries that install can read the medium's repository (26 checks). One scenario an entry, `iso-entry-1` to `iso-entry-8`, side by side",
+     "35 to 41 s an entry"
+    ],
+    [
+     "`xcy lab menu-entries`",
+     "clone",
+     "the fallback entry of each kernel and the rescue kernel are made the default in turn, booted, and asked for their kernel and command line",
+     "3 min"
+    ],
+    [
+     "`xcy lab install [--bios] [--alongside | --shrink [--shrink-fs F]]`",
+     "new",
+     "any other install through the screens",
+     "5 min"
+    ],
+    [
+     "`xcy lab all [--only NAME,…]`",
+     "all of the above but `install`",
+     "everything, `--jobs N` at a time (default: as many as the host's free memory holds of the round's biggest machine, 2 to 8; machines left by a killed round are removed first), longest first; the base install runs beside the scenarios that do not clone it",
+     "10 min for the nineteen, base included"
+    ],
+    [
+     "`xcy lab cycle`",
+     "",
+     "the whole round in one command (ADR-X48): sync; the workspace's tests and the loop-device tests beside packages and ISO; boot QA beside `all`. Exit 1 when a check or a test failed, else 3 when the harness broke, else 4 when a scenario was inconclusive (table below)",
+     "19 to 24 min (2026-12-10, 19 scenarios, 1,250 tests; the second figure with the VM's clock stalling)"
+    ],
+    [
+     "`xcy lab ask MACHINE COMMAND`",
+     "a kept machine",
+     "one command as root on a machine a scenario left behind; starts it when it is off",
+     "seconds"
+    ]
+   ]
+  },
+  {
+   "h": "Machine profiles: `--profile NAME|rotate` (ADR-X44)",
+   "head": [
+    "Axis",
+    "Words",
+    "Default"
+   ],
+   "rows": [
+    [
+     "firmware",
+     "`uefi`, `bios`, `uefi0` (UEFI whose boot variables are emptied before the first boot from the disk: the system must be found by `\\EFI\\BOOT\\BOOTX64.EFI`)",
+     "`uefi`"
+    ],
+    [
+     "disk bus",
+     "`sata`, `nvme` (the disk is `/dev/nvme0n1`), `virtio` (VirtualBox's is virtio-scsi: still `/dev/sda`), `usb` (turns on xHCI)",
+     "`sata`"
+    ],
+    [
+     "disk size",
+     "`d16`, `d32`, `d256` (GiB)",
+     "`d32`"
+    ],
+    [
+     "memory",
+     "`m1`, `m2`, `m4`, `m8` (GiB)",
+     "`m4`"
+    ],
+    [
+     "CPUs",
+     "`c1`, `c4`",
+     "`c4`"
+    ],
+    [
+     "graphics",
+     "`vmsvga`, `vboxsvga`, `vboxvga`",
+     "`vmsvga`"
+    ],
+    [
+     "network",
+     "`nat`, `nonet`",
+     "`nat`"
+    ]
+   ]
+  },
+  {
+   "h": "Fault injection: `xcy lab fault` (ADR-X25, 2026-12-07)",
+   "head": [
+    "Case",
+    "Command",
+    "What it does",
+    "Passes when"
+   ],
+   "rows": [
+    [
+     "power cut mid-update",
+     "`xcy lab fault update-poweroff [--after 8]`",
+     "on a clone of the base install, with the ISO back in its drive, as root over the agent: wait for the network, put the ISO's offline repository first (`/etc/xbps.d/00-0-xcyos-lab-iso.conf`, mounted again after the cut, so the staged packages never come from Void's mirror), `xcy update --check` (exit 2 = something to update; when there is nothing, six large packages are marked as older in the package database), `xcy update --yes` in the background, and `S` seconds after `/var/lib/xcyos/update-state` says `phase=transaction` the power is cut",
+     "the next boot answers; `xcy doctor` prints `interrupted in phase …`; `xcy update --resume --yes` exits 0; `xbps-query -l` shows only `ii`; the run state ends `phase=done`"
+    ],
+    [
+     "power cut mid-install",
+     "`xcy lab fault install-poweroff [--stage pacstrap] [--after 30]`",
+     "the installer screens with the defaults in a new machine; `S` seconds after `xcy-qa: install-stage=STAGE` the power is cut; the cut run's console log is kept as `*.cut.serial.log` in the run's directory; the ISO boots again and the same install runs",
+     "the second install prints `xcy-qa: install-done` with no manual step, and the disk boots"
+    ],
+    [
+     "network cut mid-install",
+     "`xcy lab fault install-netcut [--after 0]`",
+     "the offline repository is hidden (`mount -t tmpfs xcy-hidden /run/initramfs/live/xcy/repo`), the installer is quit and started again from its shell; `S` seconds after `install-stage=pacstrap` the NIC's link is cut (`setlinkstate1 off`)",
+     "the install stops with `xcy-qa: install-failed <reason>` before `install-stage=configure`; with the link and the repository back, `b` on the failed screen and Enter on the review install it on the same disk, and the disk boots. A purely online install cannot finish in the lab: the xcyOS repository is a directory on the build VM"
+    ]
+   ]
+  },
+  {
+   "h": "Fault cases that have not run yet (ADR-X45, not in `xcy lab all`)",
+   "head": [
+    "Case",
+    "Command",
+    "What it does",
+    "Passes when"
+   ],
+   "rows": [
+    [
+     "disk full during an update",
+     "`xcy lab fault update-diskfull`",
+     "wait for the network, mark six large packages older (as `update-poweroff`), fill `/` with `/xcy-lab-filler` until 48 MiB are free, `xcy update --yes`",
+     "the update fails, says the disk is full (`space`), every package stays `ii`; the system boots with the disk full; with the filler gone the update succeeds, every package is `ii` and the run state ends `phase=done`"
+    ],
+    [
+     "`/boot` full during a kernel update",
+     "`xcy lab fault kernel-bootfull`",
+     "the installed Void kernel (the rescue kernel, `linux6.x`) is marked older in the package database, `/boot` is filled until 1 MiB is free, `xcy update --yes`",
+     "the update fails with a reason, every package stays `ii`, every file `limine.conf` names under `boot():` is there; the system boots with `/boot` full; with room the update succeeds and the system boots again"
+    ],
+    [
+     "a damaged repository index",
+     "`xcy lab fault index-corrupt`",
+     "updates staged (`update --check` must say 2), every `/var/db/xbps/*/*-repodata` overwritten with random bytes, then `update --check` and `xcy update --yes` twice",
+     "`--check` does not exit 0; the first update succeeds or says the index or repository is damaged; every package stays `ii`; the second update succeeds"
+    ],
+    [
+     "power cut while the menu is written",
+     "`xcy lab fault menu-poweroff [--after 5]`",
+     "`xcy boot update` in a loop, the power cut `S` seconds in with no sync (K9)",
+     "the system boots; `/boot` is mounted `rw`; `limine.conf` is there and every file it names is there; `xcy boot update` exits 0"
+    ],
+    [
+     "names down, network up",
+     "`xcy lab fault dns-down`",
+     "an nftables table drops output to ports 53 and 853 (the local resolver's too); a route out stays",
+     "`xcy update --check` does not exit 0 and says that names do not resolve; names resolve again once the table is gone"
+    ]
+   ]
+  }
+ ],
+ "owners": [
+  {
+   "c": "wallpaper",
+   "o": "xcywm/compositor",
+   "w": "draws it, dot overlay included",
+   "r": [
+    "xcywm/shell",
+    "xcy"
+   ]
+  },
+  {
+   "c": "night light",
+   "o": "xcywm/compositor",
+   "w": "gamma",
+   "r": [
+    "xcy"
+   ]
+  },
+  {
+   "c": "palette",
+   "o": "xcywm/shell",
+   "w": "GTK, Qt, kitty, btop, fastfetch, shader uniforms",
+   "r": [
+    "xcy",
+    "xcywm/compositor"
+   ]
+  },
+  {
+   "c": "shell ui",
+   "o": "xcywm/shell",
+   "w": "bar, dock, launcher, OSD, notifications, polkit agent, settings",
+   "r": []
+  },
+  {
+   "c": "window state",
+   "o": "xcywm/compositor",
+   "w": "windows, camera, bookmarks, outputs; published on subscribe",
+   "r": [
+    "xcywm/shell",
+    "xcy"
+   ]
+  },
+  {
+   "c": "packages",
+   "o": "xcy",
+   "w": "update, rollback, track, materialize, doctor",
+   "r": [
+    "xcywm/shell"
+   ]
+  },
+  {
+   "c": "hardware profile",
+   "o": "xcy",
+   "w": "GPU, CPU vendor, laptop, VM -> packages and cmdline",
+   "r": [
+    "tools/crates/xcy-install"
+   ]
+  },
+  {
+   "c": "sysctl",
+   "o": "system/srcpkgs/xcy-defaults",
+   "w": "99-xcyos.conf; xcy-tuning keeps the same vm.* keys in lockstep (tuning-lockstep gate)",
+   "r": [
+    "xcy"
+   ]
+  },
+  {
+   "c": "zram",
+   "o": "xcy",
+   "w": "",
+   "r": []
+  },
+  {
+   "c": "login",
+   "o": "xcywm/login",
+   "w": "greeter inside the compositor under greetd; tuigreet fallback",
+   "r": [
+    "xcy"
+   ]
+  }
+ ],
+ "image": [
+  {
+   "g": "Compositor session",
+   "p": [
+    {
+     "n": "xcywm",
+     "w": "the canvas compositor",
+     "own": true
+    },
+    {
+     "n": "xcysh",
+     "w": "xcywm's own shell",
+     "own": true
+    },
+    {
+     "n": "xcywm-apps",
+     "w": "files, image viewer, player, screenshots",
+     "own": true
+    },
+    {
+     "n": "xcygreet",
+     "w": "the login screen (runs in xcywm; ADR-X53)",
+     "own": true
+    },
+    {
+     "n": "xwayland-satellite",
+     "w": "X11 apps (xcywm has no Xwayland of its own)",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "Seat / session plumbing",
+   "p": [
+    {
+     "n": "seatd",
+     "w": "session backend fallback",
+     "own": false
+    },
+    {
+     "n": "elogind",
+     "w": "libseat logind backend + loginctl",
+     "own": false
+    },
+    {
+     "n": "dbus",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "polkit",
+     "w": "",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "Audio",
+   "p": [
+    {
+     "n": "pipewire",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "wireplumber",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "alsa-pipewire",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "pulseaudio-utils",
+     "w": "",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "Session companions",
+   "p": [
+    {
+     "n": "fuzzel",
+     "w": "xcywm's launcher fallback (layer-shell)",
+     "own": false
+    },
+    {
+     "n": "kitty",
+     "w": "terminal role default (`xcy term`: kitty, ghostty, foot, ...)",
+     "own": false
+    },
+    {
+     "n": "kitty-terminfo",
+     "w": "kitty over ssh and in sudo",
+     "own": false
+    },
+    {
+     "n": "kitty-shell-integration",
+     "w": "prompt marks, cwd for new windows",
+     "own": false
+    },
+    {
+     "n": "fastfetch",
+     "w": "system summary in the terminal (xcyOS logo: /etc/xdg/fastfetch)",
+     "own": false
+    },
+    {
+     "n": "foot",
+     "w": "GL-less terminal: the software-rendering fallback (ADR-X24)",
+     "own": false
+    },
+    {
+     "n": "grim",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "slurp",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "wl-clipboard",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "cliphist",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "brightnessctl",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "playerctl",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "xdg-desktop-portal",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "xdg-desktop-portal-gtk",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "xdg-desktop-portal-wlr",
+     "w": "",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "Fonts / basics",
+   "p": [
+    {
+     "n": "dejavu-fonts-ttf",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "terminus-font",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "xdg-user-dirs",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "xdg-user-dirs-gtk",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "xdg-utils",
+     "w": "",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "GPU",
+   "p": [
+    {
+     "n": "void-repo-nonfree",
+     "w": "the NVIDIA driver's repository",
+     "own": false
+    },
+    {
+     "n": "mesa-dri",
+     "w": "OpenGL; llvmpipe when nothing else works",
+     "own": false
+    },
+    {
+     "n": "vulkan-loader",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "mesa-vulkan-radeon",
+     "w": "AMD (RADV, never amdvlk)",
+     "own": false
+    },
+    {
+     "n": "mesa-vulkan-intel",
+     "w": "Intel (ANV)",
+     "own": false
+    },
+    {
+     "n": "mesa-vulkan-nouveau",
+     "w": "NVIDIA fallback (NVK) when nvidia cannot load",
+     "own": false
+    },
+    {
+     "n": "mesa-vaapi",
+     "w": "video decode: AMD and nouveau",
+     "own": false
+    },
+    {
+     "n": "intel-video-accel",
+     "w": "video decode: Intel (iHD + i965)",
+     "own": false
+    },
+    {
+     "n": "clang",
+     "w": "DKMS toolchain: the kernel is clang-built, so are its modules",
+     "own": false
+    },
+    {
+     "n": "lld",
+     "w": "DKMS toolchain: the linker the kernel was linked with",
+     "own": false
+    },
+    {
+     "n": "llvm",
+     "w": "DKMS toolchain: llvm-ar, llvm-nm, llvm-objcopy",
+     "own": false
+    },
+    {
+     "n": "linux-firmware-nvidia",
+     "w": "nouveau and the open modules; installs without an NVIDIA card leave it out",
+     "own": false
+    },
+    {
+     "n": "nvidia",
+     "w": "Turing and newer: open modules (DKMS), libs, GSP firmware",
+     "own": false
+    },
+    {
+     "n": "nvidia-vaapi-driver",
+     "w": "video decode: NVIDIA",
+     "own": false
+    },
+    {
+     "n": "linux-xcyos-headers",
+     "w": "DKMS builds the nvidia module against our kernel",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "Gaming / observation (same policy as the other flavors)",
+   "p": [
+    {
+     "n": "gamemode",
+     "w": "",
+     "own": false
+    },
+    {
+     "n": "MangoHud",
+     "w": "capital M — the actual Void name",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "xcyOS tooling",
+   "p": [
+    {
+     "n": "xcy",
+     "w": "overlay 0.1.0; the whole operating plane",
+     "own": true
+    },
+    {
+     "n": "claude-desktop-xcyos",
+     "w": "the Claude Desktop builder and the measurement suite (/usr/share/xcyos/perf, ADR-X68)",
+     "own": true
+    }
+   ]
+  },
+  {
+   "g": "VM guest agents",
+   "p": [
+    {
+     "n": "qemu-ga",
+     "w": "QEMU/KVM guest agent (clean shutdown, fs freeze)",
+     "own": false
+    },
+    {
+     "n": "spice-vdagent",
+     "w": "clipboard + display resize under SPICE",
+     "own": false
+    },
+    {
+     "n": "virtualbox-ose-guest",
+     "w": "VirtualBox guest additions (userspace)",
+     "own": false
+    },
+    {
+     "n": "open-vm-tools",
+     "w": "VMware guest tools",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "Network + basics",
+   "p": [
+    {
+     "n": "NetworkManager",
+     "w": "capital N and M — the actual Void name",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "Default apps",
+   "p": [
+    {
+     "n": "mousepad",
+     "w": "editor role: text files",
+     "own": false
+    },
+    {
+     "n": "imv",
+     "w": "image role: viewer",
+     "own": false
+    },
+    {
+     "n": "zathura",
+     "w": "pdf role: reader",
+     "own": false
+    },
+    {
+     "n": "zathura-pdf-mupdf",
+     "w": "pdf role: the PDF/EPUB backend",
+     "own": false
+    },
+    {
+     "n": "mpv",
+     "w": "video and audio roles",
+     "own": false
+    },
+    {
+     "n": "xarchiver",
+     "w": "archive role: zip, tar, 7z",
+     "own": false
+    },
+    {
+     "n": "btop",
+     "w": "monitor role (terminal)",
+     "own": false
+    },
+    {
+     "n": "pwvucontrol",
+     "w": "mixer role (Rust, GTK4)",
+     "own": false
+    },
+    {
+     "n": "tumbler",
+     "w": "thumbnails for file managers",
+     "own": false
+    },
+    {
+     "n": "ffmpegthumbnailer",
+     "w": "video thumbnails",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "Theme toolkit glue",
+   "p": [
+    {
+     "n": "qt6ct",
+     "w": "Qt 6 apps follow the xcy theme (QT_QPA_PLATFORMTHEME)",
+     "own": false
+    },
+    {
+     "n": "adwaita-icon-theme",
+     "w": "the default cursor theme and fallback icons",
+     "own": false
+    },
+    {
+     "n": "gsettings-desktop-schemas",
+     "w": "GTK colour-scheme, fonts and cursor keys",
+     "own": false
+    },
+    {
+     "n": "dconf",
+     "w": "the gsettings backend",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "Capture and help tools",
+   "p": [
+    {
+     "n": "wf-recorder",
+     "w": "screen recording (xcyshot)",
+     "own": false
+    },
+    {
+     "n": "tesseract-ocr",
+     "w": "text from a region (xcyshot)",
+     "own": false
+    },
+    {
+     "n": "tesseract-ocr-eng",
+     "w": "English OCR data",
+     "own": false
+    },
+    {
+     "n": "zbar",
+     "w": "QR codes from a region (xcyshot)",
+     "own": false
+    },
+    {
+     "n": "libnotify",
+     "w": "notify-send for update notices",
+     "own": false
+    }
+   ]
+  },
+  {
+   "g": "Installer tools",
+   "p": [
+    {
+     "n": "gptfdisk",
+     "w": "sgdisk: GPT partitioning",
+     "own": false
+    },
+    {
+     "n": "ntfs-3g",
+     "w": "ntfsresize: shrink Windows to make room",
+     "own": false
+    },
+    {
+     "n": "bluez",
+     "w": "Bluetooth stack (bluetoothd, bluetoothctl)",
+     "own": false
+    },
+    {
+     "n": "libspa-bluetooth",
+     "w": "PipeWire's Bluetooth audio (A2DP/HFP codecs); without it no BT headset plays",
+     "own": false
+    },
+    {
+     "n": "rtkit",
+     "w": "realtime scheduling for PipeWire (D-Bus activated)",
+     "own": false
+    },
+    {
+     "n": "socklog-void",
+     "w": "system log: socklog-unix + nanoklogd",
+     "own": false
+    },
+    {
+     "n": "chrony",
+     "w": "time sync (chronyd), offline-safe",
+     "own": false
+    },
+    {
+     "n": "earlyoom",
+     "w": "memory-pressure guard (ADR-X25)",
+     "own": false
+    },
+    {
+     "n": "power-profiles-daemon",
+     "w": "power profiles (performance / balanced / saver)",
+     "own": false
+    },
+    {
+     "n": "wireless-regdb",
+     "w": "Wi-Fi regulatory database (5 GHz channels)",
+     "own": false
+    },
+    {
+     "n": "fwupd",
+     "w": "firmware updates (LVFS)",
+     "own": false
+    },
+    {
+     "n": "espeakup",
+     "w": "console speech for the ISO speech entry (live.accessibility, ADR-X27)",
+     "own": false
+    },
+    {
+     "n": "brltty",
+     "w": "Braille displays on the console (live.accessibility, ADR-X27)",
+     "own": false
+    },
+    {
+     "n": "turnstile",
+     "w": "user services (~/.config/service), runit backend",
+     "own": false
+    },
+    {
+     "n": "nftables",
+     "w": "host firewall (xcy firewall)",
+     "own": false
+    },
+    {
+     "n": "usbguard",
+     "w": "USB device allow-list (xcy usb; off until enabled)",
+     "own": false
+    },
+    {
+     "n": "unbound",
+     "w": "local resolver for encrypted DNS (xcy dns; off until enabled)",
+     "own": false
+    },
+    {
+     "n": "ddcutil",
+     "w": "external monitor brightness over DDC/CI",
+     "own": false
+    },
+    {
+     "n": "iwd",
+     "w": "optional Wi-Fi backend (xcy net wifi-backend iwd)",
+     "own": false
+    },
+    {
+     "n": "apparmor",
+     "w": "profiles for xcy apparmor (off until enabled)",
+     "own": false
+    },
+    {
+     "n": "runit-void-apparmor",
+     "w": "loads the profiles at boot",
+     "own": false
+    },
+    {
+     "n": "plymouth",
+     "w": "boot splash (bgrt theme, quit by the greeter)",
+     "own": false
+    },
+    {
+     "n": "noto-fonts-ttf",
+     "w": "text in every script (dejavu alone shows boxes)",
+     "own": false
+    },
+    {
+     "n": "noto-fonts-cjk",
+     "w": "Chinese, Japanese, Korean",
+     "own": false
+    },
+    {
+     "n": "noto-fonts-emoji",
+     "w": "colour emoji",
+     "own": false
+    },
+    {
+     "n": "upower",
+     "w": "battery and power devices for the desktop",
+     "own": false
+    },
+    {
+     "n": "udisks2",
+     "w": "mounting USB drives without root",
+     "own": false
+    },
+    {
+     "n": "gvfs",
+     "w": "trash and mounts in file managers",
+     "own": false
+    },
+    {
+     "n": "gvfs-mtp",
+     "w": "phones and cameras over MTP (its own package on Void)",
+     "own": false
+    },
+    {
+     "n": "gvfs-smb",
+     "w": "Windows shares under network places",
+     "own": false
+    },
+    {
+     "n": "gvfs-afc",
+     "w": "iPhones and iPads",
+     "own": false
+    },
+    {
+     "n": "gnome-keyring",
+     "w": "the secrets store (browsers, Wi-Fi, git)",
+     "own": false
+    },
+    {
+     "n": "sof-firmware",
+     "w": "laptop audio DSPs (no internal sound without it on many laptops)",
+     "own": false
+    },
+    {
+     "n": "alsa-firmware",
+     "w": "older sound cards",
+     "own": false
+    },
+    {
+     "n": "alsa-ucm-conf",
+     "w": "audio routing profiles (speakers, headset jacks)",
+     "own": false
+    },
+    {
+     "n": "ffmpeg",
+     "w": "video and audio codecs",
+     "own": false
+    },
+    {
+     "n": "gst-plugins-good1",
+     "w": "GStreamer codecs for apps",
+     "own": false
+    },
+    {
+     "n": "gst-plugins-bad1",
+     "w": "GStreamer codecs for apps",
+     "own": false
+    },
+    {
+     "n": "gst-libav",
+     "w": "GStreamer through ffmpeg",
+     "own": false
+    },
+    {
+     "n": "papirus-icon-theme",
+     "w": "icons for apps without their own",
+     "own": false
+    },
+    {
+     "n": "steam-udev-rules",
+     "w": "controller access: DualSense, Switch Pro, Steam Controller",
+     "own": false
+    },
+    {
+     "n": "parted",
+     "w": "partprobe: re-read the partition table",
+     "own": false
+    },
+    {
+     "n": "cryptsetup",
+     "w": "LUKS2 (--luks)",
+     "own": false
+    }
+   ]
+  }
+ ],
+ "templates": [
+  {
+   "n": "claude-desktop-xcyos",
+   "v": "1.0.0",
+   "r": 14,
+   "l": "MIT",
+   "w": "Claude Desktop builder for xcyOS (downloads from Anthropic, never redistributed)",
+   "pin": "",
+   "p": "system/srcpkgs/claude-desktop-xcyos/template"
+  },
+  {
+   "n": "greetd",
+   "v": "0.10.3",
+   "r": 4,
+   "l": "GPL-3.0-or-later",
+   "w": "Minimal and flexible login manager for Wayland (Rust)",
+   "pin": "",
+   "p": "system/srcpkgs/greetd/template"
+  },
+  {
+   "n": "hardened_malloc",
+   "v": "14",
+   "r": 2,
+   "l": "MIT",
+   "w": "Hardened memory allocator from GrapheneOS (light and default builds)",
+   "pin": "",
+   "p": "system/srcpkgs/hardened_malloc/template"
+  },
+  {
+   "n": "linux-xcyos-zen",
+   "v": "7.3.10",
+   "r": 5,
+   "l": "GPL-2.0-only",
+   "w": "xcyOS Linux kernel and modules (7.3.10, zen-locked, BORE + Clang ThinLTO)",
+   "pin": "",
+   "p": "system/srcpkgs/linux-xcyos-zen/template"
+  },
+  {
+   "n": "linux-xcyos",
+   "v": "7.3.10",
+   "r": 5,
+   "l": "GPL-2.0-only",
+   "w": "xcyOS Linux kernel and modules (7.3.10, BORE + Clang ThinLTO)",
+   "pin": "",
+   "p": "system/srcpkgs/linux-xcyos/template"
+  },
+  {
+   "n": "xcy-base",
+   "v": "0.1.0",
+   "r": 2,
+   "l": "BSD-2-Clause",
+   "w": "xcyOS base system metapackage (kernel + runtime defaults)",
+   "pin": "",
+   "p": "system/srcpkgs/xcy-base/template"
+  },
+  {
+   "n": "xcy-defaults",
+   "v": "0.1.0",
+   "r": 14,
+   "l": "BSD-2-Clause",
+   "w": "xcyOS runtime defaults (identity, sysctl, services, session autostart, desktop tier, themes)",
+   "pin": "",
+   "p": "system/srcpkgs/xcy-defaults/template"
+  },
+  {
+   "n": "xcy-greetd",
+   "v": "0.1.0",
+   "r": 3,
+   "l": "BSD-2-Clause",
+   "w": "xcyOS greetd login stack (Rust: greetd + tuigreet, runit service)",
+   "pin": "",
+   "p": "system/srcpkgs/xcy-greetd/template"
+  },
+  {
+   "n": "xcy-keyring",
+   "v": "0.1.0",
+   "r": 3,
+   "l": "BSD-2-Clause",
+   "w": "xcyOS repository signing key, repository and release ledger",
+   "pin": "",
+   "p": "system/srcpkgs/xcy-keyring/template"
+  },
+  {
+   "n": "xcy-tuning",
+   "v": "0.1.0",
+   "r": 3,
+   "l": "BSD-2-Clause",
+   "w": "Runtime settings for the xcyOS kernel on Void Linux (sysctl, KVM, I/O schedulers)",
+   "pin": "",
+   "p": "system/srcpkgs/xcy-tuning/template"
+  },
+  {
+   "n": "xcy",
+   "v": "0.1.0",
+   "r": 43,
+   "l": "GPL-3.0-or-later",
+   "w": "xcyOS toolchain - the Rust operating plane (std-only, multi-call)",
+   "pin": "7b17960",
+   "p": "system/srcpkgs/xcy/template"
+  },
+  {
+   "n": "xcyde",
+   "v": "0.1.0",
+   "r": 2,
+   "l": "BSD-2-Clause",
+   "w": "xcyOS desktop flavor (xcywm canvas compositor + xcysh)",
+   "pin": "",
+   "p": "system/srcpkgs/xcyde/template"
+  },
+  {
+   "n": "xcywm",
+   "v": "0.1.0",
+   "r": 43,
+   "l": "GPL-3.0-or-later, MIT",
+   "w": "Trackpad-first infinite canvas Wayland compositor (the xcyOS desktop)",
+   "pin": "7b17960",
+   "p": "system/srcpkgs/xcywm/template"
+  }
+ ],
+ "numbers": [
+  {
+   "h": "The programs, on disk",
+   "head": [
+    "Program",
+    "What",
+    "Size"
+   ],
+   "rows": [
+    [
+     "`xcywm`",
+     "the compositor",
+     "20.1 MB"
+    ],
+    [
+     "`xcysh`",
+     "bar, launcher, dock, notifications, lock, settings",
+     "15.5 MB"
+    ],
+    [
+     "`xcyfiles`",
+     "file manager and file dialog",
+     "8.1 MB"
+    ],
+    [
+     "`xcy`",
+     "the system tool",
+     "6.2 MB"
+    ],
+    [
+     "`xcyshot`",
+     "screenshots, OCR",
+     "5.9 MB"
+    ],
+    [
+     "`xcyview`",
+     "image viewer",
+     "5.1 MB"
+    ],
+    [
+     "`xcywm-agents`",
+     "polkit prompts, automount",
+     "4.2 MB"
+    ],
+    [
+     "`xcyplay`",
+     "video and music player",
+     "4.1 MB"
+    ],
+    [
+     "`xcygreet`",
+     "the login screen",
+     "3.5 MB"
+    ],
+    [
+     "`xcywm-game`, `xcywm-updates`",
+     "two helpers of the shell",
+     "1.7 MB"
+    ],
+    [
+     "together",
+     "",
+     "74.4 MB"
+    ]
+   ]
+  },
+  {
+   "h": "The source",
+   "head": [
+    "Part",
+    "Lines",
+    "Of them code"
+   ],
+   "rows": [
+    [
+     "`xcywm/compositor/`",
+     "131,944",
+     "119,595"
+    ],
+    [
+     "`xcywm/shell/`",
+     "78,089",
+     "72,631"
+    ],
+    [
+     "`xcywm/apps/`",
+     "21,693",
+     "20,438"
+    ],
+    [
+     "`xcywm/login/`",
+     "2,480",
+     "2,288"
+    ],
+    [
+     "`xcywm/ipc/`",
+     "1,283",
+     "1,033"
+    ],
+    [
+     "`tools/`",
+     "110,586",
+     "101,500"
+    ],
+    [
+     "all",
+     "346,075",
+     "317,485"
+    ]
+   ]
+  },
+  {
+   "h": "An installed system",
+   "head": [
+    "What",
+    "Value"
+   ],
+   "rows": [
+    [
+     "Used on `/`, compressed (`zstd:1`)",
+     "2.79 GB (2,790,092,800 bytes)"
+    ],
+    [
+     "Used on `/boot`",
+     "217 MB (217,083,904 bytes)"
+    ],
+    [
+     "Packages",
+     "662"
+    ]
+   ]
+  },
+  {
+   "h": "Memory",
+   "head": [
+    "What",
+    "Value",
+    "Measured"
+   ],
+   "rows": [
+    [
+     "`xcywm` at rest",
+     "149 MB PSS, of it 85 MB its own",
+     "the install above, idle for three minutes, no 3D: Mesa's software renderer is in the number"
+    ],
+    [
+     "`xcysh` at rest",
+     "21.3 MB PSS, of it 4.1 MB its own",
+     "the same"
+    ],
+    [
+     "the whole system at rest",
+     "541 MB used of 4 GB (`free`)",
+     "the same"
+    ],
+    [
+     "`xcysh` alone",
+     "7.6 MB PSS, 0 to 4 wakeups a second",
+     "release build at `041ec49`, nested in a headless test desktop, software rendering"
+    ]
+   ]
+  }
+ ],
+ "release": [
+  {
+   "h": "Where it lives",
+   "head": [
+    "Release tag",
+    "What it is"
+   ],
+   "rows": [
+    [
+     "`stable`",
+     "the head every install follows (`distro::PUBLIC_REPO`)"
+    ],
+    [
+     "`testing`",
+     "the next release, before it is promoted (`xcy track testing`)"
+    ],
+    [
+     "`vX.Y.Z`",
+     "a frozen release: never changed after it is made"
+    ],
+    [
+     "`ledger`",
+     "`index.json`: every frozen release, its repodata sha256, and the channels"
+    ]
+   ]
+  }
+ ]
+}
