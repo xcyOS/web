@@ -23,7 +23,7 @@ function Row({ p, top, built }: { p: Pkg; top: number; built: boolean }) {
         <span className="pkg-n"><b>{p.name}</b><span>{p.desc}</span></span>
         <span className="pkg-v">{p.ver}</span>
         {/* a cube root, so a 5 KB package is still a bar beside a 170 MB one */}
-        <span className="pkg-b" aria-hidden="true"><i style={{ "--p": Math.max(0.02, Math.cbrt(p.size / top)) } as CSSProperties} /></span>
+        <span className="pkg-b" aria-hidden="true"><i style={{ "--p": Math.max(0.02, Math.cbrt(p.size / top)).toFixed(4) } as CSSProperties} /></span>
         <span className="pkg-z">{mb(p.size)}</span><span className="pkg-z">{mb(p.installed)}</span><span className="pkg-x" aria-hidden="true" />
       </summary>
       {open ? (
