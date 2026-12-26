@@ -1,18 +1,18 @@
 {
- "sha": "ff1b09d4146f81b852ab67bbb51b7427c8d1179e",
+ "sha": "0566053e29ed9d0e3ea5020ad27c11d3446e64b8",
  "date": "2026-12-26",
- "history": 681,
+ "history": 692,
  "tree": {
-  "files": 1707,
-  "lines": 423992,
-  "rust": 348457,
-  "rustFiles": 1006,
-  "bytes": 33295649,
+  "files": 1640,
+  "lines": 402067,
+  "rust": 343703,
+  "rustFiles": 993,
+  "bytes": 31851997,
   "dirs": [
    {
     "k": "xcywm",
-    "n": 293388,
-    "f": 972,
+    "n": 271723,
+    "f": 906,
     "kids": [
      {
       "k": "compositor",
@@ -21,18 +21,18 @@
      },
      {
       "k": "shell",
-      "n": 104702,
-      "f": 393
+      "n": 86688,
+      "f": 367
      },
      {
       "k": "apps",
-      "n": 25128,
-      "f": 101
+      "n": 21770,
+      "f": 69
      },
      {
       "k": "login",
-      "n": 3013,
-      "f": 21
+      "n": 2720,
+      "f": 13
      },
      {
       "k": "ipc",
@@ -43,13 +43,13 @@
    },
    {
     "k": "tools",
-    "n": 113935,
-    "f": 529,
+    "n": 113658,
+    "f": 528,
     "kids": [
      {
       "k": "crates",
-      "n": 113377,
-      "f": 523
+      "n": 113100,
+      "f": 522
      },
      {
       "k": ".spectra",
@@ -60,7 +60,7 @@
    },
    {
     "k": "docs",
-    "n": 7228,
+    "n": 7244,
     "f": 49,
     "kids": [
      {
@@ -123,7 +123,7 @@
    },
    {
     "path": "tools/crates/oxcy-ops/src/selftest.rs",
-    "n": 2550
+    "n": 2553
    },
    {
     "path": "xcywm/compositor/src/tests/window_animation.rs",
@@ -135,7 +135,7 @@
    },
    {
     "path": "xcywm/shell/shell/src/bar.rs",
-    "n": 1924
+    "n": 1920
    },
    {
     "path": "xcywm/compositor/src/tests/relaunch.rs",
@@ -150,35 +150,95 @@
     "n": 1883
    },
    {
-    "path": "xcywm/shell/shell/px/src/gfx.rs",
-    "n": 1806
-   },
-   {
     "path": "tools/crates/oxcy-qa/src/lab.rs",
     "n": 1701
    },
    {
-    "path": "xcywm/shell/shell/src/shot.rs",
-    "n": 1678
-   },
-   {
-    "path": "xcywm/shell/shell/src/widgets.rs",
-    "n": 1659
-   },
-   {
-    "path": "xcywm/shell/shell/src/launcher.rs",
-    "n": 1653
+    "path": "xcywm/shell/shell/px/src/gfx.rs",
+    "n": 1695
    },
    {
     "path": "xcywm/compositor/src/canvas.rs",
     "n": 1632
+   },
+   {
+    "path": "xcywm/shell/shell/src/launcher.rs",
+    "n": 1632
+   },
+   {
+    "path": "xcywm/shell/shell/src/shot.rs",
+    "n": 1620
+   },
+   {
+    "path": "xcywm/shell/shell/src/widgets.rs",
+    "n": 1591
    }
   ]
  },
- "tests": 2177,
- "testsAll": 6823,
+ "tests": 2175,
+ "testsAll": 6773,
  "rustVersion": "1.99.0",
  "commits": [
+  {
+   "sha": "0566053e29ed9d0e3ea5020ad27c11d3446e64b8",
+   "date": "2026-12-26T19:06:37+00:00",
+   "subject": "Pin oxcy and xcywm to f228208, revision 62",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "f22820804d1f94cd1ce3bf7cd7f688cbaa66ba53",
+   "date": "2026-12-26T19:01:48+00:00",
+   "subject": "Merge main: the first release's sizes and documents",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "913a14e9b47db998446fc3d11f98d0d4c04be234",
+   "date": "2026-12-26T19:01:30+00:00",
+   "subject": "One spectra finding fewer: the shell's notification texts",
+   "body": "",
+   "files": 1,
+   "add": 0,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "3e57498bf1a0963cd730ca3d793c143582f5f279",
+   "date": "2026-12-26T18:53:53+00:00",
+   "subject": "The README pictures and the reference pictures show the English desktop as it is drawn now",
+   "body": "",
+   "files": 17,
+   "add": 54,
+   "del": 50,
+   "areas": [
+    "xcywm",
+    "docs"
+   ]
+  },
+  {
+   "sha": "ce3b56d46a7d3cecba7435b48bd66724c8150efd",
+   "date": "2026-12-26T18:44:27+00:00",
+   "subject": "English quotes and number signs in every text; the english-only gate catches the others",
+   "body": "",
+   "files": 75,
+   "add": 144,
+   "del": 138,
+   "areas": [
+    "xcywm",
+    "tools"
+   ]
+  },
   {
    "sha": "ff1b09d4146f81b852ab67bbb51b7427c8d1179e",
    "date": "2026-12-26T18:41:00+00:00",
@@ -191,6 +251,44 @@
     "docs",
     "CHANGELOG.md",
     "release"
+   ]
+  },
+  {
+   "sha": "6ad329d0a397f8708efcad020768374cd28c6ee1",
+   "date": "2026-12-26T18:35:35+00:00",
+   "subject": "The shell's reference pictures show the English-only panels; the size ceiling falls to 344,000 Rust lines",
+   "body": "",
+   "files": 6,
+   "add": 124,
+   "del": 208,
+   "areas": [
+    "xcywm",
+    "tools"
+   ]
+  },
+  {
+   "sha": "472f084a0f0d9064225d530b620d2be2d1c10d7f",
+   "date": "2026-12-26T18:28:52+00:00",
+   "subject": "Merge branch 'main' of https://github.com/xcyos/oxcy into claude/project-thread-80nw2a",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "b5ba12db52fe2de2caed94aac7918c932ad0accb",
+   "date": "2026-12-26T18:28:51+00:00",
+   "subject": "The Japanese widget designs and date style are gone; a gate keeps every text English",
+   "body": "",
+   "files": 27,
+   "add": 182,
+   "del": 681,
+   "areas": [
+    "xcywm",
+    "tools",
+    "docs",
+    "CHANGELOG.md"
    ]
   },
   {
@@ -256,6 +354,21 @@
    ]
   },
   {
+   "sha": "e3af1e5547424048181b086f09a6c3dd13b98264",
+   "date": "2026-12-26T18:21:50+00:00",
+   "subject": "The installer speaks English only, and the documents say so for the whole system",
+   "body": "",
+   "files": 40,
+   "add": 100,
+   "del": 1125,
+   "areas": [
+    "xcywm",
+    "tools",
+    "docs",
+    "AGENTS.md"
+   ]
+  },
+  {
    "sha": "6cac86424b935140d594f2db6d128f15f4bae694",
    "date": "2026-12-26T18:19:31+00:00",
    "subject": "The reference pictures of the mouse page show its reset button",
@@ -265,6 +378,29 @@
    "del": 3,
    "areas": [
     "xcywm"
+   ]
+  },
+  {
+   "sha": "9c40cf3fc6280f5f502dc3e79a7e42e9b82e10c6",
+   "date": "2026-12-26T18:15:33+00:00",
+   "subject": "Merge the audit's decisions into the English-only work",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "3a770bd933db719eef3a15389359253339d2d64c",
+   "date": "2026-12-26T18:15:12+00:00",
+   "subject": "The desktop speaks English only: the translations, the language picker and the mirrored layout are gone",
+   "body": "",
+   "files": 258,
+   "add": 5803,
+   "del": 26125,
+   "areas": [
+    "xcywm",
+    "docs"
    ]
   },
   {
@@ -9387,6 +9523,11 @@
    "w": "no tracked file carries a name from before a rename (ADR-X54, ADR-X90), outside docs/xcyos/RENAMES.md, docs/DECISIONS.md and brand.json"
   },
   {
+   "id": "english-only",
+   "area": "docs",
+   "w": "every text of the tree is English: no other script and no translation file outside what supports them (ADR-X111)"
+  },
+  {
    "id": "secrets",
    "area": "docs",
    "w": "no tracked file is or holds a private key, an API token or a Windows home folder with a user name"
@@ -9617,7 +9758,7 @@
   {
    "name": "oxcy-install",
    "at": "tools/crates/oxcy-install",
-   "n": 13479,
+   "n": 13299,
    "deps": [
     "oxcy-common",
     "oxcy-live",
@@ -9669,7 +9810,7 @@
   {
    "name": "oxcy-ops",
    "at": "tools/crates/oxcy-ops",
-   "n": 16604,
+   "n": 16704,
    "deps": [
     "oxcy-common",
     "oxcy-iso",
@@ -9758,7 +9899,7 @@
   {
    "name": "xcyfiles",
    "at": "xcywm/apps/files",
-   "n": 13946,
+   "n": 13712,
    "deps": [
     "xcywm-px"
    ],
@@ -9767,7 +9908,7 @@
   {
    "name": "xcyplay",
    "at": "xcywm/apps/play",
-   "n": 1819,
+   "n": 1782,
    "deps": [
     "xcywm-px"
    ],
@@ -9776,7 +9917,7 @@
   {
    "name": "xcyshot",
    "at": "xcywm/apps/shot",
-   "n": 3635,
+   "n": 3596,
    "deps": [
     "xcywm-px",
     "xcywm-ipc"
@@ -9786,7 +9927,7 @@
   {
    "name": "xcyview",
    "at": "xcywm/apps/view",
-   "n": 2373,
+   "n": 2340,
    "deps": [
     "xcywm-px"
    ],
@@ -9811,7 +9952,7 @@
   {
    "name": "xcygreet",
    "at": "xcywm/login",
-   "n": 2478,
+   "n": 2448,
    "deps": [
     "xcywm-px"
    ],
@@ -9820,7 +9961,7 @@
   {
    "name": "xcysh",
    "at": "xcywm/shell/shell",
-   "n": 58507,
+   "n": 56295,
    "deps": [
     "xcywm-px",
     "xcywm-ipc",
@@ -9832,7 +9973,7 @@
   {
    "name": "xcywm-agents",
    "at": "xcywm/shell/shell/agents",
-   "n": 1955,
+   "n": 1935,
    "deps": [
     "xcywm-px",
     "xcywm-ipc"
@@ -9842,14 +9983,14 @@
   {
    "name": "xcywm-dev",
    "at": "xcywm/shell/shell/dev",
-   "n": 1261,
+   "n": 122,
    "deps": [],
-   "w": "Developer tools of the xcywm repository: documentation and translation checks"
+   "w": "Developer tools of the xcywm repository: documentation checks"
   },
   {
    "name": "xcywm-game",
    "at": "xcywm/shell/shell/game",
-   "n": 3629,
+   "n": 3536,
    "deps": [
     "xcywm-gpu",
     "xcywm-ipc",
@@ -9869,7 +10010,7 @@
   {
    "name": "xcywm-px",
    "at": "xcywm/shell/shell/px",
-   "n": 11212,
+   "n": 10375,
    "deps": [],
    "w": "Canvas, styles, fonts, theme and immediate-mode UI shared by xcysh and its modules"
   },
@@ -10837,9 +10978,15 @@
    "t": "what the audit of 2026-12-26 left as it is",
    "d": "2026-12-26",
    "l": 2348
+  },
+  {
+   "id": "ADR-X111",
+   "t": "English only",
+   "d": "2026-12-26",
+   "l": 2360
   }
  ],
- "adrCount": 167,
+ "adrCount": 168,
  "policy": [
   {
    "g": "CPU & platform (portable baseline; reference-rig extras)",
@@ -12763,7 +12910,7 @@
    "rows": [
     [
      "xcyfiles",
-     "file manager, the file dialog of every app, «show in folder»",
+     "file manager, the file dialog of every app, “show in folder”",
      "any Wayland compositor"
     ],
     [
@@ -12938,7 +13085,7 @@
     ],
     [
      "`docs/`",
-     "configuration reference, defaults and security notes (each also in Russian: `*.ru.md`); `docs/assets/` the pictures"
+     "configuration reference, defaults and security notes; `docs/assets/` the pictures"
     ]
    ]
   },
@@ -12951,7 +13098,7 @@
    "rows": [
     [
      "`tools/check.sh`",
-     "build without warnings, i18n checks, the English and Russian docs in step (`xcywm-dev check-docs`), script syntax"
+     "build without warnings, the links of the docs (`xcywm-dev check-docs`), script syntax"
     ],
     [
      "`tools/test.sh [ARGS]`",
@@ -12974,8 +13121,8 @@
      "every source file with its one-line description"
     ],
     [
-     "`xcysh shot [TARGET…] --lang en [--transparent] -o DIR`",
-     "render panels to PNG without a compositor; fails on untranslated text"
+     "`xcysh shot [TARGET…] [--transparent] -o DIR`",
+     "render panels to PNG without a compositor"
     ],
     [
      "`xcywm-agents shot`, `xcyfiles shot`, `xcyview shot`, `xcyplay shot`, `xcyshot shot`",
@@ -15367,10 +15514,10 @@
   {
    "n": "oxcy",
    "v": "0.1.0",
-   "r": 61,
+   "r": 62,
    "l": "GPL-3.0-or-later",
    "w": "xcyOS toolchain - the Rust operating plane (std-only, multi-call)",
-   "pin": "6102f7b",
+   "pin": "f228208",
    "p": "system/srcpkgs/oxcy/template"
   },
   {
@@ -15385,10 +15532,10 @@
   {
    "n": "xcywm",
    "v": "0.1.0",
-   "r": 61,
+   "r": 62,
    "l": "GPL-3.0-or-later, MIT",
    "w": "Trackpad-first infinite canvas Wayland compositor (the oxcyde desktop)",
-   "pin": "6102f7b",
+   "pin": "f228208",
    "p": "system/srcpkgs/xcywm/template"
   }
  ],

@@ -1,10 +1,50 @@
 {
- "at": "2026-12-26T19:04:15.292Z",
+ "at": "2026-12-26T19:07:32.063Z",
  "commits": [
+  {
+   "sha": "0566053e29ed9d0e3ea5020ad27c11d3446e64b8",
+   "date": "2026-12-26T19:06:37+00:00",
+   "subject": "Pin oxcy and xcywm to f228208, revision 62"
+  },
+  {
+   "sha": "f22820804d1f94cd1ce3bf7cd7f688cbaa66ba53",
+   "date": "2026-12-26T19:01:48+00:00",
+   "subject": "Merge main: the first release's sizes and documents"
+  },
+  {
+   "sha": "913a14e9b47db998446fc3d11f98d0d4c04be234",
+   "date": "2026-12-26T19:01:30+00:00",
+   "subject": "One spectra finding fewer: the shell's notification texts"
+  },
+  {
+   "sha": "3e57498bf1a0963cd730ca3d793c143582f5f279",
+   "date": "2026-12-26T18:53:53+00:00",
+   "subject": "The README pictures and the reference pictures show the English desktop as it is drawn now"
+  },
+  {
+   "sha": "ce3b56d46a7d3cecba7435b48bd66724c8150efd",
+   "date": "2026-12-26T18:44:27+00:00",
+   "subject": "English quotes and number signs in every text; the english-only gate catches the others"
+  },
   {
    "sha": "ff1b09d4146f81b852ab67bbb51b7427c8d1179e",
    "date": "2026-12-26T18:41:00+00:00",
    "subject": "The small install image is out as a test, and the documents say where"
+  },
+  {
+   "sha": "6ad329d0a397f8708efcad020768374cd28c6ee1",
+   "date": "2026-12-26T18:35:35+00:00",
+   "subject": "The shell's reference pictures show the English-only panels; the size ceiling falls to 344,000 Rust lines"
+  },
+  {
+   "sha": "472f084a0f0d9064225d530b620d2be2d1c10d7f",
+   "date": "2026-12-26T18:28:52+00:00",
+   "subject": "Merge branch 'main' of https://github.com/xcyos/oxcy into claude/project-thread-80nw2a"
+  },
+  {
+   "sha": "b5ba12db52fe2de2caed94aac7918c932ad0accb",
+   "date": "2026-12-26T18:28:51+00:00",
+   "subject": "The Japanese widget designs and date style are gone; a gate keeps every text English"
   },
   {
    "sha": "c48d61d23bc06cf74d6368b96e230b95cd602fba",
@@ -32,9 +72,24 @@
    "subject": "The first release is written down: v0.1.0 in the changelog, and no document says nothing is published"
   },
   {
+   "sha": "e3af1e5547424048181b086f09a6c3dd13b98264",
+   "date": "2026-12-26T18:21:50+00:00",
+   "subject": "The installer speaks English only, and the documents say so for the whole system"
+  },
+  {
    "sha": "6cac86424b935140d594f2db6d128f15f4bae694",
    "date": "2026-12-26T18:19:31+00:00",
    "subject": "The reference pictures of the mouse page show its reset button"
+  },
+  {
+   "sha": "9c40cf3fc6280f5f502dc3e79a7e42e9b82e10c6",
+   "date": "2026-12-26T18:15:33+00:00",
+   "subject": "Merge the audit's decisions into the English-only work"
+  },
+  {
+   "sha": "3a770bd933db719eef3a15389359253339d2d64c",
+   "date": "2026-12-26T18:15:12+00:00",
+   "subject": "The desktop speaks English only: the translations, the language picker and the mirrored layout are gone"
   },
   {
    "sha": "b97eaba8b0c3ad6796ac5f7ce2b5858e27b6a79c",
@@ -45,61 +100,6 @@
    "sha": "d48ed2e90323110e511c118d609ede9892863003",
    "date": "2026-12-26T18:14:38+00:00",
    "subject": "Transient notices leave no history, transparency sliders end where text stays readable, the open launcher tab stays, and the mouse page can be reset"
-  },
-  {
-   "sha": "a5217c440c4eaa8f02adbf1ded6cf13454832bef",
-   "date": "2026-12-26T18:14:38+00:00",
-   "subject": "The shell's licence names the xcyOS holder like the apps' does"
-  },
-  {
-   "sha": "e83b496e4adb8cf0e24b6b7111e90c68b221a386",
-   "date": "2026-12-26T18:14:38+00:00",
-   "subject": "The viewer asks before a delete throws away unsaved edits"
-  },
-  {
-   "sha": "e36b37f14a0da2f75d86080eecc82ef3ed290421",
-   "date": "2026-12-26T18:14:38+00:00",
-   "subject": "xcywm refuses a zoom step that does not zoom in, and sizes have an upper limit"
-  },
-  {
-   "sha": "169947df666db51c30b5f6d9551119d0b5047d39",
-   "date": "2026-12-26T18:14:37+00:00",
-   "subject": "The oxcy package brings curl, which an adopted Void lacks"
-  },
-  {
-   "sha": "8953ca61090961a0de6f3dcfd9b5ab6c28b3a597",
-   "date": "2026-12-26T18:14:37+00:00",
-   "subject": "The boot menu keeps its recovery entry when the note that armed it cannot be read"
-  },
-  {
-   "sha": "8d63680d395f917d9673aaa811d13fd14a36c80d",
-   "date": "2026-12-26T18:14:37+00:00",
-   "subject": "oxcy challenge verify passes only a signature by the key you name"
-  },
-  {
-   "sha": "fae735c335d9514c141d9bcd0fca3e59aa9e62ae",
-   "date": "2026-12-26T18:01:58+00:00",
-   "subject": "An xcywm package never holds the code of the build before it: source files are dated by their content"
-  },
-  {
-   "sha": "2e0853a29a23520641f0892b2d9f8483d712c97b",
-   "date": "2026-12-26T18:00:59+00:00",
-   "subject": "Pin oxcy and xcywm to 666a8cc, revision 60, and raise the three packages whose files changed"
-  },
-  {
-   "sha": "666a8cc1848e38de6b3d1af6724b5e670a251342",
-   "date": "2026-12-26T17:57:00+00:00",
-   "subject": "A doc comment that its test already shows is cut"
-  },
-  {
-   "sha": "94ef7e3641c93646a2d32e133a018bb937c549a8",
-   "date": "2026-12-26T17:56:01+00:00",
-   "subject": "The source bundle of a program without outside crates is made, not refused"
-  },
-  {
-   "sha": "0824bb2dffa30eeb45b03bc3b5070a672c2efbf3",
-   "date": "2026-12-26T17:51:18+00:00",
-   "subject": "Fourteen small tool fixes: a purge that failed at the boot menu is finished by the next, and messages say what really happened"
   }
  ],
  "ledger": {

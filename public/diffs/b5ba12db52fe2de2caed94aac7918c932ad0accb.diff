@@ -1,0 +1,1190 @@
+left 9 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 630d215..96478f1 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -7,7 +7,8 @@ version for all of its parts (`xcywm/Cargo.toml`).
+ 
+ * xcyOS speaks English only: the desktop, the login screen, the apps, the installer
+   and their documents. The language pickers and the `lang` and `arabicDigits`
+-  settings are gone. The system locale, regional formats, keyboard layouts, input
++  settings are gone, and so are the Japanese widget designs and date style: a saved
++  one shows as the classic one. The system locale, regional formats, keyboard layouts, input
+   methods and text in any script stay.
+ * A program's short-lived notification (one it marks as transient, such as a volume
+   step) shows and leaves no entry in the history.
+diff --git a/xcywm/shell/README.md b/xcywm/shell/README.md
+index 4c0cb49..ad3e45a 100644
+--- a/xcywm/shell/README.md
++++ b/xcywm/shell/README.md
+@@ -110,7 +110,7 @@ from `../apps` and `../login`. Its lineage (neri, yami) and licence (MIT) are in
+ 
+ Drawn by the shell and the apps themselves, with made-up data (`tools/readme-shots-offline.sh`).
+ 
+-**Widgets** · Japanese and newspaper designs, a daily quote, moon, countdown, year progress, notes; any size, your own designs
++**Widgets** · classic and newspaper designs, a daily quote, moon, countdown, year progress, notes; any size, your own designs
+ 
+ <img src="docs/assets/widgets-en.webp" width="100%" alt="Widget designs and new widgets on the pixel wallpaper">
+ 
+diff --git a/xcywm/shell/shell/px/src/font.rs b/xcywm/shell/shell/px/src/font.rs
+index 227e4ab..4e2b090 100644
+--- a/xcywm/shell/shell/px/src/font.rs
++++ b/xcywm/shell/shell/px/src/font.rs
+@@ -5,7 +5,6 @@ use std::process::Command;
+ #[derive(Clone, Copy, Hash, Eq, PartialEq, Debug)]
+ pub enum Kind {
+     Px,
+-    Jp,
+     Cap, // small labels: the mono of the style's pair, else Px
+     Dot, // big figures: dot-matrix in the styles with the Geist pair, else Px
+ }
+@@ -26,9 +25,6 @@ pub fn cap(size: u16) -> Face {
+ pub fn dot(size: u16) -> Face {
+     Face { kind: Kind::Dot, px: size }
+ }
+-pub fn jp(size: u16) -> Face {
+-    Face { kind: Kind::Jp, px: size }
+-}
+ 
+ pub struct Glyph {
+     pub w: i32, // buffer pixels
+@@ -77,7 +73,7 @@ pub fn invisible(c: char) -> bool {
+ 
+ pub struct Fonts {
+     srcs: Vec<Src>,
+-    chains: [Vec<usize>; 4],                                 // glyph search order per kind
++    chains: [Vec<usize>; 3],                                 // glyph search order per kind
+     cache: HashMap<(Face, char, u16), Option<Glyph>, Quick>, // keyed also by the screen's scale over the layout
+     adv_cache: HashMap<(Face, char), i32, Quick>,
+     late: Option<Late>,
+@@ -285,10 +281,8 @@ impl Fonts {
+         let emoji_mono = own("NotoEmoji.ttf", false, &mut srcs).or_else(|| add("Noto Emoji", Some("noto emoji"), false, &mut srcs));
+         let sans = noto.or_else(|| own("NotoSans-Regular.ttf", false, &mut srcs)).or_else(|| add("sans-serif:lang=ru", None, false, &mut srcs));
+         let known = |xs: [Option<usize>; 3]| xs.into_iter().flatten().collect::<Vec<_>>();
+-        // so kanji come in the same smooth face, not DotGothic cells
+-        let smooth_custom = custom.filter(|c| !srcs[*c].pixel);
+         let ahead = |x: Option<usize>| known([x, custom.filter(|c| Some(*c) != x), tiny]);
+-        let mut fonts = Fonts::from_srcs(srcs, [ahead(None), known([smooth_custom, dot, tiny]), ahead(label), ahead(dots)]);
++        let mut fonts = Fonts::from_srcs(srcs, [ahead(None), ahead(label), ahead(dots)]);
+         fonts.late = Some(Late { asked, rest: [dot, sans, arabic, emoji_mono], dir: dir.to_path_buf(), find });
+         if fonts.chains[0].is_empty() {
+             fonts.settle();
+@@ -304,9 +298,8 @@ impl Fonts {
+             .or_else(|| bundled_file(&dir, "TerminessNerdFontMono.ttc", true, srcs))
+             .or_else(|| push(find("Terminess Nerd Font Mono", Some("terminess"))?, true, srcs));
+         let [cjk, emoji] = [cjk, emoji].map(|f| push(f?, false, srcs));
+-        for (kind, chain) in self.chains.iter_mut().enumerate() {
+-            let tail: &[Option<usize>] = if kind == Kind::Jp as usize { &[cjk, sans] } else { &[mono, dot, sans, arabic, emoji_mono, cjk, emoji] };
+-            for x in tail.iter().flatten() {
++        for chain in &mut self.chains {
++            for x in [mono, dot, sans, arabic, emoji_mono, cjk, emoji].iter().flatten() {
+                 if !chain.contains(x) {
+                     chain.push(*x);
+                 }
+@@ -314,7 +307,7 @@ impl Fonts {
+         }
+         true
+     }
+-    fn from_srcs(srcs: Vec<Src>, chains: [Vec<usize>; 4]) -> Fonts {
++    fn from_srcs(srcs: Vec<Src>, chains: [Vec<usize>; 3]) -> Fonts {
+         let missing = chains[0].first().is_some_and(|&i| srcs[i].font.glyph_id('…').0 == 0);
+         Fonts { srcs, chains, cache: HashMap::default(), adv_cache: HashMap::default(), late: None, ellipsis: if missing { ".." } else { "…" } }
+     }
+@@ -326,8 +319,7 @@ impl Fonts {
+         }
+         bundled_file(dir, "DotGothic16-Regular.ttf", true, &mut srcs);
+         let chain_px: Vec<usize> = (0..srcs.len()).collect();
+-        let chain_jp = chain_px.iter().rev().copied().collect();
+-        Fonts::from_srcs(srcs, [chain_px.clone(), chain_jp, chain_px.clone(), chain_px])
++        Fonts::from_srcs(srcs, [chain_px.clone(), chain_px.clone(), chain_px])
+     }
+     fn chain(&self, k: Kind) -> &[usize] {
+         &self.chains[k as usize]
+diff --git a/xcywm/shell/shell/src/bar.rs b/xcywm/shell/shell/src/bar.rs
+index 435d81a..b0fe386 100644
+--- a/xcywm/shell/shell/src/bar.rs
++++ b/xcywm/shell/shell/src/bar.rs
+@@ -1667,7 +1667,7 @@ fn tasks_width(st: &State, out: &str, max: i32) -> i32 {
+     }
+ }
+ 
+-/// "name" and "jp" read "Wed 9 Dec" and "12月9日(水)"
++/// "name" reads "Wed 9 Dec"
+ fn bar_date(tm: &xcywm_px::time::Tm, style: &str, wday: &str) -> String {
+     match style {
+         "name" => {
+@@ -1676,7 +1676,6 @@ fn bar_date(tm: &xcywm_px::time::Tm, style: &str, wday: &str) -> String {
+             let mon: String = if mon.chars().next().is_some_and(|c| c.is_ascii_alphabetic()) { mon.chars().take(3).collect() } else { mon.to_string() };
+             format!("{wday} {} {mon}", tm.day)
+         }
+-        "jp" => format!("{}月 {}日 ({})", tm.mon, tm.day, crate::clockdesign::weekday(tm.wday).chars().next().unwrap_or(' ')),
+         _ => crate::clock::date_short(tm, style, wday),
+     }
+ }
+diff --git a/xcywm/shell/shell/src/caldesign.rs b/xcywm/shell/shell/src/caldesign.rs
+deleted file mode 100644
+index 5c7fde4..0000000
+--- a/xcywm/shell/shell/src/caldesign.rs
++++ /dev/null
+@@ -1,73 +0,0 @@
+-// the "Japanese" calendar design: kanji month column, era year, red Sunday, today as a seal
+-use crate::clock::local_now;
+-use crate::clockdesign::{column, kanji_num, reiwa};
+-use crate::config::Widget;
+-use crate::font::{self, PX};
+-use crate::gfx::{BoxStyle, R};
+-use crate::ui::Ui;
+-use crate::widgets::{days_from_civil, days_in_month, is_weekend, week_start_col};
+-pub const DESIGNS: &[(&str, &str)] = &[("", "classic"), ("washi", "Japanese")];
+-/// columns from Monday, like the rest of the calendar code (0 = Mon ... 6 = Sun)
+-const KANJI_DAY: [char; 7] = ['月', '火', '水', '木', '金', '土', '日'];
+-pub(crate) fn washi(ui: &mut Ui, st: &crate::app::State, w: &Widget, r: R, c: crate::gfx::C) {
+-    let t = ui.t;
+-    let ar = t.accent_text();
+-    let now = local_now();
+-    let (y, m) = (now.year, now.mon);
+-    let pad = if w.frame { 12 } else { 4 };
+-    let jf = font::jp(16);
+-    let lh = ui.f.line(jf);
+-    let big = font::jp(32);
+-    let bl = ui.f.line(big);
+-    let month = format!("{}月", kanji_num(m));
+-    let yy = pad + column(ui, big, pad, pad, (bl, bl), &month, c);
+-    let era = reiwa(y, m);
+-    // the era year only if it fits whole
+-    if !era.is_empty() && yy + 6 + 4 * lh <= r.h - pad {
+-        column(ui, jf, pad, yy + 6, (bl, lh), &era, t.text_faint);
+-    }
+-    let gx = pad + bl + 12;
+-    let gw = r.w - gx - pad;
+-    let cw = gw / 7;
+-    let first_col = week_start_col(&st.set.week_start);
+-    for i in 0..7 {
+-        let day = (first_col + i) % 7;
+-        let g = KANJI_DAY[day as usize].to_string();
+-        let col = if day == 6 {
+-            ar
+-        } else if day == 5 {
+-            c
+-        } else {
+-            t.text_dim
+-        };
+-        let tw = ui.f.width(jf, &g);
+-        ui.text(jf, gx + i * cw + (cw - tw) / 2, pad, &g, col);
+-    }
+-    ui.cv.fill(R::new(gx, pad + lh + 2, gw, 1), t.border);
+-    let first = days_from_civil(y, m, 1);
+-    let wd = ((first + 3).rem_euclid(7) as i32 - first_col).rem_euclid(7);
+-    let dim = days_in_month(y, m) as i32;
+-    let rows = ((wd + dim + 6) / 7).clamp(4, 6);
+-    let top = pad + lh + 8;
+-    let ch = ((r.h - top - pad) / rows).max(16);
+-    for d in 1..=dim {
+-        let cell = d - 1 + wd;
+-        let (cx, cy) = (gx + (cell % 7) * cw, top + (cell / 7) * ch);
+-        let rr = R::new(cx + 1, cy, cw - 2, ch - 2);
+-        let today = d == now.day as i32;
+-        if today {
+-            ui.cv.pxbox(rr, &BoxStyle::new(c, t.ember).bevel(true));
+-        }
+-        let col_day = (first_col + cell % 7) % 7;
+-        let col = if today {
+-            t.on_accent
+-        } else if col_day == 6 {
+-            ar
+-        } else if is_weekend(col_day, &st.set.weekend) {
+-            ar.lerp(t.text, 0.4)
+-        } else {
+-            t.text
+-        };
+-        ui.text_center(PX, rr, &d.to_string(), col);
+-    }
+-}
+diff --git a/xcywm/shell/shell/src/clockdesign.rs b/xcywm/shell/shell/src/clockdesign.rs
+index 1eb2eaa..cad6e38 100644
+--- a/xcywm/shell/shell/src/clockdesign.rs
++++ b/xcywm/shell/shell/src/clockdesign.rs
+@@ -4,288 +4,7 @@ use crate::config::Widget;
+ use crate::font::{self, PX};
+ use crate::gfx::{C, R};
+ use crate::ui::Ui;
+-pub const DESIGNS: &[(&str, &str)] = &[("", "classic"), ("washi", "Japanese"), ("editorial", "newspaper"), ("koku", "double hour")];
+-/// 1..=99: 九, 十二, 二十一, 三十一
+-pub fn kanji_num(n: u32) -> String {
+-    const D: [char; 10] = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+-    let n = n.min(99);
+-    let mut s = String::new();
+-    if n >= 10 {
+-        if n / 10 > 1 {
+-            s.push(D[(n / 10) as usize]);
+-        }
+-        s.push('十');
+-    }
+-    if !n.is_multiple_of(10) || n == 0 {
+-        s.push(D[(n % 10) as usize]);
+-    }
+-    s
+-}
+-
+-/// Reiwa starts 1 May 2019; before that empty
+-pub fn reiwa(year: i32, mon: u32) -> String {
+-    if year < 2019 || (year == 2019 && mon < 5) {
+-        return String::new();
+-    }
+-    let n = (year - 2018) as u32;
+-    format!("令和{}年", if n == 1 { "元".to_string() } else { kanji_num(n) })
+-}
+-
+-/// 0 is Sunday, as tm.wday
+-pub fn weekday(wday: u32) -> String {
+-    format!("{}曜日", ['日', '月', '火', '水', '木', '金', '土'][(wday % 7) as usize])
+-}
+-
+-/// (month, day) starts of the 72 micro-seasons
+-const SEASONS: [(u32, u32, &str); 72] = [
+-    (1, 1, "雪下出麦"),
+-    (1, 5, "芹乃栄"),
+-    (1, 10, "水泉動"),
+-    (1, 15, "雉始雊"),
+-    (1, 20, "款冬華"),
+-    (1, 25, "水沢腹堅"),
+-    (1, 30, "鶏始乳"),
+-    (2, 4, "東風解凍"),
+-    (2, 9, "黄鶯睍睆"),
+-    (2, 14, "魚上氷"),
+-    (2, 19, "土脉潤起"),
+-    (2, 24, "霞始靆"),
+-    (3, 1, "草木萌動"),
+-    (3, 6, "蟄虫啓戸"),
+-    (3, 11, "桃始笑"),
+-    (3, 16, "菜虫化蝶"),
+-    (3, 21, "雀始巣"),
+-    (3, 26, "桜始開"),
+-    (3, 31, "雷乃発声"),
+-    (4, 5, "玄鳥至"),
+-    (4, 10, "鴻雁北"),
+-    (4, 15, "虹始見"),
+-    (4, 20, "葭始生"),
+-    (4, 25, "霜止出苗"),
+-    (4, 30, "牡丹華"),
+-    (5, 5, "蛙始鳴"),
+-    (5, 10, "蚯蚓出"),
+-    (5, 15, "竹笋生"),
+-    (5, 21, "蚕起食桑"),
+-    (5, 26, "紅花栄"),
+-    (5, 31, "麦秋至"),
+-    (6, 6, "螳螂生"),
+-    (6, 11, "腐草為蛍"),
+-    (6, 16, "梅子黄"),
+-    (6, 21, "乃東枯"),
+-    (6, 27, "菖蒲華"),
+-    (7, 2, "半夏生"),
+-    (7, 7, "温風至"),
+-    (7, 12, "蓮始開"),
+-    (7, 17, "鷹乃学習"),
+-    (7, 22, "桐始結花"),
+-    (7, 28, "土潤溽暑"),
+-    (8, 2, "大雨時行"),
+-    (8, 7, "涼風至"),
+-    (8, 13, "寒蝉鳴"),
+-    (8, 18, "蒙霧升降"),
+-    (8, 23, "綿柎開"),
+-    (8, 28, "天地始粛"),
+-    (9, 2, "禾乃登"),
+-    (9, 8, "草露白"),
+-    (9, 13, "鶺鴒鳴"),
+-    (9, 18, "玄鳥去"),
+-    (9, 23, "雷乃収声"),
+-    (9, 28, "蟄虫坏戸"),
+-    (10, 3, "水始涸"),
+-    (10, 8, "鴻雁来"),
+-    (10, 13, "菊花開"),
+-    (10, 18, "蟋蟀在戸"),
+-    (10, 23, "霜始降"),
+-    (10, 28, "霎時施"),
+-    (11, 2, "楓蔦黄"),
+-    (11, 7, "山茶始開"),
+-    (11, 12, "地始凍"),
+-    (11, 17, "金盞香"),
+-    (11, 22, "虹蔵不見"),
+-    (11, 27, "朔風払葉"),
+-    (12, 2, "橘始黄"),
+-    (12, 7, "閉塞成冬"),
+-    (12, 12, "熊蟄穴"),
+-    (12, 17, "鱖魚群"),
+-    (12, 22, "乃東生"),
+-    (12, 27, "麋角解"),
+-];
+-
+-pub fn micro_season(mon: u32, day: u32) -> &'static str {
+-    SEASONS.iter().rev().find(|(m, d, _)| (*m, *d) <= (mon, day)).map_or(SEASONS[0].2, |s| s.2)
+-}
+-
+-/// a column of characters top to bottom in cells of `w` by `lh`; returns the height
+-pub(crate) fn column(ui: &mut Ui, face: font::Face, x: i32, y: i32, (w, lh): (i32, i32), s: &str, c: C) -> i32 {
+-    let mut yy = y;
+-    for ch in s.chars() {
+-        let g = ch.to_string();
+-        let gw = ui.f.width(face, &g);
+-        ui.text(face, x + (w - gw) / 2, yy, &g, c);
+-        yy += lh;
+-    }
+-    yy - y
+-}
+-
+-/// brush ensō: thick at the start, drier at the end, a gap at the top right
+-fn enso(ui: &mut Ui, cx: i32, cy: i32, d: i32, thick: i32, c: C) {
+-    let ro = d as f32 / 2.0;
+-    let (a0, sweep) = (-60.0_f32.to_radians(), 320.0_f32.to_radians());
+-    // the line center, half the thickness inside the rim
+-    let mid = ro - thick as f32 / 2.0 - 1.0;
+-    for py in -(d / 2)..=(d / 2) {
+-        for px in -(d / 2)..=(d / 2) {
+-            let (fx, fy) = (px as f32 + 0.5, py as f32 + 0.5);
+-            let rad = (fx * fx + fy * fy).sqrt();
+-            // off the ring at its thickest: no angle needed
+-            if (rad - mid).abs() > thick as f32 / 2.0 {
+-                continue;
+-            }
+-            let mut a = fy.atan2(fx) - a0;
+-            while a < 0.0 {
+-                a += std::f32::consts::TAU;
+-            }
+-            let t = a / sweep;
+-            if t > 1.0 {
+-                continue;
+-            }
+-            let th = thick as f32 * (1.0 - 0.7 * t.powf(1.5));
+-            if (rad - mid).abs() > th / 2.0 {
+-                continue;
+-            }
+-            // dry brush: fiber gaps toward the end, deterministic per cell
+-            if t > 0.72 {
+-                let h = (px.wrapping_mul(73856093) ^ py.wrapping_mul(19349663)) as u32 % 100;
+-                if (h as f32) < (t - 0.72) * 260.0 {
+-                    continue;
+-                }
+-            }
+-            let alpha = 1.0 - 0.35 * t;
+-            ui.cv.fill(R::new(cx + px, cy + py, 1, 1), c.alpha(alpha));
+-        }
+-    }
+-}
+-
+-pub(crate) fn washi(ui: &mut Ui, w: &Widget, r: R, c: C) {
+-    let t = ui.t;
+-    let tm = local_now();
+-    let pad = if w.frame { 14 } else { 4 };
+-    let small = w.size == "s";
+-    let large = w.size == "l";
+-    let d = (r.h - 2 * pad).min(r.w / 2);
+-    let (cx, cy) = if w.date { (pad + d / 2, r.h / 2) } else { (r.w / 2, r.h / 2) };
+-    enso(ui, cx, cy, d, crate::widgets::by_size(w, 6, 7, 9), c);
+-    // time inside the circle: one font with the date (pixel Japanese DotGothic16, the same cells as the oxcyde mark)
+-    let face = font::jp(if large { 48 } else { 32 });
+-    let hm = format!("{}:{:02}", crate::clock::hour_text(&tm), tm.min);
+-    let tw = ui.f.width(face, &hm);
+-    let lh = ui.f.line(face);
+-    ui.text(face, cx - tw / 2, cy - lh / 2 - 2, &hm, t.text);
+-    if let Some(p) = crate::clock::ampm(&tm) {
+-        let pw = ui.f.width(PX, p);
+-        ui.text(PX, cx - pw / 2, cy + lh / 2 - 2, p, t.text_dim);
+-    }
+-    if w.seconds {
+-        let a = (tm.sec as f32 / 60.0) * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
+-        let rr = d as f32 / 2.0 - 3.0;
+-        let (bx, by) = (cx + (a.cos() * rr) as i32, cy + (a.sin() * rr) as i32);
+-        ui.cv.fill(R::new(bx - 2, by - 2, 4, 4), t.text_hi);
+-    }
+-    if !w.date {
+-        return;
+-    }
+-    // Japanese date order: the right column is month and day, then weekday, then micro-season
+-    let jf = font::jp(16);
+-    let lh = ui.f.line(jf);
+-    let right = r.w - pad;
+-    let top = (r.h - 5 * lh).max(2 * pad) / 2;
+-    let md = format!("{}月{}日", kanji_num(tm.mon), kanji_num(tm.day));
+-    let h1 = column(ui, jf, right - lh, top, (lh, lh), &md, t.text_hi);
+-    column(ui, jf, right - 2 * lh - 6, top, (lh, lh), &weekday(tm.wday), c);
+-    if !small {
+-        column(ui, jf, right - 3 * lh - 12, top, (lh, lh), micro_season(tm.mon, tm.day), t.text_faint);
+-    }
+-    if !small && top + h1 + 6 + lh + 2 <= r.h - 4 {
+-        let s = R::new(right - lh, top + h1 + 6, lh, lh);
+-        ui.cv.fill(s, c);
+-        let gw = ui.f.width(jf, "時");
+-        ui.text(jf, s.x + (lh - gw) / 2, s.y, "時", t.on_accent);
+-    }
+-    if large && r.h - pad - lh + 2 >= cy + d / 2 + 2 {
+-        let y = reiwa(tm.year, tm.mon);
+-        if !y.is_empty() {
+-            ui.text(jf, pad, r.h - pad - lh + 2, &y, t.text_faint);
+-        }
+-    }
+-}
+-
+-/// the twelve branches (時辰, 刻): 子 23 to 1, 丑 1 to 3 ... 亥 21 to 23
+-pub fn branch(hour: u32) -> char {
+-    ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'][(hour.div_ceil(2) % 12) as usize]
+-}
+-
+-/// design "double hour": 未時 column, hour over minute, a dotted scale, the vertical date
+-pub(crate) fn koku(ui: &mut Ui, w: &Widget, r: R, c: C) {
+-    let t = ui.t;
+-    let tm = local_now();
+-    let pad = if w.frame { 12 } else { 8 };
+-    let avail = r.h - 2 * pad - 8;
+-    let tile = (avail * 34 / 100).clamp(34, 72);
+-    let cell = ((avail - tile) / 2).clamp(24, 70);
+-    let gsz = (cell * 88 / 100).max(20) as u16;
+-    let colw = cell.max(tile);
+-    let family = if w.font.is_empty() { "Noto Sans CJK JP Light".to_string() } else { w.font.clone() };
+-    crate::widgets::with_family(ui, &family, |ui| {
+-        column(ui, font::px(gsz), pad, pad, (colw, cell), &format!("{}時", branch(tm.hour)), t.text_hi);
+-    });
+-    // time without a frame: hour over minute in a plain smooth serif, right on the wallpaper under the characters
+-    let tr = R::new(pad + (colw - tile) / 2, pad + 2 * cell + 8, tile, tile);
+-    let hh = crate::clock::hour_text(&tm);
+-    let mm = format!("{:02}", tm.min);
+-    crate::widgets::with_family(ui, "Liberation Serif", |ui| {
+-        // the largest size at which both lines fit; bold is a double pass
+-        let fits = [40u16, 36, 32, 28, 24, 20, 18, 16].into_iter().map(font::px).find(|f| 2 * ui.f.line(*f) <= tile);
+-        let nf = fits.unwrap_or(font::px(14));
+-        let nh = ui.f.line(nf);
+-        let (hw, mw) = (ui.f.width(nf, &hh), ui.f.width(nf, &mm));
+-        let gap = (tile - 2 * nh).max(0) / 3;
+-        for dx in [0, 1] {
+-            ui.text(nf, pad + (colw - hw) / 2 + dx, tr.y + gap, &hh, t.text_hi);
+-            ui.text(nf, pad + (colw - mw) / 2 + dx, tr.y + gap * 2 + nh, &mm, t.text_hi);
+-        }
+-    });
+-    // scale dots: twelve marks, the current double hour in the accent; only if there is width
+-    let sx = pad + colw + 12;
+-    if r.w < sx + 24 {
+-        return;
+-    }
+-    let (top, bot) = (pad, r.h - pad);
+-    let cur = tm.hour.div_ceil(2) % 12;
+-    for i in 0..12i32 {
+-        let ty = top + (bot - top - 2) * i / 11;
+-        let on = i as u32 == cur;
+-        ui.cv.fill(R::new(sx, ty, if on { 8 } else { 4 }, if on { 2 } else { 1 }), if on { c } else { t.text_dim.alpha(0.7) });
+-    }
+-    if w.seconds {
+-        let by = top + (bot - top) * tm.sec as i32 / 60;
+-        ui.cv.fill(R::new(sx + 10, by - 1, 3, 3), t.text_hi);
+-    }
+-    // date right to left in thin dim characters: month and day, weekday; needs room for two columns
+-    let lh = 20;
+-    if !w.date || r.w < sx + 24 + 2 * (lh + 6) + 8 {
+-        return;
+-    }
+-    let right = r.w - pad - lh;
+-    crate::widgets::with_family(ui, &family, |ui| {
+-        let face = font::px(18);
+-        for (i, text) in [format!("{}月{}日", kanji_num(tm.mon), kanji_num(tm.day)), weekday(tm.wday)].iter().enumerate() {
+-            let x = right - i as i32 * (lh + 6);
+-            column(ui, face, x, pad + 2, (lh, lh), text, if i == 0 { t.text_dim } else { t.text_faint });
+-        }
+-    });
+-}
+-
++pub const DESIGNS: &[(&str, &str)] = &[("", "classic"), ("editorial", "newspaper")];
+ /// Arabic letters join, so it is drawn as is
+ pub(crate) fn spaced(ui: &mut Ui, face: font::Face, x: i32, y: i32, s: &str, c: C, gap: i32) -> i32 {
+     if s.chars().any(|ch| ('\u{0600}'..='\u{06FF}').contains(&ch)) {
+@@ -345,32 +64,3 @@ pub(crate) fn editorial(ui: &mut Ui, w: &Widget, r: R, c: C) {
+         ui.text_right(PX, R::new(pad, y, r.w - 2 * pad, 18), &sec, c);
+     }
+ }
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-    #[test]
+-    fn the_double_hours() {
+-        assert_eq!([23, 0, 1, 2, 3, 12, 13, 14, 15, 18, 21, 22].map(branch), ['子', '子', '丑', '丑', '寅', '午', '未', '未', '申', '酉', '亥', '亥']);
+-    }
+-    #[test]
+-    fn japanese_numerals() {
+-        assert_eq!([1, 9, 10, 12, 20, 21, 31].map(kanji_num), ["一", "九", "十", "十二", "二十", "二十一", "三十一"]);
+-    }
+-    #[test]
+-    fn era_and_weekday() {
+-        assert_eq!(reiwa(2019, 5), "令和元年");
+-        assert_eq!(reiwa(2019, 4), "", "the era began on 1 May 2019");
+-        assert_eq!(reiwa(2026, 1), "令和八年");
+-        assert_eq!(reiwa(2018, 12), "");
+-        assert_eq!([0, 3, 6].map(weekday), ["日曜日", "水曜日", "土曜日"]);
+-    }
+-    #[test]
+-    fn the_micro_seasons_cover_the_year() {
+-        assert!(SEASONS.windows(2).all(|p| (p[0].0, p[0].1) < (p[1].0, p[1].1)));
+-        assert_eq!(micro_season(1, 1), "雪下出麦");
+-        assert_eq!(micro_season(2, 3), "鶏始乳");
+-        assert_eq!(micro_season(2, 4), "東風解凍");
+-        assert_eq!(micro_season(12, 9), "閉塞成冬");
+-        assert_eq!(micro_season(12, 31), "麋角解");
+-    }
+-}
+diff --git a/xcywm/shell/shell/src/config.rs b/xcywm/shell/shell/src/config.rs
+index 2692411..89fa083 100644
+--- a/xcywm/shell/shell/src/config.rs
++++ b/xcywm/shell/shell/src/config.rs
+@@ -931,7 +931,7 @@ impl Settings {
+             self.widget_look = "plain".into();
+         }
+         known(&mut self.personality, ["off", "quiet", "playful"], "quiet");
+-        known(&mut self.date_style, ["dm", "md", "iso", "name", "jp"], "dm");
++        known(&mut self.date_style, ["dm", "md", "iso", "name"], "dm");
+         known(&mut self.weekend, ["satsun", "frisat"], "satsun");
+         known(&mut self.week_start, ["mon", "sun", "sat"], "mon");
+         known(&mut self.media_viz, crate::widgets::STYLES.iter().map(|x| x.0).chain(["off"]), "bars");
+diff --git a/xcywm/shell/shell/src/countdown.rs b/xcywm/shell/shell/src/countdown.rs
+index 764de70..706da82 100644
+--- a/xcywm/shell/shell/src/countdown.rs
++++ b/xcywm/shell/shell/src/countdown.rs
+@@ -3,7 +3,6 @@ use crate::config::Widget;
+ use crate::font::{self, PX};
+ use crate::gfx::{C, R};
+ use crate::ui::Ui;
+-pub const DESIGNS: &[(&str, &str)] = &[("", "classic"), ("washi", "Japanese")];
+ #[derive(Clone, Debug, PartialEq)]
+ pub struct Event {
+     pub day: i64,
+@@ -58,32 +57,21 @@ pub(crate) fn draw(ui: &mut Ui, st: &crate::app::State, w: &Widget, r: R, c: C)
+     let list = upcoming(all, today, year);
+     let pad = if w.frame { 14 } else { 4 };
+     let rows = crate::widgets::by_size(w, 1, 2, 3);
+-    let washi = w.design == "washi";
+     let first = &list[0];
+     let n = first.day - today;
+     let big = font::dot(if w.size == "s" { 48 } else { 64 });
+     let bh = ui.f.line(big);
+-    let jf = font::jp(16);
+     let mut x = pad;
+     let top = pad;
+-    if washi && n > 0 {
+-        x += ui.text(jf, x, top + bh - 22, "あと", t.text_dim) + 6;
+-    }
+     if n == 0 {
+-        let word = if washi { "本日" } else { "today" };
+-        let face = if washi { font::jp(32) } else { font::px(48) };
+-        ui.text(face, x, top + 4, word, t.text_hi);
++        ui.text(font::px(48), x, top + 4, "today", t.text_hi);
+     } else {
+         x += ui.text(big, x, top, &n.to_string(), t.text_hi) + 8;
+-        let unit = if washi { "日" } else { "days" };
+-        let uf = if washi { font::jp(32) } else { PX };
+-        ui.text(uf, x, top + bh - if washi { 38 } else { 24 }, unit, c);
++        ui.text(PX, x, top + bh - 24, "days", c);
+     }
+-    let label = if washi && first.label.ends_with("-01-01") && first.label.len() == 10 { "元日" } else { &first.label };
+-    if !label.is_empty() {
+-        let lf = if washi && !label.is_ascii() { jf } else { PX };
+-        let l = ui.f.elide(lf, label, r.w - 2 * pad);
+-        ui.text(lf, pad, top + bh + 2, &l, t.text_dim);
++    if !first.label.is_empty() {
++        let l = ui.f.elide(PX, &first.label, r.w - 2 * pad);
++        ui.text(PX, pad, top + bh + 2, &l, t.text_dim);
+     }
+     let mut y = top + bh + 28;
+     for e in list.iter().skip(1).take(rows - 1) {
+@@ -91,9 +79,7 @@ pub(crate) fn draw(ui: &mut Ui, st: &crate::app::State, w: &Widget, r: R, c: C)
+             break;
+         }
+         let k = e.day - today;
+-        let head = if washi { format!("あと{k}日") } else { format!("{k} {}", "days") };
+-        let hf = if washi { jf } else { PX };
+-        let hw = ui.text(hf, pad, y, &head, c);
++        let hw = ui.text(PX, pad, y, &format!("{k} days"), c);
+         let l = ui.f.elide(PX, &e.label, (r.w - 2 * pad - hw - 12).max(0));
+         ui.text(PX, pad + hw + 12, y, &l, t.text_dim);
+         y += 22;
+diff --git a/xcywm/shell/shell/src/lock.rs b/xcywm/shell/shell/src/lock.rs
+index dc583a5..3b479bd 100644
+--- a/xcywm/shell/shell/src/lock.rs
++++ b/xcywm/shell/shell/src/lock.rs
+@@ -44,7 +44,7 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32, main: bool) {
+ /// returns the login box with its shadow and shake: all that a key, the cursor and a wrong password change
+ fn whole(ui: &mut Ui, st: &State, (w, h): (i32, i32), main: bool) -> R {
+     let t = ui.t;
+-    // the same face as the login screen (xcygreet): wallpaper under a veil, clock, date, 闇
++    // the same face as the login screen (xcygreet): wallpaper under a veil, clock, date, the mark
+     xcywm_px::face::backdrop(ui, st.wall.as_deref(), w, h);
+     let dy = xcywm_px::face::clock(ui, w, h) - 30;
+     xcywm_px::face::kanji_frame(ui, w, h, st.set.anim().then_some(st.mark_frame));
+diff --git a/xcywm/shell/shell/src/main.rs b/xcywm/shell/shell/src/main.rs
+index fba468e..a16ad18 100644
+--- a/xcywm/shell/shell/src/main.rs
++++ b/xcywm/shell/shell/src/main.rs
+@@ -15,7 +15,6 @@ mod bttab;
+ mod bundle;
+ mod caffeine;
+ mod calc;
+-mod caldesign;
+ mod camera;
+ mod catalog;
+ mod cfgsnap;
+diff --git a/xcywm/shell/shell/src/moon.rs b/xcywm/shell/shell/src/moon.rs
+index ae187b0..f7a5022 100644
+--- a/xcywm/shell/shell/src/moon.rs
++++ b/xcywm/shell/shell/src/moon.rs
+@@ -1,9 +1,8 @@
+-// Moon widget: the phase is computed, nothing is polled. The Japanese style shows the traditional phase name.
++// Moon widget: the phase is computed, nothing is polled.
+ use crate::config::Widget;
+ use crate::font::{self, PX};
+ use crate::gfx::{C, R};
+ use crate::ui::Ui;
+-pub const DESIGNS: &[(&str, &str)] = &[("", "classic"), ("washi", "Japanese")];
+ const SYNODIC: f64 = 29.530_588_853;
+ /// Julian date of the new moon 2000-01-06 18:14 UT
+ const NEW_MOON_JD: f64 = 2_451_550.1;
+@@ -21,19 +20,6 @@ pub fn phase(age: f64) -> (f64, f64) {
+     (p, (1.0 - (std::f64::consts::TAU * p).cos()) / 2.0)
+ }
+ 
+-pub fn name_jp(age: f64) -> &'static str {
+-    match age {
+-        a if !(1.0..SYNODIC - 1.0).contains(&a) => "新月",
+-        a if a < 6.0 => "三日月",
+-        a if a < 9.0 => "上弦の月",
+-        a if a < 13.0 => "十三夜",
+-        a if a < 16.5 => "満月",
+-        a if a < 19.5 => "十六夜",
+-        a if a < 23.5 => "下弦の月",
+-        _ => "有明月",
+-    }
+-}
+-
+ fn disc(ui: &mut Ui, cx: i32, cy: i32, rad: i32, p: f64, lit: C, dark: C) {
+     let k = (std::f64::consts::TAU * p).cos();
+     for dy in -rad..=rad {
+@@ -64,28 +50,18 @@ pub(crate) fn draw(ui: &mut Ui, st: &crate::app::State, w: &Widget, r: R, c: C)
+     disc(ui, cx, cy, rad, p, t.text_hi, t.border.alpha(0.55));
+     let x0 = cx + rad + 18;
+     let pct = format!("{:.0}%", frac * 100.0);
+-    if w.design == "washi" {
+-        let jf = font::jp(16);
+-        let name = name_jp(a);
+-        let lh = 18;
+-        crate::clockdesign::column(ui, jf, r.w - pad - lh, pad + 2, (lh, lh), name, t.text_hi);
+-        let age_line = format!("月齢 {a:.1}");
+-        ui.text(jf, x0, cy - 16, &age_line, c);
+-        ui.text(PX, x0, cy + 6, &pct, t.text_dim);
+-    } else {
+-        let big = font::dot(if w.size == "s" { 32 } else { 48 });
+-        let bh = ui.f.line(big);
+-        ui.text(big, x0, cy - bh / 2 - 4, &pct, t.text_hi);
+-        let (tx, ty) = (x0 + 2, cy + bh / 2 + 2);
+-        let up = p < 0.5;
+-        for i in 0..5 {
+-            let half = if up { i } else { 4 - i };
+-            ui.cv.fill(R::new(tx + 4 - half, ty + i * 2, half * 2 + 1, 2), c);
+-        }
+-        if (0.02..0.98).contains(&p) {
+-            let age_s = format!("{a:.1}");
+-            ui.text(PX, tx + 16, ty - 4, &age_s, t.text_dim);
+-        }
++    let big = font::dot(if w.size == "s" { 32 } else { 48 });
++    let bh = ui.f.line(big);
++    ui.text(big, x0, cy - bh / 2 - 4, &pct, t.text_hi);
++    let (tx, ty) = (x0 + 2, cy + bh / 2 + 2);
++    let up = p < 0.5;
++    for i in 0..5 {
++        let half = if up { i } else { 4 - i };
++        ui.cv.fill(R::new(tx + 4 - half, ty + i * 2, half * 2 + 1, 2), c);
++    }
++    if (0.02..0.98).contains(&p) {
++        let age_s = format!("{a:.1}");
++        ui.text(PX, tx + 16, ty - 4, &age_s, t.text_dim);
+     }
+ }
+ #[cfg(test)]
+@@ -110,10 +86,4 @@ mod tests {
+         assert!((phase(SYNODIC / 2.0).1 - 1.0).abs() < 1e-9);
+         assert!((phase(SYNODIC / 4.0).1 - 0.5).abs() < 1e-9);
+     }
+-    #[test]
+-    fn every_age_has_a_japanese_name() {
+-        let seen: std::collections::BTreeSet<_> = (0..=118).map(|quarter| name_jp(f64::from(quarter) / 4.0)).collect();
+-        assert_eq!(seen.len(), 8);
+-        assert_eq!([0.2, 7.4, 14.8, 22.1].map(name_jp), ["新月", "上弦の月", "満月", "下弦の月"]);
+-    }
+ }
+diff --git a/xcywm/shell/shell/src/quotes.rs b/xcywm/shell/shell/src/quotes.rs
+index 08687b9..2eb42fc 100644
+--- a/xcywm/shell/shell/src/quotes.rs
++++ b/xcywm/shell/shell/src/quotes.rs
+@@ -3,7 +3,7 @@ use crate::config::Widget;
+ use crate::font::{self, PX};
+ use crate::gfx::{C, R};
+ use crate::ui::Ui;
+-pub const DESIGNS: &[(&str, &str)] = &[("", "classic"), ("washi", "Japanese"), ("editorial", "newspaper")];
++pub const DESIGNS: &[(&str, &str)] = &[("", "classic"), ("editorial", "newspaper")];
+ #[derive(Clone, Debug, Default, PartialEq)]
+ pub struct Quote {
+     pub text: String,
+@@ -116,46 +116,6 @@ const BUILTIN: &[(&str, &str)] = &[
+     ("Adding manpower to a late software project makes it later.", "Fred Brooks"),
+ ];
+ 
+-/// Japanese text and meaning; the first twelve are the earlier ones
+-pub const PROVERBS: &[(&str, &str)] = &[
+-    ("七転び八起き", "Fall seven times, get up eight."),
+-    ("一期一会", "One time, one meeting: treasure every encounter."),
+-    ("初心忘るべからず", "Never forget your beginner's spirit."),
+-    ("石の上にも三年", "Three years on a stone: perseverance wins."),
+-    ("猿も木から落ちる", "Even monkeys fall from trees."),
+-    ("花より団子", "Dumplings over flowers: substance over show."),
+-    ("急がば回れ", "In a hurry, take the long way round."),
+-    ("継続は力なり", "Continuing is power."),
+-    ("塵も積もれば山となる", "Even dust, piled up, becomes a mountain."),
+-    ("百聞は一見に如かず", "Seeing once beats hearing a hundred times."),
+-    ("知らぬが仏", "Not knowing is bliss."),
+-    ("雨降って地固まる", "After the rain, the ground hardens."),
+-    ("案ずるより産むが易し", "Giving birth is easier than worrying about it."),
+-    ("笑う門には福来る", "Fortune comes to a merry house."),
+-    ("千里の道も一歩から", "A journey of a thousand ri starts with a single step."),
+-    ("袖振り合うも多生の縁", "Even a brush of sleeves is fate from past lives."),
+-    ("灯台下暗し", "It is dark at the foot of the lighthouse."),
+-    ("犬も歩けば棒に当たる", "A dog that walks about may meet a stick: luck comes to the active."),
+-    ("木を見て森を見ず", "Seeing the trees, not the forest."),
+-    ("郷に入っては郷に従え", "When in a village, follow the village."),
+-    ("論より証拠", "Proof over argument."),
+-    ("失敗は成功のもと", "Failure is the root of success."),
+-    ("好きこそものの上手なれ", "What one loves, one gets good at."),
+-    ("温故知新", "Learn the new by studying the old."),
+-    ("十人十色", "Ten people, ten colours: everyone is different."),
+-    ("以心伝心", "Understanding from heart to heart, without words."),
+-    ("一石二鳥", "Two birds with one stone."),
+-    ("光陰矢の如し", "Time flies like an arrow."),
+-    ("能ある鷹は爪を隠す", "A skilled hawk hides its claws."),
+-    ("井の中の蛙大海を知らず", "A frog in a well does not know the ocean."),
+-    ("備えあれば憂いなし", "If you are prepared, you have nothing to fear."),
+-    ("早起きは三文の徳", "Rising early is worth a little extra."),
+-    ("終わり良ければ全て良し", "All is well that ends well."),
+-    ("可愛い子には旅をさせよ", "Send a dear child on a journey."),
+-    ("虎穴に入らずんば虎子を得ず", "Without entering the tiger's den, you will not get the cub."),
+-    ("二兎を追う者は一兎をも得ず", "Chase two hares and you catch neither."),
+-];
+-
+ pub fn file() -> std::path::PathBuf {
+     xcywm_px::paths::config_dir().join("xcywm").join("quotes.txt")
+ }
+@@ -243,7 +203,6 @@ pub(crate) fn draw(ui: &mut Ui, st: &crate::app::State, w: &Widget, r: R, c: C)
+     let pad = if w.frame { 14 } else { 4 };
+     let lines = crate::widgets::by_size(w, 3, 4, 6);
+     match w.design.as_str() {
+-        "washi" => washi(ui, w, r, c, pad),
+         "editorial" => {
+             let q = today();
+             ui.cv.fill(R::new(pad, pad, r.w - 2 * pad, 2), t.text_dim);
+@@ -288,31 +247,6 @@ pub(crate) fn draw(ui: &mut Ui, st: &crate::app::State, w: &Widget, r: R, c: C)
+         }
+     }
+ }
+-
+-/// Japanese design: ことわざ vertical right to left, the meaning in small English at the left
+-fn washi(ui: &mut Ui, w: &Widget, r: R, c: C, pad: i32) {
+-    let t = ui.t;
+-    let (jp, meaning) = PROVERBS[of_the_day(PROVERBS.len(), day_number())];
+-    // small type for long proverbs, so columns don't multiply
+-    let big = w.size != "s" && jp.chars().count() <= 9;
+-    let face = if big { font::jp(32) } else { font::jp(16) };
+-    let lh = if big { 34 } else { 18 };
+-    let per_col = ((r.h - 2 * pad) / lh).max(1) as usize;
+-    let chars: Vec<char> = jp.chars().collect();
+-    let cols = chars.len().div_ceil(per_col);
+-    // even split: «七転び八起き» is 3 + 3, not 4 + 2
+-    let each = chars.len().div_ceil(cols);
+-    let mut x = r.w - pad - lh;
+-    for chunk in chars.chunks(each) {
+-        crate::clockdesign::column(ui, face, x, pad, (lh, lh), &chunk.iter().collect::<String>(), t.text_hi);
+-        x -= lh + 8;
+-    }
+-    let lw = (x + lh + 8 - pad - 12).max(40);
+-    let jf = font::jp(16);
+-    ui.text(jf, pad, pad, "ことわざ", c);
+-    ui.cv.fill(R::new(pad, pad + 22, lw.min(60), 1), t.border);
+-    ui.wrap(PX, R::new(pad, pad + 30, lw, r.h - 2 * pad - 30), meaning, t.text_dim, 5);
+-}
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+@@ -348,16 +282,9 @@ mod tests {
+         assert_eq!(seen.len(), n);
+     }
+     #[test]
+-    fn there_are_a_hundred_quotes_and_dozens_of_proverbs() {
++    fn there_are_a_hundred_quotes() {
+         assert!(BUILTIN.len() >= 100, "{}", BUILTIN.len());
+-        assert!(PROVERBS.len() >= 30);
+         assert_eq!(BUILTIN.iter().map(|q| q.0).collect::<std::collections::BTreeSet<_>>().len(), BUILTIN.len());
+         assert!(BUILTIN.iter().all(|(t, a)| !t.is_empty() && !a.is_empty()));
+     }
+-    #[test]
+-    fn every_proverb_has_japanese_text_and_a_meaning() {
+-        for (jp, en) in PROVERBS.iter() {
+-            assert!(!jp.is_ascii() && !en.is_empty() && jp.chars().count() <= 14, "{jp}");
+-        }
+-    }
+ }
+diff --git a/xcywm/shell/shell/src/schema.rs b/xcywm/shell/shell/src/schema.rs
+index 7b6c529..9e81e6a 100644
+--- a/xcywm/shell/shell/src/schema.rs
++++ b/xcywm/shell/shell/src/schema.rs
+@@ -169,7 +169,7 @@ pub const ROWS: &[Row] = &[
+         "region",
+         "date in the bar",
+         "date format day month order iso",
+-        &[("dm", "dd.mm"), ("md", "mm/dd"), ("iso", "2026-11-17"), ("name", "Wed 9 Dec"), ("jp", "12月9日(水)")],
++        &[("dm", "dd.mm"), ("md", "mm/dd"), ("iso", "2026-11-17"), ("name", "Wed 9 Dec")],
+     ),
+     pick("week_start", "region", "week starts", "week starts monday sunday saturday first day", &[("mon", "Monday"), ("sun", "Sunday"), ("sat", "Saturday")]),
+     pick("weekend", "region", "weekend", "weekend friday saturday sunday days off", &[("satsun", "Sat and Sun"), ("frisat", "Fri and Sat")]),
+diff --git a/xcywm/shell/shell/src/shot.rs b/xcywm/shell/shell/src/shot.rs
+index ee7a368..3ebf1fa 100644
+--- a/xcywm/shell/shell/src/shot.rs
++++ b/xcywm/shell/shell/src/shot.rs
+@@ -33,16 +33,13 @@ const TARGETS: &[(&str, &str)] = &[
+         profile tray"),
+     ("", "wall walls wall-transition walls-accent walls-skipped walls-1080"),
+     ("menu", "widget"),
+-    ("widget", "clock graph net media cal weather weather-s weather-l weather-none bt bt-l script script-none clock-reef clock-reefbare clock-washi clock-custom \
++    ("widget", "clock graph net media cal weather weather-s weather-l weather-none bt bt-l script script-none clock-reef clock-reefbare clock-custom \
+         clock-custom-360x90 clock-custom-520x300 vitals-custom-360x90 sky-custom-150x64 weather-custom-160x230 media-custom-520x300 clock-serif graph-custom \
+-        quote-custom clock-koku clock-koku-wide clock-koku-sq clock-koku-framed year year-s year-l year-washi year-washi-s year-washi-l note note-s note-l \
+-        note-empty note-long note-sticky note-sticky-l note-sticky-long note-sticky-empty countdown countdown-s countdown-l countdown-today countdown-empty \
+-        countdown-washi countdown-washi-s countdown-washi-l countdown-washi-today moon moon-s moon-l moon-full moon-wane moon-washi moon-washi-s moon-washi-l \
+-        moon-washi-wane quote quote-long quote-long-s quote-long-l quote-long-washi quote-long-washi-s quote-long-washi-l quote-long-editorial \
+-        quote-long-editorial-s quote-long-editorial-l quote-s quote-l quote-washi quote-washi-s quote-washi-l quote-editorial quote-editorial-s \
+-        quote-editorial-l media-idle cal-washi cal-washi-s cal-washi-l clock-washi-s clock-washi-l clock-editorial clock-editorial-s clock-editorial-l \
+-        cal-reef graph-reef clock-tide cal-tide graph-tide sky vitals week clock-s clock-l graph-s graph-l net-s net-l media-s media-l cal-s cal-l sky-s sky-l \
+-        vitals-s vitals-l week-s week-l"),
++        quote-custom year year-s year-l note note-s note-l note-empty note-long note-sticky note-sticky-l note-sticky-long note-sticky-empty countdown \
++        countdown-s countdown-l countdown-today countdown-empty moon moon-s moon-l moon-full moon-wane quote quote-long quote-long-s quote-long-l \
++        quote-long-editorial quote-long-editorial-s quote-long-editorial-l quote-s quote-l quote-editorial quote-editorial-s quote-editorial-l media-idle \
++        clock-editorial clock-editorial-s clock-editorial-l cal-reef graph-reef clock-tide cal-tide graph-tide sky vitals week clock-s clock-l graph-s \
++        graph-l net-s net-l media-s media-l cal-s cal-l sky-s sky-l vitals-s vitals-l week-s week-l"),
+     ("popup", "weather weather-none"),
+     ("notif", "- shot island island-mix actions progress"),
+     ("", "grid osd lock"),
+@@ -627,12 +624,12 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                 let mut mine = vec![];
+                 if arg == "widgets-gallery-end" {
+                     let mut w = crate::config::Widget::new(0, "clock");
+-                    w.design = "washi".into();
++                    w.design = "editorial".into();
+                     w.seconds = false;
+                     mine.push(crate::widgetlib::Design {
+-                        id: "japanese-clock-my-version".into(),
+-                        name: "Japanese clock — my version".into(),
+-                        parent: "clock:washi".into(),
++                        id: "newspaper-clock-my-version".into(),
++                        name: "newspaper clock — my version".into(),
++                        parent: "clock:editorial".into(),
+                         widget: w,
+                         ..Default::default()
+                     });
+@@ -1018,20 +1015,11 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                     w.style = "wave".into();
+                 }
+             }
+-            // clockdesign.rs: clock-washi-s, clock-editorial-l …
++            // clockdesign.rs: clock-editorial-l …
+             if k == "clock" {
+                 let (dv, zv) = var.split_once('-').unwrap_or((var, ""));
+-                if matches!(dv, "washi" | "editorial" | "koku") {
++                if dv == "editorial" {
+                     w.design = dv.into();
+-                    // the "double hour" has no backing; -framed has one
+-                    if dv == "koku" {
+-                        w.frame = zv == "framed";
+-                        (w.cw, w.ch) = match zv {
+-                            "wide" => (360, 120),
+-                            "sq" => (200, 200),
+-                            _ => (168, 250),
+-                        };
+-                    }
+                     w.size = if matches!(zv, "s" | "l") { zv.into() } else { "m".into() };
+                     w.date = true;
+                     w.seconds = true;
+@@ -1042,7 +1030,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+             }
+             if k == "year" {
+                 crate::yearbar::MOCK.set(Some((2026, 12, 9)));
+-                design_and_size(&mut w, var, "washi");
++                design_and_size(&mut w, var, "");
+             }
+             if k == "note" {
+                 let text = if var.contains("empty") {
+@@ -1080,7 +1068,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                     ev.clear();
+                 }
+                 crate::countdown::MOCK.set(Some((today, 2026, ev)));
+-                design_and_size(&mut w, var, "washi");
++                design_and_size(&mut w, var, "");
+             }
+             if k == "moon" {
+                 // fixed: 9.2 waxing, full, wane
+@@ -1091,16 +1079,15 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                 } else {
+                     9.2
+                 }));
+-                design_and_size(&mut w, var, "washi");
++                design_and_size(&mut w, var, "");
+             }
+             if k == "quote" {
+                 // fixed: the shortest quote, -long the longest
+                 crate::quotes::MOCK_DAY.set(Some(if var.contains("long") { 9 } else { 0 }));
+-                design_and_size(&mut w, var, "washi");
+                 design_and_size(&mut w, var, "editorial");
+             }
+             if k == "cal" {
+-                design_and_size(&mut w, var, "washi");
++                design_and_size(&mut w, var, "");
+             }
+             if k == "script" {
+                 w.source = if var == "none" { String::new() } else { "btc".into() };
+@@ -1326,7 +1313,7 @@ fn icons_grid(ui: &mut Ui, st: &State) {
+ }
+ 
+ fn design_and_size(w: &mut crate::config::Widget, var: &str, design: &str) {
+-    if var.contains(design) {
++    if !design.is_empty() && var.contains(design) {
+         w.design = design.into();
+     }
+     if var.ends_with("-s") {
+diff --git a/xcywm/shell/shell/src/widgetkind.rs b/xcywm/shell/shell/src/widgetkind.rs
+index 966e485..292cbd7 100644
+--- a/xcywm/shell/shell/src/widgetkind.rs
++++ b/xcywm/shell/shell/src/widgetkind.rs
+@@ -101,15 +101,7 @@ pub const REGISTRY: &[Kind] = &[
+         draw: w::draw_media,
+         ..PLAIN
+     },
+-    Kind {
+-        id: "cal",
+-        name: "calendar",
+-        sizes: [(236, 204), (280, 236), (350, 300)],
+-        in_wizard: true,
+-        designs: crate::caldesign::DESIGNS,
+-        draw: w::draw_cal,
+-        ..PLAIN
+-    },
++    Kind { id: "cal", name: "calendar", sizes: [(236, 204), (280, 236), (350, 300)], in_wizard: true, draw: w::draw_cal, ..PLAIN },
+     Kind { id: "weather", name: "weather", sizes: [(230, 80), (300, 142), (390, 166)], needs: &[Weather], in_wizard: true, draw: w::draw_weather, ..PLAIN },
+     Kind { id: "bt", name: "bluetooth", sizes: [(230, 60), (300, 104), (380, 148)], in_wizard: true, draw: w::draw_bt, ..PLAIN },
+     Kind { id: "script", name: "script", sizes: [(220, 48), (300, 94), (400, 144)], opts: &[Opt::Script], draw: w::draw_script, ..PLAIN },
+@@ -135,17 +127,10 @@ pub const REGISTRY: &[Kind] = &[
+     },
+     Kind { id: "battery", name: "battery", sizes: [(232, 106), (252, 134), (290, 176)], needs: &[Seconds], card: true, draw: w::draw_battery, ..PLAIN },
+     Kind { id: "quick", name: "shortcuts", sizes: [(216, 80), (216, 136), (264, 160)], card: true, draw: w::draw_quick, ..PLAIN },
+-    Kind { id: "year", name: "year", sizes: [(252, 112), (320, 140), (420, 172)], designs: crate::yearbar::DESIGNS, draw: crate::yearbar::draw, ..PLAIN },
++    Kind { id: "year", name: "year", sizes: [(252, 112), (320, 140), (420, 172)], draw: crate::yearbar::draw, ..PLAIN },
+     Kind { id: "note", name: "note", sizes: [(220, 120), (280, 160), (360, 220)], designs: crate::note::DESIGNS, draw: crate::note::draw, ..PLAIN },
+-    Kind {
+-        id: "countdown",
+-        name: "countdown",
+-        sizes: [(220, 120), (280, 156), (340, 200)],
+-        designs: crate::countdown::DESIGNS,
+-        draw: crate::countdown::draw,
+-        ..PLAIN
+-    },
+-    Kind { id: "moon", name: "moon", sizes: [(220, 112), (260, 140), (320, 184)], designs: crate::moon::DESIGNS, draw: crate::moon::draw, ..PLAIN },
++    Kind { id: "countdown", name: "countdown", sizes: [(220, 120), (280, 156), (340, 200)], draw: crate::countdown::draw, ..PLAIN },
++    Kind { id: "moon", name: "moon", sizes: [(220, 112), (260, 140), (320, 184)], draw: crate::moon::draw, ..PLAIN },
+     Kind { id: "quote", name: "quote", sizes: [(252, 112), (300, 150), (380, 190)], designs: crate::quotes::DESIGNS, draw: crate::quotes::draw, ..PLAIN },
+     Kind { id: "week", name: "week", sizes: [(340, 108), (424, 120), (540, 144)], card: true, in_wizard: true, draw: w::draw_week, ..PLAIN },
+ ];
+diff --git a/xcywm/shell/shell/src/widgetlib.rs b/xcywm/shell/shell/src/widgetlib.rs
+index a2b48f6..fe8903b 100644
+--- a/xcywm/shell/shell/src/widgetlib.rs
++++ b/xcywm/shell/shell/src/widgetlib.rs
+@@ -11,7 +11,7 @@ pub struct Design {
+     pub schema: u32,
+     pub id: String,
+     pub name: String,
+-    pub parent: String, // "kind:design" (e.g. "clock:washi"); empty = from scratch
++    pub parent: String, // "kind:design" (e.g. "clock:editorial"); empty = from scratch
+     pub author: String, // where it came from and under what licence (imported designs; empty for own)
+     pub licence: String,
+     pub source: String,
+@@ -228,11 +228,11 @@ mod tests {
+     fn saving_makes_a_new_file_each_time_and_never_replaces() {
+         let d = tmp("new");
+         let mut w = Widget::new(5, "clock");
+-        w.design = "washi".into();
+-        let a = save_new_in(&d, &w, "Japanese clock").unwrap();
++        w.design = "editorial".into();
++        let a = save_new_in(&d, &w, "Newspaper clock").unwrap();
+         let before = std::fs::read_to_string(d.join(format!("{}.json", a.id))).unwrap();
+         w.size = "l".into();
+-        let b = save_new_in(&d, &w, "Japanese clock").unwrap();
++        let b = save_new_in(&d, &w, "Newspaper clock").unwrap();
+         assert_ne!(a.id, b.id);
+         assert_ne!(a.name, b.name);
+         assert_eq!(std::fs::read_to_string(d.join(format!("{}.json", a.id))).unwrap(), before);
+@@ -242,14 +242,14 @@ mod tests {
+     fn a_saved_design_keeps_the_choices_and_drops_the_place() {
+         let d = tmp("keep");
+         let mut w = Widget::new(9, "cal");
+-        (w.design, w.size, w.x, w.y, w.layout) = ("washi".into(), "l".into(), 300, 200, "aurora".into());
++        (w.design, w.size, w.x, w.y, w.layout) = ("editorial".into(), "l".into(), 300, 200, "aurora".into());
+         let s = save_new_in(&d, &w, "Mine").unwrap();
+-        assert_eq!(s.parent, "cal:washi");
++        assert_eq!(s.parent, "cal:editorial");
+         let back = &all_in(&d)[0];
+-        assert_eq!((back.widget.design.as_str(), back.widget.size.as_str()), ("washi", "l"));
++        assert_eq!((back.widget.design.as_str(), back.widget.size.as_str()), ("editorial", "l"));
+         let inst = instance(back, 42);
+         assert_eq!((inst.id, inst.x, inst.y, inst.layout.as_str(), inst.on), (42, -1, -1, "", true));
+-        assert_eq!(inst.design, "washi");
++        assert_eq!(inst.design, "editorial");
+     }
+     #[test]
+     fn delete_and_rename_touch_only_the_named_design() {
+@@ -267,8 +267,7 @@ mod tests {
+     #[test]
+     fn importing_a_design_checks_it_and_keeps_its_credits() {
+         let d = tmp("import");
+-        let ok =
+-            r#"{"schema":1,"name":"Moon dark","author":"A. Person","licence":"MIT","widget":{"kind":"moon","design":"washi","size":"l","cw":8192,"ch":96}}"#;
++        let ok = r#"{"schema":1,"name":"Moon dark","author":"A. Person","licence":"MIT","widget":{"kind":"moon","design":"editorial","size":"l","cw":8192,"ch":96}}"#;
+         let a = import_in(&d, ok, "https://example.org/moon.json").unwrap();
+         assert_eq!((a.author.as_str(), a.licence.as_str(), a.source.as_str()), ("A. Person", "MIT", "https://example.org/moon.json"));
+         let b = import_in(&d, ok, "x").unwrap();
+diff --git a/xcywm/shell/shell/src/widgets.rs b/xcywm/shell/shell/src/widgets.rs
+index e051b74..d69c7fc 100644
+--- a/xcywm/shell/shell/src/widgets.rs
++++ b/xcywm/shell/shell/src/widgets.rs
+@@ -612,11 +612,8 @@ pub fn draw(ui: &mut Ui, st: &State, id: u32, sw: i32, sh: i32) {
+ pub(crate) fn draw_clock(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
+     let t = ui.t;
+     panel(ui, st, w, r);
+-    match w.design.as_str() {
+-        "washi" => return crate::clockdesign::washi(ui, w, r, c),
+-        "editorial" => return crate::clockdesign::editorial(ui, w, r, c),
+-        "koku" => return crate::clockdesign::koku(ui, w, r, c),
+-        _ => {}
++    if w.design == "editorial" {
++        return crate::clockdesign::editorial(ui, w, r, c);
+     }
+     let tm = local_now();
+     let big = by_size(w, 48, 64, 96);
+@@ -697,9 +694,6 @@ pub(crate) fn draw_media(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
+ 
+ pub(crate) fn draw_cal(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
+     panel(ui, st, w, r);
+-    if w.design == "washi" {
+-        return crate::caldesign::washi(ui, st, w, r, c);
+-    }
+     let pad = if w.frame { 12 } else { 2 };
+     calendar(ui, st, R::new(pad, pad, r.w - 2 * pad, r.h - 2 * pad), 0, c, false);
+ }
+@@ -818,17 +812,6 @@ pub(crate) fn return_widget_fonts(family: &str, f: Box<xcywm_px::font::Fonts>) {
+     });
+ }
+ 
+-/// its own, smooth Noto Sans CJK for the Japanese designs, "" = the shell's
+-fn font_family_of(w: &Widget) -> &str {
+-    if !w.font.is_empty() {
+-        &w.font
+-    } else if w.design == "washi" && w.kind != "clock" {
+-        "Noto Sans CJK JP"
+-    } else {
+-        ""
+-    }
+-}
+-
+ fn draw_widget(ui: &mut Ui, st: &State, w: &Widget, sw: i32, sh: i32) {
+     let id = w.id;
+     let t = ui.t;
+@@ -860,7 +843,7 @@ fn draw_widget(ui: &mut Ui, st: &State, w: &Widget, sw: i32, sh: i32) {
+             }
+         }
+     };
+-    with_family(ui, font_family_of(w), body);
++    with_family(ui, &w.font, body);
+     xcywm_px::time::set_hour12(saved_h12);
+     ui.t = saved_t;
+     if st.editing {
+@@ -1475,16 +1458,6 @@ mod tests {
+         assert_eq!(st.sel_widget, 0);
+     }
+     #[test]
+-    fn the_washi_widget_font_is_cached_under_the_family_it_was_taken_with() {
+-        let mut w = crate::config::Widget { design: "washi".into(), kind: "note".into(), ..Default::default() };
+-        assert_eq!(super::font_family_of(&w), "Noto Sans CJK JP");
+-        w.font = "Mono".into();
+-        assert_eq!(super::font_family_of(&w), "Mono");
+-        w.font.clear();
+-        w.kind = "clock".into();
+-        assert_eq!(super::font_family_of(&w), "");
+-    }
+-    #[test]
+     fn the_pointer_reaches_a_scaled_card_where_its_zones_are() {
+         // a 56x48 tile at (16,16) of the buffer, drawn at twice the size from (100,40)
+         assert_eq!(super::buffer_point((132.0, 72.0), (100, 40, 2.0)), (16.0, 16.0));
+diff --git a/xcywm/shell/shell/src/yearbar.rs b/xcywm/shell/shell/src/yearbar.rs
+index 3c6295a..4d77cd2 100644
+--- a/xcywm/shell/shell/src/yearbar.rs
++++ b/xcywm/shell/shell/src/yearbar.rs
+@@ -1,9 +1,8 @@
+-// "Year" widget, changes once a day. Classic: year, percent, 52 week cells; Japanese: Reiwa year, 12 month cells.
++// "Year" widget, changes once a day. Year, percent, 52 week cells.
+ use crate::config::Widget;
+ use crate::font::{self, PX};
+ use crate::gfx::{C, R};
+ use crate::ui::Ui;
+-pub const DESIGNS: &[(&str, &str)] = &[("", "classic"), ("washi", "Japanese")];
+ /// day n counts whole: 1 January is 1/365
+ pub fn progress(year: i32, mon: u32, day: u32) -> (i64, i64, f64) {
+     let first = crate::widgets::days_from_civil(year, 1, 1);
+@@ -24,39 +23,11 @@ pub(crate) fn draw(ui: &mut Ui, st: &crate::app::State, w: &Widget, r: R, c: C)
+     let (n, total, frac) = progress(year, mon, day);
+     let pad = if w.frame { 14 } else { 4 };
+     let pct = format!("{:.0}%", frac * 100.0);
+-    if w.design == "washi" {
+-        let jf = font::jp(16);
+-        let era = crate::clockdesign::reiwa(year, mon);
+-        let eh = format!("{} {}月", if era.is_empty() { year.to_string() } else { era }, crate::clockdesign::kanji_num(mon));
+-        ui.text(jf, pad, pad, &eh, c);
+-        let big = font::dot(if w.size == "s" { 32 } else { 48 });
+-        let pw = ui.text(big, pad, pad + 22, &pct, t.text_hi);
+-        ui.text(PX, pad + pw + 10, pad + 22 + ui.f.line(big) - 22, &format!("{n}/{total}"), t.text_dim);
+-        let cell = ((r.w - 2 * pad) / 12).min(26);
+-        let y = r.h - pad - cell;
+-        for m in 1..=12u32 {
+-            let x = pad + (m as i32 - 1) * cell;
+-            let rr = R::new(x + 1, y, cell - 2, cell - 2);
+-            let (fill, fg) = if m == mon {
+-                (c, t.on_accent)
+-            } else if m < mon {
+-                (t.border.alpha(0.8), t.text_dim)
+-            } else {
+-                (t.surface.alpha(0.5), t.text_faint)
+-            };
+-            ui.cv.fill(rr, fill);
+-            // digits: 11 and 12 can't be one 十, and 一, 二 would read as January, February
+-            let one = m.to_string();
+-            let ow = ui.f.width(PX, &one);
+-            ui.text(PX, rr.x + (rr.w - ow) / 2, rr.y + (rr.h - 18) / 2, &one, fg);
+-        }
+-    } else {
+-        let big = font::dot(if w.size == "s" { 32 } else { 48 });
+-        let yw = ui.text(big, pad, pad - 2, &year.to_string(), t.text_hi);
+-        ui.text_right(big, R::new(pad + yw, pad - 2, r.w - 2 * pad - yw, ui.f.line(big)), &pct, c);
+-        ui.text(PX, pad, pad + ui.f.line(big) + 2, &format!("{n} / {total}"), t.text_dim);
+-        ui.cv.gauge(R::new(pad, r.h - pad - 10, r.w - 2 * pad, 8), 52, frac as f32, c, t.border.alpha(0.6), 1);
+-    }
++    let big = font::dot(if w.size == "s" { 32 } else { 48 });
++    let yw = ui.text(big, pad, pad - 2, &year.to_string(), t.text_hi);
++    ui.text_right(big, R::new(pad + yw, pad - 2, r.w - 2 * pad - yw, ui.f.line(big)), &pct, c);
++    ui.text(PX, pad, pad + ui.f.line(big) + 2, &format!("{n} / {total}"), t.text_dim);
++    ui.cv.gauge(R::new(pad, r.h - pad - 10, r.w - 2 * pad, 8), 52, frac as f32, c, t.border.alpha(0.6), 1);
+ }
+ #[cfg(test)]
+ mod tests {

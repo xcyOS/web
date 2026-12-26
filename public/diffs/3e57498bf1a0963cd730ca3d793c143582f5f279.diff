@@ -1,0 +1,37 @@
+left 15 cut 0
+diff --git a/xcywm/shell/shell/src/widgetkind.rs b/xcywm/shell/shell/src/widgetkind.rs
+index 292cbd7..af3612b 100644
+--- a/xcywm/shell/shell/src/widgetkind.rs
++++ b/xcywm/shell/shell/src/widgetkind.rs
+@@ -275,8 +275,12 @@ mod tests {
+         assert_eq!(keys("media"), ["style size color ink font panel", "frame label"]);
+         assert_eq!(keys("clock"), ["design hours size color ink font panel", "frame seconds date"]);
+         assert_eq!(keys("script"), ["script size color ink font panel", "frame"]);
+-        for kind in ["cal", "quote", "year", "note", "countdown", "moon"] {
+-            assert_eq!(keys(kind), ["design size color ink font panel", "frame"], "{kind}");
++        for (kinds, choices) in
++            [(["quote", "note"].as_slice(), "design size color ink font panel"), (&["cal", "year", "countdown", "moon"], "size color ink font panel")]
++        {
++            for kind in kinds {
++                assert_eq!(keys(kind), [choices, "frame"], "{kind}");
++            }
+         }
+     }
+     #[test]
+diff --git a/xcywm/shell/shell/src/widgetlib.rs b/xcywm/shell/shell/src/widgetlib.rs
+index b4890fc..f9d3c7f 100644
+--- a/xcywm/shell/shell/src/widgetlib.rs
++++ b/xcywm/shell/shell/src/widgetlib.rs
+@@ -267,9 +267,9 @@ mod tests {
+     #[test]
+     fn importing_a_design_checks_it_and_keeps_its_credits() {
+         let d = tmp("import");
+-        let ok = r#"{"schema":1,"name":"Moon dark","author":"A. Person","licence":"MIT","widget":{"kind":"moon","design":"editorial","size":"l","cw":8192,"ch":96}}"#;
+-        let a = import_in(&d, ok, "https://example.org/moon.json").unwrap();
+-        assert_eq!((a.author.as_str(), a.licence.as_str(), a.source.as_str()), ("A. Person", "MIT", "https://example.org/moon.json"));
++        let ok = r#"{"schema":1,"name":"Clock dark","author":"A. Person","licence":"MIT","widget":{"kind":"clock","design":"editorial","size":"l","cw":8192,"ch":96}}"#;
++        let a = import_in(&d, ok, "https://example.org/clock.json").unwrap();
++        assert_eq!((a.author.as_str(), a.licence.as_str(), a.source.as_str()), ("A. Person", "MIT", "https://example.org/clock.json"));
+         let b = import_in(&d, ok, "x").unwrap();
+         assert_ne!(a.id, b.id);
+         assert_eq!(all_in(&d).len(), 2);
