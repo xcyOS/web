@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     url: SITE,
     siteName: "xcyOS",
     type: "website",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "xcyOS: the imp, whose horns and tusks make an X, above the line Zero overhead, Void underneath." }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "xcyOS: the glass cube in ASCII above the line Zero overhead, Void underneath." }],
   },
   twitter: { card: "summary_large_image", images: ["/og.jpg"] },
 };
