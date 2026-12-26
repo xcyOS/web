@@ -1,105 +1,10 @@
 {
- "at": "2026-12-26T19:07:32.063Z",
+ "at": "2026-12-26T19:23:09.972Z",
  "commits": [
   {
-   "sha": "0566053e29ed9d0e3ea5020ad27c11d3446e64b8",
-   "date": "2026-12-26T19:06:37+00:00",
-   "subject": "Pin oxcy and xcywm to f228208, revision 62"
-  },
-  {
-   "sha": "f22820804d1f94cd1ce3bf7cd7f688cbaa66ba53",
-   "date": "2026-12-26T19:01:48+00:00",
-   "subject": "Merge main: the first release's sizes and documents"
-  },
-  {
-   "sha": "913a14e9b47db998446fc3d11f98d0d4c04be234",
-   "date": "2026-12-26T19:01:30+00:00",
-   "subject": "One spectra finding fewer: the shell's notification texts"
-  },
-  {
-   "sha": "3e57498bf1a0963cd730ca3d793c143582f5f279",
-   "date": "2026-12-26T18:53:53+00:00",
-   "subject": "The README pictures and the reference pictures show the English desktop as it is drawn now"
-  },
-  {
-   "sha": "ce3b56d46a7d3cecba7435b48bd66724c8150efd",
-   "date": "2026-12-26T18:44:27+00:00",
-   "subject": "English quotes and number signs in every text; the english-only gate catches the others"
-  },
-  {
-   "sha": "ff1b09d4146f81b852ab67bbb51b7427c8d1179e",
-   "date": "2026-12-26T18:41:00+00:00",
-   "subject": "The small install image is out as a test, and the documents say where"
-  },
-  {
-   "sha": "6ad329d0a397f8708efcad020768374cd28c6ee1",
-   "date": "2026-12-26T18:35:35+00:00",
-   "subject": "The shell's reference pictures show the English-only panels; the size ceiling falls to 344,000 Rust lines"
-  },
-  {
-   "sha": "472f084a0f0d9064225d530b620d2be2d1c10d7f",
-   "date": "2026-12-26T18:28:52+00:00",
-   "subject": "Merge branch 'main' of https://github.com/xcyos/oxcy into claude/project-thread-80nw2a"
-  },
-  {
-   "sha": "b5ba12db52fe2de2caed94aac7918c932ad0accb",
-   "date": "2026-12-26T18:28:51+00:00",
-   "subject": "The Japanese widget designs and date style are gone; a gate keeps every text English"
-  },
-  {
-   "sha": "c48d61d23bc06cf74d6368b96e230b95cd602fba",
-   "date": "2026-12-26T18:28:29+00:00",
-   "subject": "Merge remote-tracking branch 'origin/main' into claude/project-thread-s68vui"
-  },
-  {
-   "sha": "e7808a0a6f706287556681d0bd1f7d6d1d4a0eb0",
-   "date": "2026-12-26T18:28:14+00:00",
-   "subject": "Pin oxcy and xcywm to 6102f7b, revision 61"
-  },
-  {
-   "sha": "676425d98a36ad6e8f0eb057c526024ba8cca4aa",
-   "date": "2026-12-26T18:25:36+00:00",
-   "subject": "Sizes are those of the first release, and the two images have theirs"
-  },
-  {
-   "sha": "6102f7bded91409a540c05f74663ba6735f0463b",
-   "date": "2026-12-26T18:23:36+00:00",
-   "subject": "The zoom limit test uses a large step, since one below 1 is refused"
-  },
-  {
-   "sha": "6f4529f1d8f4d950cd17b893baabacd834498101",
-   "date": "2026-12-26T18:23:26+00:00",
-   "subject": "The first release is written down: v0.1.0 in the changelog, and no document says nothing is published"
-  },
-  {
-   "sha": "e3af1e5547424048181b086f09a6c3dd13b98264",
-   "date": "2026-12-26T18:21:50+00:00",
-   "subject": "The installer speaks English only, and the documents say so for the whole system"
-  },
-  {
-   "sha": "6cac86424b935140d594f2db6d128f15f4bae694",
-   "date": "2026-12-26T18:19:31+00:00",
-   "subject": "The reference pictures of the mouse page show its reset button"
-  },
-  {
-   "sha": "9c40cf3fc6280f5f502dc3e79a7e42e9b82e10c6",
-   "date": "2026-12-26T18:15:33+00:00",
-   "subject": "Merge the audit's decisions into the English-only work"
-  },
-  {
-   "sha": "3a770bd933db719eef3a15389359253339d2d64c",
-   "date": "2026-12-26T18:15:12+00:00",
-   "subject": "The desktop speaks English only: the translations, the language picker and the mirrored layout are gone"
-  },
-  {
-   "sha": "b97eaba8b0c3ad6796ac5f7ce2b5858e27b6a79c",
-   "date": "2026-12-26T18:14:38+00:00",
-   "subject": "The changelog and ADR-X110 say what the audit changed and what it left"
-  },
-  {
-   "sha": "d48ed2e90323110e511c118d609ede9892863003",
-   "date": "2026-12-26T18:14:38+00:00",
-   "subject": "Transient notices leave no history, transparency sliders end where text stays readable, the open launcher tab stays, and the mouse page can be reset"
+   "sha": "28d90f957de76a1b02afb5e04b7c76cd8bd629ce",
+   "date": "2026-12-26T19:18:58+00:00",
+   "subject": "greetd and oxcy-base: the revision moves with their recipe"
   }
  ],
  "ledger": {

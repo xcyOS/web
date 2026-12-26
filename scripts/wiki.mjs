@@ -85,7 +85,7 @@ export function wiki() {
     };
     const md = !/guide|list/.test(a.kind) ? a.md : a.md.replace(/\[\[([^\]|\\]+)(?:\\?\|([^\]]+))?\]\]/g, (_, s, t) => { if (!arts.has(s)) throw new Error(`wiki: ${a.slug} links to ${s}, which is no article`); return `[${t ?? arts.get(s).title}](/wiki/${s})`; });
     const r = render(md, resolve);
-    let html = r.html.replace(/<p>%%cut%%<\/p>/g, () => (a.path ? `<p class="wk-cut">${names.open ? `<a href="${esc(`${SOURCE}/blob/main/${origin(a.path)}`)}">` : ""}a passage about a part that no longer exists is left out here${names.open ? "</a>" : ""}</p>` : ""));
+    let html = r.html.replace(/<p>%%cut%%<\/p>/g, () => (a.path ? `<p class="wk-cut">${names.open ? `<a href="${esc(`${SOURCE}/blob/main/${origin(a.path)}`)}">` : ""}a passage about another desktop is left out here${names.open ? "</a>" : ""}</p>` : ""));
 
     // words that have an article become links, the first time each one is used; never inside another
     // link, a heading or code, except code that is itself a command, a package or a gate
@@ -139,7 +139,7 @@ export function wiki() {
       html: a.html, toc: a.toc, log: logOf(a), first: told.has(a.log.at(-1)?.[0]) || names.open ? a.log.at(-1)?.[0] ?? "" : "", cut: a.cut, path: a.path ?? "", own: a.own ?? "", line: a.line ?? 0, box: a.box ?? [], status: a.status ?? "", by: a.by ? adrOf(a.by) : "",
       back: (to.get(a.slug) ?? []).map((l) => brief(arts.get(l[0]))), near, prev: brief(same[i - 1]) ?? null, next: brief(same[i + 1]) ?? null,
     }));
-    writeFileSync(`${WEB}/src/${a.slug}.md`, a.md.replace(/%%cut%%/g, "<!-- a passage about a part that no longer exists is left out here -->"));
+    writeFileSync(`${WEB}/src/${a.slug}.md`, a.md.replace(/%%cut%%/g, "<!-- a passage about another desktop is left out here -->"));
   }
   const lost = index.filter((a) => !a.in && a.kind !== "decision").map((a) => a.slug);
   console.log(`wiki: ${index.length} articles, ${index.reduce((n, a) => n + a.words, 0).toLocaleString("en")} words, ${links.length} links between them${lost.length ? `; nothing links to ${lost.join(", ")}` : ""}`);

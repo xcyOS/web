@@ -12,7 +12,7 @@ export const metadata = metaOf("/download");
 const t = built.testing, by = (n: string) => t.packages.find((p) => p.name === n)!;
 const sum = (keep: (name: string) => boolean) => t.packages.filter((p) => keep(p.name)).reduce((a, p) => a + p.size, 0);
 const desktop = sum((n) => DESKTOP.test(n));
-// a rename once left every package out of this sum
+// a package this pattern misses is left out of the sum without a word
 if (!desktop) throw new Error("no package of the channel is one of the desktop: see DESKTOP in lib/size.ts");
 
 /** the full image, drawn dashed while it is not published */
@@ -35,7 +35,7 @@ export default function Download() {
       <div className="tune">
         <Card wide sig="FROM STOCK VOID // THREE LINES" k="glibc, x86_64">
           <p className="desc">These lines are for a Void Linux system that is already installed; for an empty disk there is <a className="ul" href="#image">a small install image</a>. {PUBLISHED ? "The packages are real, signed and complete, so a stock Void install can try them from the testing channel." : "The lab builds every package of this tree, and the first publish puts them on the testing channel, where a stock Void install can try them."} xbps shows the key once and asks; compare it with the fingerprint below.</p>
-          <Waits>Not yet: nothing is published under the name xcyOS so far. These lines work from the first publish on.</Waits>
+          <Waits>Not yet: nothing is published so far. These lines work from the first publish on.</Waits>
           <Cmd label="add the repository line">{`echo '${REPOSITORY_LINE}' | sudo tee /etc/xbps.d/00-xcyos-testing.conf`}</Cmd>
           <Cmd label="read the index">sudo xbps-install -S</Cmd>
           <Cmd label="install the kernel and its settings">sudo xbps-install linux-xcyos oxcy-tuning</Cmd>

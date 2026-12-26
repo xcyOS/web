@@ -2,9 +2,7 @@ import type { NextConfig } from "next";
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import brand from "./lib/data/brand.json" with { type: "json" };
-import former from "./lib/data/former.json" with { type: "json" };
-import { movedPaths, unknownWiki } from "./lib/wiki-paths.mjs";
+import { unknownWiki } from "./lib/wiki-paths.mjs";
 
 // The pages are prerendered, so their policy cannot use per-request nonces. Instead scripts/build.mjs
 // builds twice: the first pass tells it the sha256 of every inline script of every document (the theme
@@ -41,11 +39,8 @@ const nextConfig: NextConfig = {
   generateBuildId: commit,
   async redirects() {
     const unknown = unknownWiki();
-    // a former domain leads to the same page here; 307, because xbps follows no 308 and browsers keep one for good
-    const domains = former.map((f) => f.domain).filter((d) => d !== brand.domain)
-      .map((d) => ({ source: "/:path*", has: [{ type: "host" as const, value: d.replaceAll(".", "\\.") }], destination: `https://${brand.domain}/:path*`, permanent: false }));
-    // the addresses from before each rename, and an article that is not there: its words are looked for
-    return [...domains, ...[...movedPaths(), ["/wiki/kyzenos", "/wiki/xcyos"], ...(unknown ? [[unknown, "/wiki/search?q=:words"]] : []), ["/source", "/git"], ["/nullvoid", "/oxcy"], ["/null", "/oxcyde"], ["/NULL", "/oxcyde"]].map(([source, destination]) => ({ source, destination, permanent: false }))];
+    // an article that is not there: its words are looked for
+    return [...(unknown ? [[unknown, "/wiki/search?q=:words"]] : []), ["/source", "/git"]].map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   async headers() {
     return [

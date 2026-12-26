@@ -76,7 +76,7 @@ if (bad.length) {
 }
 const { headers: rules, staticRoutes } = JSON.parse(readFileSync(".next/routes-manifest.json", "utf8"));
 // a page without hashes of its own would be served with the not-found page's policy, which blocks its scripts:
-// it looks right and is dead. That was the front page on Vercel in December 2026, recorded as "/index"
+// it looks right and is dead. Vercel records the front page as "/index"
 const bare = staticRoutes.map((r) => r.page).filter((p) => !/^\/(_|api\/)|\./.test(p) && !first[p]?.length);
 if (bare.length || !first["/"]) { console.error(`csp: no hashes for ${bare.join(" ") || "/"}, only for ${Object.keys(first).join(" ")}`); process.exit(1); }
 const policy = (source) => rules.find((r) => r.source === source)?.headers.find((h) => h.key === "Content-Security-Policy")?.value ?? "";

@@ -1,0 +1,27 @@
+left 0 cut 0
+diff --git a/system/srcpkgs/greetd/template b/system/srcpkgs/greetd/template
+index 57ec185..70853ae 100644
+--- a/system/srcpkgs/greetd/template
++++ b/system/srcpkgs/greetd/template
+@@ -16,7 +16,7 @@
+ # build).
+ pkgname=greetd
+ version=0.10.3
+-revision=7
++revision=8
+ build_style=cargo
+ hostmakedepends="pkg-config scdoc"
+ makedepends="pam-devel"
+diff --git a/system/srcpkgs/oxcy-base/template b/system/srcpkgs/oxcy-base/template
+index 77cf712..0e7b3bd 100644
+--- a/system/srcpkgs/oxcy-base/template
++++ b/system/srcpkgs/oxcy-base/template
+@@ -12,7 +12,7 @@
+ # the base, so servers and minimal images can use the kernel layer alone.
+ pkgname=oxcy-base
+ version=0.1.0
+-revision=4
++revision=5
+ metapackage=yes
+ short_desc="xcyOS base system metapackage (kernel + runtime defaults)"
+ maintainer="xcyOS Project <https://os.xcy.cx>"

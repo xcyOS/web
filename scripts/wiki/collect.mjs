@@ -1,20 +1,22 @@
 // Reads the documents of the wiki out of a clone of the repository into content/wiki/repo.json, which
 // is committed: a build that cannot reach GitHub makes the wiki from it (scripts/wiki.mjs). Each text
 // goes through the same rules as everything else the site shows: lib/mask.mjs hides addresses and
-// local paths, lib/brand.mjs gives the names, and a passage about a part that was retired is left out.
+// local paths, lib/brand.mjs gives the names, and a passage about the desktops of others is left out.
 // Where that happened the text says so, and the article links to the whole document.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { Marked } from "marked";
-import { brand, former, origin } from "../../lib/brand.mjs";
-import { RETIRED, clean } from "../../lib/mask.mjs";
+import { brand, origin } from "../../lib/brand.mjs";
+import { ELSEWHERE, clean } from "../../lib/mask.mjs";
+import { since } from "../../lib/shown.mjs";
+import { namesOf, refused } from "../git.mjs";
 import { DECISIONS, DOCS, GLOSSARY, SHELL_ADRS } from "./docs.mjs";
 
 export const BUNDLE = "content/wiki/repo.json";
-const OUT = new RegExp(`${RETIRED.source}|odyssey|teardown`, "i"), CUT = "\n\n%%cut%%\n\n";
+const OUT = new RegExp(`${ELSEWHERE.source}|odyssey|teardown`, "i"), CUT = "\n\n%%cut%%\n\n";
 const lexer = new Marked({ gfm: true });
 
-/** the text without what names a retired part: the smallest whole thing around the name goes, that is
+/** the text without what names the desktops of others: the smallest whole thing around the name goes, that is
  *  a line of code, a table row, a list item, a paragraph, or the section when its heading has the name */
 export function sift(md) {
   let cut = 0, all = 0, skip = 0, last = "";
@@ -45,7 +47,7 @@ export function collect(dir, ref = "origin/main") {
   const facts = JSON.parse(readFileSync("lib/data/facts.json", "utf8")), subject = new Map(facts.commits.map((c) => [c.sha, c.subject]));
   const text = (raw) => { const { md, cut, all } = sift(raw.split("\n").map(clean).join("\n")); return { md: brand(md), cut, all }; };
   /** the commits that changed a file, newest first: [sha, date, subject, lines added, lines removed] */
-  const history = (path) => git("log", "--format=\x01%H\x02%cI", "--numstat", ref, "--", ...new Set([path, ...former(path)])).split("\x01").slice(1).map((r) => {
+  const history = (path) => git("log", "--format=\x01%H\x02%cI", "--numstat", since(ref), "--", path).split("\x01").slice(1).map((r) => {
     const [head, rest = ""] = r.split("\n\n"), [sha, date] = head.trim().split("\x02"), [add, del] = rest.trim().split("\t");
     return [sha, date, subject.get(sha) ?? "(subject not shown)", +add || 0, +del || 0];
   });
@@ -60,7 +62,7 @@ export function collect(dir, ref = "origin/main") {
 
   // one article a decision, each with the commits that changed its own section
   const log = real(DECISIONS), cutUp = (whole) => Object.fromEntries((whole ?? "").split(/^(?=## ADR-)/m).slice(1).map((s) => [/^## (ADR-\w+)/.exec(s)[1], s.trim()]));
-  const now = cutUp(at(ref, log)), changes = history(log), then = changes.map(([sha]) => cutUp(at(sha, log)));
+  const now = cutUp(at(ref, log)), changes = history(log), then = [...changes.map(([sha]) => cutUp(at(sha, log))), changes.length ? cutUp(at(`${changes.at(-1)[0]}~`, log)) : {}];
   const lines = (s) => new Set((s ?? "").split("\n"));
   const adrs = [], left = [];
   for (const [id, raw] of Object.entries(now)) {
@@ -89,11 +91,11 @@ export function collect(dir, ref = "origin/main") {
 
   const files = git("ls-tree", "-r", "--name-only", ref).split("\n").filter(Boolean).map(brand).filter((p) => !OUT.test(p));
   const out = { sha: facts.sha, date: facts.date, docs, adrs, left, hints, steps, files };
-  const OLD = /.{0,30}(?:[uµμ]11\/\/|v[øo]1[dđ]|nullwm|nullvoid|null-void).{0,30}/giu, old = JSON.stringify(out).match(OLD) ?? [];
-  if (old.length) throw new Error(`wiki: an old name is left ${old.length} times\n${old.slice(0, 8).join("\n")}`);
+  const name = refused(namesOf(dir, ref))(JSON.stringify(out));
+  if (name) throw new Error(`wiki: ${name}, which the repository refuses, is left in a text`);
   const bad = JSON.stringify({ ...out, left: [] }).match(new RegExp(`.{0,40}(?:${OUT.source}).{0,30}`, "gi")) ?? [];
-  if (bad.length) throw new Error(`wiki: a retired name is left ${bad.length} times\n${bad.slice(0, 8).join("\n")}`);
+  if (bad.length) throw new Error(`wiki: a name the site does not show is left ${bad.length} times\n${bad.slice(0, 8).join("\n")}`);
   writeFileSync(BUNDLE, JSON.stringify(out, null, 1) + "\n");
-  console.log(`wiki: ${Object.keys(docs).length} documents, ${adrs.length} decisions (${left.length} about retired parts stay in the repository), ${hints.length} known failures, ${steps.length} steps`);
+  console.log(`wiki: ${Object.keys(docs).length} documents, ${adrs.length} decisions (${left.length} about other desktops stay in the repository), ${hints.length} known failures, ${steps.length} steps`);
 }
 if (import.meta.filename === process.argv[1]) collect(process.argv[2] ?? ".cache/xcyos", process.argv[3]);

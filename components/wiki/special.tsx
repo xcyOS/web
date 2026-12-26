@@ -26,7 +26,7 @@ function Categories() {
   return (
     <div className="wk-b">
       {wiki.cats.map(([id, name, say]) => (
-        <section key={id}><h2 id={id}>{name}</h2><p>{say} {inCat(id).length} articles, {n(inCat(id).reduce((s, e) => s + e.words, 0))} words.{id === "decisions" ? ` ${wiki.left} more are about parts that no longer exist; they are not shown.` : ""}</p>
+        <section key={id}><h2 id={id}>{name}</h2><p>{say} {inCat(id).length} articles, {n(inCat(id).reduce((s, e) => s + e.words, 0))} words.{id === "decisions" ? ` ${wiki.left} more are mostly about other desktops; they are not shown.` : ""}</p>
           <Html html={id === "decisions" ? `<div class="wk-t" tabindex="0" role="group" aria-label="decisions"><table><thead><tr><th scope="col">Decision</th><th scope="col">Status</th><th scope="col">Date</th><th scope="col">Linked from</th></tr></thead><tbody>${inCat(id).map((e) => `<tr><th scope="row">${a(e)}</th><td>${esc(e.status || "accepted")}</td><td>${e.made ?? ""}</td><td class="r">${e.in}</td></tr>`).join("")}</tbody></table></div>` : `<ul class="wk-say2">${inCat(id).map((e) => `<li>${a(e)}<span>${esc(e.say)}</span></li>`).join("")}</ul>`} /></section>
       ))}
     </div>

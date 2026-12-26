@@ -1,6 +1,7 @@
 // Reads many files of one git tree with one git process: starting a process for each of 1,700 files
 // takes minutes where process starts are slow.
 import { execFileSync } from "node:child_process";
+import { dotted } from "../lib/names.mjs";
 
 /** @param {string} dir @param {string} ref @returns {{ path: string, mode: string, size: number, body: Buffer }[]} */
 export function readTree(dir, ref) {
@@ -20,9 +21,18 @@ export function readTree(dir, ref) {
   });
 }
 
-/** the names the tree of `ref` goes by: its brand.json, or null in a tree from before it had one
- *  @param {string} dir @param {string} ref @returns {Record<string, string> | null} */
+/** the names the tree of `ref` goes by: its brand.json
+ *  @param {string} dir @param {string} ref @returns {Record<string, any>} */
 export function namesOf(dir, ref) {
-  if (!execFileSync("git", ["-C", dir, "ls-tree", "--name-only", ref, "brand.json"]).toString().trim()) return null;
   return JSON.parse(execFileSync("git", ["-C", dir, "show", `${ref}:brand.json`]).toString());
+}
+
+/** a function that finds a name the system's brand.json refuses, by the rules of its own check: a name with "=" counts as a
+ *  whole word, any other anywhere; an address in use and the author's name are none
+ *  @param {Record<string, any>} brand @returns {(text: string) => string} */
+export function refused(brand) {
+  const quote = (/** @type {string} */ s) => s.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&"), list = /** @type {string[]} */ (brand.former ?? []);
+  const re = new RegExp(list.map((n) => (n[0] === "=" ? `(?<![a-z0-9])${quote(n.slice(1))}(?![a-z0-9])` : quote(n))).join("|") || "(?!)", "i");
+  const used = new RegExp(["look", "domain", "repository", "site_repository", "apps_repository", "walls_repository"].map((k) => brand[k]).concat(dotted(brand.system)).filter(Boolean).map(quote).join("|"), "gi");
+  return (text) => re.exec(text.replace(/xCy(?![a-z])/g, "").replace(used, ""))?.[0] ?? "";
 }

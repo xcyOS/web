@@ -34,7 +34,7 @@ export default function Null() {
 
       <Sub id="memory" note="one laptop, 1920×1080, 2026-11-20">Held to a budget</Sub>
       <Card>
-        <p className="desc" style={{ marginBottom: 12 }}>Idle means nothing open and the screen unlocked, memory as PSS. These were measured on one machine before the shell moved onto xcywm; the script that reads them fails the check when a limit is passed, and new readings on real hardware are still to come.</p>
+        <p className="desc" style={{ marginBottom: 12 }}>Idle means nothing open and the screen unlocked, memory as PSS. These were measured on one machine; the script that reads them fails the check when a limit is passed, and new readings on real hardware are still to come.</p>
         <Html html={docTable(shell("Resource usage"))} />
       </Card>
     </Page>

@@ -6,7 +6,7 @@
 // It reads the clone the sync left in .cache/xcyos (or XCYOS_DIR) and lists the addresses outside, which it does not open.
 import { execFileSync } from "node:child_process";
 import { BRAND, names } from "../lib/brand.mjs";
-import { newest, shownDecision, shownDoc, shownPath } from "../lib/shown.mjs";
+import { newest, since, shownDecision, shownDoc, shownPath } from "../lib/shown.mjs";
 import { DOCS } from "./wiki/docs.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:3000", OWN = new RegExp(`^https://github\\.com/${BRAND.repository.split("/")[0]}/([^/#?]+)(/[^#?]*)?`);
@@ -48,7 +48,7 @@ for (const [p, t] of html) {
   }
 }
 if (!names.open) {
-  const get = async (p) => (await fetch(BASE + p)).text(), all = git("log", "--format=%H", "origin/main").filter(Boolean), told = new Set(all.slice(0, newest(all.length)));
+  const get = async (p) => (await fetch(BASE + p)).text(), all = git("log", "--format=%H", "origin/main").filter(Boolean), shown = git("log", "--format=%H", since("origin/main")).filter(Boolean), told = new Set(shown.slice(0, newest(shown.length)));
   for (const [path] of JSON.parse(await get("/explorer/repo.json")).files) if (!shownPath(path)) bad.add(`/explorer/repo.json tells of ${path}`);
   const chunks = JSON.parse(await get("/explorer/repo.json")).chunks;
   for (const c of chunks) for (const path of Object.keys(JSON.parse(await get(`/explorer/${c}`)))) if (!shownPath(path)) bad.add(`/explorer/${c} holds ${path}`);

@@ -58,7 +58,7 @@ export function Explorer({ src, label, hint, repo, branch }: { src: string; labe
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
       // the tree is built when the page is idle and rendered as a transition, which React can split
-      // into short tasks: it used to land in one long task while the page was still loading
+      // into short tasks, so that it is no long task while the page is still loading
       fetch(src).then((r) => r.json() as Promise<RepoIndex>).then((index) => idle(() => {
         const m = buildModel(index);
         startTransition(() => {
