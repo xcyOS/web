@@ -2,8 +2,8 @@
 title: Getting help
 cat: start
 say: Find out what is wrong, collect what is needed, and report it.
-box: First command = `xcy doctor`
-box: Report = `xcy report`
+box: First command = `oxcy doctor`
+box: Report = `oxcy report`
 box: Security = [[security-policy]]
 ---
 Three questions, in this order: what does the machine say, does this wiki know it, and what do we need to fix it.
@@ -11,15 +11,15 @@ Three questions, in this order: what does the machine say, does this wiki know i
 ## Ask the machine
 
 ```sh
-xcy doctor             # checks every layer after a boot
-xcy doctor --fix       # applies the repairs that are safe and reversible
+oxcy doctor             # checks every layer after a boot
+oxcy doctor --fix       # applies the repairs that are safe and reversible
 xcysh doctor           # the same for the desktop shell
-xcy verify             # compares what is installed with what should be
-xcy logs --boot        # the system log since the last boot
-xcy crash list         # programs that crashed, and kernel logs
+oxcy verify             # compares what is installed with what should be
+oxcy logs --boot        # the system log since the last boot
+oxcy crash list         # programs that crashed, and kernel logs
 ```
 
-`xcy doctor --fix` never installs or removes a package.
+`oxcy doctor --fix` never installs or removes a package.
 
 ## Search the wiki
 
@@ -30,7 +30,7 @@ Press <kbd>/</kbd> on any page of the wiki and type the words from the error mes
 | an update or a boot | [[updates-and-rollback]] |
 | the desktop, windows, monitors | [[xcywm-config]], [[window-rules]] |
 | the bar, launcher or lock screen | [[xcysh-config]], [[xcysh-health]] |
-| graphics drivers | `xcy gpu status` and [[xcy-manual]] |
+| graphics drivers | `oxcy gpu status` and [[oxcy-manual]] |
 | a kernel setting | [[defaults]], [[kernel-tuning]] |
 | a game | [[xcysh-games]] |
 | building packages or images | [[known-failures]] |
@@ -38,7 +38,7 @@ Press <kbd>/</kbd> on any page of the wiki and type the words from the error mes
 ## Report it
 
 ```sh
-xcy report
+oxcy report
 ```
 
 This writes a tar with the logs that matter. Host names, addresses, serial numbers and IDs are removed before anything is written. Read it before you share it all the same.
@@ -50,4 +50,4 @@ There is no public tracker yet, because nothing is published. Keep the report: i
 <!--end-->
 
 > [!TIP]
-> The most useful report says when it last worked. `xcy pkg history` shows what changed since then.
+> The most useful report says when it last worked. `oxcy pkg history` shows what changed since then.

@@ -38,25 +38,25 @@ export function KernelCards() {
         </div>
 
         <div className="card tn fx rv" id="flavors"><Fx />
-          <div className="tn-h"><span className="mon-sig">FLAVORS {"//"} ONE TEMPLATE</span><span className="k">xcy flavor new NAME</span></div>
+          <div className="tn-h"><span className="mon-sig">FLAVORS {"//"} ONE TEMPLATE</span><span className="k">oxcy flavor new NAME</span></div>
           <dl className="tel">
             <dt><a className="ul" href={tree(K)}>linux-xcyos</a></dt><dd>x86-64 baseline, <span className="nb">-O3</span> · boots on any x86-64 · the build fails if native codegen leaks in</dd>
             <dt><a className="ul" href={tree("system/srcpkgs/linux-xcyos-zen")}>linux-xcyos-zen</a></dt><dd><span className="nb">-march=znver4</span> <span className="nb">-mtune=znver5</span> · Ryzen 7000/9000, EPYC 9004/9005</dd>
           </dl>
-          <p className="desc">The installer reads the CPU&apos;s flags, never its model name: with every Zen 4 flag it adds the Zen kernel as the default entry and keeps the portable one as the fallback. <code>xcy install --kernel auto|zen|generic</code> overrides it.</p>
+          <p className="desc">The installer reads the CPU&apos;s flags, never its model name: with every Zen 4 flag it adds the Zen kernel as the default entry and keeps the portable one as the fallback. <code>oxcy install --kernel auto|zen|generic</code> overrides it.</p>
           <p className="hint">flavors are generated from the base template and share its patches and lock</p>
         </div>
 
         <div className="card tn fx rv"><Fx />
-          <div className="tn-h"><span className="mon-sig">SCHEDULERS {"//"} BORE · SCHED_EXT</span><span className="k">xcy-tuning</span></div>
+          <div className="tn-h"><span className="mon-sig">SCHEDULERS {"//"} BORE · SCHED_EXT</span><span className="k">oxcy-tuning</span></div>
           <p className="desc">BORE schedules by default. The kernel also carries sched_ext and the BTF it needs, so a BPF scheduler from Void&apos;s <code>scx</code> package can take over while it runs and hand back to BORE when it stops.</p>
           <dl className="tel cl">
-            <dt>sudo xcy scx on</dt><dd>scx_lavd, at every boot</dd>
-            <dt>sudo xcy scx on bpfland gaming</dt><dd>another scheduler and mode</dd>
-            <dt>xcy scx</dt><dd>who is scheduling</dd>
-            <dt>sudo xcy scx off</dt><dd>BORE again</dd>
+            <dt>sudo oxcy scx on</dt><dd>scx_lavd, at every boot</dd>
+            <dt>sudo oxcy scx on bpfland gaming</dt><dd>another scheduler and mode</dd>
+            <dt>oxcy scx</dt><dd>who is scheduling</dd>
+            <dt>sudo oxcy scx off</dt><dd>BORE again</dd>
           </dl>
-          <p className="hint">notes: <a className="ul" href={blob("system/srcpkgs/xcy-tuning/files/README.md")}>xcy-tuning/files/README.md</a></p>
+          <p className="hint">notes: <a className="ul" href={blob("system/srcpkgs/oxcy-tuning/files/README.md")}>oxcy-tuning/files/README.md</a></p>
         </div>
 
         <div className="card tn tn-w fx rv"><Fx />

@@ -1,20 +1,105 @@
 {
- "at": "2026-12-25T17:39:48.481Z",
+ "at": "2026-12-26T07:21:34.746Z",
  "commits": [
   {
-   "sha": "f3b4d86efd32dcdd9e9f23fb24e52ae11023c968",
-   "date": "2026-12-25T17:39:07+00:00",
-   "subject": "pins: xcywm and xcy build from 7b17960"
+   "sha": "b565a182597a2e84cea73591d2cf299001eff791",
+   "date": "2026-12-26T07:19:29+00:00",
+   "subject": "Pin the renamed tree in both templates (revision 48)"
   },
   {
-   "sha": "7b179609e0f4b03d28d88ab2853e547eab075d05",
-   "date": "2026-12-25T17:35:19+00:00",
-   "subject": "One comment less in the rename check: the message it prints says the same"
+   "sha": "f2229e7d37add047b8dff67cfa6a10fb47645874",
+   "date": "2026-12-26T07:19:25+00:00",
+   "subject": "The picture script of the README is a known script"
   },
   {
-   "sha": "11badec2b8054729cad00da19951d0f7e6de17e2",
-   "date": "2026-12-25T17:34:54+00:00",
-   "subject": "The banner says xcyOS: its name comes from brand.json, and a gate finds a name spelled in halves"
+   "sha": "d0d9d18587f0e23606909679fc2831cf478fb150",
+   "date": "2026-12-26T07:07:21+00:00",
+   "subject": "The README moves: a tour of the desktop and its fifteen themes, with the dot grid and the new names"
+  },
+  {
+   "sha": "bd8aca30ec7af20c125337c1d081106c283bc55d",
+   "date": "2026-12-26T06:58:46+00:00",
+   "subject": "The tool is oxcy and the desktop oxcyde (ADR-X102)"
+  },
+  {
+   "sha": "f9e5fedda4c0f1a85c478135c4a2d10b269d606b",
+   "date": "2026-12-26T06:48:26+00:00",
+   "subject": "The dot grid over the wallpaper is visible in every theme, with spacing and strength settings"
+  },
+  {
+   "sha": "c4001aebb9886a0f8b2a11eed4d945f5c8524818",
+   "date": "2026-12-26T06:22:31+00:00",
+   "subject": "The README's drawings look like the shell's modern panels"
+  },
+  {
+   "sha": "1eba4a3a5e05907ba100dd28db05187419592b2a",
+   "date": "2026-12-26T06:18:35+00:00",
+   "subject": "The README shows the shell's three styles and fifteen themes"
+  },
+  {
+   "sha": "814492ac8a4265c5071195a67cc67b815723d2f0",
+   "date": "2026-12-26T06:12:10+00:00",
+   "subject": "pins: xcywm and oxcy build from 0b85d78"
+  },
+  {
+   "sha": "0b85d7804b4a2391da06bc2577cdedb5f263979b",
+   "date": "2026-12-26T01:09:06+00:00",
+   "subject": "Idle apps sleep until something happens, a bar script's newest line shows at once, and a reload cannot swap an open actions list"
+  },
+  {
+   "sha": "29d0f8bd85c3397ac782fb32d8c758e8118322bf",
+   "date": "2026-12-26T00:35:37+00:00",
+   "subject": "The lower comment count is on record"
+  },
+  {
+   "sha": "e64e5857389285901858bf849168844bb36bb33b",
+   "date": "2026-12-26T00:31:48+00:00",
+   "subject": "The compositor's test imports are laid out as rustfmt wants them"
+  },
+  {
+   "sha": "31cca94886770ca9064e5923031b7e57beaa5aae",
+   "date": "2026-12-26T00:13:59+00:00",
+   "subject": "Changelog and ADR-X05 tell what the two rounds changed: faster drawing, one copy of each kernel, and the fixes"
+  },
+  {
+   "sha": "983a1031b2462129ac78f75133497dfe1a0d96f9",
+   "date": "2026-12-26T00:08:35+00:00",
+   "subject": "Merge remote-tracking branch 'origin/claude/project-thread-hq1lve' into claude/project-thread-z1ue54"
+  },
+  {
+   "sha": "6b9d0dc9446ab324810fe93ddbb982c4924ccfa4",
+   "date": "2026-12-26T00:08:35+00:00",
+   "subject": "Merge branch 'lane/q3' into claude/project-thread-z1ue54"
+  },
+  {
+   "sha": "c9f5bbd909962c2fc334dfd401c19eb519c3998d",
+   "date": "2026-12-26T00:08:35+00:00",
+   "subject": "Merge branch 'lane/q4'"
+  },
+  {
+   "sha": "5a561aa2f6557365fa6baceee38f13bea8d6487f",
+   "date": "2026-12-26T00:08:23+00:00",
+   "subject": "Merge branch 'lane/p5' into claude/project-thread-z1ue54"
+  },
+  {
+   "sha": "23fab30fa65865ed22aa74648dfa554a690e9782",
+   "date": "2026-12-26T00:08:23+00:00",
+   "subject": "Merge branch 'lane/q5' into claude/project-thread-z1ue54"
+  },
+  {
+   "sha": "4ded2274f2eb7cbd12c9611f23985c4d40aade9b",
+   "date": "2026-12-26T00:08:22+00:00",
+   "subject": "Merge branch 'lane/p2'"
+  },
+  {
+   "sha": "b54fc46c697f512c7745de89e66d2f93203bfec8",
+   "date": "2026-12-26T00:08:16+00:00",
+   "subject": "Merge branch 'lane/p4' into claude/project-thread-z1ue54"
+  },
+  {
+   "sha": "c1b852bc2a9650a9f65bb511c618df8e3a7122af",
+   "date": "2026-12-26T00:08:16+00:00",
+   "subject": "Merge branch 'lane/p3' into claude/project-thread-z1ue54"
   }
  ],
  "ledger": {
@@ -45,7 +130,7 @@
      "zstd>=0",
      "gawk>=0",
      "xbps>=0",
-     "xcy>=0.1.0"
+     "oxcy>=0.1.0"
     ],
     "cmds": [
      "claude-desktop-perf",
@@ -93,32 +178,32 @@
     "file": "hardened_malloc-14_1.x86_64.xbps"
    },
    {
-    "name": "xcy",
+    "name": "oxcy",
     "ver": "0.1.0_31",
     "size": 2567613,
     "installed": 6283671,
     "sha256": "038cb71d1472bb94c70e0029e988561ca78160ce6dc6f16782cef1acdf585369",
     "desc": "xcyOS toolchain - the Rust operating plane (std-only, multi-call)",
     "license": "GPL-3.0-or-later",
-    "src": "xcy",
+    "src": "oxcy",
     "deps": [
      "glibc>=2.41_1",
      "libgcc>=4.4.0_1"
     ],
     "cmds": [
-     "xcy"
+     "oxcy"
     ],
-    "file": "xcy-0.1.0_31.x86_64.xbps"
+    "file": "oxcy-0.1.0_31.x86_64.xbps"
    },
    {
-    "name": "xcy-base",
+    "name": "oxcy-base",
     "ver": "0.1.0_1",
     "size": 892,
     "installed": 0,
     "sha256": "8dd87553d41d5d1f789a76475f53fba9940e17bed2edc507a62a1a8476e1f5fe",
     "desc": "xcyOS base system metapackage (kernel + runtime defaults)",
     "license": "BSD-2-Clause",
-    "src": "xcy-base",
+    "src": "oxcy-base",
     "deps": [
      "base-files>=0",
      "ncurses>=0",
@@ -173,48 +258,48 @@
      "glibc-locales>=0",
      "linux-base>=0",
      "linux-xcyos>=0",
-     "xcy-defaults>=0",
-     "xcy>=0",
-     "xcy-keyring>=0"
+     "oxcy-defaults>=0",
+     "oxcy>=0",
+     "oxcy-keyring>=0"
     ],
     "cmds": [],
-    "file": "xcy-base-0.1.0_1.x86_64.xbps"
+    "file": "oxcy-base-0.1.0_1.x86_64.xbps"
    },
    {
-    "name": "xcy-defaults",
+    "name": "oxcy-defaults",
     "ver": "0.1.0_12",
     "size": 102613,
     "installed": 273935,
     "sha256": "0fe4eab47b1efaa8c18250e5f7e2842df854055d0e23c710d580be71828c19af",
     "desc": "xcyOS runtime defaults (identity, sysctl, services, session autostart, desktop tier, themes)",
     "license": "BSD-2-Clause",
-    "src": "xcy-defaults",
+    "src": "oxcy-defaults",
     "deps": [
      "runit>=0",
      "runit-void>=0",
      "util-linux>=0",
      "kmod>=0",
-     "xcy>=0.1.0"
+     "oxcy>=0.1.0"
     ],
     "cmds": [],
-    "file": "xcy-defaults-0.1.0_12.x86_64.xbps"
+    "file": "oxcy-defaults-0.1.0_12.x86_64.xbps"
    },
    {
-    "name": "xcy-greetd",
+    "name": "oxcy-greetd",
     "ver": "0.1.0_3",
     "size": 2966,
     "installed": 2729,
     "sha256": "1a6ba99f785acb3ed1aa58284afa0a79f3265d7cba74a7d7d3010b66b85e7539",
     "desc": "xcyOS greetd login stack (Rust: greetd + tuigreet, runit service)",
     "license": "BSD-2-Clause",
-    "src": "xcy-greetd",
+    "src": "oxcy-greetd",
     "deps": [
      "greetd>=0",
      "tuigreet>=0",
-     "xcy>=0.1.0"
+     "oxcy>=0.1.0"
     ],
     "cmds": [],
-    "file": "xcy-greetd-0.1.0_3.x86_64.xbps"
+    "file": "oxcy-greetd-0.1.0_3.x86_64.xbps"
    },
    {
     "name": "linux-xcyos",
@@ -250,17 +335,17 @@
     "file": "linux-xcyos-headers-7.3.10_4.x86_64.xbps"
    },
    {
-    "name": "xcy-tuning",
+    "name": "oxcy-tuning",
     "ver": "0.1.0_3",
     "size": 4844,
     "installed": 7482,
     "sha256": "e9f12250e732f38f106c657c2cb7f0c38b80003351ea43d128398625ca7d634b",
     "desc": "Runtime settings for the xcyOS kernel on Void Linux (sysctl, KVM, I/O schedulers)",
     "license": "BSD-2-Clause",
-    "src": "xcy-tuning",
+    "src": "oxcy-tuning",
     "deps": [],
     "cmds": [],
-    "file": "xcy-tuning-0.1.0_3.x86_64.xbps"
+    "file": "oxcy-tuning-0.1.0_3.x86_64.xbps"
    },
    {
     "name": "linux-xcyos-zen",
@@ -296,27 +381,27 @@
     "file": "linux-xcyos-zen-headers-7.3.10_4.x86_64.xbps"
    },
    {
-    "name": "xcy-keyring",
+    "name": "oxcy-keyring",
     "ver": "0.1.0_3",
     "size": 3074,
     "installed": 3583,
     "sha256": "e09d08edb0ed451d08f28fdbc8c2aa14f5e79aed4594032fb6e7f3d9a972c701",
     "desc": "xcyOS repository signing key, repository and release ledger",
     "license": "BSD-2-Clause",
-    "src": "xcy-keyring",
+    "src": "oxcy-keyring",
     "deps": [],
     "cmds": [],
-    "file": "xcy-keyring-0.1.0_3.x86_64.xbps"
+    "file": "oxcy-keyring-0.1.0_3.x86_64.xbps"
    },
    {
-    "name": "xcy-labwc",
+    "name": "oxcy-labwc",
     "ver": "0.1.0_1",
     "size": 795,
     "installed": 0,
     "sha256": "2ad7d15e39a270ff545b8ce981c98f4e0365f7bef5df4f6798a3ecfac544e6c9",
     "desc": "xcyOS labwc desktop flavor (light stacking Wayland, software-rendering fallback)",
     "license": "BSD-2-Clause",
-    "src": "xcy-labwc",
+    "src": "oxcy-labwc",
     "deps": [
      "labwc>=0",
      "labwc-menu-generator>=0",
@@ -346,21 +431,21 @@
      "adwaita-icon-theme>=0",
      "gsettings-desktop-schemas>=0",
      "dconf>=0",
-     "xcy-defaults>=0.1.0_1",
-     "xcy>=0.1.0"
+     "oxcy-defaults>=0.1.0_1",
+     "oxcy>=0.1.0"
     ],
     "cmds": [],
-    "file": "xcy-labwc-0.1.0_1.x86_64.xbps"
+    "file": "oxcy-labwc-0.1.0_1.x86_64.xbps"
    },
    {
-    "name": "xcyde",
+    "name": "oxcyde",
     "ver": "0.1.0_2",
     "size": 727,
     "installed": 0,
     "sha256": "c0bec41f9c6102d829ccd58001267024d49c0d44cb0790698f47fa25f1d48ee8",
     "desc": "xcyOS desktop flavor (xcywm canvas compositor + xcysh)",
     "license": "BSD-2-Clause",
-    "src": "xcyde",
+    "src": "oxcyde",
     "deps": [
      "xcywm>=0.1.0",
      "xcysh>=0.1.0",
@@ -381,11 +466,11 @@
      "adwaita-icon-theme>=0",
      "gsettings-desktop-schemas>=0",
      "dconf>=0",
-     "xcy-defaults>=0.1.0_1",
-     "xcy>=0.1.0"
+     "oxcy-defaults>=0.1.0_1",
+     "oxcy>=0.1.0"
     ],
     "cmds": [],
-    "file": "xcyde-0.1.0_2.x86_64.xbps"
+    "file": "oxcyde-0.1.0_2.x86_64.xbps"
    },
    {
     "name": "xcywm",
@@ -465,7 +550,7 @@
     "license": "MIT, OFL-1.1",
     "src": "xcywm",
     "deps": [
-     "xcy-greetd>=0",
+     "oxcy-greetd>=0",
      "xcywm-0.1.0_31",
      "glibc>=2.41_1",
      "libgcc>=4.4.0_1",

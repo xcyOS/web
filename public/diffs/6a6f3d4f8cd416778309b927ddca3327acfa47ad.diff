@@ -1,0 +1,294 @@
+left 6 cut 0
+diff --git a/xcywm/compositor/src/grabs/adaptive_pan_grab.rs b/xcywm/compositor/src/grabs/adaptive_pan_grab.rs
+deleted file mode 100644
+index 7ddf3a1..0000000
+--- a/xcywm/compositor/src/grabs/adaptive_pan_grab.rs
++++ /dev/null
+@@ -1,53 +0,0 @@
+-use crate::grabs::PanGrabState;
+-use crate::input::gestures::adaptive_step;
+-use crate::state::{Wm, output_state};
+-use smithay::input::SeatHandler;
+-use smithay::input::pointer::{ButtonEvent, GrabStartData, MotionEvent, PointerGrab, PointerInnerHandle};
+-use smithay::utils::{Logical, Point};
+-use xcywm::config::AdaptivePanAction;
+-/// Pans the viewport: a short gesture (< threshold_ms) navigates to the nearest window in the drag direction instead.
+-pub struct AdaptivePanGrab {
+-    pub start_data: GrabStartData<Wm>,
+-    pub(crate) pan: PanGrabState,
+-    pub start_time: std::time::Instant,
+-    pub cumulative: Point<f64, Logical>,
+-    pub action: AdaptivePanAction,
+-}
+-impl PointerGrab<Wm> for AdaptivePanGrab {
+-    fn motion(
+-        &mut self,
+-        data: &mut Wm,
+-        handle: &mut PointerInnerHandle<'_, Wm>,
+-        _focus: Option<(<Wm as SeatHandler>::PointerFocus, Point<f64, Logical>)>,
+-        event: &MotionEvent,
+-    ) {
+-        self.cumulative += self.pan.update_motion(data, handle, event);
+-    }
+-    fn button(&mut self, data: &mut Wm, handle: &mut PointerInnerHandle<'_, Wm>, event: &ButtonEvent) {
+-        handle.button(data, event);
+-        if handle.current_pressed().is_empty() {
+-            self.pan.clear_focus_if_click(data);
+-            let duration = self.start_time.elapsed();
+-            if duration < std::time::Duration::from_millis(self.action.threshold_ms as u64) {
+-                if let Some(step) = adaptive_step(&self.action, self.cumulative) {
+-                    let output = self.pan.output.clone();
+-                    // Deferred: the action can exit fullscreen, whose pointer warp would deadlock on the mutex this callback holds.
+-                    data.loop_handle.insert_idle(move |data| {
+-                        data.step_adaptive_pan_on(&output, &step);
+-                    });
+-                }
+-                // No fling: `unset` finds the flag still set and stops the pan before its auto-launch can coast.
+-            } else {
+-                // Not the active one: a pen or a touch can make another output active mid-drag.
+-                output_state(&self.pan.output).panning = false;
+-                data.launch_momentum_on(&self.pan.output);
+-            }
+-            handle.unset_grab(self, data, event.serial, event.time, true);
+-        }
+-    }
+-    fn unset(&mut self, data: &mut Wm) {
+-        self.pan.stop_if_held();
+-        data.flush_deferred_views();
+-    }
+-    crate::grabs::forward_pointer_grab_methods!();
+-}
+diff --git a/xcywm/compositor/src/grabs/mod.rs b/xcywm/compositor/src/grabs/mod.rs
+index 5e5cefd..ad32846 100644
+--- a/xcywm/compositor/src/grabs/mod.rs
++++ b/xcywm/compositor/src/grabs/mod.rs
+@@ -92,7 +92,6 @@ pub(crate) fn drag_map_window(data: &mut crate::state::Wm, element: crate::state
+         data.end_fill_and_reaim(&element, crate::state::Settle::Corner);
+     }
+ }
+-mod adaptive_pan_grab;
+ mod move_grab;
+ mod navigate_grab;
+ mod pan_grab;
+@@ -100,11 +99,10 @@ mod resize_grab;
+ mod screen_space_click;
+ mod touch_gesture_grab;
+ mod touch_recognizer;
+-pub use adaptive_pan_grab::AdaptivePanGrab;
+ pub use move_grab::MoveGrab;
+ pub use navigate_grab::NavigateGrab;
+ pub use pan_grab::PanGrab;
+-pub(crate) use pan_grab::PanGrabState;
++pub(crate) use pan_grab::{PanGrabState, QuickStep};
+ pub use resize_grab::{ResizeGrab, ResizeState, SizeConstraints, has_bottom, has_left, has_right, has_top, locked_ratio_for};
+ pub use screen_space_click::ScreenSpaceClickGrab;
+ pub use touch_gesture_grab::TouchGestureGrab;
+diff --git a/xcywm/compositor/src/grabs/pan_grab.rs b/xcywm/compositor/src/grabs/pan_grab.rs
+index 5e9794e..5785689 100644
+--- a/xcywm/compositor/src/grabs/pan_grab.rs
++++ b/xcywm/compositor/src/grabs/pan_grab.rs
+@@ -1,9 +1,12 @@
++use crate::input::gestures::adaptive_step;
+ use crate::state::{Wm, camera_and_zoom, output_logical_size, output_state};
+ use smithay::input::SeatHandler;
+ use smithay::input::pointer::{ButtonEvent, GrabStartData, MotionEvent, PointerGrab, PointerInnerHandle};
+ use smithay::output::Output;
+ use smithay::utils::{Logical, Point, SERIAL_COUNTER};
++use std::time::Instant;
+ use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, clamp_to_output, grid_step, screen_to_canvas};
++use xcywm::config::AdaptivePanAction;
+ /// Max squared screen-pixel distance (5px) for a press-release to count as a click (deselect), not a drag (pan).
+ const CLICK_THRESHOLD_SQ: f64 = 25.0;
+ /// Screen px of float noise a warp's canvas round trip leaves on a cursor that held still.
+@@ -12,6 +15,14 @@ const WARP_NOISE: f64 = 1e-6;
+ pub struct PanGrab {
+     pub start_data: GrabStartData<Wm>,
+     pub(crate) pan: PanGrabState,
++    /// `adaptive-pan`: a drag shorter than its threshold steps to the nearest window that way instead of coasting.
++    pub(crate) quick: Option<QuickStep>,
++}
++
++pub(crate) struct QuickStep {
++    pub(crate) start_time: Instant,
++    pub(crate) cumulative: Point<f64, Logical>,
++    pub(crate) action: AdaptivePanAction,
+ }
+ 
+ pub(crate) struct PanGrabState {
+@@ -27,7 +38,7 @@ impl PanGrabState {
+     pub(crate) fn new(screen: Point<f64, Logical>, canvas: Point<f64, Logical>, output: Output, from_empty_canvas: bool) -> PanGrabState {
+         PanGrabState { last_screen_pos: screen, start_screen_pos: screen, from_empty_canvas, dragged: false, output, last_clamped_location: canvas }
+     }
+-    pub(super) fn update_motion(&mut self, data: &mut Wm, handle: &mut PointerInnerHandle<'_, Wm>, event: &MotionEvent) -> Point<f64, Logical> {
++    fn update_motion(&mut self, data: &mut Wm, handle: &mut PointerInnerHandle<'_, Wm>, event: &MotionEvent) -> Point<f64, Logical> {
+         // Input routing crossed to another output mid-pan: through this camera its location yields a runaway delta. Snap the
+         // pointer back to the last in-bounds position.
+         if data.focused_output.as_ref().is_some_and(|fo| *fo != self.output) {
+@@ -67,7 +78,7 @@ impl PanGrabState {
+         handle.motion(data, None, &adjusted);
+         if held_still { Point::from((0.0, 0.0)) } else { Point::from((-screen_delta.x, -screen_delta.y)) }
+     }
+-    pub(super) fn clear_focus_if_click(&self, data: &mut Wm) {
++    fn clear_focus_if_click(&self, data: &mut Wm) {
+         // Must run BEFORE unset_grab: unset() holds the pointer mutex and the seat access would deadlock there.
+         if self.from_empty_canvas && !self.dragged {
+             let serial = SERIAL_COUNTER.next_serial();
+@@ -76,7 +87,7 @@ impl PanGrabState {
+     }
+     /// From `unset`. A fling release has already cleared the flag; any other end (another grab, an unplug, a quick adaptive
+     /// release) would leave it set and hold every later fling back, so the pan stops here.
+-    pub(super) fn stop_if_held(&self) {
++    fn stop_if_held(&self) {
+         let mut os = output_state(&self.output);
+         if os.panning {
+             os.panning = false;
+@@ -93,15 +104,27 @@ impl PointerGrab<Wm> for PanGrab {
+         _focus: Option<(<Wm as SeatHandler>::PointerFocus, Point<f64, Logical>)>,
+         event: &MotionEvent,
+     ) {
+-        self.pan.update_motion(data, handle, event);
++        let moved = self.pan.update_motion(data, handle, event);
++        if let Some(quick) = &mut self.quick {
++            quick.cumulative += moved;
++        }
+     }
+     fn button(&mut self, data: &mut Wm, handle: &mut PointerInnerHandle<'_, Wm>, event: &ButtonEvent) {
+         handle.button(data, event);
+         if handle.current_pressed().is_empty() {
+             self.pan.clear_focus_if_click(data);
+             // The grab's own output, not the active one: a pen or touch can make another output active mid-drag with no motion to pull it back.
+-            output_state(&self.pan.output).panning = false;
+-            data.launch_momentum_on(&self.pan.output);
++            let output = self.pan.output.clone();
++            if let Some(quick) = self.quick.as_ref().filter(|quick| quick.start_time.elapsed().as_millis() < u128::from(quick.action.threshold_ms)) {
++                // Deferred: the action can exit fullscreen, whose pointer warp would deadlock on the mutex this callback holds.
++                if let Some(step) = adaptive_step(&quick.action, quick.cumulative) {
++                    data.loop_handle.insert_idle(move |data| data.step_adaptive_pan_on(&output, &step));
++                }
++                // No fling: `unset` finds the flag still set and stops the pan before its auto-launch can coast.
++            } else {
++                output_state(&output).panning = false;
++                data.launch_momentum_on(&output);
++            }
+             handle.unset_grab(self, data, event.serial, event.time, true);
+         }
+     }
+diff --git a/xcywm/compositor/src/input/gestures/swipe.rs b/xcywm/compositor/src/input/gestures/swipe.rs
+index 64fa65c..d15647b 100644
+--- a/xcywm/compositor/src/input/gestures/swipe.rs
++++ b/xcywm/compositor/src/input/gestures/swipe.rs
+@@ -111,7 +111,7 @@ impl Wm {
+         match &mut self.gesture_state {
+             Some(GestureState::SwipePan) => self.swipe_pan(delta, time),
+             Some(GestureState::SwipeAdaptivePan { cumulative, .. }) => {
+-                // Negate delta to match AdaptivePanGrab's pan sense.
++                // Negate delta to match an adaptive `PanGrab`'s sense.
+                 *cumulative -= delta;
+                 self.swipe_pan(delta, time);
+             }
+diff --git a/xcywm/compositor/src/input/pointer.rs b/xcywm/compositor/src/input/pointer.rs
+index b9ab689..3a0aea1 100644
+--- a/xcywm/compositor/src/input/pointer.rs
++++ b/xcywm/compositor/src/input/pointer.rs
+@@ -1,5 +1,5 @@
+ use crate::decorations::DecorationHit;
+-use crate::grabs::{AdaptivePanGrab, NavigateGrab, PanGrab, PanGrabState};
++use crate::grabs::{NavigateGrab, PanGrab, PanGrabState, QuickStep};
+ use crate::handlers::xdg_shell::resize_cursor;
+ use crate::input::actions::ZoomStepKind;
+ use crate::input::{DecoTarget, HitKind, PinnedChrome};
+@@ -434,10 +434,10 @@ impl Wm {
+         let hold = config::Modifiers::from_state(mods).is_empty();
+         let from_empty_canvas = self.pointer_over == PointerOver::Background;
+         let drag = match self.layer_button_binding(pointer, mods, button) {
+-            Some(MouseAction::PanViewport) => BindingDrag::Pan { from_empty_canvas },
++            Some(MouseAction::PanViewport) => BindingDrag::Pan { from_empty_canvas, adaptive: None },
+             Some(MouseAction::CenterNearest) => BindingDrag::Navigate(Action::CenterNearest),
+             Some(MouseAction::FocusNearest) => BindingDrag::Navigate(Action::FocusNearest),
+-            Some(MouseAction::AdaptivePan(action)) => BindingDrag::AdaptivePan { from_empty_canvas, action },
++            Some(MouseAction::AdaptivePan(action)) => BindingDrag::Pan { from_empty_canvas, adaptive: Some(action) },
+             Some(MouseAction::Action(action)) => {
+                 self.swallowed_buttons.insert(button);
+                 self.execute_action(&action);
+@@ -624,14 +624,14 @@ impl Wm {
+             MouseAction::MoveWindow | MouseAction::MoveSnappedWindows => true,
+             MouseAction::ResizeWindow | MouseAction::ResizeWindowSnapped => false,
+             MouseAction::PanViewport => {
+-                return Some(BindingDrag::Pan { from_empty_canvas: context == BindingContext::OnCanvas });
++                return Some(BindingDrag::Pan { from_empty_canvas: context == BindingContext::OnCanvas, adaptive: None });
+             }
+             MouseAction::CenterNearest => {
+                 return Some(BindingDrag::Navigate(Action::CenterNearest));
+             }
+             MouseAction::FocusNearest => return Some(BindingDrag::Navigate(Action::FocusNearest)),
+             MouseAction::AdaptivePan(action) => {
+-                return Some(BindingDrag::AdaptivePan { from_empty_canvas: context == BindingContext::OnCanvas, action: action.clone() });
++                return Some(BindingDrag::Pan { from_empty_canvas: context == BindingContext::OnCanvas, adaptive: Some(action.clone()) });
+             }
+             MouseAction::Action(_) | MouseAction::Zoom => return None,
+         };
+@@ -655,9 +655,8 @@ impl Wm {
+                 self.raise_and_focus(&window, serial);
+                 self.start_compositor_resize_with_edge(pointer, &window, pos, button, serial, edge, cluster)
+             }
+-            BindingDrag::Pan { from_empty_canvas } => self.start_pan_grab(pointer, pos, button, serial, from_empty_canvas),
++            BindingDrag::Pan { from_empty_canvas, adaptive } => self.start_pan_grab(pointer, pos, button, serial, from_empty_canvas, adaptive),
+             BindingDrag::Navigate(action) => self.start_navigate_grab(pointer, pos, button, serial, action),
+-            BindingDrag::AdaptivePan { from_empty_canvas, action } => self.start_adaptive_pan_grab(pointer, pos, button, serial, from_empty_canvas, action),
+             // As the fullscreen press looked its binding up: a pan from there is never from empty canvas.
+             BindingDrag::Unresolved { action, .. } => match self.binding_drag_at(&action, pos, BindingContext::OnWindow) {
+                 Some(drag) => self.start_binding_drag(pointer, drag, pos, button, serial),
+@@ -1184,17 +1183,23 @@ impl Wm {
+         pointer.axis(self, frame);
+         pointer.frame(self);
+     }
+-    fn pan_state_at(&mut self, canvas_pos: Point<f64, Logical>, from_empty_canvas: bool) -> Option<PanGrabState> {
+-        let output = self.active_output()?;
++    fn start_pan_grab(
++        &mut self,
++        pointer: &PointerHandle<Wm>,
++        canvas_pos: Point<f64, Logical>,
++        button: u32,
++        serial: Serial,
++        from_empty_canvas: bool,
++        adaptive: Option<AdaptivePanAction>,
++    ) -> bool {
++        let Some(output) = self.active_output() else { return false };
+         let screen_pos = canvas_to_screen(CanvasPos(canvas_pos), self.camera(), self.zoom()).0;
+         // The grab ignores the warps a flight sends it, so a flight left running would fly on under the hand.
+         self.cancel_animations_on(&output);
+-        Some(PanGrabState::new(screen_pos, canvas_pos, output, from_empty_canvas))
+-    }
+-    fn start_pan_grab(&mut self, pointer: &PointerHandle<Wm>, canvas_pos: Point<f64, Logical>, button: u32, serial: Serial, from_empty_canvas: bool) -> bool {
+-        let Some(pan) = self.pan_state_at(canvas_pos, from_empty_canvas) else { return false };
++        let pan = PanGrabState::new(screen_pos, canvas_pos, output, from_empty_canvas);
++        let quick = adaptive.map(|action| QuickStep { start_time: Instant::now(), cumulative: Point::default(), action });
+         let start_data = GrabStartData { focus: None, button, location: canvas_pos };
+-        pointer.set_grab(self, PanGrab { start_data, pan }, serial, Focus::Clear);
++        pointer.set_grab(self, PanGrab { start_data, pan, quick }, serial, Focus::Clear);
+         // After the install, since a pan grab it replaces clears the flag on its way out.
+         self.set_panning(true);
+         true
+@@ -1212,22 +1217,6 @@ impl Wm {
+         pointer.set_grab(self, grab, serial, Focus::Clear);
+         true
+     }
+-    fn start_adaptive_pan_grab(
+-        &mut self,
+-        pointer: &PointerHandle<Wm>,
+-        canvas_pos: Point<f64, Logical>,
+-        button: u32,
+-        serial: Serial,
+-        from_empty_canvas: bool,
+-        action: AdaptivePanAction,
+-    ) -> bool {
+-        let Some(pan) = self.pan_state_at(canvas_pos, from_empty_canvas) else { return false };
+-        let start_data = GrabStartData { focus: None, button, location: canvas_pos };
+-        let grab = AdaptivePanGrab { start_data, pan, start_time: Instant::now(), cumulative: Point::default(), action };
+-        pointer.set_grab(self, grab, serial, Focus::Clear);
+-        self.set_panning(true);
+-        true
+-    }
+     /// Unless a grab, fullscreen, layer or pin takes the press first. Reads `pointer_over` as last picked.
+     fn middle_click_pick_target(&self) -> Option<PickTarget> {
+         let pointer = self.seat.get_pointer().unwrap();

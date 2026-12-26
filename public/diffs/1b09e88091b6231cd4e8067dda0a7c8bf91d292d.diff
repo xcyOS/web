@@ -1,0 +1,47 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy/src/completions.rs b/tools/crates/oxcy/src/completions.rs
+index 54ab3f2..c9b2af5 100644
+--- a/tools/crates/oxcy/src/completions.rs
++++ b/tools/crates/oxcy/src/completions.rs
+@@ -62,7 +62,7 @@ fn bash() -> String {
+          \x20   return 0\n\
+          \x20 fi\n\
+          \x20 case \"$sub\" in\n\
+-         \x20   doctor) COMPREPLY=( $(compgen -W \"--json --log --fix --check --trend\" -- \"$cur\") ) ;;\n\
++         \x20   doctor) COMPREPLY=( $(compgen -W \"$subs\" -- \"$cur\") ) ;;\n\
+          \x20   info|repo) COMPREPLY=( $(compgen -W \"--json\" -- \"$cur\") ) ;;\n\
+          \x20 esac\n\
+          \x20 return 0\n\
+@@ -89,7 +89,7 @@ fn zsh() -> String {
+             out.push_fmt(format_args!("    {cmd}) _values '{}' {} ;;\n", cmd, subs.iter().map(|s| format!("'{s}'")).collect::<Vec<_>>().join(" ")));
+         }
+     }
+-    out.push_str("    doctor) _values 'flag' '--json' '--log' '--fix' '--check' '--trend' ;;\n\x20 esac\n}\n_oxcy \"$@\"\n");
++    out.push_str("  esac\n}\n_oxcy \"$@\"\n");
+     out
+ }
+ 
+@@ -105,7 +105,9 @@ fn fish() -> String {
+             out.push_fmt(format_args!("complete -c oxcy -n \"__fish_seen_subcommand_from {cmd}; and not __fish_seen_subcommand_from {list}\" -a '{list}'\n"));
+         }
+     }
+-    out.push_str("complete -c oxcy -n '__fish_seen_subcommand_from doctor' -l json -l log -l fix -l trend\n");
++    let doctor = COMMANDS.iter().find(|(c, _, _)| *c == "doctor").map_or("", |(_, words, _)| words);
++    let flags: String = doctor.split_whitespace().filter_map(|w| w.strip_prefix("--")).map(|f| format!(" -l {f}")).collect();
++    out.push_fmt(format_args!("complete -c oxcy -n '__fish_seen_subcommand_from doctor'{flags}\n"));
+     out
+ }
+ #[cfg(test)]
+@@ -165,9 +167,9 @@ mod tests {
+             assert!(zsh.contains(&format!("'{c}")), "zsh script missing {c}");
+             assert!(fish.contains(&format!("-a '{c}'")), "fish script missing {c}");
+         }
+-        for (shell, script) in [("bash", &bash), ("zsh", &zsh), ("fish", &fish)] {
+-            assert!(script.contains("--trend"), "{shell} script lacks --trend");
+-        }
++        // the flags after the first one too, from the table
++        assert!(bash.contains(r#"doctor) COMPREPLY=( $(compgen -W "$subs""#) && bash.contains("--trend --last"));
++        assert!(zsh.contains("'--last'") && fish.contains("-l trend -l last"));
+     }
+     #[test]
+     fn doctor_flags_are_the_ones_doctor_accepts() {

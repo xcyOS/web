@@ -1,55 +1,55 @@
 {
- "sha": "f3b4d86efd32dcdd9e9f23fb24e52ae11023c968",
- "date": "2026-12-25",
- "history": 5,
+ "sha": "b565a182597a2e84cea73591d2cf299001eff791",
+ "date": "2026-12-26",
+ "history": 206,
  "tree": {
-  "files": 1716,
-  "lines": 421666,
-  "rust": 346472,
-  "rustFiles": 990,
-  "bytes": 32828417,
+  "files": 1744,
+  "lines": 425494,
+  "rust": 348718,
+  "rustFiles": 1003,
+  "bytes": 37499044,
   "dirs": [
    {
     "k": "xcywm",
-    "n": 289793,
-    "f": 958,
+    "n": 293279,
+    "f": 976,
     "kids": [
      {
       "k": "compositor",
-      "n": 141788,
-      "f": 435
+      "n": 144140,
+      "f": 448
      },
      {
       "k": "shell",
-      "n": 103228,
-      "f": 390
+      "n": 104319,
+      "f": 395
      },
      {
       "k": "apps",
-      "n": 25053,
+      "n": 25031,
       "f": 101
      },
      {
       "k": "login",
-      "n": 3016,
+      "n": 3028,
       "f": 21
      },
      {
       "k": "ipc",
-      "n": 1293,
+      "n": 1346,
       "f": 6
      }
     ]
    },
    {
     "k": "tools",
-    "n": 113096,
-    "f": 521,
+    "n": 113155,
+    "f": 522,
     "kids": [
      {
       "k": "crates",
-      "n": 112542,
-      "f": 515
+      "n": 112601,
+      "f": 516
      },
      {
       "k": ".spectra",
@@ -60,12 +60,12 @@
    },
    {
     "k": "system",
-    "n": 8977,
+    "n": 8987,
     "f": 162,
     "kids": [
      {
       "k": "srcpkgs",
-      "n": 8930,
+      "n": 8940,
       "f": 159
      },
      {
@@ -77,29 +77,29 @@
    },
    {
     "k": "docs",
-    "n": 6684,
-    "f": 40,
+    "n": 6820,
+    "f": 49,
     "kids": [
      {
       "k": "xcyos",
-      "n": 2672,
+      "n": 2675,
       "f": 13
      },
      {
       "k": "assets",
-      "n": 1779,
-      "f": 25
+      "n": 1876,
+      "f": 34
      }
     ]
    },
    {
     "k": "installation",
-    "n": 655,
+    "n": 654,
     "f": 19,
     "kids": [
      {
       "k": "mklive",
-      "n": 592,
+      "n": 591,
       "f": 17
      }
     ]
@@ -113,71 +113,2475 @@
   ],
   "largest": [
    {
-    "path": "tools/crates/xcy-install/src/install.rs",
-    "n": 2968
+    "path": "tools/crates/oxcy-install/src/install.rs",
+    "n": 2935
    },
    {
-    "path": "tools/crates/xcy-ops/src/selftest.rs",
-    "n": 2802
-   },
-   {
-    "path": "xcywm/shell/shell/src/bar.rs",
-    "n": 2202
+    "path": "tools/crates/oxcy-ops/src/selftest.rs",
+    "n": 2813
    },
    {
     "path": "xcywm/compositor/src/tests/window_animation.rs",
-    "n": 2155
+    "n": 2127
+   },
+   {
+    "path": "xcywm/shell/shell/src/bar.rs",
+    "n": 2052
    },
    {
     "path": "xcywm/compositor/src/render/blur.rs",
-    "n": 2003
+    "n": 2004
    },
    {
-    "path": "tools/crates/xcy/src/doctor.rs",
-    "n": 1898
+    "path": "tools/crates/oxcy/src/doctor.rs",
+    "n": 1918
    },
    {
     "path": "xcywm/compositor/src/tests/relaunch.rs",
-    "n": 1897
+    "n": 1910
    },
    {
     "path": "xcywm/compositor/src/tests/client.rs",
-    "n": 1881
-   },
-   {
-    "path": "xcywm/shell/shell/src/shot.rs",
-    "n": 1850
+    "n": 1889
    },
    {
     "path": "xcywm/shell/shell/px/src/gfx.rs",
-    "n": 1795
+    "n": 1825
+   },
+   {
+    "path": "xcywm/shell/shell/src/shot.rs",
+    "n": 1791
    },
    {
     "path": "xcywm/shell/shell/src/launcher.rs",
-    "n": 1698
+    "n": 1758
    },
    {
-    "path": "tools/crates/xcy-qa/src/lab.rs",
-    "n": 1693
+    "path": "tools/crates/oxcy-qa/src/lab.rs",
+    "n": 1699
    },
    {
     "path": "xcywm/compositor/src/stage/tests.rs",
-    "n": 1670
+    "n": 1662
    },
    {
-    "path": "xcywm/shell/shell/src/widgets.rs",
-    "n": 1664
+    "path": "xcywm/compositor/src/canvas.rs",
+    "n": 1651
    }
   ]
  },
- "tests": 2123,
- "testsAll": 6663,
+ "tests": 2120,
+ "testsAll": 6695,
  "rustVersion": "1.99.0",
  "commits": [
   {
+   "sha": "b565a182597a2e84cea73591d2cf299001eff791",
+   "date": "2026-12-26T07:19:29+00:00",
+   "subject": "Pin the renamed tree in both templates (revision 48)",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "f2229e7d37add047b8dff67cfa6a10fb47645874",
+   "date": "2026-12-26T07:19:25+00:00",
+   "subject": "The picture script of the README is a known script",
+   "body": "",
+   "files": 2,
+   "add": 4,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "d0d9d18587f0e23606909679fc2831cf478fb150",
+   "date": "2026-12-26T07:07:21+00:00",
+   "subject": "The README moves: a tour of the desktop and its fifteen themes, with the dot grid and the new names",
+   "body": "",
+   "files": 38,
+   "add": 270,
+   "del": 26,
+   "areas": [
+    "docs",
+    "xcywm",
+    "AGENTS.md",
+    "README.md"
+   ]
+  },
+  {
+   "sha": "bd8aca30ec7af20c125337c1d081106c283bc55d",
+   "date": "2026-12-26T06:58:46+00:00",
+   "subject": "The tool is oxcy and the desktop oxcyde (ADR-X102)",
+   "body": "",
+   "files": 923,
+   "add": 10174,
+   "del": 10134,
+   "areas": [
+    "tools",
+    "system",
+    "xcywm",
+    "docs"
+   ]
+  },
+  {
+   "sha": "f9e5fedda4c0f1a85c478135c4a2d10b269d606b",
+   "date": "2026-12-26T06:48:26+00:00",
+   "subject": "The dot grid over the wallpaper is visible in every theme, with spacing and strength settings",
+   "body": "",
+   "files": 30,
+   "add": 403,
+   "del": 234,
+   "areas": [
+    "xcywm",
+    "CHANGELOG.md",
+    "docs"
+   ]
+  },
+  {
+   "sha": "c4001aebb9886a0f8b2a11eed4d945f5c8524818",
+   "date": "2026-12-26T06:22:31+00:00",
+   "subject": "The README's drawings look like the shell's modern panels",
+   "body": "",
+   "files": 14,
+   "add": 1168,
+   "del": 1312,
+   "areas": [
+    "docs",
+    "CHANGELOG.md"
+   ]
+  },
+  {
+   "sha": "1eba4a3a5e05907ba100dd28db05187419592b2a",
+   "date": "2026-12-26T06:18:35+00:00",
+   "subject": "The README shows the shell's three styles and fifteen themes",
+   "body": "",
+   "files": 8,
+   "add": 23,
+   "del": 2,
+   "areas": [
+    "docs",
+    "README.md"
+   ]
+  },
+  {
+   "sha": "814492ac8a4265c5071195a67cc67b815723d2f0",
+   "date": "2026-12-26T06:12:10+00:00",
+   "subject": "pins: xcywm and oxcy build from 0b85d78",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "0b85d7804b4a2391da06bc2577cdedb5f263979b",
+   "date": "2026-12-26T01:09:06+00:00",
+   "subject": "Idle apps sleep until something happens, a bar script's newest line shows at once, and a reload cannot swap an open actions list",
+   "body": "",
+   "files": 19,
+   "add": 273,
+   "del": 126,
+   "areas": [
+    "xcywm",
+    "CHANGELOG.md"
+   ]
+  },
+  {
+   "sha": "29d0f8bd85c3397ac782fb32d8c758e8118322bf",
+   "date": "2026-12-26T00:35:37+00:00",
+   "subject": "The lower comment count is on record",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "e64e5857389285901858bf849168844bb36bb33b",
+   "date": "2026-12-26T00:31:48+00:00",
+   "subject": "The compositor's test imports are laid out as rustfmt wants them",
+   "body": "",
+   "files": 1,
+   "add": 2,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "31cca94886770ca9064e5923031b7e57beaa5aae",
+   "date": "2026-12-26T00:13:59+00:00",
+   "subject": "Changelog and ADR-X05 tell what the two rounds changed: faster drawing, one copy of each kernel, and the fixes",
+   "body": "",
+   "files": 2,
+   "add": 53,
+   "del": 3,
+   "areas": [
+    "CHANGELOG.md",
+    "docs"
+   ]
+  },
+  {
+   "sha": "983a1031b2462129ac78f75133497dfe1a0d96f9",
+   "date": "2026-12-26T00:08:35+00:00",
+   "subject": "Merge remote-tracking branch 'origin/claude/project-thread-hq1lve' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "6b9d0dc9446ab324810fe93ddbb982c4924ccfa4",
+   "date": "2026-12-26T00:08:35+00:00",
+   "subject": "Merge branch 'lane/q3' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "c9f5bbd909962c2fc334dfd401c19eb519c3998d",
+   "date": "2026-12-26T00:08:35+00:00",
+   "subject": "Merge branch 'lane/q4'",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "5a561aa2f6557365fa6baceee38f13bea8d6487f",
+   "date": "2026-12-26T00:08:23+00:00",
+   "subject": "Merge branch 'lane/p5' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "23fab30fa65865ed22aa74648dfa554a690e9782",
+   "date": "2026-12-26T00:08:23+00:00",
+   "subject": "Merge branch 'lane/q5' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "4ded2274f2eb7cbd12c9611f23985c4d40aade9b",
+   "date": "2026-12-26T00:08:22+00:00",
+   "subject": "Merge branch 'lane/p2'",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "b54fc46c697f512c7745de89e66d2f93203bfec8",
+   "date": "2026-12-26T00:08:16+00:00",
+   "subject": "Merge branch 'lane/p4' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "c1b852bc2a9650a9f65bb511c618df8e3a7122af",
+   "date": "2026-12-26T00:08:16+00:00",
+   "subject": "Merge branch 'lane/p3' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "086eec6beed0e679202c3ff57894289e7370d1a8",
+   "date": "2026-12-26T00:06:38+00:00",
+   "subject": "xcywm tests: planted bugs in snap holding, cluster pushes and the fill's choice of side are seen",
+   "body": "",
+   "files": 3,
+   "add": 39,
+   "del": 14,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "dcac3fd15a65646a888ae7faf9ce50794ceeeb4b",
+   "date": "2026-12-25T23:52:19+00:00",
+   "subject": "xcywm tests: helpers written twice stand once",
+   "body": "",
+   "files": 32,
+   "add": 165,
+   "del": 284,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "fb54eead563928ce4168d2bdffae75a374866df5",
+   "date": "2026-12-25T23:52:19+00:00",
+   "subject": "xcywm tests: the layout per window, pans towards a monitor, pins sent there and back, and scales a rule chose",
+   "body": "",
+   "files": 4,
+   "add": 71,
+   "del": 0,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "0dad809d178f0747f26145aaf159c11ee7275b4b",
+   "date": "2026-12-25T23:52:06+00:00",
+   "subject": "xcywm tests: planted bugs in snapping, filling, clusters and the state file are seen",
+   "body": "",
+   "files": 4,
+   "add": 111,
+   "del": 113,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "917e98effcb66483380ce09996019b2c1a5d8e95",
+   "date": "2026-12-25T23:52:06+00:00",
+   "subject": "xcywm: checks that could decide nothing are gone from edge pan and saved cameras",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 7,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "333822d9735ba7296955d113ec182f83a5942661",
+   "date": "2026-12-25T23:52:06+00:00",
+   "subject": "xcywm tests: the offset sweeps run both sides at once, and satellite restarts do not wait",
+   "body": "",
+   "files": 4,
+   "add": 22,
+   "del": 22,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "68c9c42909221132b76268e155138ea04409ff11",
+   "date": "2026-12-25T23:52:06+00:00",
+   "subject": "xcywm tests: the relaunch walk reuses its compositor and clients, 3000 cases in a tenth of the time",
+   "body": "",
+   "files": 2,
+   "add": 37,
+   "del": 22,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "fd28d85776de8eb72b541c28bc48a2753da3700c",
+   "date": "2026-12-25T23:52:06+00:00",
+   "subject": "xcywm: two monitors never land on one spot when a request turns one on and places another",
+   "body": "",
+   "files": 2,
+   "add": 14,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d33b314e6bb0fa78efe3cd0bb9c60e22d9629441",
+   "date": "2026-12-25T23:37:52+00:00",
+   "subject": "xcywm tests: one comment line less",
+   "body": "",
+   "files": 1,
+   "add": 0,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "7ef8548dbac781f745b1793bb080f35195a95e67",
+   "date": "2026-12-25T23:30:14+00:00",
+   "subject": "xcywm: the snapshot walk, the lock frame and the dots overlay in fewer lines",
+   "body": "",
+   "files": 4,
+   "add": 7,
+   "del": 26,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4fedac7305b89caee0e32337756b878b03955552",
+   "date": "2026-12-25T23:30:14+00:00",
+   "subject": "xcywm: an opaque canvas background is drawn without blending",
+   "body": "",
+   "files": 1,
+   "add": 16,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "fdae59c4358721577b3b0d0c4c4f109faae0e00a",
+   "date": "2026-12-25T23:30:14+00:00",
+   "subject": "xcywm: a shadow and a ring are not blended as nothing under the window they belong to",
+   "body": "",
+   "files": 2,
+   "add": 81,
+   "del": 76,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "623264971d4e0488b87d5e8bdfb80e8ff09ea5ef",
+   "date": "2026-12-25T23:30:14+00:00",
+   "subject": "xcywm: a frost captures, blurs and draws only the part of it that is on the output",
+   "body": "",
+   "files": 2,
+   "add": 178,
+   "del": 194,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "3e9f2e46fd5ac4263407350b714a45536a4ccdc7",
+   "date": "2026-12-25T23:28:21+00:00",
+   "subject": "xcywm tests: a drag's end stops its edge pan; the outer gap's default and floor are one table",
+   "body": "",
+   "files": 2,
+   "add": 8,
+   "del": 17,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "85bf25800e0309c0f38f0c48b89d794dddd10cbb",
+   "date": "2026-12-25T23:25:39+00:00",
+   "subject": "xcyfiles: a link is removed as a link says the code itself, and the apps' comments are back within budget",
+   "body": "",
+   "files": 5,
+   "add": 3,
+   "del": 20,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "88d1f8b7836dccd2676b1058cb44d671589f8113",
+   "date": "2026-12-25T23:23:52+00:00",
+   "subject": "The login screen's look rule is laid out as rustfmt wants it",
+   "body": "",
+   "files": 1,
+   "add": 5,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "6b01187839d299da3d7e918513b49beca2764019",
+   "date": "2026-12-25T23:22:09+00:00",
+   "subject": "xcywm tests: the cursor's hotspot, a one-way pinch, a resize's focus, a release behind the lock, a head's model and a slow probe are checked",
+   "body": "",
+   "files": 9,
+   "add": 46,
+   "del": 0,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "3e870f9d3c22eee09e966a0090892e95b0475aed",
+   "date": "2026-12-25T23:22:09+00:00",
+   "subject": "xcywm tests: the zoom limits and the Exec line splitting are one table each",
+   "body": "",
+   "files": 2,
+   "add": 55,
+   "del": 89,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "8b9dfbd9cd80daa496ad6ade145c58ca745628a3",
+   "date": "2026-12-25T23:22:09+00:00",
+   "subject": "xcywm msg camera refuses a non-finite or far-off point with one check and one message",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 4,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "39bf81834a7a08ba5c5eb1af2a0243d477516a19",
+   "date": "2026-12-25T23:18:50+00:00",
+   "subject": "xcyfiles: panes are reloaded by one walk, and test fixtures say only what they check",
+   "body": "",
+   "files": 5,
+   "add": 16,
+   "del": 59,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "35dc5fd702f49f4448873cbc349287db4448d9ca",
+   "date": "2026-12-25T23:18:20+00:00",
+   "subject": "A new machine's first login screen wears the new look, idle memory comes back 30 s after the start, and the README shows the three styles",
+   "body": "",
+   "files": 21,
+   "add": 1027,
+   "del": 345,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e0be22e8e6b06c652fbc4a29f191007d5663aa58",
+   "date": "2026-12-25T23:17:41+00:00",
+   "subject": "xcyfiles: one way to build a job's state, and a move-back test that another one repeats is gone",
+   "body": "",
+   "files": 1,
+   "add": 7,
+   "del": 55,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "bf4d2386296388226b0868ddd8d6a1dac50f9337",
+   "date": "2026-12-25T23:17:41+00:00",
+   "subject": "xcyfiles and xcyshot: waiting for a child wakes at its exit instead of polling, through the shared helpers",
+   "body": "",
+   "files": 3,
+   "add": 18,
+   "del": 45,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "fad1a1432d6145fc6eff3dffd11d26a1e43b8b4e",
+   "date": "2026-12-25T23:14:13+00:00",
+   "subject": "xcyfiles: a failed or cancelled copy of a folder with read-only parts leaves no hidden copy behind",
+   "body": "",
+   "files": 1,
+   "add": 32,
+   "del": 5,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4b786f2f54f1c155dba21cc901cb221ddf9357b2",
+   "date": "2026-12-25T23:13:53+00:00",
+   "subject": "xcywm: five tests that shared a setup are rows of their neighbours",
+   "body": "",
+   "files": 7,
+   "add": 73,
+   "del": 148,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "a534fbedd458dfce16500cd37dccf7c0d4672ea2",
+   "date": "2026-12-25T23:13:53+00:00",
+   "subject": "xcywm: a test sees an opening window turned into a stand-in, and the fixture what a dead window left behind",
+   "body": "",
+   "files": 3,
+   "add": 21,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "58372e9551ae3fb06d5c5b2298a53aac64122e1d",
+   "date": "2026-12-25T23:13:52+00:00",
+   "subject": "xcywm: the shell starts in the loop's first turn, and one export at login carries DISPLAY too",
+   "body": "",
+   "files": 3,
+   "add": 17,
+   "del": 17,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ebc65b819be59be5e2f8848a918ed35d4d1f322f",
+   "date": "2026-12-25T23:13:52+00:00",
+   "subject": "xcywm: a lock screen that replaces a crashed one is confirmed at once",
+   "body": "",
+   "files": 5,
+   "add": 19,
+   "del": 17,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "b491a1172356d7fe8fcb2076ce02e00a2611f856",
+   "date": "2026-12-25T23:13:52+00:00",
+   "subject": "xcywm: a pocketed window shows again when it takes a stand-in's place or its app hides and shows it",
+   "body": "",
+   "files": 4,
+   "add": 17,
+   "del": 4,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "a1884d4c400934e21f952d5ed15ddfed778de05a",
+   "date": "2026-12-25T23:13:51+00:00",
+   "subject": "xcywm: a widget alone on the screen gives the keyboard up when its rule matches late",
+   "body": "",
+   "files": 2,
+   "add": 26,
+   "del": 7,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "59c346e2ffed6986a51b65cbe0cccd4d849bb98d",
+   "date": "2026-12-25T23:13:51+00:00",
+   "subject": "xcywm: unplugging a monitor ends a swipe that drags or resizes a window on another",
+   "body": "",
+   "files": 2,
+   "add": 16,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "501c6db0c80625149e8bc82908dc615a08b6ff9f",
+   "date": "2026-12-25T23:02:47+00:00",
+   "subject": "xcyfiles: replacing what the destination is reached through no longer strands the data under a hidden name",
+   "body": "",
+   "files": 1,
+   "add": 12,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "1c7969fc20473d1829b473c0825e04b288a19efe",
+   "date": "2026-12-25T23:00:07+00:00",
+   "subject": "Fewer comment lines in the tool, back within its budget",
+   "body": "",
+   "files": 8,
+   "add": 0,
+   "del": 10,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "d34e46fc261413d1c28e6b3d5cd2e6989ee3719d",
+   "date": "2026-12-25T22:59:31+00:00",
+   "subject": "The tool drops what only its tests used: the job graph's stop-at-first-failure mode, a list of package file names and an unused colour",
+   "body": "",
+   "files": 4,
+   "add": 8,
+   "del": 54,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "7cbef16cccbd45ac189f4511c12d36ff36b763f0",
+   "date": "2026-12-25T22:53:55+00:00",
+   "subject": "Five comments that said what the names beside them say are gone",
+   "body": "",
+   "files": 4,
+   "add": 0,
+   "del": 5,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "9334140ccde6fcf3a80f40393c4c4c37871ca761",
+   "date": "2026-12-25T22:50:39+00:00",
+   "subject": "Tests of the tool see six slips they missed: the owner of a rewritten file, the order of package lists and signed kernels, exponents, and a kernel left only in /boot",
+   "body": "",
+   "files": 5,
+   "add": 16,
+   "del": 5,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "4d034e7c07608c3d5287f011a9d4c41766111f5d",
+   "date": "2026-12-25T22:46:22+00:00",
+   "subject": "A failed menu after kernel remove does not hide why its files stay, and the comments fit their budget again",
+   "body": "",
+   "files": 10,
+   "add": 2,
+   "del": 15,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "6a6f3d4f8cd416778309b927ddca3327acfa47ad",
+   "date": "2026-12-25T22:45:09+00:00",
+   "subject": "An adaptive pan is the plain pan with a quick step: one grab, not two copies",
+   "body": "",
+   "files": 11,
+   "add": 63,
+   "del": 106,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "82af126f11c38628b8b4a475d9e9d4976a912e57",
+   "date": "2026-12-25T22:45:08+00:00",
+   "subject": "A held-back touch whose timer is refused is passed on after the grab, where it used to hang on the grab's lock",
+   "body": "",
+   "files": 2,
+   "add": 2,
+   "del": 8,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "83ee1f5cf78ecb281c95c7a1c4a9b9496cc7abee",
+   "date": "2026-12-25T22:45:08+00:00",
+   "subject": "A slider or a navigate drag that crosses onto the next monitor goes on the way the hand goes, not back by a screen",
+   "body": "",
+   "files": 6,
+   "add": 43,
+   "del": 25,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "35906c4c9f0a944befc9b8613d7accab532484dd",
+   "date": "2026-12-25T22:44:49+00:00",
+   "subject": "A three-finger tap followed by a key pastes before the key, not up to 300 ms after it",
+   "body": "",
+   "files": 3,
+   "add": 21,
+   "del": 6,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "3406fe44e0389761e0f6dc8f48a92c8c1ecc3731",
+   "date": "2026-12-25T22:44:49+00:00",
+   "subject": "A click-through panel that redraws under a resting pointer takes or passes the next click by what it shows now",
+   "body": "",
+   "files": 2,
+   "add": 12,
+   "del": 17,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "3137247a9335ecd6cb42d5bb91e6eb59bf203465",
+   "date": "2026-12-25T22:44:48+00:00",
+   "subject": "A taskbar started late lists the open windows in the order they opened, not at random",
+   "body": "",
+   "files": 2,
+   "add": 16,
+   "del": 16,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e851939e04326bda6710deda26d9b668bb07650b",
+   "date": "2026-12-25T22:44:34+00:00",
+   "subject": "Quiet and coloured texts read well over any wallpaper, shadows cost less, and the checks look at all three styles",
+   "body": "",
+   "files": 24,
+   "add": 139,
+   "del": 99,
+   "areas": [
+    "xcywm",
+    "CHANGELOG.md",
+    "tools"
+   ]
+  },
+  {
+   "sha": "a2f4e1a8458aaa5538fd7794b847dc11275d92cf",
+   "date": "2026-12-25T22:44:25+00:00",
+   "subject": "xcyfiles: Replace onto a link to the source replaces it, Delete and the size walk heed cancel, a move across disks keeps attributes and group",
+   "body": "",
+   "files": 2,
+   "add": 112,
+   "del": 40,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "512e2ad8ad030cc79d65bebd65f2f3aaa6b223c4",
+   "date": "2026-12-25T22:44:25+00:00",
+   "subject": "xcyfiles: what goes to the trash from /tmp shows in the trash view",
+   "body": "",
+   "files": 1,
+   "add": 3,
+   "del": 0,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "6a794b020d30677f56128743fd06e5e98c8c1537",
+   "date": "2026-12-25T22:44:25+00:00",
+   "subject": "xcyview: a picture saved over one still being decoded shows what was saved",
+   "body": "",
+   "files": 1,
+   "add": 7,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "3773b075d6a90eab6518434c6ca049c9e65a2087",
+   "date": "2026-12-25T22:43:26+00:00",
+   "subject": "The remaining directory listings use the shared helper",
+   "body": "",
+   "files": 8,
+   "add": 12,
+   "del": 38,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "788a4938bd74432f6a9683c4e0e6fca5d23b65a4",
+   "date": "2026-12-25T22:43:25+00:00",
+   "subject": "Every path of an update goes through the staged world",
+   "body": "",
+   "files": 2,
+   "add": 34,
+   "del": 53,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "c649cf7d7c12454e255105539b1ec2a2f962e54a",
+   "date": "2026-12-25T22:43:25+00:00",
+   "subject": "The installer's last screen promises snapshots only where there are some",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "323a7b5e645717fef7e2ca87711ac696bb3f1b32",
+   "date": "2026-12-25T22:43:25+00:00",
+   "subject": "The installer refuses a passphrase no prompt can read whole instead of cutting it",
+   "body": "",
+   "files": 5,
+   "add": 25,
+   "del": 17,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "bea478d09f30ece1bf8aafe9ac8406d612e894e8",
+   "date": "2026-12-25T22:43:24+00:00",
+   "subject": "A second dns off finishes the first when NetworkManager did not restart",
+   "body": "",
+   "files": 2,
+   "add": 22,
+   "del": 19,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "5662f8af6406f1e730c89cbf573a9f139dbf4b49",
+   "date": "2026-12-25T22:43:24+00:00",
+   "subject": "The kill switch also stops the connections that were open before it",
+   "body": "",
+   "files": 1,
+   "add": 8,
+   "del": 5,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "ccc5a9e21b985d03abd388b5c0d2eb68a0bd51e9",
+   "date": "2026-12-25T22:43:24+00:00",
+   "subject": "A removed kernel leaves snapshots that still boot, and never an entry without an initramfs",
+   "body": "",
+   "files": 7,
+   "add": 56,
+   "del": 26,
+   "areas": [
+    "tools",
+    "docs"
+   ]
+  },
+  {
+   "sha": "cd9e2fb9a6788170fd9b11058e39757eff7f8ad0",
+   "date": "2026-12-25T22:27:34+00:00",
+   "subject": "The fallback user-service supervisor sleeps while its services are quiet instead of waking twice a second for each",
+   "body": "",
+   "files": 1,
+   "add": 25,
+   "del": 8,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "1b09e88091b6231cd4e8067dda0a7c8bf91d292d",
+   "date": "2026-12-25T22:25:43+00:00",
+   "subject": "Tab completion offers every doctor flag after the first, --last among them",
+   "body": "",
+   "files": 1,
+   "add": 8,
+   "del": 6,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "a66defa7ab76b42aa2cb2142a9f6f24f2ef13f88",
+   "date": "2026-12-25T22:25:43+00:00",
+   "subject": "oxcy power status shows the batteries without power-profiles-daemon",
+   "body": "",
+   "files": 1,
+   "add": 11,
+   "del": 2,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "a62296bbae1114116901d97fbfdc2aca2d664cf8",
+   "date": "2026-12-25T22:25:42+00:00",
+   "subject": "oxcy nightlight toggle comes back to the mode it left, and --json tells the new state at once",
+   "body": "",
+   "files": 2,
+   "add": 34,
+   "del": 3,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "0acfeff160b2c53be7772138a539f62aa9f1b17f",
+   "date": "2026-12-25T22:25:42+00:00",
+   "subject": "Removing a software group no longer fails over a library the rest of the system needs, and leaves what another chosen group wants",
+   "body": "",
+   "files": 2,
+   "add": 36,
+   "del": 2,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "d01b2f7322700533402c9c624e40e7e565749c83",
+   "date": "2026-12-25T22:23:57+00:00",
+   "subject": "Join the first round of the whole-system pass with the shell's three styles",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "2c74e29a4b62ca37c1784777e478d7176a7fb3b5",
+   "date": "2026-12-25T22:21:00+00:00",
+   "subject": "Idle programs give their code and font pages back on installed machines too: the kernel ignored the old request for files root owns",
+   "body": "",
+   "files": 1,
+   "add": 32,
+   "del": 19,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "2f7dac2ad66f37b840ee15691ad01cc2eebf6b9b",
+   "date": "2026-12-25T22:18:49+00:00",
+   "subject": "The joined lanes agree again: new texts in every language, a test that finds the moved action names, and the lower counts on record",
+   "body": "",
+   "files": 12,
+   "add": 20,
+   "del": 11,
+   "areas": [
+    "xcywm",
+    "tools"
+   ]
+  },
+  {
+   "sha": "d4c74267a8a0598bdec6522f6c48ac142478fb72",
+   "date": "2026-12-25T22:11:19+00:00",
+   "subject": "The desktop has three styles and fifteen themes: modern, terminal and pixel, in the shell, the apps and the login screen",
+   "body": "",
+   "files": 69,
+   "add": 1156,
+   "del": 713,
+   "areas": [
+    "xcywm",
+    "CHANGELOG.md",
+    "tools"
+   ]
+  },
+  {
+   "sha": "5020409038ed2ab6d9a597001762db97e7e44891",
+   "date": "2026-12-25T22:11:18+00:00",
+   "subject": "The shell takes neri's fixes since the fork: session locks, a broken password check, tray and notification clicks",
+   "body": "",
+   "files": 11,
+   "add": 120,
+   "del": 37,
+   "areas": [
+    "xcywm",
+    "NOTICE",
+    "docs"
+   ]
+  },
+  {
+   "sha": "6b52c11561e4259871a11f65f05713b6d2642207",
+   "date": "2026-12-25T22:07:14+00:00",
+   "subject": "Merge branch 'lane/s5' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "d011055483540508633cb7aff0235e3881c9080e",
+   "date": "2026-12-25T22:07:14+00:00",
+   "subject": "Merge branch 'lane/o5' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "81b6b42956f0c5c4bead80f56716ebd27f8b350e",
+   "date": "2026-12-25T22:07:13+00:00",
+   "subject": "Merge branch 'lane/s4' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "a5f272dec4679b9e7d8e98e911844081e07c4109",
+   "date": "2026-12-25T22:07:13+00:00",
+   "subject": "Merge branch 'lane/s3' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "fa15c10185284c77c49db99caf0e6fc22459976d",
+   "date": "2026-12-25T22:07:13+00:00",
+   "subject": "Merge branch 'lane/s2' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "cb508883bf6422bf55c20956a0fab1ec551f3447",
+   "date": "2026-12-25T22:07:13+00:00",
+   "subject": "Merge branch 'lane/s1' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "d64f3ef883fadda76246b5601bdea5750cb9fd6e",
+   "date": "2026-12-25T22:07:12+00:00",
+   "subject": "Merge branch 'lane/o4' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "c903ffc3ae42582de87433485d3b6436e9a6bddc",
+   "date": "2026-12-25T22:07:12+00:00",
+   "subject": "Merge branch 'lane/o3' into claude/project-thread-z1ue54",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "b4f33446fd0f73229e1e95e55c7afdd63f9e6ac0",
+   "date": "2026-12-25T22:07:12+00:00",
+   "subject": "Merge branch 'lane/o2'",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "1c0d41cec092277a215d18c073677f3bf92518d5",
+   "date": "2026-12-25T22:00:39+00:00",
+   "subject": "xcywm: the raw config types no longer repeat the examples of the reference",
+   "body": "",
+   "files": 3,
+   "add": 2,
+   "del": 25,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "5be951aa623b96f32d6161997c1af621c08e0f3b",
+   "date": "2026-12-25T21:57:12+00:00",
+   "subject": "xcywm: comments that only name what the next line does are gone from the renderer",
+   "body": "",
+   "files": 11,
+   "add": 0,
+   "del": 18,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "0d35a0f99678c884c45dd022d13c613a051c701a",
+   "date": "2026-12-25T21:47:54+00:00",
+   "subject": "xcywm: the variable refresh and decoration modes read and write through the one table of names",
+   "body": "",
+   "files": 3,
+   "add": 21,
+   "del": 35,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d474d4c0284d9e71c665cc4405e8d67ea65b8a23",
+   "date": "2026-12-25T21:47:54+00:00",
+   "subject": "xcywm: a click right after a three-finger tap no longer reaches the app before the tap's paste",
+   "body": "",
+   "files": 2,
+   "add": 16,
+   "del": 6,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "961d5a6a16d9c1c657af9d088b67ce50369b11b2",
+   "date": "2026-12-25T21:44:29+00:00",
+   "subject": "Bar: fewer comments that repeat the code",
+   "body": "",
+   "files": 9,
+   "add": 2,
+   "del": 21,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "202737819c2140163ebee57c34603ebf4477f333",
+   "date": "2026-12-25T21:42:47+00:00",
+   "subject": "xcywm: one window transform, one offscreen bake and one chunk walk; tests share their setup",
+   "body": "",
+   "files": 15,
+   "add": 190,
+   "del": 371,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4f0f4a0375b7f7de9df2d73e94d55b08267e9e81",
+   "date": "2026-12-25T21:42:46+00:00",
+   "subject": "xcywm: the shadow shader does no work under the window it belongs to",
+   "body": "",
+   "files": 1,
+   "add": 7,
+   "del": 7,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "94d74209ce933a40f96bf3918587e0478605056b",
+   "date": "2026-12-25T21:42:46+00:00",
+   "subject": "xcywm: a caret in a zoomed or odd-sized window leaves no stale lines beside it",
+   "body": "",
+   "files": 3,
+   "add": 63,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "a50fd3fd0cd08985071eb1f3d365fb0199fe3903",
+   "date": "2026-12-25T21:41:07+00:00",
+   "subject": "A bar lays its modules out once per frame, not up to ten times",
+   "body": "",
+   "files": 1,
+   "add": 136,
+   "del": 209,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ef7264b7508b5b7a0d51fe086afa9cfb69048dee",
+   "date": "2026-12-25T21:36:50+00:00",
+   "subject": "xcywm: over bare canvas a pointer pull walks the windows twice, not four times",
+   "body": "",
+   "files": 3,
+   "add": 7,
+   "del": 4,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e59175466b1246ab8d9bfef2a3b68afa5a36285f",
+   "date": "2026-12-25T21:36:47+00:00",
+   "subject": "Shell core and px: the same colours, rows and offsets with less code",
+   "body": "",
+   "files": 13,
+   "add": 103,
+   "del": 229,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "2b53a7282f94e4b0f18a04bd209f6b8c3e03a4f5",
+   "date": "2026-12-25T21:36:47+00:00",
+   "subject": "The dock menu starts an action of a terminal program in a terminal",
+   "body": "",
+   "files": 1,
+   "add": 26,
+   "del": 26,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "05db4ed749a7386a1370da26a0c454e54a736572",
+   "date": "2026-12-25T21:33:08+00:00",
+   "subject": "The compositor's snap, stand-in and restore tests that differ by a row are one table",
+   "body": "",
+   "files": 9,
+   "add": 78,
+   "del": 138,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4ea801cfc5958fc2f1b583d92707ec65af79aff8",
+   "date": "2026-12-25T21:27:08+00:00",
+   "subject": "xcywm: a gesture trigger is a kind and a finger count, not fourteen variants that each carry one",
+   "body": "",
+   "files": 12,
+   "add": 154,
+   "del": 206,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d1776b7ccce3a9f85c10ec233db0df36db5b8aa5",
+   "date": "2026-12-25T21:25:13+00:00",
+   "subject": "A reload while the launcher is open keeps each row on its own program",
+   "body": "",
+   "files": 2,
+   "add": 18,
+   "del": 0,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "5b454720f5005ab4d787110efb46b327c312c6e0",
+   "date": "2026-12-25T21:21:28+00:00",
+   "subject": "The compositor's tests leave a fullscreen window and a queued mode to the fixture's teardown",
+   "body": "",
+   "files": 21,
+   "add": 8,
+   "del": 59,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "bb71e1c60499656d93b9ef0ba7509256780382f3",
+   "date": "2026-12-25T21:14:16+00:00",
+   "subject": "xcysh: the same pictures and messages from less code in the shell's services and settings",
+   "body": "",
+   "files": 16,
+   "add": 141,
+   "del": 300,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "1dc56270c2a82d4f47e51df8b144b7ef8a1dd12c",
+   "date": "2026-12-25T21:18:12+00:00",
+   "subject": "xcywm: one set of macros forwards every wrapper element, for both renderers",
+   "body": "",
+   "files": 8,
+   "add": 151,
+   "del": 408,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ccdcdba9c591a868645ea25d4099cc18107a1a7d",
+   "date": "2026-12-25T21:18:02+00:00",
+   "subject": "xcywm: a widget with capture = \"only\" stays off the monitor, as a panel does",
+   "body": "",
+   "files": 3,
+   "add": 42,
+   "del": 26,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "530fe5653bde3bfd643d4d961c639cefc41d0f11",
+   "date": "2026-12-25T21:18:02+00:00",
+   "subject": "xcywm: five seconds after the last frame an idle desktop gives back the frost's work textures",
+   "body": "",
+   "files": 6,
+   "add": 71,
+   "del": 15,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4f94cd928b02b349b36d63fb4c963a7f6e394e3b",
+   "date": "2026-12-25T21:17:50+00:00",
+   "subject": "Output membership keeps the pin flag the hit tests read",
+   "body": "",
+   "files": 8,
+   "add": 12,
+   "del": 13,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "41289bd1ab16c262cff8c33f6b04dbea1cbb294c",
+   "date": "2026-12-25T21:17:29+00:00",
+   "subject": "xcywm: the signature every protocol object repeated stands in one macro",
+   "body": "",
+   "files": 9,
+   "add": 304,
+   "del": 448,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "75bb8b73793ea9426d4de8cdde6b8f4cdd3d1a05",
+   "date": "2026-12-25T21:17:29+00:00",
+   "subject": "xcywm msg: `zoom nan` is refused instead of answered, and a window's title cannot send the terminal escapes",
+   "body": "",
+   "files": 1,
+   "add": 32,
+   "del": 26,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "a6355452daed2cdd51036bd2c1531440b6b70a06",
+   "date": "2026-12-25T21:14:31+00:00",
+   "subject": "A drag with snapping, a placement and a reflow walk the windows once, not once for each window",
+   "body": "",
+   "files": 5,
+   "add": 37,
+   "del": 23,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ba380daabf49f7d1c9275e09c291299a358d54c1",
+   "date": "2026-12-25T21:14:31+00:00",
+   "subject": "The lock's comment names the one case with no output to wait for",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "0a378d0099bb6ca22875da0bd370a9ac5e16fa4d",
+   "date": "2026-12-25T21:14:31+00:00",
+   "subject": "The compositor's tests leave the renderer and the stand-ins they placed to the fixture's teardown",
+   "body": "",
+   "files": 59,
+   "add": 141,
+   "del": 546,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "191144a1de03021733e3985d6966fc0c1c94096a",
+   "date": "2026-12-25T21:09:57+00:00",
+   "subject": "xcysh: the keyboard light's dimming uses the system bus it already has",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d2dbd5e010931b21b205f4e879f3ef7adcff3abb",
+   "date": "2026-12-25T21:09:41+00:00",
+   "subject": "Erasing a word of a password leaves no copy of it in memory",
+   "body": "",
+   "files": 1,
+   "add": 13,
+   "del": 35,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e40354b4612bed5bd2449d6d87544be0cda43773",
+   "date": "2026-12-25T21:09:41+00:00",
+   "subject": "The level and the side bar lay out their modules with one piece of code, and the ready bar designs are a table",
+   "body": "",
+   "files": 2,
+   "add": 138,
+   "del": 244,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "eed4f73093fdc000c5dc79520cc87cba1b36690b",
+   "date": "2026-12-25T21:07:26+00:00",
+   "subject": "xcysh: the games doctor no longer promises a umu-launcher download that nothing does",
+   "body": "",
+   "files": 1,
+   "add": 6,
+   "del": 10,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "08c43b1066ec760a48552b559162211a39c4f2b8",
+   "date": "2026-12-25T21:06:11+00:00",
+   "subject": "xcyfiles: the translations of the removed search view go with it",
+   "body": "",
+   "files": 6,
+   "add": 0,
+   "del": 11,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "097a6f888b5fa4408737dc9ad1e78667f10616ca",
+   "date": "2026-12-25T21:05:59+00:00",
+   "subject": "xcysh: Super+P's screen modes switch screens off and on even before the screens page was opened",
+   "body": "",
+   "files": 1,
+   "add": 18,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "281b8396310653bc6019711db27a7f2e741c8e33",
+   "date": "2026-12-25T21:05:29+00:00",
+   "subject": "xcyview and xcyfiles: two comment lines less, the budget holds",
+   "body": "",
+   "files": 2,
+   "add": 0,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "590f438b561e7d0298d2c9de5bbdeabf2422ae8e",
+   "date": "2026-12-25T21:04:35+00:00",
+   "subject": "xcysh: panning during a screen recording no longer reads /proc for the recorder on every step",
+   "body": "",
+   "files": 1,
+   "add": 2,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "85c4c5cd6fe98fe8bab5edbef50013453970eece",
+   "date": "2026-12-25T21:04:35+00:00",
+   "subject": "xcysh: a mistyped key binding no longer stops every other setting from reaching the compositor",
+   "body": "",
+   "files": 1,
+   "add": 31,
+   "del": 5,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "88b8dc932c643bde1bee7148b87b3f946725501f",
+   "date": "2026-12-25T21:04:10+00:00",
+   "subject": "xcyfiles: the icon glyph's place is worked out once",
+   "body": "",
+   "files": 1,
+   "add": 2,
+   "del": 4,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "637a14368a601bb365069f904114984d04b98e65",
+   "date": "2026-12-25T21:04:10+00:00",
+   "subject": "xcywm-game: a missing umu-launcher is no longer sent to `prepare`, which fetches only Proton",
+   "body": "",
+   "files": 2,
+   "add": 8,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "619da8506ed51164e1017f3908f66b1d799ad207",
+   "date": "2026-12-25T21:02:54+00:00",
+   "subject": "xcywm: every config name stands in one table that both reads and writes it",
+   "body": "",
+   "files": 5,
+   "add": 178,
+   "del": 311,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "a3279a5bfb59a7274f2f87711e5c6f03fc38c1d4",
+   "date": "2026-12-25T21:02:54+00:00",
+   "subject": "xcywm: a pointer motion no longer looks inside windows far from the cursor",
+   "body": "",
+   "files": 2,
+   "add": 20,
+   "del": 10,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ac5cd5083fd4df1979c439d0d63504ef8e5d8b81",
+   "date": "2026-12-25T21:02:47+00:00",
+   "subject": "xcywm: the pen drag test expects the pen's place after the pan too",
+   "body": "",
+   "files": 1,
+   "add": 4,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "543f77fc41304dfd2bda488599185acea9be583a",
+   "date": "2026-12-25T21:00:55+00:00",
+   "subject": "Comments that restated the code are gone, and the widget redraw note says what it does now",
+   "body": "",
+   "files": 4,
+   "add": 2,
+   "del": 13,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "7291608d24282521606e600483de6d531f622aec",
+   "date": "2026-12-25T20:59:36+00:00",
+   "subject": "xcysh: a music player or tray program that never answers no longer freezes the others",
+   "body": "",
+   "files": 2,
+   "add": 29,
+   "del": 9,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4fd1f46a85bb6b7a6b62aa53c3735c7ae77881cf",
+   "date": "2026-12-25T20:59:35+00:00",
+   "subject": "xcysh: a program waiting on its notification hears it closed when a repeat takes its place",
+   "body": "",
+   "files": 1,
+   "add": 13,
+   "del": 5,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4d9a2a9db4e0d624b97f80775922ea31c758b140",
+   "date": "2026-12-25T20:54:36+00:00",
+   "subject": "Picture mocks and search-index checks say each thing once",
+   "body": "",
+   "files": 3,
+   "add": 84,
+   "del": 140,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "30c898420b719973e20aeca259f854d3e6593e82",
+   "date": "2026-12-25T20:54:36+00:00",
+   "subject": "Widgets write today's full date in one place",
+   "body": "",
+   "files": 2,
+   "add": 10,
+   "del": 19,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "0e0b158eb9dbdaf6b1a02fbb3f496fa2f77f655a",
+   "date": "2026-12-25T20:54:36+00:00",
+   "subject": "Settings keys: drop the Tab paths the keyboard walk always takes first",
+   "body": "",
+   "files": 1,
+   "add": 4,
+   "del": 9,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "135368e3aebcc6df5539fb3d2bd8ea7acb9e2c35",
+   "date": "2026-12-25T20:53:28+00:00",
+   "subject": "Tools: four comments that told history or said the wrong thing are gone",
+   "body": "",
+   "files": 3,
+   "add": 2,
+   "del": 5,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "089ff91813313e8b7c6ddc9f56c53a64596355e8",
+   "date": "2026-12-25T20:52:50+00:00",
+   "subject": "e2e checks that the dock's own menu stands at the dock",
+   "body": "",
+   "files": 2,
+   "add": 5,
+   "del": 0,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "7f9f9d3089bacb38dbad7d9d95fc929b7c924c1e",
+   "date": "2026-12-25T20:51:36+00:00",
+   "subject": "Tools tests: twelve repeats of a fault another test already fails for are gone, and a second resume= is now one of the install's rules",
+   "body": "",
+   "files": 9,
+   "add": 18,
+   "del": 128,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "7b686008f749d8aca93e203b440c483bcaa3dab9",
+   "date": "2026-12-25T20:51:12+00:00",
+   "subject": "xcywm-agents: the password window edits its field like every other one (word keys, the shared Ctrl keys)",
+   "body": "",
+   "files": 1,
+   "add": 6,
+   "del": 32,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e28efaedea96a004388f6c2be28793892fc05c09",
+   "date": "2026-12-25T20:49:35+00:00",
+   "subject": "xcyplay: next on the last file and previous on the first no longer blank the player",
+   "body": "",
+   "files": 1,
+   "add": 11,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "992bcba2d35d1e659c425a3c7096ba6ff6a0d2f4",
+   "date": "2026-12-25T20:49:31+00:00",
+   "subject": "xcywm nested: an idle session sleeps, and animated wallpapers and the pointer redraw",
+   "body": "The window on the host was polled 60 times a second. Its events are a source of\nthe loop now, and a frame starts from the loop's turn, at most every 16 ms:\n592 wakeups in 10 idle seconds become 0.\n\nIts output was missing from the active ones, so marking every output dirty\nmarked none and dropped what was marked.",
+   "files": 5,
+   "add": 139,
+   "del": 132,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ea1d8f3f0618671d0dc61e07ef49d7a952e16556",
+   "date": "2026-12-25T20:46:55+00:00",
+   "subject": "xcywm: a state event is written straight from the snapshot, not from a copy of it",
+   "body": "",
+   "files": 2,
+   "add": 4,
+   "del": 4,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "dfb798cb66dc89ccf5b6e9abb8d85323eb4598ae",
+   "date": "2026-12-25T20:46:55+00:00",
+   "subject": "xcywm: a settings page reads and writes without parsing the whole reference for every key",
+   "body": "",
+   "files": 3,
+   "add": 18,
+   "del": 15,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "5543c3d74be1ba57d14fb44bbab52d2f5347c8ff",
+   "date": "2026-12-25T20:45:49+00:00",
+   "subject": "tools: shorter brand-gate check and one comment fewer in the lab's ssh options",
+   "body": "",
+   "files": 3,
+   "add": 3,
+   "del": 8,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "573012b08ab3eda5942fec747362dc95c229b5bb",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "The widget panel saves through the shell's one settings writer, after the change is drawn",
+   "body": "",
+   "files": 1,
+   "add": 0,
+   "del": 7,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "5bd2f293195e47cc5a32ae856dcb2805f4aad1ec",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "A wallpaper or icon on a scaled screen is drawn 3 to 20 times faster, pixel for pixel the same",
+   "body": "",
+   "files": 1,
+   "add": 86,
+   "del": 129,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "979953582dcb1faac39f6a14a3d4fd63d37465eb",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "The bar and dock match a window to its program without a string per program; the design page copies one default",
+   "body": "",
+   "files": 2,
+   "add": 40,
+   "del": 32,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "afac8222b3039a5cb32d8a696b9586e78300e740",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "The dock's own menu opens at the dock, not in the corner of the screen",
+   "body": "",
+   "files": 2,
+   "add": 9,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "14ea2f024990befaa86b5f0f893c3bfc188362c3",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "The clock is right at once after a suspend or a change of the time, not up to a minute later",
+   "body": "",
+   "files": 2,
+   "add": 28,
+   "del": 5,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d75bdd69a493d01bb56323b46330e0d34c1125d4",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "The bar clock turns with the minute even when something else woke the shell just before it",
+   "body": "",
+   "files": 1,
+   "add": 14,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "917b12f095f7e76be0941f85b97874256d7b310d",
+   "date": "2026-12-25T20:45:18+00:00",
+   "subject": "The password field moves to the monitor that stays, and a lock the compositor ends brings the dock and widgets back",
+   "body": "",
+   "files": 4,
+   "add": 21,
+   "del": 19,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "23f86329c3353ed67aa4f5baf3a099dc14e8eefc",
+   "date": "2026-12-25T20:45:18+00:00",
+   "subject": "Unplugging a monitor no longer leaves a second bar and wallpaper on the other one, and closes the window that was on it",
+   "body": "",
+   "files": 2,
+   "add": 8,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4fccc2a12c8a68f0aad1d1ffc4295d8683e4c778",
+   "date": "2026-12-25T20:45:15+00:00",
+   "subject": "The camera watch of the session store allocates nothing while the view rests",
+   "body": "",
+   "files": 1,
+   "add": 7,
+   "del": 6,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "3ea0d984acca947464c2bda44c0229f39713ba44",
+   "date": "2026-12-25T20:45:15+00:00",
+   "subject": "Output membership and the state report walk the windows once, not once for each window",
+   "body": "",
+   "files": 7,
+   "add": 47,
+   "del": 36,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "fdbf1ab166709b4a22c3fc024d800401669f8771",
+   "date": "2026-12-25T20:45:14+00:00",
+   "subject": "A custom display mode without a refresh rate gets one instead of being refused",
+   "body": "",
+   "files": 2,
+   "add": 25,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "10eab08b8a63de7c0e12721c581cc6dc0cf542a8",
+   "date": "2026-12-25T20:45:14+00:00",
+   "subject": "The pointer keeps the shape its app set after a launch, and no hourglass stays behind",
+   "body": "",
+   "files": 6,
+   "add": 63,
+   "del": 44,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "07bba103624fc8b98adcd91d504c4e771c2098f5",
+   "date": "2026-12-25T20:45:13+00:00",
+   "subject": "A theme cannot give a widget a size that crashes the shell",
+   "body": "",
+   "files": 1,
+   "add": 4,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "809a48f12a661147a9c6687bec937c6e7a081a7c",
+   "date": "2026-12-25T20:45:08+00:00",
+   "subject": "xcyview: save as over a picture shows the new one, animations keep their own pace, big folders open faster",
+   "body": "",
+   "files": 3,
+   "add": 47,
+   "del": 18,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "8348ad74ba9e3014107900c5d1fa57e44f65afb6",
+   "date": "2026-12-25T20:44:50+00:00",
+   "subject": "tools: comments that said what the code says are gone",
+   "body": "",
+   "files": 4,
+   "add": 2,
+   "del": 8,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "ac91af4eab95ab3385d4f3c0effae6520c03ca9f",
+   "date": "2026-12-25T20:44:41+00:00",
+   "subject": "A bar script that prints without pause is slowed by its pipe instead of filling the shell's memory",
+   "body": "",
+   "files": 1,
+   "add": 28,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "0bd9e8852333c2e341943ac4069968435d9995e8",
+   "date": "2026-12-25T20:44:41+00:00",
+   "subject": "Launcher search: a name with accents is found as typed even when its letters are scattered, and each typed letter costs less",
+   "body": "",
+   "files": 1,
+   "add": 83,
+   "del": 55,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e3d71ca9b8badb797ea09cc95791c80bee7a70e4",
+   "date": "2026-12-25T20:44:40+00:00",
+   "subject": "Launcher: an actions list stays until Esc or typing, and is gone at the next opening",
+   "body": "",
+   "files": 1,
+   "add": 20,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d4b1ec7556bd9c7d6e144ff791763b9d0e6f1d25",
+   "date": "2026-12-25T20:43:19+00:00",
+   "subject": "tools: the source rules share one crawl, and six one-call wrappers are gone",
+   "body": "",
+   "files": 9,
+   "add": 36,
+   "del": 76,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "5f5fa91ecc39fab8842f06328525da6dce350bba",
+   "date": "2026-12-25T20:43:07+00:00",
+   "subject": "xcywm: a key after a virtual keyboard's carries the newer serial, and stale keymap records are counted",
+   "body": "",
+   "files": 2,
+   "add": 2,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "89d7ea9fa894f3f4074d291d44eec01f5d49e295",
+   "date": "2026-12-25T20:43:07+00:00",
+   "subject": "xcywm: a tap of a resting pen lands in the window a pan, a close or a move put under it",
+   "body": "",
+   "files": 3,
+   "add": 42,
+   "del": 16,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "24673be153e83cf39ee7a040c9da5a203c5b9886",
+   "date": "2026-12-25T20:42:36+00:00",
+   "subject": "oxcy-gate looks for changed policy files when it is asked something, not at every program that joins the bus",
+   "body": "",
+   "files": 1,
+   "add": 5,
+   "del": 2,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "3331a7f41f7eeeb17dbf0ac1a067b872801e1dee",
+   "date": "2026-12-25T20:42:36+00:00",
+   "subject": "Install: the review says when the space is an xcyOS already there and erases it, not that nothing is touched",
+   "body": "",
+   "files": 2,
+   "add": 9,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "6e48624cdfa590fe5c2df2419c7a49c1ae23ece1",
+   "date": "2026-12-25T20:42:06+00:00",
+   "subject": "xcyfiles: the search view nothing could open is gone",
+   "body": "",
+   "files": 10,
+   "add": 14,
+   "del": 37,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "bb0df015e7eabd2b5866611d201f2c25ddcdc012",
+   "date": "2026-12-25T20:41:35+00:00",
+   "subject": "xcysh: a tray icon registered by its name no longer freezes the tray and the notifications",
+   "body": "",
+   "files": 1,
+   "add": 13,
+   "del": 5,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "908009907e39c45ac6d30243ebb17ef5b205301f",
+   "date": "2026-12-25T20:41:15+00:00",
+   "subject": "Update: a transaction that failed half way leaves the boot guard the packages it replaced",
+   "body": "",
+   "files": 1,
+   "add": 24,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "684efc501fc22143b0930401dc5d456aa79ae4a9",
+   "date": "2026-12-25T20:41:15+00:00",
+   "subject": "Updates write no second copy of every kernel to /boot: a snapshot's kernel is copied only when its package is removed",
+   "body": "",
+   "files": 8,
+   "add": 71,
+   "del": 57,
+   "areas": [
+    "tools",
+    "system",
+    "docs"
+   ]
+  },
+  {
+   "sha": "a871c346c040781104cf42a879aed2b0fe98c868",
+   "date": "2026-12-25T20:41:05+00:00",
+   "subject": "Install: a mistyped password is asked for again, and a kept boot partition loses the old system's kernel copies",
+   "body": "",
+   "files": 1,
+   "add": 31,
+   "del": 7,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "47dede94a1f15e3c3b6cdce90c53587b062101f1",
+   "date": "2026-12-25T20:38:19+00:00",
+   "subject": "claude-desktop: the builder no longer fails now and then with 'not a Claude Desktop .deb' on a good download",
+   "body": "",
+   "files": 3,
+   "add": 6,
+   "del": 4,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "9d025572df476553c73b216aa2b2fb2727ab27e8",
+   "date": "2026-12-25T20:38:07+00:00",
+   "subject": "tools: directory listings go through the one helper",
+   "body": "",
+   "files": 14,
+   "add": 32,
+   "del": 70,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "9702771c71b9ae12d243071c88970fc45bfd4b7a",
+   "date": "2026-12-25T20:37:00+00:00",
+   "subject": "claude-desktop: uninstalling on xcyOS now says how to stop the next boot installing it again",
+   "body": "",
+   "files": 2,
+   "add": 2,
+   "del": 1,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "7b418f11646a6458785e80b1c3d817748d14c5c6",
+   "date": "2026-12-25T20:36:46+00:00",
+   "subject": "image: the live ISO no longer carries tumbler (19.8 MiB); the Thunar pick still installs it",
+   "body": "",
+   "files": 3,
+   "add": 2,
+   "del": 3,
+   "areas": [
+    "docs",
+    "installation",
+    "tools"
+   ]
+  },
+  {
+   "sha": "97f448295b28a5556b143b4ed091caef7f540e55",
+   "date": "2026-12-25T20:35:48+00:00",
+   "subject": "doctor: a DKMS module or a later login is not a failed check",
+   "body": "",
+   "files": 1,
+   "add": 38,
+   "del": 15,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "996db0e3ea7152513ba004f809edb5a1c601f49b",
+   "date": "2026-12-25T20:35:09+00:00",
+   "subject": "selftest: the brand gate judges only the words that hold a name, not every word in the tree (4.2 s to 1.4 s)",
+   "body": "",
+   "files": 1,
+   "add": 9,
+   "del": 6,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "083dd7696b3b8c6fb03293394e8c030a4be7ebf9",
+   "date": "2026-12-25T20:33:47+00:00",
+   "subject": "dns: a second off keeps the resolv.conf the first one restored, and secure keeps a hand-written unbound.conf",
+   "body": "",
+   "files": 1,
+   "add": 45,
+   "del": 2,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "8c6eab5f5d9ba3f7af47399f695938d95c4bbacb",
+   "date": "2026-12-25T20:11:27+00:00",
+   "subject": "pins: xcywm and oxcy build from 09da1f4",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "09da1f4e82d8a5bd120905498cae6ba4c6c94191",
+   "date": "2026-12-25T20:01:00+00:00",
+   "subject": "Merge branch 'main' of https://github.com/xcyos/xcyos into claude/project-thread-qhpoaa",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "442ffc45f34105a1d65f710924bdedf35ab9a4ec",
+   "date": "2026-12-25T19:56:49+00:00",
+   "subject": "pins: xcywm and oxcy build from cf21dc6",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "cf21dc67b04ac2b583f1b97f8549f51a916b9f58",
+   "date": "2026-12-25T19:56:47+00:00",
+   "subject": "The kernel patch test passes clippy: a borrow it did not need is gone",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "14b3e6b5b54c4f0e183816160cc2fcd220bb8dd3",
+   "date": "2026-12-25T19:44:03+00:00",
+   "subject": "xcywm: every fix and feature driftwm gained since the fork",
+   "body": "Fixed: a monitor plugged in again gets its view back, quitting saves what was\npending, a view in flight is saved where it lands, no snapping in the edge\nzone, the busy pointer ends with an activation, digit bindings on layouts that\ntype digits with Shift, a layout switch on the lock screen, fullscreen during a\nflight, buffers of explicit sync held until the GPU has read them.\n\nNew: capture = false, click-through windows and panels, confine_pointer,\nscroll_factor, snap and resize_on_border per window, pins that hold an edge,\nan automatic scale, the nearest monitor and the nearest free place, wallpaper\nprograms as empty canvas, and a log line for a slow turn of the event loop.\n\nPanels have [[layer_rules]]; screencast is now capture, and the last rule wins.",
+   "files": 199,
+   "add": 5645,
+   "del": 2157,
+   "areas": [
+    "xcywm",
+    "CHANGELOG.md"
+   ]
+  },
+  {
+   "sha": "8ff44f9a0536ba00bc2b69d9e6c0f7a7586be929",
+   "date": "2026-12-25T19:44:03+00:00",
+   "subject": "The tree may hold 350,000 lines: room for what driftwm gained since the fork (ADR-X101)",
+   "body": "",
+   "files": 5,
+   "add": 28,
+   "del": 8,
+   "areas": [
+    "docs",
+    "tools",
+    "NOTICE"
+   ]
+  },
+  {
+   "sha": "c74cc83dce3f21f9afbef596467ce378228728a8",
+   "date": "2026-12-25T21:43:49+02:00",
+   "subject": "oxcy adopt backs up plymouth's link to Void's logo, which oxcy-defaults now removes",
+   "body": "",
+   "files": 1,
+   "add": 2,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "343293966e21681fe965a1e8d4043ff02e686546",
+   "date": "2026-12-25T21:27:32+02:00",
+   "subject": "oxcy-defaults removes plymouth's dead link at the first install too, where its own rules come too late",
+   "body": "",
+   "files": 3,
+   "add": 4,
+   "del": 3,
+   "areas": [
+    "system",
+    "tools"
+   ]
+  },
+  {
+   "sha": "f982b503bf61a3ab49c34f1ddb98e7539d018cb1",
+   "date": "2026-12-25T21:17:37+02:00",
+   "subject": "oxcy-defaults keeps out plymouth's link to Void's logo, which pointed nowhere on every install",
+   "body": "",
+   "files": 3,
+   "add": 5,
+   "del": 3,
+   "areas": [
+    "system",
+    "tools"
+   ]
+  },
+  {
+   "sha": "3f1c14f24e9b7479ca89256cb357dfa74d6b57b7",
+   "date": "2026-12-25T21:17:37+02:00",
+   "subject": "The lab reads what the guest says after the installer's screens are killed: the check looked for a line without its oxcy-lab: mark",
+   "body": "",
+   "files": 1,
+   "add": 10,
+   "del": 4,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "a017f3ce29d955f56e23e13edb01ea6a67ace276",
+   "date": "2026-12-25T21:02:50+02:00",
+   "subject": "The lab's unit tests see the synced tree: git lists it, a removed package's leftovers are none, and one failure hides no other crate",
+   "body": "",
+   "files": 3,
+   "add": 12,
+   "del": 2,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "049a1d14c26bcdb95f9d8b6c4d2932f8d24085a7",
+   "date": "2026-12-25T21:02:50+02:00",
+   "subject": "The lab reads the frame counts as xcywm prints them, with a space after the colon",
+   "body": "",
+   "files": 1,
+   "add": 3,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "098fe1639f57e53250526e60de3cf7107fe51cdb",
+   "date": "2026-12-25T21:02:50+02:00",
+   "subject": "The lab's install follows the installer's screens again, and the gate names a row no screen has",
+   "body": "",
+   "files": 2,
+   "add": 10,
+   "del": 6,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "7faae0d152a44c9c09fc250567ef1e3d7cdea1cd",
+   "date": "2026-12-25T20:25:31+02:00",
+   "subject": "pins: xcywm and oxcy build from 5a86c2a",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "5a86c2a85852856935abbe4030d6dd1874c3a972",
+   "date": "2026-12-25T20:25:29+02:00",
+   "subject": "The desktop's tests get a font and the file types in the build root, and a gate names them",
+   "body": "",
+   "files": 2,
+   "add": 10,
+   "del": 1,
+   "areas": [
+    "system",
+    "tools"
+   ]
+  },
+  {
+   "sha": "3bfebe91f2feb7d7a4a7602e112b57bc5e5f3f86",
+   "date": "2026-12-25T20:25:28+02:00",
+   "subject": "Two desktop tests hold where sh is bash and the build user's shell is xbps-src's own",
+   "body": "",
+   "files": 2,
+   "add": 5,
+   "del": 5,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "65d1ef7259ff20f6b350152b0039cee5a54f269c",
+   "date": "2026-12-25T19:55:46+02:00",
+   "subject": "repo build updates its two build roots one after the other: side by side they broke each other's downloads",
+   "body": "",
+   "files": 1,
+   "add": 28,
+   "del": 9,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "15e9e80773ace06e567ff7e02ce4dc163b94510b",
+   "date": "2026-12-25T19:55:46+02:00",
+   "subject": "A kernel builds with the patches the last sync wrote: the build stages the kernel's files first",
+   "body": "",
+   "files": 2,
+   "add": 13,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
    "sha": "f3b4d86efd32dcdd9e9f23fb24e52ae11023c968",
    "date": "2026-12-25T17:39:07+00:00",
-   "subject": "pins: xcywm and xcy build from 7b17960",
+   "subject": "pins: xcywm and oxcy build from 7b17960",
    "body": "",
    "files": 2,
    "add": 6,
@@ -214,7 +2618,7 @@
   {
    "sha": "91e071101dc933f2dff81d093afa3706c06451a3",
    "date": "2026-12-25T17:28:53+00:00",
-   "subject": "pins: xcywm and xcy build from fd408df",
+   "subject": "pins: xcywm and oxcy build from fd408df",
    "body": "",
    "files": 2,
    "add": 6,
@@ -337,7 +2741,7 @@
    ]
   },
   {
-   "s": "REPOSITORY (xcy repo …)",
+   "s": "REPOSITORY (oxcy repo …)",
    "c": "repo",
    "k": "outward",
    "w": "repository factory + health",
@@ -425,7 +2829,7 @@
     {
      "c": "repo key check",
      "k": "read",
-     "w": "whether a signing key is the one xcy-keyring ships"
+     "w": "whether a signing key is the one oxcy-keyring ships"
     },
     {
      "c": "repo key show",
@@ -708,7 +3112,7 @@
    "s": "DESKTOP",
    "c": "settings",
    "k": "system",
-   "w": "the user's xcy settings: export, import, reset",
+   "w": "the user's oxcy settings: export, import, reset",
    "sub": []
   },
   {
@@ -1172,17 +3576,17 @@
   {
    "id": "tuning-lockstep",
    "area": "kernel",
-   "w": "xcy-tuning ships the sysctl and I/O scheduler settings xcy-defaults does"
+   "w": "oxcy-tuning ships the sysctl and I/O scheduler settings oxcy-defaults does"
   },
   {
    "id": "version-lockstep",
    "area": "packages",
-   "w": "workspace version equals the xcy template's"
+   "w": "workspace version equals the oxcy template's"
   },
   {
    "id": "os-info-keys",
    "area": "system",
-   "w": "os-info.json keys match xcy info"
+   "w": "os-info.json keys match oxcy info"
   },
   {
    "id": "asset-lockstep",
@@ -1197,7 +3601,7 @@
   {
    "id": "xcywm-autostart",
    "area": "desktop",
-   "w": "xcywm's autostart runs every xcy step"
+   "w": "xcywm's autostart runs every oxcy step"
   },
   {
    "id": "theme-reach",
@@ -1252,7 +3656,7 @@
   {
    "id": "licence-notices",
    "area": "packages",
-   "w": "every package ships its licence texts; xcyde's third-party notices match Cargo.lock (licence audit 2026-12-20)"
+   "w": "every package ships its licence texts; oxcyde's third-party notices match Cargo.lock (licence audit 2026-12-20)"
   },
   {
    "id": "subpackage-links",
@@ -1317,7 +3721,7 @@
   {
    "id": "unsafe-fence",
    "area": "code",
-   "w": "unsafe stands only in xcy-sys, each block under a SAFETY comment (ADR-X15)"
+   "w": "unsafe stands only in oxcy-sys, each block under a SAFETY comment (ADR-X15)"
   },
   {
    "id": "std-only",
@@ -1327,7 +3731,7 @@
   {
    "id": "install-tree",
    "area": "code",
-   "w": "the installed xcy (--no-default-features) links no crate from outside the workspace (ADR-X80)"
+   "w": "the installed oxcy (--no-default-features) links no crate from outside the workspace (ADR-X80)"
   },
   {
    "id": "version-markers",
@@ -1357,7 +3761,7 @@
   {
    "id": "initramfs-compressor",
    "area": "packages",
-   "w": "the initramfs compressor dracut is told to use is a dependency of xcy-base"
+   "w": "the initramfs compressor dracut is told to use is a dependency of oxcy-base"
   },
   {
    "id": "xcywm-wallpaper",
@@ -1392,206 +3796,206 @@
  ],
  "crates": [
   {
-   "name": "xcy-boot",
-   "at": "tools/crates/xcy-boot",
-   "n": 6470,
+   "name": "oxcy-boot",
+   "at": "tools/crates/oxcy-boot",
+   "n": 6465,
    "deps": [
-    "xcy-common",
-    "xcy-distro",
-    "xcy-disk"
+    "oxcy-common",
+    "oxcy-distro",
+    "oxcy-disk"
    ],
    "w": "booting: Limine and GRUB, the kernel command line, snapshots menu, boot guard, rescue kernel, EFI entries"
   },
   {
-   "name": "xcy-common",
-   "at": "tools/crates/xcy-common",
-   "n": 13504,
+   "name": "oxcy-common",
+   "at": "tools/crates/oxcy-common",
+   "n": 13429,
    "deps": [],
-   "w": "Shared tables and helpers for the xcy xcyOS toolchain"
+   "w": "Shared tables and helpers for the oxcy xcyOS toolchain"
   },
   {
-   "name": "xcy-desktop",
-   "at": "tools/crates/xcy-desktop",
-   "n": 1337,
+   "name": "oxcy-desktop",
+   "at": "tools/crates/oxcy-desktop",
+   "n": 1331,
    "deps": [
-    "xcy-common",
-    "xcy-distro"
+    "oxcy-common",
+    "oxcy-distro"
    ],
-   "w": "xcy-desktop engine"
+   "w": "oxcy-desktop engine"
   },
   {
-   "name": "xcy-disk",
-   "at": "tools/crates/xcy-disk",
-   "n": 2151,
+   "name": "oxcy-disk",
+   "at": "tools/crates/oxcy-disk",
+   "n": 2142,
    "deps": [
-    "xcy-common"
+    "oxcy-common"
    ],
    "w": "disks: partition tables, superblocks, the partitions already on a disk"
   },
   {
-   "name": "xcy-distro",
-   "at": "tools/crates/xcy-distro",
-   "n": 3021,
+   "name": "oxcy-distro",
+   "at": "tools/crates/oxcy-distro",
+   "n": 3017,
    "deps": [
-    "xcy-common"
+    "oxcy-common"
    ],
    "w": "what the distribution is made of: package sets, services, default apps, keys, kernels, GPUs, shells"
   },
   {
-   "name": "xcy-gate",
-   "at": "tools/crates/xcy-gate",
-   "n": 3877,
+   "name": "oxcy-gate",
+   "at": "tools/crates/oxcy-gate",
+   "n": 3868,
    "deps": [
-    "xcy-common",
-    "xcy-sys"
+    "oxcy-common",
+    "oxcy-sys"
    ],
-   "w": "xcy gate — the declarative authorization policy of xcyOS (gate.toml), compiled to polkit rules today and decided natively by the xcy-gate daemon (ADR-X15)"
+   "w": "oxcy gate — the declarative authorization policy of xcyOS (gate.toml), compiled to polkit rules today and decided natively by the oxcy-gate daemon (ADR-X15)"
   },
   {
-   "name": "xcy-install",
-   "at": "tools/crates/xcy-install",
-   "n": 13203,
+   "name": "oxcy-install",
+   "at": "tools/crates/oxcy-install",
+   "n": 13180,
    "deps": [
-    "xcy-common",
-    "xcy-live",
-    "xcy-tui",
-    "xcy-distro",
-    "xcy-disk",
-    "xcy-boot",
-    "xcy-net"
+    "oxcy-common",
+    "oxcy-live",
+    "oxcy-tui",
+    "oxcy-distro",
+    "oxcy-disk",
+    "oxcy-boot",
+    "oxcy-net"
    ],
-   "w": "xcy-install engine"
+   "w": "oxcy-install engine"
   },
   {
-   "name": "xcy-iso",
-   "at": "tools/crates/xcy-iso",
-   "n": 7471,
+   "name": "oxcy-iso",
+   "at": "tools/crates/oxcy-iso",
+   "n": 7464,
    "deps": [
-    "xcy-common",
-    "xcy-distro",
-    "xcy-disk"
+    "oxcy-common",
+    "oxcy-distro",
+    "oxcy-disk"
    ],
    "w": "mklive driver, postsetup hook, ISO verification, safe USB flash (std-only Rust)"
   },
   {
-   "name": "xcy-live",
-   "at": "tools/crates/xcy-live",
-   "n": 13441,
+   "name": "oxcy-live",
+   "at": "tools/crates/oxcy-live",
+   "n": 13504,
    "deps": [
-    "xcy-common",
-    "xcy-gate",
-    "xcy-sysmaint",
-    "xcy-distro",
-    "xcy-power",
-    "xcy-secure",
-    "xcy-net",
-    "xcy-boot"
+    "oxcy-common",
+    "oxcy-gate",
+    "oxcy-sysmaint",
+    "oxcy-distro",
+    "oxcy-power",
+    "oxcy-secure",
+    "oxcy-net",
+    "oxcy-boot"
    ],
    "w": "session launcher, firstboot probe, the desktop's system pages (std-only Rust)"
   },
   {
-   "name": "xcy-net",
-   "at": "tools/crates/xcy-net",
-   "n": 1488,
+   "name": "oxcy-net",
+   "at": "tools/crates/oxcy-net",
+   "n": 1534,
    "deps": [
-    "xcy-common",
-    "xcy-secure"
+    "oxcy-common",
+    "oxcy-secure"
    ],
    "w": "the network: Wi-Fi backend and radio, encrypted DNS, the host firewall, Bluetooth"
   },
   {
-   "name": "xcy-ops",
-   "at": "tools/crates/xcy-ops",
-   "n": 16619,
+   "name": "oxcy-ops",
+   "at": "tools/crates/oxcy-ops",
+   "n": 16686,
    "deps": [
-    "xcy-common",
-    "xcy-iso",
-    "xcy-gate",
-    "xcy-distro",
-    "xcy-sysmaint"
+    "oxcy-common",
+    "oxcy-iso",
+    "oxcy-gate",
+    "oxcy-distro",
+    "oxcy-sysmaint"
    ],
-   "w": "xcy-ops engine"
+   "w": "oxcy-ops engine"
   },
   {
-   "name": "xcy-power",
-   "at": "tools/crates/xcy-power",
+   "name": "oxcy-power",
+   "at": "tools/crates/oxcy-power",
    "n": 996,
    "deps": [
-    "xcy-common"
+    "oxcy-common"
    ],
    "w": "power: zram and swappiness, backlight across reboots, the ACPI GPE guard"
   },
   {
-   "name": "xcy-qa",
-   "at": "tools/crates/xcy-qa",
-   "n": 9770,
+   "name": "oxcy-qa",
+   "at": "tools/crates/oxcy-qa",
+   "n": 9783,
    "deps": [
-    "xcy-common",
-    "xcy-iso",
-    "xcy-distro"
+    "oxcy-common",
+    "oxcy-iso",
+    "oxcy-distro"
    ],
-   "w": "xcy iso qa — automated boot verification of built ISOs (marker protocol over QEMU serial)"
+   "w": "oxcy iso qa — automated boot verification of built ISOs (marker protocol over QEMU serial)"
   },
   {
-   "name": "xcy-secure",
-   "at": "tools/crates/xcy-secure",
-   "n": 3462,
+   "name": "oxcy-secure",
+   "at": "tools/crates/oxcy-secure",
+   "n": 3446,
    "deps": [
-    "xcy-common"
+    "oxcy-common"
    ],
    "w": "guards: hardening on a trial, hardened malloc, AppArmor, USBGuard, sign-in hardware, privacy"
   },
   {
-   "name": "xcy-sys",
-   "at": "tools/crates/xcy-sys",
+   "name": "oxcy-sys",
+   "at": "tools/crates/oxcy-sys",
    "n": 173,
    "deps": [],
-   "w": "xcy-sys — the one crate of the xcy workspace that may use unsafe: receiving file descriptors over a unix socket (SCM_RIGHTS), which std has not stabilised (ADR-X15)"
+   "w": "oxcy-sys — the one crate of the oxcy workspace that may use unsafe: receiving file descriptors over a unix socket (SCM_RIGHTS), which std has not stabilised (ADR-X15)"
   },
   {
-   "name": "xcy-sysmaint",
-   "at": "tools/crates/xcy-sysmaint",
-   "n": 1859,
+   "name": "oxcy-sysmaint",
+   "at": "tools/crates/oxcy-sysmaint",
+   "n": 1855,
    "deps": [
-    "xcy-common"
+    "oxcy-common"
    ],
-   "w": "xcy report · gc · env · hash — the system-maintenance applets (redaction-first bug reports, workspace GC, tree hashing)"
+   "w": "oxcy report · gc · env · hash — the system-maintenance applets (redaction-first bug reports, workspace GC, tree hashing)"
   },
   {
-   "name": "xcy-tui",
-   "at": "tools/crates/xcy-tui",
+   "name": "oxcy-tui",
+   "at": "tools/crates/oxcy-tui",
    "n": 809,
    "deps": [
-    "xcy-common"
+    "oxcy-common"
    ],
    "w": "terminal screens: raw mode, keys, colour, layout (no dependencies)"
   },
   {
-   "name": "xcy",
-   "at": "tools/crates/xcy",
-   "n": 11284,
+   "name": "oxcy",
+   "at": "tools/crates/oxcy",
+   "n": 11308,
    "deps": [
-    "xcy-common",
-    "xcy-ops",
-    "xcy-desktop",
-    "xcy-install",
-    "xcy-iso",
-    "xcy-live",
-    "xcy-qa",
-    "xcy-sysmaint",
-    "xcy-gate",
-    "xcy-distro",
-    "xcy-boot",
-    "xcy-power",
-    "xcy-secure",
-    "xcy-net"
+    "oxcy-common",
+    "oxcy-ops",
+    "oxcy-desktop",
+    "oxcy-install",
+    "oxcy-iso",
+    "oxcy-live",
+    "oxcy-qa",
+    "oxcy-sysmaint",
+    "oxcy-gate",
+    "oxcy-distro",
+    "oxcy-boot",
+    "oxcy-power",
+    "oxcy-secure",
+    "oxcy-net"
    ],
    "w": "the Rust operating plane"
   },
   {
    "name": "xcyfiles",
    "at": "xcywm/apps/files",
-   "n": 13964,
+   "n": 13924,
    "deps": [
     "xcywm-px"
    ],
@@ -1600,7 +4004,7 @@
   {
    "name": "xcyplay",
    "at": "xcywm/apps/play",
-   "n": 1835,
+   "n": 1841,
    "deps": [
     "xcywm-px"
    ],
@@ -1609,7 +4013,7 @@
   {
    "name": "xcyshot",
    "at": "xcywm/apps/shot",
-   "n": 3537,
+   "n": 3534,
    "deps": [
     "xcywm-px",
     "xcywm-ipc"
@@ -1619,7 +4023,7 @@
   {
    "name": "xcyview",
    "at": "xcywm/apps/view",
-   "n": 2358,
+   "n": 2385,
    "deps": [
     "xcywm-px"
    ],
@@ -1628,7 +4032,7 @@
   {
    "name": "xcywm",
    "at": "xcywm/compositor",
-   "n": 131949,
+   "n": 134075,
    "deps": [
     "xcywm-ipc"
    ],
@@ -1637,14 +4041,14 @@
   {
    "name": "xcywm-ipc",
    "at": "xcywm/ipc",
-   "n": 1283,
+   "n": 1336,
    "deps": [],
    "w": "The xcywm IPC protocol types, shared by the compositor and its clients"
   },
   {
    "name": "xcygreet",
    "at": "xcywm/login",
-   "n": 2481,
+   "n": 2493,
    "deps": [
     "xcywm-px"
    ],
@@ -1653,12 +4057,12 @@
   {
    "name": "xcywm-agents",
    "at": "xcywm/shell/shell/agents",
-   "n": 1977,
+   "n": 1951,
    "deps": [
     "xcywm-px",
     "xcywm-ipc"
    ],
-   "w": "The xcyde desktop's services: polkit password window, drive and phone automount"
+   "w": "The oxcyde desktop's services: polkit password window, drive and phone automount"
   },
   {
    "name": "xcywm-dev",
@@ -1670,7 +4074,7 @@
   {
    "name": "xcywm-game",
    "at": "xcywm/shell/shell/game",
-   "n": 3645,
+   "n": 3650,
    "deps": [
     "xcywm-gpu",
     "xcywm-ipc",
@@ -1690,9 +4094,9 @@
   {
    "name": "xcywm-px",
    "at": "xcywm/shell/shell/px",
-   "n": 10746,
+   "n": 11100,
    "deps": [],
-   "w": "Canvas, styles, fonts, theme and immediate-mode UI shared by the xcyde shell and its modules"
+   "w": "Canvas, styles, fonts, theme and immediate-mode UI shared by the oxcyde shell and its modules"
   },
   {
    "name": "xcywm-updates",
@@ -1875,7 +4279,7 @@
   },
   {
    "id": "ADR-030",
-   "t": "No xcy daemon: on-demand CLI only",
+   "t": "No oxcy daemon: on-demand CLI only",
    "d": "",
    "l": 232
   },
@@ -1887,13 +4291,13 @@
   },
   {
    "id": "ADR-032",
-   "t": "`xcy svc`: runit bindings with Void semantics",
+   "t": "`oxcy svc`: runit bindings with Void semantics",
    "d": "",
    "l": 246
   },
   {
    "id": "ADR-033",
-   "t": "`xcy update` is recommended, not enforced",
+   "t": "`oxcy update` is recommended, not enforced",
    "d": "",
    "l": 253
   },
@@ -1905,13 +4309,13 @@
   },
   {
    "id": "ADR-036",
-   "t": "xcy is a multi-call binary (busybox pattern) with verified exec contracts",
+   "t": "oxcy is a multi-call binary (busybox pattern) with verified exec contracts",
    "d": "",
    "l": 273
   },
   {
    "id": "ADR-037",
-   "t": "The ISO pipeline is native (`xcy iso`); mklive stays upstream shell",
+   "t": "The ISO pipeline is native (`oxcy iso`); mklive stays upstream shell",
    "d": "",
    "l": 285
   },
@@ -1923,13 +4327,13 @@
   },
   {
    "id": "ADR-039",
-   "t": "`xcy firstboot`: hardware inventory from sysfs, recommendations — not surprise installs",
+   "t": "`oxcy firstboot`: hardware inventory from sysfs, recommendations — not surprise installs",
    "d": "",
    "l": 303
   },
   {
    "id": "ADR-040",
-   "t": "`xcy audit`: integrity from the package manager's own database",
+   "t": "`oxcy audit`: integrity from the package manager's own database",
    "d": "",
    "l": 311
   },
@@ -1995,13 +4399,13 @@
   },
   {
    "id": "ADR-052",
-   "t": "`xcy report` is redaction-first",
+   "t": "`oxcy report` is redaction-first",
    "d": "",
    "l": 405
   },
   {
    "id": "ADR-053",
-   "t": "`xcy gc` / `xcy env` / `xcy hash` — the maintenance applets",
+   "t": "`oxcy gc` / `oxcy env` / `oxcy hash` — the maintenance applets",
    "d": "",
    "l": 412
   },
@@ -2075,532 +4479,544 @@
    "id": "ADR-X06",
    "t": "The live cmdline always carries a serial console",
    "d": "",
-   "l": 520
+   "l": 524
   },
   {
    "id": "ADR-X07",
    "t": "The port keeps the gates, and the gates must pass on any dev host",
    "d": "",
-   "l": 525
+   "l": 529
   },
   {
    "id": "ADR-X08",
    "t": "The live ISO must work well in virtual machines",
    "d": "",
-   "l": 531
+   "l": 535
   },
   {
    "id": "ADR-X09",
    "t": "One ISO: a usable live desktop plus a full installer",
    "d": "",
-   "l": 538
+   "l": 542
   },
   {
    "id": "ADR-X10",
    "t": "Image forensics are part of the toolchain",
    "d": "",
-   "l": 544
+   "l": 548
   },
   {
    "id": "ADR-X11",
    "t": "Boot QA runs in VirtualBox on the host",
    "d": "",
-   "l": 552
+   "l": 556
   },
   {
    "id": "ADR-X12",
    "t": "No CI: every gate runs locally",
    "d": "",
-   "l": 558
+   "l": 562
   },
   {
    "id": "ADR-X13",
    "t": "Build what Void can build; install what the ISO ran; validate configs with the real programs",
    "d": "",
-   "l": 564
+   "l": 568
   },
   {
    "id": "ADR-X14",
    "t": "GPU drivers are chosen per machine, and nouveau-vs-nvidia per boot",
    "d": "",
-   "l": 580
+   "l": 584
   },
   {
    "id": "ADR-X15",
-   "t": "xcy gate: one declarative authorization policy, polkit kept as the engine until the native daemon proves itself",
+   "t": "oxcy gate: one declarative authorization policy, polkit kept as the engine until the native daemon proves itself",
    "d": "",
-   "l": 597
+   "l": 601
   },
   {
    "id": "ADR-X16",
    "t": "Ly is a fully supported, opt-in login manager; greetd stays the default",
    "d": "",
-   "l": 647
+   "l": 651
   },
   {
    "id": "ADR-X18",
    "t": "One ISO with every desktop; the installer chooses",
    "d": "",
-   "l": 658
+   "l": 662
   },
   {
    "id": "ADR-X19",
    "t": "The installer screens are Ryoku's, rewritten in Rust",
    "d": "",
-   "l": 666
+   "l": 670
   },
   {
    "id": "ADR-X22",
    "t": "One theme reaches every surface",
    "d": "",
-   "l": 690
+   "l": 694
   },
   {
    "id": "ADR-X21",
-   "t": "App roles: one registry, one stored choice, callers go through `xcy open`",
+   "t": "App roles: one registry, one stored choice, callers go through `oxcy open`",
    "d": "",
-   "l": 707
+   "l": 711
   },
   {
    "id": "ADR-X23",
    "t": "Event-driven shell state and typed settings rows",
    "d": "",
-   "l": 732
+   "l": 736
   },
   {
    "id": "ADR-X24",
    "t": "labwc: the light desktop and the software-rendering fallback",
    "d": "",
-   "l": 741
+   "l": 745
   },
   {
    "id": "ADR-X26",
    "t": "Settings pages as data, second round; the session verbs",
    "d": "",
-   "l": 752
+   "l": 756
   },
   {
    "id": "ADR-X25",
    "t": "Surviving failure: supervised shell, guarded updates, logs",
    "d": "",
-   "l": 778
+   "l": 782
   },
   {
    "id": "ADR-X27",
    "t": "Early boot counting, crash capture, hardware keys, accessibility",
    "d": "",
-   "l": 830
+   "l": 834
   },
   {
    "id": "ADR-X30",
    "t": "Switcher, display profiles, graphical greeter, file search",
    "d": "",
-   "l": 895
+   "l": 899
   },
   {
    "id": "ADR-X28",
    "t": "Lessons from Neko Void and d77void",
    "d": "",
-   "l": 910
+   "l": 914
   },
   {
    "id": "ADR-X31",
    "t": "Kernel choice and a rescue kernel, doas, 32-bit UEFI",
    "d": "",
-   "l": 947
+   "l": 951
   },
   {
    "id": "ADR-X29",
    "t": "Third-party shells as frontends",
    "d": "2026-12-19",
-   "l": 995
+   "l": 999
   },
   {
    "id": "ADR-X32",
    "t": "Contracts from the December audits",
    "d": "",
-   "l": 1000
+   "l": 1004
   },
   {
    "id": "ADR-X33",
    "t": "The VM test harness: a serial channel, one install, parallel scenarios",
    "d": "2026-12-10",
-   "l": 1049
+   "l": 1053
   },
   {
    "id": "ADR-X34",
    "t": "A stage for the installer: every command recorded, every pair of options installed",
    "d": "2026-12-10",
-   "l": 1095
+   "l": 1099
   },
   {
    "id": "ADR-X35",
    "t": "The real tools without a boot, and what a healthy system does not have",
    "d": "2026-12-10",
-   "l": 1142
+   "l": 1146
   },
   {
    "id": "ADR-X36",
    "t": "The kernel command line from snippets",
    "d": "2026-12-10",
-   "l": 1176
+   "l": 1180
   },
   {
    "id": "ADR-X37",
    "t": "Progress events and a timing table for install and update",
    "d": "2026-12-10",
-   "l": 1211
+   "l": 1215
   },
   {
    "id": "ADR-X38",
    "t": "The boot partition as a function of the installed state",
    "d": "2026-12-10",
-   "l": 1226
+   "l": 1230
   },
   {
    "id": "ADR-X39",
    "t": "Package manifests: what each overlay package ships",
    "d": "2026-12-24",
-   "l": 1254
+   "l": 1258
   },
   {
    "id": "ADR-X40",
    "t": "Triggers: work planned from the files a transaction changed",
    "d": "",
-   "l": 1260
+   "l": 1264
   },
   {
    "id": "ADR-X41",
-   "t": "`xcy repo publish` as a transaction",
+   "t": "`oxcy repo publish` as a transaction",
    "d": "2026-12-10",
-   "l": 1266
+   "l": 1270
   },
   {
    "id": "ADR-X42",
-   "t": "`xcy repo plan`: the queue and the revisions to raise",
+   "t": "`oxcy repo plan`: the queue and the revisions to raise",
    "d": "2026-12-10",
-   "l": 1290
+   "l": 1294
   },
   {
    "id": "ADR-X43",
    "t": "What selftest can decide about templates offline",
    "d": "2026-12-10",
-   "l": 1301
+   "l": 1305
   },
   {
    "id": "ADR-X44",
    "t": "The lab on more than one machine",
    "d": "2026-12-10",
-   "l": 1309
+   "l": 1313
   },
   {
    "id": "ADR-X45",
    "t": "Full disks, a damaged index, a cut while the menu is written, names down",
    "d": "2026-12-10",
-   "l": 1322
+   "l": 1326
   },
   {
    "id": "ADR-X46",
    "t": "One planner for the three disk strategies; staged installs beside another system",
    "d": "",
-   "l": 1331
+   "l": 1335
   },
   {
    "id": "ADR-X47",
-   "t": "`xcy adopt`: a stock Void install becomes xcyOS, and back",
+   "t": "`oxcy adopt`: a stock Void install becomes xcyOS, and back",
    "d": "",
-   "l": 1366
+   "l": 1370
   },
   {
    "id": "ADR-X48",
    "t": "The lab round runs side by side",
    "d": "",
-   "l": 1391
+   "l": 1395
   },
   {
    "id": "ADR-X49",
    "t": "The kernel takes reviewed patches of other kernels, by a pinned list",
    "d": "",
-   "l": 1409
+   "l": 1413
   },
   {
    "id": "ADR-X50",
    "t": "The package for installed systems is built without the developer commands",
    "d": "",
-   "l": 1431
+   "l": 1435
   },
   {
    "id": "ADR-X51",
-   "t": "Only xcy's own polkit action remembers the password",
+   "t": "Only oxcy's own polkit action remembers the password",
    "d": "",
-   "l": 1442
+   "l": 1446
   },
   {
    "id": "ADR-X52",
    "t": "Our compositor and shell are the desktop the installer offers first",
    "d": "",
-   "l": 1453
+   "l": 1457
   },
   {
    "id": "ADR-X53",
    "t": "xcygreet is the login screen of the xcyOS desktop",
    "d": "",
-   "l": 1456
+   "l": 1460
   },
   {
    "id": "ADR-X57",
    "t": "The toolchain runs as a job graph, selects by edition, and leaves incidents",
    "d": "2026-12-13",
-   "l": 1489
+   "l": 1493
   },
   {
    "id": "ADR-X58",
    "t": "AI agents operate the toolchain",
    "d": "2026-12-13",
-   "l": 1515
+   "l": 1519
   },
   {
    "id": "ADR-X59",
    "t": "A playbook for every step, and incidents that close",
    "d": "2026-12-13",
-   "l": 1528
+   "l": 1532
   },
   {
    "id": "ADR-X60",
    "t": "Snapshots are cleaned on a confirmed boot, never by the update",
    "d": "",
-   "l": 1553
+   "l": 1557
   },
   {
    "id": "ADR-X61",
    "t": "kitty is the default terminal, Ghostty a choice, foot the fallback",
    "d": "",
-   "l": 1562
+   "l": 1566
   },
   {
    "id": "ADR-X62",
    "t": "One wallpaper, drawn by the compositor",
    "d": "2026-12-17",
-   "l": 1571
+   "l": 1575
   },
   {
    "id": "ADR-X63",
-   "t": "The shell colours the apps, xcy forwards",
+   "t": "The shell colours the apps, oxcy forwards",
    "d": "2026-12-17",
-   "l": 1582
+   "l": 1587
   },
   {
    "id": "ADR-X64",
    "t": "runit services that finished exit",
    "d": "2026-12-17",
-   "l": 1592
+   "l": 1597
   },
   {
    "id": "ADR-X65",
-   "t": "xcy-maint runs the snapper cleanup",
+   "t": "oxcy-maint runs the snapper cleanup",
    "d": "2026-12-17",
-   "l": 1602
+   "l": 1607
   },
   {
    "id": "ADR-X66",
    "t": "Every install updates from the public xcyOS repository",
    "d": "2026-12-17",
-   "l": 1610
+   "l": 1615
   },
   {
    "id": "ADR-X67",
    "t": "Kernel hot-path debug off; rcu_nocbs and audit=0 as snippets",
    "d": "2026-12-17",
-   "l": 1622
+   "l": 1627
   },
   {
    "id": "ADR-X68",
    "t": "Claude Desktop is built on the machine, never redistributed; apps are measured before and after",
    "d": "2026-12-17",
-   "l": 1634
+   "l": 1639
   },
   {
    "id": "ADR-X69",
-   "t": "the toolchain joins xcyOS as `xcy`",
+   "t": "the toolchain joins xcyOS as `oxcy`",
    "d": "2026-12-19",
-   "l": 1660
+   "l": 1665
   },
   {
    "id": "ADR-X70",
    "t": "the desktop packages build from the monorepo's xcywm workspace",
    "d": "2026-12-19",
-   "l": 1668
+   "l": 1673
   },
   {
    "id": "ADR-X71",
    "t": "the brand's three spellings, and the last xcyOS names go",
    "d": "2026-12-19",
-   "l": 1676
+   "l": 1681
   },
   {
    "id": "ADR-X72",
    "t": "one product: one delivery path, one version, one NOTICE, one fresh history",
    "d": "2026-12-19",
-   "l": 1683
+   "l": 1688
   },
   {
    "id": "ADR-X73",
    "t": "the package repository and the kernel, made whole",
    "d": "2026-12-20",
-   "l": 1706
+   "l": 1711
   },
   {
    "id": "ADR-X74",
    "t": "licence compliance of the packages and the images",
    "d": "2026-12-20",
-   "l": 1748
+   "l": 1753
   },
   {
    "id": "ADR-X75",
    "t": "what the Odyssey Reise and Ryoku 2.0.4 teardowns added",
    "d": "2026-12-20",
-   "l": 1784
+   "l": 1789
   },
   {
    "id": "ADR-X76",
    "t": "three ideas from Kira Linux, read natively",
    "d": "2026-12-20",
-   "l": 1805
+   "l": 1810
   },
   {
    "id": "ADR-X77",
-   "t": "D2: the desktop is the shell's, the system is `xcy`'s",
+   "t": "D2: the desktop is the shell's, the system is `oxcy`'s",
    "d": "2026-12-21",
-   "l": 1841
+   "l": 1846
   },
   {
    "id": "ADR-X78",
    "t": "labwc and the classic frontend retired",
    "d": "2026-12-21",
-   "l": 1848
+   "l": 1853
   },
   {
    "id": "ADR-X79",
    "t": "the monitor layout is xcywm's alone",
    "d": "2026-12-21",
-   "l": 1859
+   "l": 1864
   },
   {
    "id": "ADR-X80",
    "t": "D3: serde, serde_json and toml in developer-only code",
    "d": "2026-12-21",
-   "l": 1871
+   "l": 1876
   },
   {
    "id": "ADR-X81",
    "t": "a lab round that proved nothing exits 4",
    "d": "2026-12-22",
-   "l": 1891
+   "l": 1896
   },
   {
    "id": "ADR-X82",
    "t": "xcywm knows what a game is",
    "d": "2026-12-22",
-   "l": 1898
+   "l": 1903
   },
   {
    "id": "ADR-X85",
    "t": "one answer to \"Limine or GRUB\", and a boot is good for what it booted",
    "d": "2026-12-21",
-   "l": 1910
+   "l": 1915
   },
   {
    "id": "ADR-X86",
    "t": "the desktop's tests gate a release, and a gate that cannot run is not a pass",
    "d": "2026-12-22",
-   "l": 1929
+   "l": 1934
   },
   {
    "id": "ADR-X87",
    "t": "one owner per job: the second copies are gone",
    "d": "2026-12-22",
-   "l": 1941
+   "l": 1946
   },
   {
    "id": "ADR-X88",
    "t": "an install carries what its machine can use",
    "d": "2026-12-22",
-   "l": 1968
+   "l": 1973
   },
   {
    "id": "ADR-X89",
    "t": "one boot menu call after an update, one desktop in the installer",
    "d": "2026-12-22",
-   "l": 2005
+   "l": 2010
   },
   {
    "id": "ADR-X90",
    "t": "the project is xcyOS",
    "d": "2026-12-23",
-   "l": 2014
+   "l": 2019
   },
   {
    "id": "ADR-X91",
    "t": "the repository is xcyOS/xcyOS",
    "d": "2026-12-23",
-   "l": 2033
+   "l": 2038
   },
   {
    "id": "ADR-X92",
-   "t": "the desktop is xcyde",
+   "t": "the desktop is oxcyde",
    "d": "2026-12-23",
-   "l": 2046
+   "l": 2051
   },
   {
    "id": "ADR-X93",
    "t": "an image is released with its exact source, and without Void's logo",
    "d": "2026-12-23",
-   "l": 2055
+   "l": 2060
   },
   {
    "id": "ADR-X94",
    "t": "the names are one file, and a rename is one command",
    "d": "2026-12-23",
-   "l": 2082
+   "l": 2087
   },
   {
    "id": "ADR-X95",
    "t": "386,000 lines, and the rules a bug hunt left behind",
    "d": "2026-12-23",
-   "l": 2108
+   "l": 2113
   },
   {
    "id": "ADR-X96",
    "t": "375,000 lines, and a live image without an image inside",
    "d": "2026-12-24",
-   "l": 2118
+   "l": 2123
   },
   {
    "id": "ADR-X97",
    "t": "366,000 lines, and package manifests withdrawn",
    "d": "2026-12-24",
-   "l": 2132
+   "l": 2137
   },
   {
    "id": "ADR-X98",
    "t": "347,500 lines, and one line width of 160",
    "d": "2026-12-24",
-   "l": 2143
+   "l": 2148
   },
   {
    "id": "ADR-X99",
    "t": "the public copies are written by one command",
    "d": "2026-12-24",
-   "l": 2165
+   "l": 2170
   },
   {
    "id": "ADR-X100",
    "t": "the project is xcyOS again",
    "d": "2026-12-24",
-   "l": 2180
+   "l": 2185
+  },
+  {
+   "id": "ADR-X101",
+   "t": "350,000 lines, for what driftwm found since the fork",
+   "d": "2026-12-25",
+   "l": 2207
+  },
+  {
+   "id": "ADR-X102",
+   "t": "the tool is oxcy, the desktop oxcyde",
+   "d": "2026-12-26",
+   "l": 2226
   }
  ],
- "adrCount": 157,
+ "adrCount": 159,
  "policy": [
   {
    "g": "CPU & platform (portable baseline; reference-rig extras)",
@@ -2783,7 +5199,7 @@
     {
      "s": "ZRAM_DEF_COMP_ZSTD",
      "v": "y",
-     "w": "zstd for zram devices made by hand (xcy-zram already asks for it; the seed default is lzo)"
+     "w": "zstd for zram devices made by hand (oxcy-zram already asks for it; the seed default is lzo)"
     },
     {
      "s": "ZRAM_DEF_COMP_LZO",
@@ -2798,7 +5214,7 @@
     {
      "s": "MQ_IOSCHED_ADIOS",
      "v": "y",
-     "w": "ADIOS ships inside the base base layer (the pre-patched tarball). If a patch-layer refresh drops it, DELETE the next two lines — the udev rule in xcy-defaults still falls back per-device, and the template assertion list excludes ADIOS for exactly this reason."
+     "w": "ADIOS ships inside the base base layer (the pre-patched tarball). If a patch-layer refresh drops it, DELETE the next two lines — the udev rule in oxcy-defaults still falls back per-device, and the template assertion list excludes ADIOS for exactly this reason."
     },
     {
      "s": "MQ_IOSCHED_DEFAULT_ADIOS",
@@ -2808,7 +5224,7 @@
     {
      "s": "IOSCHED_BFQ",
      "v": "y",
-     "w": "BFQ for rotating disks: both udev rules in xcy-defaults write it (60-xcyos-iosched.rules), so it is held here, built in, rather than left to the seed."
+     "w": "BFQ for rotating disks: both udev rules in oxcy-defaults write it (60-xcyos-iosched.rules), so it is held here, built in, rather than left to the seed."
     }
    ]
   },
@@ -2928,7 +5344,7 @@
     {
      "s": "DEBUG_INFO_NONE",
      "v": "n",
-     "w": "sched_ext (scx_lavd, scx_bpfland, ... from Void's scx package; the opt-in runit service is `scx` in xcy-defaults) hard-depends on DEBUG_INFO_BTF (kernel/Kconfig.preempt: \"depends on BPF_SYSCALL && BPF_JIT && DEBUG_INFO_BTF\"). Until 2026-12-10 this section said DEBUG_INFO_NONE, which silently removed BTF and sched_ext from a seed config that has both. BTF needs DWARF at build time only: the installed kernel carries the compact .BTF section, and the template moves the DWARF itself into the -dbg package (mv-debug), which the ISO does not carry. bpftrace and perf gain CO-RE from the same BTF."
+     "w": "sched_ext (scx_lavd, scx_bpfland, ... from Void's scx package; the opt-in runit service is `scx` in oxcy-defaults) hard-depends on DEBUG_INFO_BTF (kernel/Kconfig.preempt: \"depends on BPF_SYSCALL && BPF_JIT && DEBUG_INFO_BTF\"). Until 2026-12-10 this section said DEBUG_INFO_NONE, which silently removed BTF and sched_ext from a seed config that has both. BTF needs DWARF at build time only: the installed kernel carries the compact .BTF section, and the template moves the DWARF itself into the -dbg package (mv-debug), which the ISO does not carry. bpftrace and perf gain CO-RE from the same BTF."
     },
     {
      "s": "DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT",
@@ -2963,7 +5379,7 @@
     {
      "s": "DEBUG_PREEMPT",
      "v": "n",
-     "w": "(SLUB_DEBUG stays as the seed has it: it is visible only with EXPERT, so --disable never held; the slub_debug= switch is off unless booted with it) Runtime self-checks from Void's seed that cost every machine on hot paths and find kernel bugs, not ours: DEBUG_PREEMPT checks preempt_count on each this_cpu access, DEBUG_LIST checks every list add/del, DEBUG_VIRTUAL checks every virt/phys translation. A 100 s trace on the first real install (12-17) put them on the compositor's hot path. LIST_HARDENED (the cheap list checks) and BUG_ON_DATA_CORRUPTION stay. DEBUG_SG checks every scatterlist walk (each GPU buffer and block request), DEBUG_NOTIFIERS every notifier call. VIRT_CPU_ACCOUNTING_GEN is context tracking on every kernel entry and exit, worth it only with nohz_full (section 3 turns that off): the tick-based accounting is enough for a desktop. Asserted off by the template and `xcy selftest` (kconfig-lockstep, sys::REQUIRED_OFF)."
+     "w": "(SLUB_DEBUG stays as the seed has it: it is visible only with EXPERT, so --disable never held; the slub_debug= switch is off unless booted with it) Runtime self-checks from Void's seed that cost every machine on hot paths and find kernel bugs, not ours: DEBUG_PREEMPT checks preempt_count on each this_cpu access, DEBUG_LIST checks every list add/del, DEBUG_VIRTUAL checks every virt/phys translation. A 100 s trace on the first real install (12-17) put them on the compositor's hot path. LIST_HARDENED (the cheap list checks) and BUG_ON_DATA_CORRUPTION stay. DEBUG_SG checks every scatterlist walk (each GPU buffer and block request), DEBUG_NOTIFIERS every notifier call. VIRT_CPU_ACCOUNTING_GEN is context tracking on every kernel entry and exit, worth it only with nohz_full (section 3 turns that off): the tick-based accounting is enough for a desktop. Asserted off by the template and `oxcy selftest` (kconfig-lockstep, sys::REQUIRED_OFF)."
     },
     {
      "s": "DEBUG_LIST",
@@ -3013,7 +5429,7 @@
     {
      "s": "CGROUP_DMEM",
      "v": "y",
-     "w": "CGROUP_DMEM: the device-memory cgroup controller (VRAM accounting and protection per cgroup); off in the seed. RCU_NOCB_CPU + RCU_LAZY: batched RCU callbacks, a measurable battery gain on idle laptops. The seed has both, but only through its NO_HZ_FULL (\"depends on RCU_EXPERT || NO_HZ_FULL\"), which section 3 turns off: so every xcyOS kernel before 7.3.8_2 lost them without a word (the build's assertion found it). RCU_EXPERT is the other way in; it only shows the options, their defaults stay. No CPU is offloaded by default (RCU_NOCB_CPU_DEFAULT_ALL stays off): xcy-defaults ships `rcu_nocbs=all` as a command-line snippet (/usr/lib/xcyos/cmdline.d/40-xcyos-rcu.conf), so an administrator can mask it without a rebuild."
+     "w": "CGROUP_DMEM: the device-memory cgroup controller (VRAM accounting and protection per cgroup); off in the seed. RCU_NOCB_CPU + RCU_LAZY: batched RCU callbacks, a measurable battery gain on idle laptops. The seed has both, but only through its NO_HZ_FULL (\"depends on RCU_EXPERT || NO_HZ_FULL\"), which section 3 turns off: so every xcyOS kernel before 7.3.8_2 lost them without a word (the build's assertion found it). RCU_EXPERT is the other way in; it only shows the options, their defaults stay. No CPU is offloaded by default (RCU_NOCB_CPU_DEFAULT_ALL stays off): oxcy-defaults ships `rcu_nocbs=all` as a command-line snippet (/usr/lib/xcyos/cmdline.d/40-xcyos-rcu.conf), so an administrator can mask it without a rebuild."
     },
     {
      "s": "RCU_EXPERT",
@@ -3078,7 +5494,7 @@
     {
      "s": "KERNEL_ZSTD",
      "v": "y",
-     "w": "A zstd bzImage unpacks faster at boot than the seed's gzip (GRUB, Limine and the EFI stub do not read the payload; xcy-image decodes zstd)."
+     "w": "A zstd bzImage unpacks faster at boot than the seed's gzip (GRUB, Limine and the EFI stub do not read the payload; oxcy-image decodes zstd)."
     },
     {
      "s": "KERNEL_GZIP",
@@ -3088,7 +5504,7 @@
     {
      "s": "LSM",
      "v": "landlock,lockdown,yama,bpf",
-     "w": "The security modules and their order, held here: ether's string lost bpf through an inherited seed. lockdown is listed but stays in mode none unless lockdown= asks; AppArmor is added at boot by `xcy apparmor on` (lsm=landlock,lockdown,yama,apparmor,bpf), never security=. `integrity` left with rev 4: 6.9 split it into ima and evm, and 7.x ignores the name."
+     "w": "The security modules and their order, held here: ether's string lost bpf through an inherited seed. lockdown is listed but stays in mode none unless lockdown= asks; AppArmor is added at boot by `oxcy apparmor on` (lsm=landlock,lockdown,yama,apparmor,bpf), never security=. `integrity` left with rev 4: 6.9 split it into ima and evm, and 7.x ignores the name."
     }
    ]
   },
@@ -4007,139 +6423,139 @@
  ],
  "defaults": [
   {
-   "p": "system/srcpkgs/xcy-defaults/files/60-xcyos-ddc.rules",
+   "p": "system/srcpkgs/oxcy-defaults/files/60-xcyos-ddc.rules",
    "f": "60-xcyos-ddc.rules",
-   "w": "xcyOS: external monitor brightness over DDC/CI (ddcutil, xcy display): the i2c buses belong to the i2c group, which installed people join."
+   "w": "xcyOS: external monitor brightness over DDC/CI (ddcutil, oxcy display): the i2c buses belong to the i2c group, which installed people join."
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/60-xcyos-iosched.rules",
+   "p": "system/srcpkgs/oxcy-defaults/files/60-xcyos-iosched.rules",
    "f": "60-xcyos-iosched.rules",
    "w": "/usr/lib/udev/rules.d/60-xcyos-iosched.rules — I/O scheduler policy ADIOS is compiled in by the base base layer. If a kernel build lacks it, udev silently ignores the write and the…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/61-xcyos-input.rules",
+   "p": "system/srcpkgs/oxcy-defaults/files/61-xcyos-input.rules",
    "f": "61-xcyos-input.rules",
    "w": "xcyOS: virtual input devices for the session (gamepad mappers, remote desktops, dictation typing); backlight control is 90-xcyos-backlight.rules"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/61-xcyos-udisks-loop.rules",
+   "p": "system/srcpkgs/oxcy-defaults/files/61-xcyos-udisks-loop.rules",
    "f": "61-xcyos-udisks-loop.rules",
-   "w": "61-xcyos-udisks-loop.rules -- loop devices are not desktop drives  Image tools (xcy iso, void-mklive, xbps-src, losetup by hand) attach"
+   "w": "61-xcyos-udisks-loop.rules -- loop devices are not desktop drives  Image tools (oxcy iso, void-mklive, xbps-src, losetup by hand) attach"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/90-xcyos-backlight.rules",
+   "p": "system/srcpkgs/oxcy-defaults/files/90-xcyos-backlight.rules",
    "f": "90-xcyos-backlight.rules",
-   "w": "90-xcyos-backlight.rules -- let the video group set the panel and keyboard brightness (xcy display brightness, the shell's idle dim). "
+   "w": "90-xcyos-backlight.rules -- let the video group set the panel and keyboard brightness (oxcy display brightness, the shell's idle dim). "
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/cmdline-40-xcyos-no-audit.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-no-audit.conf",
    "f": "cmdline-40-xcyos-no-audit.conf",
-   "w": "No audit daemon runs on xcyOS: audit=0 disarms the per-syscall audit hooks (AUDITSYSCALL). `xcy apparmor on` masks this file, because AppArmor reports its denials through audit."
+   "w": "No audit daemon runs on xcyOS: audit=0 disarms the per-syscall audit hooks (AUDITSYSCALL). `oxcy apparmor on` masks this file, because AppArmor reports its denials through audit."
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/cmdline-40-xcyos-rcu.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-rcu.conf",
    "f": "cmdline-40-xcyos-rcu.conf",
    "w": "RCU callbacks in kthreads on every CPU instead of softirq on whichever CPU ran the compositor (about 3,000 RCU softirqs/s on the first real install), and RCU_LAZY batching only works on…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/dkms-clang.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/dkms-clang.conf",
    "f": "dkms-clang.conf",
    "w": "/etc/dkms/framework.conf.d/clang.conf -- clang-built (ThinLTO) kernels. Out-of-tree modules (nvidia-dkms, zfs, ...) must be compiled with the same compiler family as the kernel, or…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/dracut-xcyos.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/dracut-xcyos.conf",
    "f": "dracut-xcyos.conf",
-   "w": "/usr/lib/dracut/dracut.conf.d/60-xcyos.conf -- initramfs policy No GPU drivers in the initramfs: they load in stage 1, after `xcy gpu policy` has decided nouveau vs nvidia for this boot…"
+   "w": "/usr/lib/dracut/dracut.conf.d/60-xcyos.conf -- initramfs policy No GPU drivers in the initramfs: they load in stage 1, after `oxcy gpu policy` has decided nouveau vs nvidia for this boot…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/gate.toml",
+   "p": "system/srcpkgs/oxcy-defaults/files/gate.toml",
    "f": "gate.toml",
    "w": "/etc/xcyos/gate.toml - who may do what, with or without a password.  xcyOS authorization policy (ADR-X15). After editing, run:"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/limits-xcyos-core.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/limits-xcyos-core.conf",
    "f": "limits-xcyos-core.conf",
    "w": "/etc/security/limits.d/20-xcyos-core.conf -- crash capture (ADR-X27)  Linux starts every process with a soft core limit of 0, which would make"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/limits-xcyos-esync.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/limits-xcyos-esync.conf",
    "f": "limits-xcyos-esync.conf",
    "w": "/etc/security/limits.d/10-xcyos-esync.conf -- open-file limits for Wine esync (Steam/Proton, Lutris, Bottles fail on Wine games without them; Odyssey ODY-247)."
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/mimeapps.list",
+   "p": "system/srcpkgs/oxcy-defaults/files/mimeapps.list",
    "f": "mimeapps.list",
-   "w": "mimeapps.list -- written by `xcy apps` from the system's choices (/etc/xcyos/apps.conf; a role nobody chose gets its default). ~/.config/mimeapps.list and every app's \"open with\" win…"
+   "w": "mimeapps.list -- written by `oxcy apps` from the system's choices (/etc/xcyos/apps.conf; a role nobody chose gets its default). ~/.config/mimeapps.list and every app's \"open with\" win…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/modprobe-xcyos-bluetooth.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-bluetooth.conf",
    "f": "modprobe-xcyos-bluetooth.conf",
    "w": "xcyOS Bluetooth reliability (parity audit, Ryoku's defaults): controllers that stall with ERTM (many gamepads and headsets) USB Bluetooth chips that drop off the bus when autosuspended"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/modprobe-xcyos-kvm.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-kvm.conf",
    "f": "modprobe-xcyos-kvm.conf",
-   "w": "/usr/lib/modprobe.d/xcy-kvm.conf -- KVM loads without claiming VT-x/AMD-V until a VM starts, so VirtualBox (and other hypervisors) can run while kvm is loaded (kernel >= 6.12; an idea…"
+   "w": "/usr/lib/modprobe.d/oxcy-kvm.conf -- KVM loads without claiming VT-x/AMD-V until a VM starts, so VirtualBox (and other hypervisors) can run while kvm is loaded (kernel >= 6.12; an idea…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/modules-load-xcyos-i2c.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-i2c.conf",
    "f": "modules-load-xcyos-i2c.conf",
    "w": "xcyOS: /dev/i2c-* for DDC/CI monitor control (ddcutil) uinput for virtual input devices (61-xcyos-input.rules)"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/modules-load-xcyos-pstore.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-pstore.conf",
    "f": "modules-load-xcyos-pstore.conf",
-   "w": "/usr/lib/modules-load.d/xcy-pstore.conf -- the EFI pstore backend (ADR-X27): the kernel keeps the log of an oops or a panic in an EFI variable, and the boot guard service moves it to…"
+   "w": "/usr/lib/modules-load.d/oxcy-pstore.conf -- the EFI pstore backend (ADR-X27): the kernel keeps the log of an oops or a panic in an EFI variable, and the boot guard service moves it to…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/sysctl-50-xcyos-coredump.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/sysctl-50-xcyos-coredump.conf",
    "f": "sysctl-50-xcyos-coredump.conf",
-   "w": "/usr/lib/sysctl.d/50-xcyos-coredump.conf -- crash capture (ADR-X27)  Cores are piped to `xcy crash collect`, which keeps them compressed under"
+   "w": "/usr/lib/sysctl.d/50-xcyos-coredump.conf -- crash capture (ADR-X27)  Cores are piped to `oxcy crash collect`, which keeps them compressed under"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/sysctl-99-xcyos.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/sysctl-99-xcyos.conf",
    "f": "sysctl-99-xcyos.conf",
-   "w": "/usr/lib/sysctl.d/99-xcyos.conf -- xcyOS runtime policy Rationale per line below. Values assume the xcy-zram service is active (zstd zram swap) and are tuned for a"
+   "w": "/usr/lib/sysctl.d/99-xcyos.conf -- xcyOS runtime policy Rationale per line below. Values assume the oxcy-zram service is active (zstd zram swap) and are tuned for a"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/xbps-d-noextract-firmware.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-firmware.conf",
    "f": "xbps-d-noextract-firmware.conf",
    "w": "18-xcyos-firmware.conf -- firmware no PC can use (ADR-X88). Switch ASICs of data centres, phone and router chips, and Intel Wi-Fi firmware replaced by a newer file for the same chip…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/xbps-d-noextract-grub.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-grub.conf",
    "f": "xbps-d-noextract-grub.conf",
-   "w": "19-xcyos-grub.conf -- one update-grub: the xcy applet. Void's grub package ships /usr/bin/update-grub. xcyOS's update-grub is a symlink to xcy (it refreshes limine.conf on a Limine…"
+   "w": "19-xcyos-grub.conf -- one update-grub: the oxcy applet. Void's grub package ships /usr/bin/update-grub. xcyOS's update-grub is a symlink to oxcy (it refreshes limine.conf on a Limine…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/xbps-d-noextract-pam.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-pam.conf",
    "f": "xbps-d-noextract-pam.conf",
    "w": "17-xcyos-pam.conf -- keep the xcyOS login PAM stack across updates. /etc/pam.d/login is a symlink to /usr/share/xcyos/pam.d/login (Void's stack plus gnome-keyring, P0-5); without this…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/xbps-d-noextract-shell.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-shell.conf",
    "f": "xbps-d-noextract-shell.conf",
    "w": "16-xcyos-shell.conf -- one owner of org.freedesktop.Notifications. The desktop shell (ADR-X20) is the notification server. An older install may still carry dunst; its D-Bus activation…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/xbps-d-noextract.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/xbps-d-noextract.conf",
    "f": "xbps-d-noextract.conf",
    "w": "15-xcyos-identity.conf -- keep our /etc/os-release across updates. /etc/os-release is owned by Void's base-files; without this noextract rule, a base-files update would silently revert…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/xbps-kernel-ignore.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/xbps-kernel-ignore.conf",
    "f": "xbps-kernel-ignore.conf",
    "w": "/usr/share/xbps.d/10-linux-xcyos.conf -- xcyOS ships its own kernel. Ignored packages satisfy dependencies without being installed (xbps.d(5)): base-system depends on `linux`, and dkms…"
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/xcywm-portals.conf",
+   "p": "system/srcpkgs/oxcy-defaults/files/xcywm-portals.conf",
    "f": "xcywm-portals.conf",
    "w": "xcywm-portals.conf -- portal selection for the xcywm session (xcyOS desktop, 2026-12-10) "
   },
   {
-   "p": "system/srcpkgs/xcy-defaults/files/xdg-terminals.list",
+   "p": "system/srcpkgs/oxcy-defaults/files/xdg-terminals.list",
    "f": "xdg-terminals.list",
-   "w": "xdg-terminal-exec: the terminal desktop entries to try, in order. xcy-terminal.desktop runs `xcy term`, which opens the terminal role of `xcy apps` (or the first one that works here).…"
+   "w": "xdg-terminal-exec: the terminal desktop entries to try, in order. oxcy-terminal.desktop runs `oxcy term`, which opens the terminal role of `oxcy apps` (or the first one that works here).…"
   }
  ],
  "services": [
@@ -4159,42 +6575,42 @@
    "w": ""
   },
   {
-   "n": "xcy-zram",
+   "n": "oxcy-zram",
    "on": "on, off stays off",
    "w": ""
   },
   {
-   "n": "xcy-firstboot",
+   "n": "oxcy-firstboot",
    "on": "every boot",
    "w": ""
   },
   {
-   "n": "xcy-guard",
+   "n": "oxcy-guard",
    "on": "every boot",
    "w": ""
   },
   {
-   "n": "xcy-backlight",
+   "n": "oxcy-backlight",
    "on": "on, off stays off",
    "w": ""
   },
   {
-   "n": "xcy-greeter-guard",
+   "n": "oxcy-greeter-guard",
    "on": "every boot",
    "w": ""
   },
   {
-   "n": "xcy-power",
+   "n": "oxcy-power",
    "on": "on, off stays off",
    "w": ""
   },
   {
-   "n": "xcy-maint",
+   "n": "oxcy-maint",
    "on": "on, off stays off",
    "w": ""
   },
   {
-   "n": "xcy-gpe-guard",
+   "n": "oxcy-gpe-guard",
    "on": "on, off stays off",
    "w": "an ACPI GPE storm is masked and reported"
   },
@@ -4254,7 +6670,7 @@
    "w": ""
   },
   {
-   "n": "xcy-gate",
+   "n": "oxcy-gate",
    "on": "on demand",
    "w": ""
   }
@@ -5437,6 +7853,21 @@
      "w": "Draw the dot grid over any background, see-through."
     },
     {
+     "k": "dots_spacing",
+     "d": "40",
+     "w": "The distance between two dots in canvas pixels (8-400)."
+    },
+    {
+     "k": "dots_opacity",
+     "d": "0.45",
+     "w": "How strong the dots are, 0-1."
+    },
+    {
+     "k": "dots_color",
+     "d": "\"\"",
+     "w": "The colour of the dots, \"#rrggbb\" or \"#rrggbbaa\"; empty: text of [palette], so they stay visible on a dark and on a light desktop."
+    },
+    {
      "k": "mirror_tile",
      "d": "false",
      "w": "Tile mode: mirror the image in a 2×2 reflected block, so an image that isn't seamless tiles without seams."
@@ -5677,6 +8108,10 @@
    "w": "xcywm msg pin [OPTIONS] [on|off]"
   },
   {
+   "c": "xcywm msg click-through",
+   "w": "xcywm msg click-through [OPTIONS] [on|off]"
+  },
+  {
    "c": "xcywm msg suspend",
    "w": "xcywm msg suspend [OPTIONS] [APP_ID]"
   },
@@ -5848,7 +8283,7 @@
    "k": "gpu",
    "t": "Graphics mode",
    "kind": "Select",
-   "w": "An iGPU and an NVIDIA GPU: how should they share the work? Change it later with xcy gpu mode."
+   "w": "An iGPU and an NVIDIA GPU: how should they share the work? Change it later with oxcy gpu mode."
   },
   {
    "k": "browser",
@@ -5884,7 +8319,7 @@
    "k": "apps-bundle",
    "t": "Default apps",
    "kind": "Select",
-   "w": "The apps that open your images, PDFs, music, videos and archives. Change them later with xcy apps or in Settings."
+   "w": "The apps that open your images, PDFs, music, videos and archives. Change them later with oxcy apps or in Settings."
   },
   {
    "k": "diskpick",
@@ -5993,7 +8428,7 @@
  ],
  "lab": [
   {
-   "h": "The loop: `xcy lab` (from the development host)",
+   "h": "The loop: `oxcy lab` (from the development host)",
    "head": [
     "Step",
     "What it does",
@@ -6001,39 +8436,39 @@
    ],
    "rows": [
     [
-     "`xcy lab sync`",
-     "copies the files git does not ignore (tracked and new) to the VM with the checkout's commit, builds `xcy` there with Void's rust and runs `xcy bootstrap`",
+     "`oxcy lab sync`",
+     "copies the files git does not ignore (tracked and new) to the VM with the checkout's commit, builds `oxcy` there with Void's rust and runs `oxcy bootstrap`",
      "1.5 to 3 min"
     ],
     [
-     "`xcy lab test`",
+     "`oxcy lab test`",
      "the unit tests on Linux; the only place the Unix-only tests run",
      "1 to 2 min"
     ],
     [
-     "`xcy lab loop`",
-     "the tests that need the real tools and no boot (ADR-X35): the installer's partition, encryption, format, mount and fstab steps on loop devices, and `xcy svc wait` against a runsvdir of the test's own",
+     "`oxcy lab loop`",
+     "the tests that need the real tools and no boot (ADR-X35): the installer's partition, encryption, format, mount and fstab steps on loop devices, and `oxcy svc wait` against a runsvdir of the test's own",
      "5 min"
     ],
     [
-     "`xcy lab pkgs [--all]`",
-     "packages `xcy`, then builds the overlay templates whose directory changed since their last good build",
+     "`oxcy lab pkgs [--all]`",
+     "packages `oxcy`, then builds the overlay templates whose directory changed since their last good build",
      "seconds (an hour for the kernel)"
     ],
     [
-     "`xcy lab release --channel testing [--dry-run]`",
-     "on the VM: `xcy repo build` (every package once, in dependency order; the kernels in the default masterdir while what needs no kernel builds beside them in masterdir-b; unchanged packages reused), `repo staged`, `repo lint`, and the signed `repo publish` to the named channel, each step logged in buildlogs/",
+     "`oxcy lab release --channel testing [--dry-run]`",
+     "on the VM: `oxcy repo build` (every package once, in dependency order; the kernels in the default masterdir while what needs no kernel builds beside them in masterdir-b; unchanged packages reused), `repo staged`, `repo lint`, and the signed `repo publish` to the named channel, each step logged in buildlogs/",
      "minutes when only small packages changed; 10 to 13 min a kernel with a warm ccache, about 28 min cold (2026-12-20)"
     ],
     [
-     "`xcy lab qa`",
+     "`oxcy lab qa`",
      "boots the ISO in VirtualBox with BIOS and UEFI and reads the serial markers; exits 1 when one is red (in `cycle` a red boot goes into the incident, not the exit status)",
      "5 min"
     ]
    ]
   },
   {
-   "h": "The loop: `xcy lab` (from the development host)",
+   "h": "The loop: `oxcy lab` (from the development host)",
    "head": [
     "Step",
     "Machine",
@@ -6042,91 +8477,91 @@
    ],
    "rows": [
     [
-     "`xcy lab base [--fresh]`",
+     "`oxcy lab base [--fresh]`",
      "new, from the ISO",
-     "the install through the installer's screens (xcywm; btrfs, Limine, UEFI), the done screen's Power off, the first boot; then snapshots the machine as `xcy-lab-base`/`installed`. Reused until the ISO changes",
+     "the install through the installer's screens (xcywm; btrfs, Limine, UEFI), the done screen's Power off, the first boot; then snapshots the machine as `oxcy-lab-base`/`installed`. Reused until the ISO changes",
      "4.5 min, 7 checks"
     ],
     [
-     "`xcy lab services`",
+     "`oxcy lab services`",
      "clone of the base",
      "every boot service runs, the user's groups, 26 system commands, AppArmor after a reboot, the sweep of the installed system",
      "1.5 min, 67 checks"
     ],
     [
-     "`xcy lab guard`",
+     "`oxcy lab guard`",
      "clone",
-     "two unconfirmed boots arm the snapshot, the recovery entry boots it read-only, `xcy rollback`, the restored root (11 checks)",
+     "two unconfirmed boots arm the snapshot, the recovery entry boots it read-only, `oxcy rollback`, the restored root (11 checks)",
      "2 min, 15 checks"
     ],
     [
-     "`xcy lab guard-early`",
+     "`oxcy lab guard-early`",
      "clone",
      "two boots without a root land on the snapshot entry (below)",
      "3.5 min"
     ],
     [
-     "`xcy lab kernel-rollback`",
+     "`oxcy lab kernel-rollback`",
      "clone",
-     "the running kernel, repackaged as a newer revision, arrives by `xcy update`; the old one waits in `/boot/history`; `xcy rollback` of the snapshot before it; `update`, `track`, `rollback --to`, `kernel add` and `kernel remove` answer \"reboot first\"; the old kernel after the reboot",
+     "the running kernel, repackaged as a newer revision, arrives by `oxcy update`; the old one stays in `/boot`; `oxcy rollback` of the snapshot before it; `update`, `track`, `rollback --to`, `kernel add` and `kernel remove` answer \"reboot first\"; the old kernel after the reboot",
      "not yet run"
     ],
     [
-     "`xcy lab fault update-poweroff`",
+     "`oxcy lab fault update-poweroff`",
      "clone",
-     "a power cut in the middle of `xcy update` (below)",
+     "a power cut in the middle of `oxcy update` (below)",
      "4 min"
     ],
     [
-     "`xcy lab fault install-poweroff`",
+     "`oxcy lab fault install-poweroff`",
      "new",
      "a power cut in the middle of the install, then the same install again",
      "7 min"
     ],
     [
-     "`xcy lab fault install-netcut`",
+     "`oxcy lab fault install-netcut`",
      "new",
      "the network cut in the middle of an online install",
      "5.5 min"
     ],
     [
-     "`xcy lab matrix [--only ROW,…]`",
+     "`oxcy lab matrix [--only ROW,…]`",
      "new, one a row",
-     "`xcywm-ext4-grub`, `xcywm-xfs-limine`, `xcywm-btrfs-luks`, `xcywm-btrfs-grub-bios`, `xcywm-btrfs-limine-bios`, `xcywm-btrfs-limine` (only the rows whose desktop the image carries): `xcy install --from-env` with the screens' contract, then what the installed system says it is",
+     "`xcywm-ext4-grub`, `xcywm-xfs-limine`, `xcywm-btrfs-luks`, `xcywm-btrfs-grub-bios`, `xcywm-btrfs-limine-bios`, `xcywm-btrfs-limine` (only the rows whose desktop the image carries): `oxcy install --from-env` with the screens' contract, then what the installed system says it is",
      "4 to 4.5 min a row"
     ],
     [
-     "`xcy lab iso-entries`",
+     "`oxcy lab iso-entries`",
      "new",
      "each of the eight entries of the ISO's boot menu boots with its own command line, and the entries that install can read the medium's repository (26 checks). One scenario an entry, `iso-entry-1` to `iso-entry-8`, side by side",
      "35 to 41 s an entry"
     ],
     [
-     "`xcy lab menu-entries`",
+     "`oxcy lab menu-entries`",
      "clone",
      "the fallback entry of each kernel and the rescue kernel are made the default in turn, booted, and asked for their kernel and command line",
      "3 min"
     ],
     [
-     "`xcy lab install [--bios] [--alongside | --shrink [--shrink-fs F]]`",
+     "`oxcy lab install [--bios] [--alongside | --shrink [--shrink-fs F]]`",
      "new",
      "any other install through the screens",
      "5 min"
     ],
     [
-     "`xcy lab all [--only NAME,…]`",
+     "`oxcy lab all [--only NAME,…]`",
      "all of the above but `install`",
      "everything, `--jobs N` at a time (default: as many as the host's free memory holds of the round's biggest machine, 2 to 8; machines left by a killed round are removed first), longest first; the base install runs beside the scenarios that do not clone it",
      "10 min for the nineteen, base included"
     ],
     [
-     "`xcy lab cycle`",
+     "`oxcy lab cycle`",
      "",
      "the whole round in one command (ADR-X48): sync; the workspace's tests and the loop-device tests beside packages and ISO; boot QA beside `all`. Exit 1 when a check or a test failed, else 3 when the harness broke, else 4 when a scenario was inconclusive (table below)",
      "19 to 24 min (2026-12-10, 19 scenarios, 1,250 tests; the second figure with the VM's clock stalling)"
     ],
     [
-     "`xcy lab ask MACHINE COMMAND`",
+     "`oxcy lab ask MACHINE COMMAND`",
      "a kept machine",
      "one command as root on a machine a scenario left behind; starts it when it is off",
      "seconds"
@@ -6179,7 +8614,7 @@
    ]
   },
   {
-   "h": "Fault injection: `xcy lab fault` (ADR-X25, 2026-12-07)",
+   "h": "Fault injection: `oxcy lab fault` (ADR-X25, 2026-12-07)",
    "head": [
     "Case",
     "Command",
@@ -6189,26 +8624,26 @@
    "rows": [
     [
      "power cut mid-update",
-     "`xcy lab fault update-poweroff [--after 8]`",
-     "on a clone of the base install, with the ISO back in its drive, as root over the agent: wait for the network, put the ISO's offline repository first (`/etc/xbps.d/00-0-xcyos-lab-iso.conf`, mounted again after the cut, so the staged packages never come from Void's mirror), `xcy update --check` (exit 2 = something to update; when there is nothing, six large packages are marked as older in the package database), `xcy update --yes` in the background, and `S` seconds after `/var/lib/xcyos/update-state` says `phase=transaction` the power is cut",
-     "the next boot answers; `xcy doctor` prints `interrupted in phase …`; `xcy update --resume --yes` exits 0; `xbps-query -l` shows only `ii`; the run state ends `phase=done`"
+     "`oxcy lab fault update-poweroff [--after 8]`",
+     "on a clone of the base install, with the ISO back in its drive, as root over the agent: wait for the network, put the ISO's offline repository first (`/etc/xbps.d/00-0-xcyos-lab-iso.conf`, mounted again after the cut, so the staged packages never come from Void's mirror), `oxcy update --check` (exit 2 = something to update; when there is nothing, six large packages are marked as older in the package database), `oxcy update --yes` in the background, and `S` seconds after `/var/lib/xcyos/update-state` says `phase=transaction` the power is cut",
+     "the next boot answers; `oxcy doctor` prints `interrupted in phase …`; `oxcy update --resume --yes` exits 0; `xbps-query -l` shows only `ii`; the run state ends `phase=done`"
     ],
     [
      "power cut mid-install",
-     "`xcy lab fault install-poweroff [--stage pacstrap] [--after 30]`",
-     "the installer screens with the defaults in a new machine; `S` seconds after `xcy-qa: install-stage=STAGE` the power is cut; the cut run's console log is kept as `*.cut.serial.log` in the run's directory; the ISO boots again and the same install runs",
-     "the second install prints `xcy-qa: install-done` with no manual step, and the disk boots"
+     "`oxcy lab fault install-poweroff [--stage pacstrap] [--after 30]`",
+     "the installer screens with the defaults in a new machine; `S` seconds after `oxcy-qa: install-stage=STAGE` the power is cut; the cut run's console log is kept as `*.cut.serial.log` in the run's directory; the ISO boots again and the same install runs",
+     "the second install prints `oxcy-qa: install-done` with no manual step, and the disk boots"
     ],
     [
      "network cut mid-install",
-     "`xcy lab fault install-netcut [--after 0]`",
-     "the offline repository is hidden (`mount -t tmpfs xcy-hidden /run/initramfs/live/xcy/repo`), the installer is quit and started again from its shell; `S` seconds after `install-stage=pacstrap` the NIC's link is cut (`setlinkstate1 off`)",
-     "the install stops with `xcy-qa: install-failed <reason>` before `install-stage=configure`; with the link and the repository back, `b` on the failed screen and Enter on the review install it on the same disk, and the disk boots. A purely online install cannot finish in the lab: the xcyOS repository is a directory on the build VM"
+     "`oxcy lab fault install-netcut [--after 0]`",
+     "the offline repository is hidden (`mount -t tmpfs oxcy-hidden /run/initramfs/live/oxcy/repo`), the installer is quit and started again from its shell; `S` seconds after `install-stage=pacstrap` the NIC's link is cut (`setlinkstate1 off`)",
+     "the install stops with `oxcy-qa: install-failed <reason>` before `install-stage=configure`; with the link and the repository back, `b` on the failed screen and Enter on the review install it on the same disk, and the disk boots. A purely online install cannot finish in the lab: the xcyOS repository is a directory on the build VM"
     ]
    ]
   },
   {
-   "h": "Fault cases that have not run yet (ADR-X45, not in `xcy lab all`)",
+   "h": "Fault cases that have not run yet (ADR-X45, not in `oxcy lab all`)",
    "head": [
     "Case",
     "Command",
@@ -6218,33 +8653,33 @@
    "rows": [
     [
      "disk full during an update",
-     "`xcy lab fault update-diskfull`",
-     "wait for the network, mark six large packages older (as `update-poweroff`), fill `/` with `/xcy-lab-filler` until 48 MiB are free, `xcy update --yes`",
+     "`oxcy lab fault update-diskfull`",
+     "wait for the network, mark six large packages older (as `update-poweroff`), fill `/` with `/oxcy-lab-filler` until 48 MiB are free, `oxcy update --yes`",
      "the update fails, says the disk is full (`space`), every package stays `ii`; the system boots with the disk full; with the filler gone the update succeeds, every package is `ii` and the run state ends `phase=done`"
     ],
     [
      "`/boot` full during a kernel update",
-     "`xcy lab fault kernel-bootfull`",
-     "the installed Void kernel (the rescue kernel, `linux6.x`) is marked older in the package database, `/boot` is filled until 1 MiB is free, `xcy update --yes`",
+     "`oxcy lab fault kernel-bootfull`",
+     "the installed Void kernel (the rescue kernel, `linux6.x`) is marked older in the package database, `/boot` is filled until 1 MiB is free, `oxcy update --yes`",
      "the update fails with a reason, every package stays `ii`, every file `limine.conf` names under `boot():` is there; the system boots with `/boot` full; with room the update succeeds and the system boots again"
     ],
     [
      "a damaged repository index",
-     "`xcy lab fault index-corrupt`",
-     "updates staged (`update --check` must say 2), every `/var/db/xbps/*/*-repodata` overwritten with random bytes, then `update --check` and `xcy update --yes` twice",
+     "`oxcy lab fault index-corrupt`",
+     "updates staged (`update --check` must say 2), every `/var/db/xbps/*/*-repodata` overwritten with random bytes, then `update --check` and `oxcy update --yes` twice",
      "`--check` does not exit 0; the first update succeeds or says the index or repository is damaged; every package stays `ii`; the second update succeeds"
     ],
     [
      "power cut while the menu is written",
-     "`xcy lab fault menu-poweroff [--after 5]`",
-     "`xcy boot update` in a loop, the power cut `S` seconds in with no sync (K9)",
-     "the system boots; `/boot` is mounted `rw`; `limine.conf` is there and every file it names is there; `xcy boot update` exits 0"
+     "`oxcy lab fault menu-poweroff [--after 5]`",
+     "`oxcy boot update` in a loop, the power cut `S` seconds in with no sync (K9)",
+     "the system boots; `/boot` is mounted `rw`; `limine.conf` is there and every file it names is there; `oxcy boot update` exits 0"
     ],
     [
      "names down, network up",
-     "`xcy lab fault dns-down`",
+     "`oxcy lab fault dns-down`",
      "an nftables table drops output to ports 53 and 853 (the local resolver's too); a route out stays",
-     "`xcy update --check` does not exit 0 and says that names do not resolve; names resolve again once the table is gone"
+     "`oxcy update --check` does not exit 0 and says that names do not resolve; names resolve again once the table is gone"
     ]
    ]
   }
@@ -6256,7 +8691,7 @@
    "w": "draws it, dot overlay included",
    "r": [
     "xcywm/shell",
-    "xcy"
+    "oxcy"
    ]
   },
   {
@@ -6264,7 +8699,7 @@
    "o": "xcywm/compositor",
    "w": "gamma",
    "r": [
-    "xcy"
+    "oxcy"
    ]
   },
   {
@@ -6272,7 +8707,7 @@
    "o": "xcywm/shell",
    "w": "GTK, Qt, kitty, btop, fastfetch, shader uniforms",
    "r": [
-    "xcy",
+    "oxcy",
     "xcywm/compositor"
    ]
   },
@@ -6288,12 +8723,12 @@
    "w": "windows, camera, bookmarks, outputs; published on subscribe",
    "r": [
     "xcywm/shell",
-    "xcy"
+    "oxcy"
    ]
   },
   {
    "c": "packages",
-   "o": "xcy",
+   "o": "oxcy",
    "w": "update, rollback, track, materialize, doctor",
    "r": [
     "xcywm/shell"
@@ -6301,23 +8736,23 @@
   },
   {
    "c": "hardware profile",
-   "o": "xcy",
+   "o": "oxcy",
    "w": "GPU, CPU vendor, laptop, VM -> packages and cmdline",
    "r": [
-    "tools/crates/xcy-install"
+    "tools/crates/oxcy-install"
    ]
   },
   {
    "c": "sysctl",
-   "o": "system/srcpkgs/xcy-defaults",
-   "w": "99-xcyos.conf; xcy-tuning keeps the same vm.* keys in lockstep (tuning-lockstep gate)",
+   "o": "system/srcpkgs/oxcy-defaults",
+   "w": "99-xcyos.conf; oxcy-tuning keeps the same vm.* keys in lockstep (tuning-lockstep gate)",
    "r": [
-    "xcy"
+    "oxcy"
    ]
   },
   {
    "c": "zram",
-   "o": "xcy",
+   "o": "oxcy",
    "w": "",
    "r": []
   },
@@ -6326,7 +8761,7 @@
    "o": "xcywm/login",
    "w": "greeter inside the compositor under greetd; tuigreet fallback",
    "r": [
-    "xcy"
+    "oxcy"
    ]
   }
  ],
@@ -6421,7 +8856,7 @@
     },
     {
      "n": "kitty",
-     "w": "terminal role default (`xcy term`: kitty, ghostty, foot, ...)",
+     "w": "terminal role default (`oxcy term`: kitty, ghostty, foot, ...)",
      "own": false
     },
     {
@@ -6620,7 +9055,7 @@
    "g": "xcyOS tooling",
    "p": [
     {
-     "n": "xcy",
+     "n": "oxcy",
      "w": "overlay 0.1.0; the whole operating plane",
      "own": true
     },
@@ -6710,11 +9145,6 @@
      "own": false
     },
     {
-     "n": "tumbler",
-     "w": "thumbnails for file managers",
-     "own": false
-    },
-    {
      "n": "ffmpegthumbnailer",
      "w": "video thumbnails",
      "own": false
@@ -6726,7 +9156,7 @@
    "p": [
     {
      "n": "qt6ct",
-     "w": "Qt 6 apps follow the xcy theme (QT_QPA_PLATFORMTHEME)",
+     "w": "Qt 6 apps follow the oxcy theme (QT_QPA_PLATFORMTHEME)",
      "own": false
     },
     {
@@ -6851,17 +9281,17 @@
     },
     {
      "n": "nftables",
-     "w": "host firewall (xcy firewall)",
+     "w": "host firewall (oxcy firewall)",
      "own": false
     },
     {
      "n": "usbguard",
-     "w": "USB device allow-list (xcy usb; off until enabled)",
+     "w": "USB device allow-list (oxcy usb; off until enabled)",
      "own": false
     },
     {
      "n": "unbound",
-     "w": "local resolver for encrypted DNS (xcy dns; off until enabled)",
+     "w": "local resolver for encrypted DNS (oxcy dns; off until enabled)",
      "own": false
     },
     {
@@ -6871,12 +9301,12 @@
     },
     {
      "n": "iwd",
-     "w": "optional Wi-Fi backend (xcy net wifi-backend iwd)",
+     "w": "optional Wi-Fi backend (oxcy net wifi-backend iwd)",
      "own": false
     },
     {
      "n": "apparmor",
-     "w": "profiles for xcy apparmor (off until enabled)",
+     "w": "profiles for oxcy apparmor (off until enabled)",
      "own": false
     },
     {
@@ -7001,7 +9431,7 @@
   {
    "n": "claude-desktop-xcyos",
    "v": "1.0.0",
-   "r": 14,
+   "r": 15,
    "l": "MIT",
    "w": "Claude Desktop builder for xcyOS (downloads from Anthropic, never redistributed)",
    "pin": "",
@@ -7044,75 +9474,75 @@
    "p": "system/srcpkgs/linux-xcyos/template"
   },
   {
-   "n": "xcy-base",
+   "n": "oxcy-base",
    "v": "0.1.0",
    "r": 2,
    "l": "BSD-2-Clause",
    "w": "xcyOS base system metapackage (kernel + runtime defaults)",
    "pin": "",
-   "p": "system/srcpkgs/xcy-base/template"
+   "p": "system/srcpkgs/oxcy-base/template"
   },
   {
-   "n": "xcy-defaults",
+   "n": "oxcy-defaults",
    "v": "0.1.0",
-   "r": 14,
+   "r": 17,
    "l": "BSD-2-Clause",
    "w": "xcyOS runtime defaults (identity, sysctl, services, session autostart, desktop tier, themes)",
    "pin": "",
-   "p": "system/srcpkgs/xcy-defaults/template"
+   "p": "system/srcpkgs/oxcy-defaults/template"
   },
   {
-   "n": "xcy-greetd",
+   "n": "oxcy-greetd",
    "v": "0.1.0",
    "r": 3,
    "l": "BSD-2-Clause",
    "w": "xcyOS greetd login stack (Rust: greetd + tuigreet, runit service)",
    "pin": "",
-   "p": "system/srcpkgs/xcy-greetd/template"
+   "p": "system/srcpkgs/oxcy-greetd/template"
   },
   {
-   "n": "xcy-keyring",
+   "n": "oxcy-keyring",
    "v": "0.1.0",
    "r": 3,
    "l": "BSD-2-Clause",
    "w": "xcyOS repository signing key, repository and release ledger",
    "pin": "",
-   "p": "system/srcpkgs/xcy-keyring/template"
+   "p": "system/srcpkgs/oxcy-keyring/template"
   },
   {
-   "n": "xcy-tuning",
+   "n": "oxcy-tuning",
    "v": "0.1.0",
    "r": 3,
    "l": "BSD-2-Clause",
    "w": "Runtime settings for the xcyOS kernel on Void Linux (sysctl, KVM, I/O schedulers)",
    "pin": "",
-   "p": "system/srcpkgs/xcy-tuning/template"
+   "p": "system/srcpkgs/oxcy-tuning/template"
   },
   {
-   "n": "xcy",
+   "n": "oxcy",
    "v": "0.1.0",
-   "r": 43,
+   "r": 48,
    "l": "GPL-3.0-or-later",
    "w": "xcyOS toolchain - the Rust operating plane (std-only, multi-call)",
-   "pin": "7b17960",
-   "p": "system/srcpkgs/xcy/template"
+   "pin": "f2229e7",
+   "p": "system/srcpkgs/oxcy/template"
   },
   {
-   "n": "xcyde",
+   "n": "oxcyde",
    "v": "0.1.0",
    "r": 2,
    "l": "BSD-2-Clause",
    "w": "xcyOS desktop flavor (xcywm canvas compositor + xcysh)",
    "pin": "",
-   "p": "system/srcpkgs/xcyde/template"
+   "p": "system/srcpkgs/oxcyde/template"
   },
   {
    "n": "xcywm",
    "v": "0.1.0",
-   "r": 43,
+   "r": 48,
    "l": "GPL-3.0-or-later, MIT",
    "w": "Trackpad-first infinite canvas Wayland compositor (the xcyOS desktop)",
-   "pin": "7b17960",
+   "pin": "f2229e7",
    "p": "system/srcpkgs/xcywm/template"
   }
  ],
@@ -7141,7 +9571,7 @@
      "8.1 MB"
     ],
     [
-     "`xcy`",
+     "`oxcy`",
      "the system tool",
      "6.2 MB"
     ],
@@ -7293,7 +9723,7 @@
     ],
     [
      "`testing`",
-     "the next release, before it is promoted (`xcy track testing`)"
+     "the next release, before it is promoted (`oxcy track testing`)"
     ],
     [
      "`vX.Y.Z`",

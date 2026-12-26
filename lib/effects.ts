@@ -199,7 +199,7 @@ export function startEffects(root: HTMLElement) {
     navigator.clipboard?.writeText(b.dataset.copy ?? t).then(() => { b.textContent = "copied"; setTimeout(() => { b.textContent = "copy"; }, 1200); }, () => {});
   }, on);
 
-  /* ---------------- xcy: the cycling command list and the counters ---------------- */
+  /* ---------------- oxcy: the cycling command list and the counters ---------------- */
   const cmds = $(".cmds");
   if (cmds && !RM) {
     const rows = $$("div", cmds);

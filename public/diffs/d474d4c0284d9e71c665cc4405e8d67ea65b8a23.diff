@@ -1,0 +1,30 @@
+left 1 cut 0
+diff --git a/xcywm/compositor/src/input/pointer.rs b/xcywm/compositor/src/input/pointer.rs
+index d7774b1..8be795f 100644
+--- a/xcywm/compositor/src/input/pointer.rs
++++ b/xcywm/compositor/src/input/pointer.rs
+@@ -144,6 +144,13 @@ impl Wm {
+         if self.space.outputs().next().is_none() {
+             return;
+         }
++        // No swipe follows a tap once another press does, and the client must see them in the order they were made.
++        if button_state == ButtonState::Pressed
++            && let Some(tap) = self.pending_middle_click.take()
++        {
++            self.loop_handle.remove(tap.timer_token);
++            self.flush_middle_click(tap, false);
++        }
+         // A scene change can share this dispatch, and the routing below reads `pointer_over` and focus as last pulled.
+         self.refresh_pointer_focus();
+         let over_layer = self.pointer_over.is_layer();
+@@ -174,10 +181,6 @@ impl Wm {
+                 let ctx = self.pointer_context(pointer.current_location());
+                 self.press_binding(&kb.modifier_state(), button, ctx).is_none()
+             } {
+-                if let Some(old) = self.pending_middle_click.take() {
+-                    self.loop_handle.remove(old.timer_token);
+-                    self.flush_middle_click(old, false);
+-                }
+                 let pick = self.middle_click_pick_target();
+                 let timer = Timer::from_duration(Duration::from_millis(super::gestures::DOUBLE_TAP_WINDOW_MS));
+                 if let Ok(token) = self.loop_handle.insert_source(timer, |_, _, data: &mut Wm| {

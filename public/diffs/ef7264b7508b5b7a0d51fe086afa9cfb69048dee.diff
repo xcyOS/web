@@ -1,0 +1,35 @@
+left 1 cut 0
+diff --git a/xcywm/compositor/src/input/hit_test.rs b/xcywm/compositor/src/input/hit_test.rs
+index 37affeb..85003fc 100644
+--- a/xcywm/compositor/src/input/hit_test.rs
++++ b/xcywm/compositor/src/input/hit_test.rs
+@@ -44,7 +44,7 @@ impl Wm {
+     }
+     /// What the canvas walks may find at `pos`, topmost first. A pin is hit-tested in screen space, and a pocketed window or one awaiting a deferred adopt is
+     /// not drawn. A window's content, popups, bar and ring all lie in its cached box grown by `reach`: every motion comes here, so one far off costs no more.
+-    fn canvas_targets(&self, pos: Point<f64, Logical>) -> impl Iterator<Item = StageEntry<'_, StageWindow>> {
++    pub(super) fn canvas_targets(&self, pos: Point<f64, Logical>) -> impl Iterator<Item = StageEntry<'_, StageWindow>> {
+         let band = f64::from(xcywm::config::DecorationConfig::RESIZE_BORDER_WIDTH) / self.zoom();
+         let reach = band.max(f64::from(self.widest_border)) + f64::from(self.config.decorations.title_bar_height);
+         let near = move |w: &Window, position: CanvasLoc| {
+diff --git a/xcywm/compositor/src/input/pointer_focus.rs b/xcywm/compositor/src/input/pointer_focus.rs
+index e762bfc..cc48582 100644
+--- a/xcywm/compositor/src/input/pointer_focus.rs
++++ b/xcywm/compositor/src/input/pointer_focus.rs
+@@ -63,11 +63,14 @@ impl Wm {
+             // None, not skip: the click must not fall through to canvas layers, widgets or Bottom layers beneath.
+             return (PointerOver::Canvas, (!pick_guard).then_some(hit));
+         }
++        // Over bare canvas this one walk answers for the three below.
++        let near_a_window = self.canvas_targets(canvas_pos).next().is_some();
+         // Chrome occludes lower layers while yielding no client pointer focus.
+-        if self.decoration_under(canvas_pos).is_some() || self.resize_margin_under(canvas_pos) {
++        if near_a_window && (self.decoration_under(canvas_pos).is_some() || self.resize_margin_under(canvas_pos)) {
+             return (PointerOver::Canvas, None);
+         }
+-        let on_canvas = self.canvas_layer_under(canvas_pos).or_else(|| self.surface_under(canvas_pos, Some(true)));
++        let widget = || near_a_window.then(|| self.surface_under(canvas_pos, Some(true)))?;
++        let on_canvas = self.canvas_layer_under(canvas_pos).or_else(widget);
+         if on_canvas.is_none() && !self.is_fullscreen() {
+             if let Some(hit) = self.layer_surface_under(screen_pos, canvas_pos, &[WlrLayer::Bottom]) {
+                 return (PointerOver::Layer, Some(hit));

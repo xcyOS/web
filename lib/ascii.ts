@@ -1,4 +1,4 @@
-// The ASCII illustrations: the kernel, xcyde, the sign above the footer and one emblem a page. Each is a
+// The ASCII illustrations: the kernel, oxcyde, the sign above the footer and one emblem a page. Each is a
 // pure function of a frame number, so the server renders frame 0 into the page and the browser carries on from there (components/ascii-art.tsx).
 // A frame is two layers of one character grid: `dim` is the drawing, `lit` is what is highlighted
 // right now. A cell is only ever in one of the two, so the layers can be stacked.
@@ -140,7 +140,7 @@ function kernelFrame(t: number): Frame {
 }
 
 /* ------------------------------------------------------------------------------------------------
-   xcyde: xcywm's canvas seen from above. Windows sit where they were put, snapped neighbours
+   oxcyde: xcywm's canvas seen from above. Windows sit where they were put, snapped neighbours
    form clusters, and the display is a camera that travels between four bookmarks. The camera frame
    carries what xcysh draws: bookmarks and its name on the bar, the dock below.
    ------------------------------------------------------------------------------------------------ */
@@ -176,7 +176,7 @@ function canvasFrame(t: number): Frame {
   for (let y = cy + 1; y < cy + C_CAM_H - 1; y++) for (let x = cx + 1; x < cx + C_CAM_W - 1; x++) if (g.at(x, y) !== "·") g.light(x, y);
   g.box(cx, cy, C_CAM_W, C_CAM_H, "", true, "┏━┓┃┗┛");
   g.put(cx + 2, cy, ` ${C_MARKS.map((_, i) => (i === mark ? "●" : "○")).join("")} `, true);
-  g.put(cx + 13, cy, " XCYDE ", true);
+  g.put(cx + 13, cy, " OXCYDE ", true);
   g.put(cx + C_CAM_W - 8, cy, " ▂▄▆ ", true);
   g.put(cx + 12, cy + C_CAM_H - 1, " ● ● ● ○ ○ ", true);
 
@@ -247,7 +247,7 @@ function signFrame(t: number): Frame {
   let f = (t + S_SPANS[0] - S_REST) % S_ROUND, n = 0;
   while (f >= S_SPANS[n]) f -= S_SPANS[n++];
   const [cmd, what] = S_SAYS[n], typed = cmd.slice(0, f), done = f >= cmd.length;
-  g.put(4, S_H - 1, "$ xcy ");
+  g.put(4, S_H - 1, "$ oxcy ");
   g.put(10, S_H - 1, typed, true);
   if (done) g.put(12 + cmd.length, S_H - 1, `# ${what}`);
   else g.put(10 + typed.length, S_H - 1, "█", true);

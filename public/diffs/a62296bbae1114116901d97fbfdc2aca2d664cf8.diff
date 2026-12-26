@@ -1,0 +1,68 @@
+left 1 cut 0
+diff --git a/tools/crates/oxcy-live/src/nightlight.rs b/tools/crates/oxcy-live/src/nightlight.rs
+index ed71642..6e29c09 100644
+--- a/tools/crates/oxcy-live/src/nightlight.rs
++++ b/tools/crates/oxcy-live/src/nightlight.rs
+@@ -16,10 +16,12 @@ pub struct Conf {
+     pub sunset: String,
+     pub sunrise: String,
+     pub place: String,
++    /// the mode `toggle` comes back to
++    pub was: String,
+ }
+ impl Default for Conf {
+     fn default() -> Conf {
+-        Conf { mode: "auto".into(), temp: 4000, sunset: "19:30".into(), sunrise: "07:00".into(), place: String::new() }
++        Conf { mode: "auto".into(), temp: 4000, sunset: "19:30".into(), sunrise: "07:00".into(), place: String::new(), was: "auto".into() }
+     }
+ }
+ 
+@@ -37,6 +39,7 @@ pub fn parse_conf(text: &str) -> Conf {
+         sunset: get("SUNSET").filter(|t| valid_time(t)).unwrap_or(d.sunset),
+         sunrise: get("SUNRISE").filter(|t| valid_time(t)).unwrap_or(d.sunrise),
+         place: get("PLACE").and_then(|p| parse_place(&p)).map(|(la, lo)| format!("{la},{lo}")).unwrap_or(d.place),
++        was: get("WAS").filter(|m| m != "off" && MODES.contains(&m.as_str())).unwrap_or(d.was),
+     }
+ }
+ 
+@@ -47,7 +50,7 @@ pub fn parse_place(s: &str) -> Option<(f64, f64)> {
+ }
+ 
+ pub fn render_conf(c: &Conf) -> String {
+-    format!("# written by `oxcy nightlight`\nMODE={}\nTEMP={}\nSUNSET={}\nSUNRISE={}\nPLACE={}\n", c.mode, c.temp, c.sunset, c.sunrise, c.place)
++    format!("# written by `oxcy nightlight`\nMODE={}\nTEMP={}\nSUNSET={}\nSUNRISE={}\nPLACE={}\nWAS={}\n", c.mode, c.temp, c.sunset, c.sunrise, c.place, c.was)
+ }
+ 
+ pub fn parse_iso6709(s: &str) -> Option<(f64, f64)> {
+@@ -293,6 +296,7 @@ fn status(json: bool) -> String {
+ 
+ fn change(verb: &str, value: Option<&str>) -> Result<String> {
+     let mut c = read_conf();
++    let before = c.mode.clone();
+     match (verb, value) {
+         ("mode", None) => return Ok(c.mode),
+         ("temp", None) => return Ok(c.temp.to_string()),
+@@ -304,7 +308,7 @@ fn change(verb: &str, value: Option<&str>) -> Result<String> {
+             let (la, lo) = parse_place(p).ok_or_else(|| Error::invalid("place: LAT,LON (degrees) or zone"))?;
+             c.place = format!("{la},{lo}");
+         }
+-        ("toggle", _) => c.mode = if c.mode == "off" { "auto" } else { "off" }.into(),
++        ("toggle", _) => c.mode = if c.mode == "off" { c.was.clone() } else { "off".into() },
+         (m @ ("on" | "off" | "auto" | "manual"), _) => c.mode = m.into(),
+         ("temp", Some(t)) => {
+             c.temp = t
+@@ -324,7 +328,14 @@ fn change(verb: &str, value: Option<&str>) -> Result<String> {
+         ("sunset" | "sunrise", Some(_)) => return Err(Error::invalid("a time as HH:MM")),
+         _ => return Err(Error::invalid(USAGE)),
+     }
++    if c.mode == "off" && before != "off" {
++        c.was = before;
++    }
+     save(&c)?;
++    // the session writes this state only when it next looks, up to an hour from now
++    if crate::runtime::runtime_path("nightlight.json").is_some_and(|p| p.exists()) {
++        publish(&c, c.mode != "off");
++    }
+     if config::is_set(config::WAYLAND_DISPLAY) && on_xcywm() {
+         tell_xcywm(&xcywm_argv_now(&c, place_of(&c)))?;
+     }

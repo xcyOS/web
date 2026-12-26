@@ -26,7 +26,7 @@ export default function Kernel() {
           <div className="asc-row">
             <AsciiArt art="kernel" label="The kernel package drawn as a chip: seven build layers from Linux stable up to Clang ThinLTO, sixteen cores, and the scheduler, tick, memory and I/O settings." />
             <div>
-              <p className="desc">Linux stable, built for Void with Void&apos;s own <code>xbps-src</code>, so DKMS, dracut and <code>vkpurge</code> work as with any Void kernel. Nobody edits a version by hand: <code>xcy sync kernel</code> resolves the release, applies every patch to the exact tarball that will be built, and only then writes the lock the build reads.</p>
+              <p className="desc">Linux stable, built for Void with Void&apos;s own <code>xbps-src</code>, so DKMS, dracut and <code>vkpurge</code> work as with any Void kernel. Nobody edits a version by hand: <code>oxcy sync kernel</code> resolves the release, applies every patch to the exact tarball that will be built, and only then writes the lock the build reads.</p>
               <dl className="tel">
                 <dt>scheduler</dt><dd>BORE by default · sched_ext ready</dd>
                 <dt>tick</dt><dd>1000 Hz · stops on idle CPUs</dd>
@@ -69,13 +69,13 @@ export default function Kernel() {
 
       <Sub id="lock" note={<a className="ul" href={blob(`${K}/files/upstream.env`)}>upstream.env</a>}>The lock</Sub>
       <Card>
-        <p className="desc" style={{ marginBottom: 12 }}>Everything the build may read, committed. <code>xcy sync kernel --locked</code> rebuilds exactly these bytes and refuses any others.</p>
+        <p className="desc" style={{ marginBottom: 12 }}>Everything the build may read, committed. <code>oxcy sync kernel --locked</code> rebuilds exactly these bytes and refuses any others.</p>
         <Html html={table(["key", "value"], facts.lock.map((l) => [esc(l.k), l.v.startsWith("https://") ? `<a class="ul" href="${esc(l.v)}">${esc(l.v.replace("https://", ""))}</a>` : l.k === "EXTRA_PATCHES" ? l.v.split(" ").map(esc).join("<br>") : esc(l.v)]))} />
       </Card>
 
       <Sub id="releases">From upstream to your machine</Sub>
       <Card>
-        <Flow label="how a new kernel release is made" steps={[["check", "Is there a newer stable kernel?", "xcy sync kernel --check"], ["sync", "Resolve, fetch, apply every patch to the real tarball, write the lock.", "xcy sync kernel"], ["build", "Both kernels from one template. About 28 minutes cold, 10 to 13 from the compiler cache.", "xcy repo build"], ["test", "Boot, DKMS and a kernel rollback in the lab.", "xcy lab kernel-rollback"], ["publish", "Signed onto testing, later promoted unchanged.", "xcy repo publish --channel testing"]]} />
+        <Flow label="how a new kernel release is made" steps={[["check", "Is there a newer stable kernel?", "oxcy sync kernel --check"], ["sync", "Resolve, fetch, apply every patch to the real tarball, write the lock.", "oxcy sync kernel"], ["build", "Both kernels from one template. About 28 minutes cold, 10 to 13 from the compiler cache.", "oxcy repo build"], ["test", "Boot, DKMS and a kernel rollback in the lab.", "oxcy lab kernel-rollback"], ["publish", "Signed onto testing, later promoted unchanged.", "oxcy repo publish --channel testing"]]} />
         <div className="eco-links"><a className="btn" href={tree(K)}>the template</a><a className="btn" href={tree(`${K}/files/patches`)}>staged patches</a><a className="btn" href={blob("docs/xcyos/KERNEL.md")}>KERNEL.md</a></div>
       </Card>
     </Page>

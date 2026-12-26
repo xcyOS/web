@@ -1,0 +1,16 @@
+left 4 cut 0
+diff --git a/tools/crates/oxcy-boot/src/bootdir.rs b/tools/crates/oxcy-boot/src/bootdir.rs
+index d93271c..45d5845 100644
+--- a/tools/crates/oxcy-boot/src/bootdir.rs
++++ b/tools/crates/oxcy-boot/src/bootdir.rs
+@@ -472,7 +472,9 @@ mod tests {
+         put(&root, &format!(".snapshots/9/snapshot/boot/vmlinuz-{own}"), "k");
+         put(&root, "proc/sys/kernel/osrelease", format!("{now}\n"));
+         put(&root, "var/db/xbps/.k-files.plist", files_plist(&[&format!("./boot/vmlinuz-{now}")]));
+-        assert_eq!(purge_superseded(&root).expect("purge"), [own]);
++        // a kernel whose modules are gone everywhere is only its files in /boot
++        put(&root, "boot/vmlinuz-6.17.5_1", "k");
++        assert_eq!(purge_superseded(&root).expect("purge"), ["6.17.5_1", own]);
+         let mut left = crate::snapmenu::names_in(&root.join("boot")).expect("boot").expect("there");
+         left.retain(|n| is_void_kernel_file(n) && !n.contains(now));
+         left.sort();

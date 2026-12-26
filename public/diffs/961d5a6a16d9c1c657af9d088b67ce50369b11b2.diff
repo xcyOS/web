@@ -1,0 +1,203 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/bar.rs b/xcywm/shell/shell/src/bar.rs
+index 0e4fe7c..88337b3 100644
+--- a/xcywm/shell/shell/src/bar.rs
++++ b/xcywm/shell/shell/src/bar.rs
+@@ -297,7 +297,6 @@ fn plate_for(ui: &mut Ui, st: &State, r: R, window: bool) -> bool {
+ pub fn draw(ui: &mut Ui, st: &State, out: &str, w: i32, h: i32) {
+     let s = &st.set;
+     with_look(ui, s, |ui| draw_bar(ui, st, out, w, h));
+-    // only the bar and the open notch take clicks
+     if embedded(s) {
+         let mut v = vec![R::new(0, 0, w, H + if shape(s) == "hug" { EAR } else { 0 })];
+         v.extend(INPUT_EXTRA.with(|x| x.borrow().clone()));
+@@ -647,7 +646,6 @@ fn drawn_set(st: &State) -> std::borrow::Cow<'_, Settings> {
+     if st.recording && !st.set.on_bar("privacy") {
+         set.to_mut().bar_right.insert(0, "privacy".into());
+     }
+-    // inside the bar the "center" group becomes the notch
+     if embedded(&st.set) {
+         set.to_mut().bar_center = vec!["notch".into()];
+     }
+@@ -673,7 +671,6 @@ fn task_shares(ui: &mut Ui, st: &State, set: &Settings, out: &str, mid: i32, roo
+     }
+ }
+ 
+-/// where the middle group starts between `lo` and `hi` of a bar `len` long
+ fn centre(set: &Settings, len: i32, group: i32, lo: i32, hi: i32) -> i32 {
+     if set.bar_center_align == "after-left" {
+         lo
+@@ -704,14 +701,13 @@ fn groups<'a>(ui: &mut Ui, st: &State, set: &'a Settings, out: &str, len: i32, p
+     let (left, le) = lay(ui, st, out, &set.bar_left, from, 1, tw[0]);
+     let (right, rs) = lay(ui, st, out, &set.bar_right, to, -1, tw[2]);
+     let (middle, middle_len) = lay(ui, st, out, &set.bar_center, 0, 1, tw[1]);
+-    let ends = (Some(le).filter(|_| le > from), Some(rs).filter(|_| rs < to));
++    let ends = ((le > from).then_some(le), (rs < to).then_some(rs));
+     let free = (ends.0.map_or(le, |e| e + mid), ends.1.map_or(rs, |e| e - mid));
+     // a long left group pushes the middle only enough not to overlap
+     let at = centre(set, len, middle_len, free.0, free.1);
+     Groups { left, right, middle, ends, free, middle_len, at }
+ }
+ 
+-/// what stands under the groups of a split bar
+ fn plates(set: &Settings, w: i32, mid: i32, g: &Groups, middle: bool) -> Vec<R> {
+     let gap = set.bar_split_gap;
+     let span = |(a, b): (i32, i32)| R::new(a, 0, b - a, H);
+@@ -792,7 +788,6 @@ fn draw_bar(ui: &mut Ui, st: &State, out: &str, w: i32, h: i32) {
+     show(ui, st, out, &g.right, 0);
+     let (x0, x1) = g.free;
+     crate::island::set_span(out, x0, x1);
+-    // the island's pill takes the clock's place
+     if !island_covers(st) {
+         // a notch inside the bar opens downward, past the bar's height
+         let tall = if embedded(set) { H + EXP + 8 } else { H };
+@@ -859,7 +854,6 @@ fn lay<'a>(ui: &mut Ui, st: &State, out: &str, list: &'a [String], x0: i32, dir:
+     place(items, x0, dir, st.set.num("bar_gap"), sep_room(st))
+ }
+ 
+-/// draws a laid out group, moved by `by`
+ fn show(ui: &mut Ui, st: &State, out: &str, group: &[Placed], by: i32) {
+     let (sw, v) = (sep_room(st), vert(&st.set));
+     for &Placed { m, at, len: mw, sep: before } in group {
+@@ -884,7 +878,6 @@ fn show(ui: &mut Ui, st: &State, out: &str, group: &[Placed], by: i32) {
+         } else {
+             module(ui, st, out, m, mx, false);
+         }
+-        // arrange mode: a frame and handle over the module, it can be dragged by any place
+         if st.set.bar_free && st.bar_editing {
+             if let Some(id) = crate::barmods::MODULES.iter().find(|x| x.id == m).map(|x| x.id) {
+                 let r = R::new(mx, 1, mw, H - 3);
+@@ -930,7 +923,6 @@ fn sep(ui: &mut Ui, st: &State, x: i32, w: i32) {
+ /// `pixel` (trayPixel, #19) draws cells in palette tones
+ pub fn tray_icon(ui: &mut Ui, it: &crate::dbus::TrayItem, x: i32, y: i32, pixel: bool) {
+     let t = ui.t;
+-    // own file, then the theme's icon, then IconPixmap
+     let name = &it.icon;
+     // the grid is averaged by area, so it needs a larger source
+     let src = if pixel { 64 } else { 16 };
+@@ -1200,7 +1192,6 @@ fn corner_button(ui: &mut Ui, st: &State, m: &str, r: R) {
+         _ => ("power", Tone::Danger, st.modal == Some(crate::app::Modal::Power), Act::Power),
+     };
+     ui.button(r, "", icon, tone, on, true, act);
+-    // updates are waiting: a dot at the gear's corner (details: settings, updates)
+     if m == "settings" && crate::updpage::waiting(st) > 0 {
+         ui.cv.fill(R::new(r.right() - 7, r.y + 1, 5, 5), ui.t.bg);
+         ui.cv.fill(R::new(r.right() - 6, r.y + 2, 3, 3), ui.t.ember);
+@@ -1224,7 +1215,6 @@ fn module(ui: &mut Ui, st: &State, out: &str, m: &str, x: i32, measure: bool) ->
+             26
+         }
+         "workspaces" => desks(ui, st, out, (x, cy - 11), false, measure),
+-        // "arrow" tray: the icons are in the popup; the dot: someone is calling
+         "tray" if st.set.tray_mode == "arrow" => {
+             if crate::popups::tray_items(st).next().is_none() {
+                 return 0;
+diff --git a/xcywm/shell/shell/src/bartab.rs b/xcywm/shell/shell/src/bartab.rs
+index cbe18f1..774a40a 100644
+--- a/xcywm/shell/shell/src/bartab.rs
++++ b/xcywm/shell/shell/src/bartab.rs
+@@ -213,7 +213,6 @@ pub(crate) fn tab_bar(ui: &mut Ui, st: &State, b: R) {
+     }
+ }
+ 
+-/// bar designs: built-in ones are read-only, own ones can be changed and copied, the previous look returns
+ fn tab_bar_designs(ui: &mut Ui, st: &State, b: R) {
+     let t = ui.t;
+     let s = &st.set;
+diff --git a/xcywm/shell/shell/src/click.rs b/xcywm/shell/shell/src/click.rs
+index b8d8a60..b9039d4 100644
+--- a/xcywm/shell/shell/src/click.rs
++++ b/xcywm/shell/shell/src/click.rs
+@@ -319,7 +319,6 @@ impl App {
+             }
+             Act::DockItem(i) => self.dock_click(i, button, sid, zone),
+             Act::DockLauncher => self.toggle_modal(Modal::Launcher, button == RMB),
+-            // right click between dock icons: the dock tab, desk editing
+             Act::DockBg if button == RMB => {
+                 let items = vec![
+                     crate::menu::MItem::new("настроить док", "gear", crate::menu::MAct::Tab("dock")),
+diff --git a/xcywm/shell/shell/src/dock.rs b/xcywm/shell/shell/src/dock.rs
+index 9d45544..d57b9d0 100644
+--- a/xcywm/shell/shell/src/dock.rs
++++ b/xcywm/shell/shell/src/dock.rs
+@@ -30,7 +30,6 @@ impl Item {
+         let a = a.cloned().unwrap_or_else(|| DApp { name: id.clone(), icon, ..Default::default() });
+         Item { id, name: a.name, icon: a.icon, exec: a.exec, terminal: a.terminal, pinned, wins: vec![] }
+     }
+-    /// the program's `k`-th own action, to launch like the program itself
+     fn action(self, apps: &[DApp], k: usize) -> Option<Item> {
+         let (_, exec) = apps.iter().find(|a| a.id == self.id)?.actions.get(k)?;
+         Some(Item { exec: exec.clone(), ..self })
+@@ -642,7 +641,7 @@ mod tests {
+     fn an_action_of_a_terminal_program_runs_in_a_terminal_too() {
+         let a = DApp { exec: "top".into(), terminal: true, actions: vec![("Tree".into(), "top --tree".into())], ..app("top", "Top", "") };
+         let it = Item::new("top".into(), Some(&a), "Top".into(), true);
+-        let run = it.clone().action(&[a.clone()], 0).unwrap();
++        let run = it.clone().action(std::slice::from_ref(&a), 0).unwrap();
+         assert_eq!((run.exec.as_str(), run.terminal), ("top --tree", true));
+         assert!(it.action(&[a], 1).is_none());
+     }
+diff --git a/xcywm/shell/shell/src/input.rs b/xcywm/shell/shell/src/input.rs
+index 93999da..ea6f259 100644
+--- a/xcywm/shell/shell/src/input.rs
++++ b/xcywm/shell/shell/src/input.rs
+@@ -138,7 +138,6 @@ impl App {
+                         self.set_cursor(Cur::Grab);
+                     }
+                 } else {
+-                    // a click beside the panel, on the dim or the catcher: close
+                     match self.surf_kind(sid) {
+                         Some(SKind::Dim) if self.st.modal == Some(Modal::Walls) => self.walls_back(),
+                         // a click beside the wizard does not close it: the question first
+@@ -285,7 +284,6 @@ impl App {
+                         b = t + minh
+                     }
+                 }
+-                // not past the monitor edge
+                 let (l2, t2) = (l.max(0), t.max(0));
+                 (r, b) = (r.min(ow), b.min(oh));
+                 (l, t) = (l2.min(r - minw), t2.min(b - minh));
+diff --git a/xcywm/shell/shell/src/panels.rs b/xcywm/shell/shell/src/panels.rs
+index b844357..f3ca367 100644
+--- a/xcywm/shell/shell/src/panels.rs
++++ b/xcywm/shell/shell/src/panels.rs
+@@ -218,7 +218,6 @@ impl App {
+             self.viz_sync();
+         }
+     }
+-    /// transparent catcher of clicks outside the popup (the bar stays alive)
+     pub fn mk_catcher(&mut self, out: &str) {
+         if self.find(&SKind::Catcher).is_empty() {
+             let id = self.mk(SKind::Catcher, out, Layer::Top, "xcywm-catch", Anchor::all(), (0, 0), (0, 0, 0, 0), -1, KeyboardInteractivity::None);
+diff --git a/xcywm/shell/shell/src/popups.rs b/xcywm/shell/shell/src/popups.rs
+index e7eb779..aa2a0e9 100644
+--- a/xcywm/shell/shell/src/popups.rs
++++ b/xcywm/shell/shell/src/popups.rs
+@@ -105,7 +105,6 @@ fn draw_popup(ui: &mut Ui, st: &State, w: i32, h: i32) {
+     } else {
+         ui.frame(fr, true);
+     }
+-    // a small tab pointing to the bar module
+     let t = ui.t;
+     ui.cv.fill(R::new(2, 0, fr.w - 4, 2), t.red);
+     let body = R::new(16, 12, fr.w - 32, fr.h - 24);
+diff --git a/xcywm/shell/shell/src/tick.rs b/xcywm/shell/shell/src/tick.rs
+index f498fda..bcd2926 100644
+--- a/xcywm/shell/shell/src/tick.rs
++++ b/xcywm/shell/shell/src/tick.rs
+@@ -134,7 +134,6 @@ impl App {
+         if !self.st.wall_parked && !self.st.locked && self.st.wall.as_ref().is_some_and(|w| w.w.max(w.h) > crate::wall::PARK) {
+             by(park_wait_ms(self.wall_at.elapsed()));
+         }
+-        // the minute digit and the deadline itself
+         if let Some(t) = self.st.caffeine.until {
+             by(caffeine_wait_ms(t.saturating_duration_since(Instant::now()).as_millis() as u64));
+         }
+diff --git a/xcywm/shell/shell/src/wayland.rs b/xcywm/shell/shell/src/wayland.rs
+index 29a64e7..adc189b 100644
+--- a/xcywm/shell/shell/src/wayland.rs
++++ b/xcywm/shell/shell/src/wayland.rs
+@@ -1,4 +1,3 @@
+-// Wayland protocol handlers of the shell.
+ use crate::app::*;
+ use smithay_client_toolkit::{
+     compositor::CompositorHandler,

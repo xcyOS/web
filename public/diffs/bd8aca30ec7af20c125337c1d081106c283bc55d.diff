@@ -1,0 +1,2681 @@
+left 530 cut 290
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 15da35f..d18ef40 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -60,20 +60,20 @@ version for all of its parts (`xcywm/Cargo.toml`).
+     request that places another on its spot no longer stacks the two;
+     `wlr-randr --custom-mode` works without a rate.
+   * `xcywm msg` refuses numbers that are none and escapes window titles.
+-* Fixed in the installer, updates and `oxcy`:
++* Fixed in the installer, updates and `oxcy`:
+   * A mistyped password is asked for again instead of ending the install, one
+     over 511 bytes is refused instead of cut at 256 characters, and the review
+     says when the chosen space holds an xcyOS that will be erased.
+   * A snapshot still boots after the package of its kernel was removed, and a
+-    removed newest kernel is no longer the first entry. `oxcy kernel remove` also
++    removed newest kernel is no longer the first entry. `oxcy kernel remove` also
+     removes its modules and headers.
+   * After an update that failed half way, the boot guard can put the previous
+     packages back.
+   * The VPN kill switch also stops connections opened before it was switched on.
+-  * `oxcy doctor` no longer fails on DKMS drivers or a late login; `oxcy dns off`
+-    can be repeated and `oxcy dns secure` keeps a copy of your unbound.conf;
+-    `oxcy pkg group remove` keeps what others need; `oxcy nightlight toggle`
+-    returns to the mode it left; `oxcy power status` works without
++  * `oxcy doctor` no longer fails on DKMS drivers or a late login; `oxcy dns off`
++    can be repeated and `oxcy dns secure` keeps a copy of your unbound.conf;
++    `oxcy pkg group remove` keeps what others need; `oxcy nightlight toggle`
++    returns to the mode it left; `oxcy power status` works without
+     power-profiles-daemon.
+ * Fixed in the apps:
+   * Files: what was trashed from /tmp shows in the Trash; Delete stops inside a
+@@ -117,13 +117,13 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   fullscreen in the middle of a flight comes back to the right view; an app
+   that raises itself while starting leaves the focus where you moved it; a
+   picture is not drawn from a buffer its app is already filling again.
+-* The project is xcyOS (ADR-X100): the tool is `oxcy`, the desktop `oxcyde` with
+-  `xcywm`, `xcysh`, `xcygreet` and the `oxcy` apps, the kernels `linux-xcyos` and
++* The project is xcyOS (ADR-X100, ADR-X102): the tool is `oxcy`, the desktop `oxcyde` with
++  `xcywm`, `xcysh`, `xcygreet` and the `oxcy` apps, the kernels `linux-xcyos` and
+   `linux-xcyos-zen`. Machines with the old names are reinstalled, not upgraded.
+ * The project lives at github.com/xcyOS/xcyOS: links, package channels
+   and the installer's QR codes point there (ADR-X100).
+ * Every image build lists the source package and the void-packages commit of
+-  everything on it, and `oxcy iso sources` archives that source to release beside
++  everything on it, and `oxcy iso sources` archives that source to release beside
+   the image. An image carries the offer in
+   `/usr/share/doc/xcyos/SOURCE_OFFER.txt` (ADR-X93).
+ * Void Linux's logo is no longer on the images or on an installed system, and
+@@ -131,7 +131,7 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   `THIRD_PARTY_LICENSES.md`.
+ * The README's pictures are animated and look like the shell's modern style, all written by
+   `docs/assets/draw.py`; a new one shows the way back after a bad update.
+-* Fixed: `oxcy.exe` for the lab builds on Windows again.
++* Fixed: `oxcy.exe` for the lab builds on Windows again.
+ * Fixed, on-screen keyboards: Latin shortcuts work on a Cyrillic layout, a
+   repeated key is no longer read as a release, a keyboard that goes away
+   releases nothing in a window that never saw the press, and a keymap that
+@@ -142,7 +142,7 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   file the shell writes, and `xcysh doctor` finds the file picker's portal.
+ * The system calls itself xcyOS 0.1.0 in `/etc/os-release`, the version of
+   everything else, not 1.0.
+-* Every language calls the mascot a jellyfish and the desktop oxcyde, and
++* Every language calls the mascot a jellyfish and the desktop oxcyde, and
+   `xcysh help` no longer runs a long command into its text.
+ * Values in the accent colour, such as the times in settings → power, are
+   readable on bright and two-tone wallpapers.
+@@ -155,22 +155,22 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   initramfs; the live image drops the compilers after its driver check, and
+   the package cache is cleaned weekly.
+ * The installer no longer asks for a desktop, and an update makes the boot menu
+-  once, after every package is configured (ADR-X89). `oxcy session set` is gone.
++  once, after every package is configured (ADR-X89). `oxcy session set` is gone.
+ * Resizing a partition can no longer be cut short by an abort, a closed
+   terminal or a time limit, and stopping an install takes ctrl+c twice.
+ * A release runs the desktop's tests first, and a gate that cannot run is not
+-  a pass with `oxcy selftest --strict` (ADR-X86).
+-* GRUB options in single quotes or bare words are kept when `oxcy` edits them.
++  a pass with `oxcy selftest --strict` (ADR-X86).
++* GRUB options in single quotes or bare words are kept when `oxcy` edits them.
+ * A screenshot over a tiled TIFF background shows it before the first frame,
+   and Ctrl+Backspace erases as far as Ctrl+Left moves.
+-* One owner per job (ADR-X87): snapshots are cleaned by `oxcy-maint`
+-  alone, XDG autostart entries are started by `oxcy session autostart`
++* One owner per job (ADR-X87): snapshots are cleaned by `oxcy-maint`
++  alone, XDG autostart entries are started by `oxcy session autostart`
+   alone, and the leftovers of names and file formats from before 0.1.0 are
+   gone. A snapshot cleanup that was switched off stays off.
+ * The shell alone colours the apps: Qt and GTK apps and X11 cursors now follow
+-  the shell's palette, which oxcy's own theme engine (gone) kept them
+-  from. `oxcy theme glue`, `theme hooks` and `migrate` are gone;
+-  `oxcy wallpaper` takes a picture or `default`, folders and slideshows are
++  the shell's palette, which oxcy's own theme engine (gone) kept them
++  from. `oxcy theme glue`, `theme hooks` and `migrate` are gone;
++  `oxcy wallpaper` takes a picture or `default`, folders and slideshows are
+   in the shell's settings.
+ * Fixed: the shell asks NetworkManager itself whether the network is metered
+   before it looks for updates; doctor and welcome no longer freeze the shell while
+@@ -178,7 +178,7 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   and only when they changed; Bluetooth power and scan report a failure.
+ * Fixed: files of replaced kernels leave `/boot` with the snapshots that
+   needed them, and copying a folder never changes the mode of a link's target.
+-* Terminal actions of the launcher open the terminal `oxcy term` picks.
++* Terminal actions of the launcher open the terminal `oxcy term` picks.
+ * The installer builds each kernel's initramfs once instead of twice, after
+   every dracut drop-in and before the boot menus are written; a kernel left
+   without an initramfs stops the install. It hashes the medium on every CPU.
+@@ -186,23 +186,23 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   snapshot, before the rescue kernel.
+ * Claude Desktop comes with the system: the installer builds the newest
+   release from Anthropic's repository (first boot when offline), a "Claude"
+-  entry stands in the app drawer until it is there, and `oxcy-maint` updates it
+-  daily (ADR-X68; `oxcy install --no-claude-desktop` opts out).
++  entry stands in the app drawer until it is there, and `oxcy-maint` updates it
++  daily (ADR-X68; `oxcy install --no-claude-desktop` opts out).
+ * Licence compliance (ADR-X74): every package installs the licence texts its
+   `license=` names, the binaries that link `xcywm-ipc` are labelled
+   GPL-3.0-or-later, `xcywm/THIRD-PARTY-LICENSES` lists every linked crate
+-  (`oxcy repo licenses`), NOTICE credits every upstream and carries the source
++  (`oxcy repo licenses`), NOTICE credits every upstream and carries the source
+   offer; images keep their notices, carry `SOURCE.txt` and `NONFREE.txt` and
+   refuse restricted packages; the kernels and greetd are published with source
+-  bundles (`oxcy repo sources`). The live system is `oxcy-live` with the password
+-  `oxcy`.
++  bundles (`oxcy repo sources`). The live system is `oxcy-live` with the password
++  `oxcy`.
+ 
+ ### Kernel
+ 
+ * Two kernels from one recipe: `linux-xcyos` (portable) and `linux-xcyos-zen`
+   (Zen 4 + Zen 5); the installer picks by the CPU's flags
+   (`--kernel auto|zen|generic`). 7.3.10 with BORE, locked in `upstream.env`
+-  (`oxcy sync kernel --locked`).
++  (`oxcy sync kernel --locked`).
+ * BORE 7.0.2 or newer is required (the lock has 7.0.4); every module must be
+   signed or the build fails; DRM_NOUVEAU, IWLMVM and IWLMLD held as modules;
+   NR_CPUS 256; zstd kernel image and zram default; BFQ (the udev rules ask for
+@@ -212,14 +212,14 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   the seed's SLAB_FREELIST_HARDENED/RANDOM, HARDENED_USERCOPY, FORTIFY_SOURCE
+   and SECURITY_LOCKDOWN_LSM(_EARLY) are asserted after olddefconfig.
+   RANDOM_KMALLOC_CACHES stays off (the seed has it off; it costs memory).
+-* oxcy-tuning ships lazy KVM and 1024 inotify instances. `oxcy doctor` names the
++* oxcy-tuning ships lazy KVM and 1024 inotify instances. `oxcy doctor` names the
+   scheduler in charge and flags unsigned modules.
+ 
+ ### Building, publishing and the lab
+ 
+-* The signed package repository (ADR-X73): `oxcy repo build` (every changed
+-  package once, unchanged ones reused, kernels beside the rest), `oxcy repo key
+-  check|show|new`, `oxcy repo promote`, `oxcy lab release --channel C`. A publish
++* The signed package repository (ADR-X73): `oxcy repo build` (every changed
++  package once, unchanged ones reused, kernels beside the rest), `oxcy repo key
++  check|show|new`, `oxcy repo promote`, `oxcy lab release --channel C`. A publish
+   retries network timeouts, resumes when cut off and removes a `.sig2` whose
+   package is no longer on the release.
+ * A lab round starts as wide as free memory allows without waiting for the lab
+@@ -236,10 +236,10 @@ version for all of its parts (`xcywm/Cargo.toml`).
+ ## 0.1.0 (first public tree)
+ 
+ * One repository, one product: the xcywm compositor and shell, the apps
+-  (files, view, play, shot), the xcygreet login screen, the `oxcy`
++  (files, view, play, shot), the xcygreet login screen, the `oxcy`
+   system tool, the package templates and the image builder.
+-* One delivery path: oxcyde ships only as system packages and updates with
+-  `sudo oxcy update`; the shell's own updater, installer and package
++* One delivery path: oxcyde ships only as system packages and updates with
++  `sudo oxcy update`; the shell's own updater, installer and package
+   wizard are gone (ADR-X72).
+ * One version (0.1.0) for every desktop crate, one NOTICE for the whole tree.
+ * Typed compositor IPC (`xcywm-ipc`) shared by compositor and shell; screencast
+diff --git a/NOTICE b/NOTICE
+index ee4026d..a06a423 100644
+--- a/NOTICE
++++ b/NOTICE
+@@ -21,7 +21,7 @@ Terms by part
+   link xcywm-ipc (GPL-3.0-or-later, from driftwm), so as built and
+   shipped they are GPL-3.0-or-later combined works; their MIT sources stay
+   MIT. The packages say so and carry both texts.
+-* xcywm/THIRD-PARTY-LICENSES lists every crate the oxcyde binaries link,
++* xcywm/THIRD-PARTY-LICENSES lists every crate the oxcyde binaries link,
+   with its licence and notice texts; every xcywm package installs it.
+ * system/srcpkgs/: xbps-src templates, BSD-2-Clause like Void's own. Each
+   template fetches its software at build time; that software keeps the
+@@ -136,10 +136,10 @@ names; the testing and release pages carry a source bundle beside every
+ GPL package we build from a third-party tree (the kernels, greetd):
+ <pkg>-<version>_<revision>-source.tar, with the distfiles, the template
+ and its patches, the vendored crates and build notes, written by
+-`oxcy repo sources` and refused-without by `oxcy repo publish`. The Void
++`oxcy repo sources` and refused-without by `oxcy repo publish`. The Void
+ packages in an image are Void's own binaries, unmodified. The release that
+ carries an image also carries their source, in <image>-source.tar.NN volumes
+-written by `oxcy iso sources`: for every free package, the template at the
++written by `oxcy iso sources`: for every free package, the template at the
+ void-packages commit Void built it from, the distfiles that template names,
+ checked against its checksums, and the crates or modules a Rust or Go program
+ links. An image says this in /usr/share/doc/xcyos/SOURCE_OFFER.txt and lists
+diff --git a/OWNERS.toml b/OWNERS.toml
+index ad9b269..1994c91 100644
+--- a/OWNERS.toml
++++ b/OWNERS.toml
+@@ -1,20 +1,20 @@
+ # One owner per concern. The no-dangling gate checks that every owner and reader names
+-# a path of the tree or the oxcy tool. Write ownership is by convention, not
++# a path of the tree or the oxcy tool. Write ownership is by convention, not
+ # enforced: `readers` may only read it or ask the owner over xcywm-ipc or the
+-# oxcy CLI.
++# oxcy CLI.
+ 
+ [wallpaper]
+ owner = "xcywm/compositor"      # draws it, dot overlay included
+-readers = ["xcywm/shell", "oxcy"]
+-note = "xcywm/shell bakes effects once and hands the image over; oxcy stores the choice"
++readers = ["xcywm/shell", "oxcy"]
++note = "xcywm/shell bakes effects once and hands the image over; oxcy stores the choice"
+ 
+ [night_light]
+ owner = "xcywm/compositor"      # gamma
+-readers = ["oxcy"]          # holds the schedule, writes compositor settings via IPC
++readers = ["oxcy"]          # holds the schedule, writes compositor settings via IPC
+ 
+ [palette]
+ owner = "xcywm/shell"           # GTK, Qt, kitty, btop, fastfetch, shader uniforms
+-readers = ["oxcy", "xcywm/compositor"]
++readers = ["oxcy", "xcywm/compositor"]
+ 
+ [shell_ui]
+ owner = "xcywm/shell"           # bar, dock, launcher, OSD, notifications, polkit agent, settings
+@@ -22,24 +22,24 @@ readers = []
+ 
+ [window_state]
+ owner = "xcywm/compositor"      # windows, camera, bookmarks, outputs; published on subscribe
+-readers = ["xcywm/shell", "oxcy"]
++readers = ["xcywm/shell", "oxcy"]
+ 
+ [packages]
+-owner = "oxcy"              # update, rollback, track, materialize, doctor
++owner = "oxcy"              # update, rollback, track, materialize, doctor
+ readers = ["xcywm/shell"]
+ 
+ [hardware_profile]
+-owner = "oxcy"              # GPU, CPU vendor, laptop, VM -> packages and cmdline
+-readers = ["tools/crates/oxcy-install"]
++owner = "oxcy"              # GPU, CPU vendor, laptop, VM -> packages and cmdline
++readers = ["tools/crates/oxcy-install"]
+ 
+ [sysctl]
+-owner = "system/srcpkgs/oxcy-defaults"  # 99-xcyos.conf; oxcy-tuning keeps the same vm.* keys in lockstep (tuning-lockstep gate)
+-readers = ["oxcy"]
++owner = "system/srcpkgs/oxcy-defaults"  # 99-xcyos.conf; oxcy-tuning keeps the same vm.* keys in lockstep (tuning-lockstep gate)
++readers = ["oxcy"]
+ 
+ [zram]
+-owner = "oxcy"
++owner = "oxcy"
+ readers = []
+ 
+ [login]
+ owner = "xcywm/login"           # greeter inside the compositor under greetd; tuigreet fallback
+-readers = ["oxcy"]
++readers = ["oxcy"]
+diff --git a/README.md b/README.md
+(not shown here)
+diff --git a/SECURITY.md b/SECURITY.md
+index 8e61389..100b3e9 100644
+--- a/SECURITY.md
++++ b/SECURITY.md
+@@ -16,8 +16,8 @@ Say what you did, what happened, and on which commit or image
+ 
+ ## What counts
+ 
+-* `oxcy` commands that run as root: the installer, `oxcy update`,
+-  `oxcy rollback`, `oxcy boot`, `oxcy svc`, `oxcy gate`, and everything the
++* `oxcy` commands that run as root: the installer, `oxcy update`,
++  `oxcy rollback`, `oxcy boot`, `oxcy svc`, `oxcy gate`, and everything the
+   settings application reaches through polkit.
+ * What an image ships: file modes and owners, set-uid programs, enabled
+   services, the firewall's default rules, repository keys and how the
+@@ -30,8 +30,8 @@ tell them, and tell us if xcyOS's configuration makes it worse.
+ 
+ ## What is not shipped
+ 
+-`oxcy lab-agent` is a root shell on a serial port for the test harness
++`oxcy lab-agent` is a root shell on a serial port for the test harness
+ (ADR-X33). It acts only on a machine whose firmware serial number is a
+-lab token, and its service exists only in images built with `oxcy iso
+-build --lab`. `oxcy selftest` fails when a package or an overlay file
++lab token, and its service exists only in images built with `oxcy iso
++build --lab`. `oxcy selftest` fails when a package or an overlay file
+ names it. A lab image is not a release image.
+diff --git a/TRADEMARKS.md b/TRADEMARKS.md
+index a25a75a..725e50f 100644
+--- a/TRADEMARKS.md
++++ b/TRADEMARKS.md
+@@ -6,8 +6,8 @@ the tree mentions. It covers names, not code: the code's terms are in
+ 
+ ## xcyOS
+ 
+-The project uses the names "xcyOS" and "oxcyde" and the jellyfish mark for its
+-operating system software: the images, the packages, this repository and
++The project uses the names "xcyOS", "oxcyde" and "oxcy" and the jellyfish mark
++for its operating system software: the images, the packages, this repository and
+ os.xcy.cx. No registration is claimed for any of them.
+ 
+ You may, without asking:
+@@ -26,12 +26,12 @@ then replace the identity, so that nobody takes your system for this one:
+ 
+ | What | Where |
+ |---|---|
+-| the `os-release` file | `system/srcpkgs/oxcy-defaults/files/os-release` |
+-| the machine-readable identity | `system/srcpkgs/oxcy-defaults/files/os-info.json` |
++| the `os-release` file | `system/srcpkgs/oxcy-defaults/files/os-release` |
++| the machine-readable identity | `system/srcpkgs/oxcy-defaults/files/os-info.json` |
+ | the mark compiled into the desktop | `xcywm/shell/shell/px/art/` (`mark.py` draws it) |
+ | the README and site pictures | `docs/assets/` (`draw.py` writes them) |
+-| the name on the image and in its boot menu | `ISO_TITLE` in `tools/crates/oxcy-iso/src/driver.rs` |
+-| the package signer and the repository line | `system/srcpkgs/oxcy-keyring` |
++| the name on the image and in its boot menu | `ISO_TITLE` in `tools/crates/oxcy-iso/src/driver.rs` |
++| the package signer and the repository line | `system/srcpkgs/oxcy-keyring` |
+ 
+ "Based on xcyOS" stays true and welcome after that.
+ 
+@@ -39,7 +39,8 @@ then replace the identity, so that nobody takes your system for this one:
+ 
+ xcyOS is a desktop operating system and nothing else: not a business
+ platform, not consulting, not a service. It is not connected with any other
+-product or company of a similar name.
++product or company of a similar name. That holds for its desktop, oxcyde, and
++its command, oxcy, too: they have nothing to do with OXCY LLC or oxcy.net.
+ 
+ ## Marks of others
+ 
+diff --git a/release/README.md b/release/README.md
+index 173599d..3b4fec2 100644
+--- a/release/README.md
++++ b/release/README.md
+@@ -11,17 +11,17 @@ repositories serve everything else.
+ | Release tag | What it is |
+ |---|---|
+ | `stable` | the head every install follows (`distro::PUBLIC_REPO`) |
+-| `testing` | the next release, before it is promoted (`oxcy track testing`) |
++| `testing` | the next release, before it is promoted (`oxcy track testing`) |
+ | `vX.Y.Z` | a frozen release: never changed after it is made |
+ | `ledger` | `index.json`: every frozen release, its repodata sha256, and the channels |
+ 
+ Each channel release also carries `release.json`
+-(`oxcy.release/1`: channel, tag, commit, date, repodata sha256), so
++(`oxcy.release/1`: channel, tag, commit, date, repodata sha256), so
+ anyone can see what a channel serves without reading the index.
+ 
+ ## What an install carries
+ 
+-`oxcy-keyring` owns everything that says where packages come from:
++`oxcy-keyring` owns everything that says where packages come from:
+ 
+ * `/var/db/xbps/keys/5a:e3:66:17:05:de:e5:16:aa:27:3c:0b:56:4a:22:38.plist`:
+   the RSA-4096 key, signed-by "xcyOS";
+@@ -30,7 +30,7 @@ anyone can see what a channel serves without reading the index.
+ 
+ xbps reads `/etc/xbps.d` and `/usr/share/xbps.d` merged in name order and
+ takes a package from the first repository that has it. The pin that
+-`oxcy track TAG` and `oxcy rollback --to TAG` write,
++`oxcy track TAG` and `oxcy rollback --to TAG` write,
+ `/etc/xbps.d/00-00-0-xcyos-release.conf`, sorts before the stable line,
+ and both sort before Void's. A file of the same name in `/etc` replaces the
+ packaged one whole, as xbps does.
+@@ -43,16 +43,16 @@ source stays private, the releases need a public repository of their own, named
+ by `packages` in `brand.json`, with the GPL source of our packages (ADR-X94).
+ 
+ ```sh
+-oxcy repo key check                      # the key matches oxcy-keyring, byte for byte
+-oxcy repo outdated                       # what to build
+-oxcy repo build --dry-run                # what builds, what is reused, what is refused
+-oxcy repo build                          # every changed package once, dependency order
+-oxcy repo publish --channel testing      # build output -> testing, signed, release.json
+-oxcy lab …                               # the lab round on testing
+-oxcy repo promote --release v0.1.0       # testing -> stable unchanged, frozen as v0.1.0
++oxcy repo key check                      # the key matches oxcy-keyring, byte for byte
++oxcy repo outdated                       # what to build
++oxcy repo build --dry-run                # what builds, what is reused, what is refused
++oxcy repo build                          # every changed package once, dependency order
++oxcy repo publish --channel testing      # build output -> testing, signed, release.json
++oxcy lab …                               # the lab round on testing
++oxcy repo promote --release v0.1.0       # testing -> stable unchanged, frozen as v0.1.0
+ ```
+ 
+-`oxcy lab release --channel testing` runs build, `repo staged`,
++`oxcy lab release --channel testing` runs build, `repo staged`,
+ `repo lint` and the publish on the lab VM from the PC, one logged step
+ after another, stopping at the first that fails.
+ 
+@@ -60,14 +60,14 @@ after another, stopping at the first that fails.
+   digest the build ledger recorded (xbps-src itself never skips); it refuses
+   changed inputs under the same `version_revision` (raise the revision) and
+   dev snapshot revisions. Kernels build in one masterdir while the rest builds
+-  beside them in a second; `oxcy-base` comes after both. A kernel build refuses
++  beside them in a second; `oxcy-base` comes after both. A kernel build refuses
+   to start below 45 GiB free.
+ * `publish` refuses a key the keyring does not ship (`repo key check`), a
+   staged index (`repo staged`) and a channel it does not know. Packages go
+   up first, the index last, then it is read back and checked, then
+   superseded packages are pruned (the transaction of ADR-X41). A
+   package the tree dropped leaves the channel once `RETIRED` in
+-  `tools/crates/oxcy-ops/src/publish.rs` covers its name, as it does for
++  `tools/crates/oxcy-ops/src/publish.rs` covers its name, as it does for
+   every package from before ADR-X90. Every
+   upload and download is retried after 5, 20 and 60 s on a network
+   timeout, reset or 5xx; a publish cut off between the packages and the
+@@ -97,16 +97,16 @@ reinstalled, not updated.
+ ## On an installed system
+ 
+ ```sh
+-sudo oxcy update               # the stable head (snapshot first on btrfs)
+-oxcy track                     # what this system follows
+-sudo oxcy track testing        # follow testing
+-sudo oxcy rollback --to previous   # the frozen release before the one followed now
++sudo oxcy update               # the stable head (snapshot first on btrfs)
++oxcy track                     # what this system follows
++sudo oxcy track testing        # follow testing
++sudo oxcy rollback --to previous   # the frozen release before the one followed now
+ ```
+ 
+-The boot guard (`oxcy-guard`) covers an update that no longer
++The boot guard (`oxcy-guard`) covers an update that no longer
+ boots: on the second unconfirmed boot it starts the pre-update snapshot;
+ without snapshots it moves the replaced xcyOS packages back from the
+-local copy `oxcy update` kept in `/var/lib/xcyos/previous`, offline,
++local copy `oxcy update` kept in `/var/lib/xcyos/previous`, offline,
+ and holds them until a new version is out; after that the rescue kernel.
+ 
+ ## Source code
+@@ -116,14 +116,14 @@ from (its template's `_commit`): that commit is its source. A GPL package
+ built from another tree (the kernels, greetd) is uploaded beside
+ `<pkg>-<version>_<revision>-source.tar`: the distfiles, the template with
+ its patches and subpackage links, the vendored crates of a cargo build,
+-void-packages' licence and build notes. `oxcy repo publish` writes the
+-missing bundles (`oxcy repo sources`), refuses a publish without them,
++void-packages' licence and build notes. `oxcy repo publish` writes the
++missing bundles (`oxcy repo sources`), refuses a publish without them,
+ uploads them before the index, writes the release notes and prunes the
+-superseded bundle; `oxcy repo promote` carries them to `stable`
++superseded bundle; `oxcy repo promote` carries them to `stable`
+ (ADR-X74). The root [NOTICE](../NOTICE) carries the written offer.
+ 
+ ## Why GitHub Releases
+ 
+ They need no infrastructure and sit beside the source. Another host only
+-changes the upload step of `oxcy repo publish` (`rsync`, `rclone`);
++changes the upload step of `oxcy repo publish` (`rsync`, `rclone`);
+ the repository layout, the signatures and the ledger stay as they are.
+diff --git a/system/README.md b/system/README.md
+index 4a53200..619e927 100644
+--- a/system/README.md
++++ b/system/README.md
+@@ -13,6 +13,6 @@ builds keeps the licence its `license=` line names, and every package
+ installs those texts under `/usr/share/licenses/<pkg>` (`vlicense`; the
+ `licence-notices` gate refuses a template without it). Our own packages
+ carry `files/LICENSE`. A GPL package built from a third-party tree is
+-published only beside its source bundle (`oxcy repo sources`,
++published only beside its source bundle (`oxcy repo sources`,
+ ADR-X74). No template may be `restricted=yes`, and no image takes a
+ package from one.
+diff --git a/system/common/shlibs b/system/common/shlibs
+index a1aa28f..7f3b03d 100644
+--- a/system/common/shlibs
++++ b/system/common/shlibs
+@@ -1,4 +1,4 @@
+ # shared libraries of the packages the overlay shadows or adds:
+-# `oxcy bootstrap` replaces Void's lines for these libraries in
++# `oxcy bootstrap` replaces Void's lines for these libraries in
+ # void-packages common/shlibs. One line per soname, as in Void's file.
+ # Empty while no template ships a library Void maps differently.
+diff --git a/system/srcpkgs/greetd/template b/system/srcpkgs/greetd/template
+index 59192bd..044a5de 100644
+--- a/system/srcpkgs/greetd/template
++++ b/system/srcpkgs/greetd/template
+@@ -2,13 +2,13 @@
+ # =============================================================================
+ # v7, ADR-046: the Rust login manager. greetd is minimal, agnostic and
+ # stays in the foreground logging to stderr -- exactly what a runit
+-# service wants. The service run script is a oxcy applet symlink
+-# (/etc/sv/greetd/run -> /usr/bin/oxcy, dispatching to the GreetdRun
++# service wants. The service run script is a oxcy applet symlink
++# (/etc/sv/greetd/run -> /usr/bin/oxcy, dispatching to the GreetdRun
+ # applet which execs greetd with /etc/greetd/config.toml).
+ #
+-# The config ships in oxcy-greetd (our tuigreet session selection);
++# The config ships in oxcy-greetd (our tuigreet session selection);
+ # this template is the daemon itself. It shadows Void's greetd of the same
+-# version only so that oxcy-greetd can own /etc/greetd/config.toml and
++# version only so that oxcy-greetd can own /etc/greetd/config.toml and
+ # /etc/sv/greetd (Void's package ships both). The build follows Void's
+ # template: greetd is a cargo workspace (no `cargo install` of the root),
+ # and the PAM service file is the one Void ships (without it PAM falls
+@@ -28,7 +28,7 @@ homepage="https://git.sr.ht/~kennylevinsen/greetd"
+ distfiles="https://github.com/kennylevinsen/greetd/archive/refs/tags/${version}.tar.gz"
+ checksum=ee5cb70e0add4ca9c9fe57e47581ab0002d44c07743fb5492469f3b570db640b
+ # ^ verified 2026-11-29 against the GitHub mirror tarball (sr.ht was 502)
+-# NOTE: /etc/greetd/config.toml is OWNED by oxcy-greetd (our tuigreet
++# NOTE: /etc/greetd/config.toml is OWNED by oxcy-greetd (our tuigreet
+ # configuration); this template ships only the upstream example, so the
+ # two packages never conflict on a path.
+ post_patch() {
+diff --git a/system/srcpkgs/hardened_malloc/template b/system/srcpkgs/hardened_malloc/template
+index 5937eb4..6f7ef2e 100644
+--- a/system/srcpkgs/hardened_malloc/template
++++ b/system/srcpkgs/hardened_malloc/template
+@@ -1,9 +1,9 @@
+ # Template file for 'hardened_malloc'
+ # =============================================================================
+ # GrapheneOS's hardened allocator (Void ships none; Odyssey rebuilds it).
+-# Two builds: the light one (`oxcy harden malloc on`, the default) and the
+-# full one (`oxcy harden malloc on default`). Nothing preloads it on its
+-# own: `oxcy harden malloc on` tests it and writes /etc/ld.so.preload as a
++# Two builds: the light one (`oxcy harden malloc on`, the default) and the
++# full one (`oxcy harden malloc on default`). Nothing preloads it on its
++# own: `oxcy harden malloc on` tests it and writes /etc/ld.so.preload as a
+ # trial that reverts unless kept.
+ #
+ # CONFIG_NATIVE=false: upstream defaults to -march=native, which would
+diff --git a/system/srcpkgs/linux-xcyos-zen/template b/system/srcpkgs/linux-xcyos-zen/template
+index 1c94c4f..307e511 100644
+--- a/system/srcpkgs/linux-xcyos-zen/template
++++ b/system/srcpkgs/linux-xcyos-zen/template
+@@ -1,4 +1,4 @@
+-# GENERATED from srcpkgs/linux-xcyos/template by `oxcy flavor new zen`
++# GENERATED from srcpkgs/linux-xcyos/template by `oxcy flavor new zen`
+ # - do not hand-edit; regenerate instead. Differences from the base:
+ #   * pkgname / short_desc carry the flavor
+ #   * _flavor="zen"  ->  -march=znver4 -mtune=znver5 via KCFLAGS (NOT portable:
+@@ -8,7 +8,7 @@
+ # Template file for 'linux-xcyos'
+ # =============================================================================
+ # xcyOS kernel -- adapted from void-packages srcpkgs/linux6.18 + linux7.3.
+-# Divergences from the Void original are tagged with "# OXCY:" comments.
++# Divergences from the Void original are tagged with "# OXCY:" comments.
+ # Every divergence is justified in the comments below.
+ #
+ # Source strategy (verified 2026-11-26, audit pass 3):
+@@ -25,12 +25,12 @@
+ #     7.3/misc/  : dkms-clang.patch, 0001-acpi-call.patch,
+ #                  0001-aufs-7.3-merge-*.patch, 0001-handheld.patch,
+ #                  0001-rt-i915.patch, nvidia/*, nvidia-580xx/*, r8125/*
+-#   `oxcy sync kernel` resolves tag + asset + patches (at a pinned
++#   `oxcy sync kernel` resolves tag + asset + patches (at a pinned
+ #   kernel-patches commit, never `master`) into files/upstream.env, the
+ #   COMMITTED kernel lock with the sha256 of every input (ADR-X73), stages
+ #   the patches into files/patches/, keeps version= below in lockstep
+ #   (NEVER hand-maintained) and gates the patches by applying them, in
+-#   order, to the exact tarball. A build runs `oxcy sync kernel --locked`:
++#   order, to the exact tarball. A build runs `oxcy sync kernel --locked`:
+ #   it fetches exactly the locked inputs and refuses any other bytes.
+ #   Scheduler alternatives: BORE (default) or PRJC via XCYOS_SCHED=prjc --
+ #   a PRJC build must also swap the SCHED_BORE assertion in do_configure
+@@ -60,8 +60,8 @@ maintainer="xcyOS Project <https://github.com/xcyOS/xcyOS>"
+ license="GPL-2.0-only"
+ homepage="https://www.kernel.org"
+ 
+-# OXCY: single source of truth for upstream coordinates is files/upstream.env,
+-# written by `oxcy sync kernel` (there are no defaults: build after a sync;
++# OXCY: single source of truth for upstream coordinates is files/upstream.env,
++# written by `oxcy sync kernel` (there are no defaults: build after a sync;
+ # files/upstream.env.example shows the shape), including the sha256 of the
+ # tarball the sync's patch gate verified. xbps-src parses a template
+ # before FILESDIR is set, so the path is spelled from XBPS_SRCPKGDIR (found
+@@ -76,7 +76,7 @@ _BASE_FILES="${_BASE_DIR}/files"
+ distfiles="${_base_tarball}"
+ checksum="${_base_sha256}"
+ 
+-# OXCY: we are intentionally x86_64-only for v1.0 (flavors are x86-tuned).
++# OXCY: we are intentionally x86_64-only for v1.0 (flavors are x86-tuned).
+ # Restore the multi-arch case blocks from Void's linux6.18 template if you
+ # ever add aarch64.
+ archs="x86_64*"
+@@ -92,7 +92,7 @@ hostmakedepends="tar xz bc elfutils-devel flex gmp-devel kmod libmpc-devel
+  pkg-config openssl-devel perl uboot-mkimage cpio pahole python3 zstd
+  clang lld llvm ccache"
+ 
+-# OXCY: kernel-hooks is an xbps TRIGGER shipped by xbps-triggers (>= 0.131)
++# OXCY: kernel-hooks is an xbps TRIGGER shipped by xbps-triggers (>= 0.131)
+ # as /usr/libexec/xbps-triggers/kernel-hooks; it runs every executable in
+ # /etc/kernel.d/{pre,post}-install and {pre,post}-remove with $PKGNAME and
+ # kernel_hooks_version as arguments. Dracut registers itself there via
+@@ -117,10 +117,10 @@ mutable_files="
+ 
+ # Reproducible build (unchanged from Void)
+ export KBUILD_BUILD_TIMESTAMP=$(LC_ALL=C date -ud @${SOURCE_DATE_EPOCH:-0})
+-export KBUILD_BUILD_USER=oxcy
+-export KBUILD_BUILD_HOST=oxcy
++export KBUILD_BUILD_USER=oxcy
++export KBUILD_BUILD_HOST=oxcy
+ 
+-# OXCY: compiler stack. CC=clang LD=ld.lld LLVM=1 LLVM_IAS=1 mirrors the
++# OXCY: compiler stack. CC=clang LD=ld.lld LLVM=1 LLVM_IAS=1 mirrors the
+ # CachyOS BUILD_FLAGS (their _use_llvm_lto=thin default). ThinLTO is selected
+ # via Kconfig (LTO_CLANG_THIN) in files/xcyos-tweaks.cfg, NOT via
+ # environment. Mainline also offers LTO_CLANG_THIN_DIST (distributed
+@@ -129,13 +129,13 @@ export KBUILD_BUILD_HOST=oxcy
+ export LLVM=1
+ export LLVM_IAS=1
+ 
+-# OXCY: micro-arch policy (see header note). KCFLAGS rides clang for both
++# OXCY: micro-arch policy (see header note). KCFLAGS rides clang for both
+ # flavors; the zen flavor (-march=znver4 -mtune=znver5: Zen 4 and Zen 5) is
+ # NOT portable ( SIGILL on any other CPU ) which is why it is a separate package.
+-_oxcy_tuneflags="-march=znver4 -mtune=znver5 -O3"
++_oxcy_tuneflags="-march=znver4 -mtune=znver5 -O3"
+ 
+-_oxcy_probed_polly() {
+-        # OXCY: Polly is an LLVM pass enabled with -mllvm -polly -- there is
++_oxcy_probed_polly() {
++        # OXCY: Polly is an LLVM pass enabled with -mllvm -polly -- there is
+         # no CONFIG_POLLY kernel symbol (verified: 0 hits in torvalds/linux).
+         # Whether distro LLVM ships Polly varies (Debian: yes, Alpine: no) --
+         # Void's has not been verified, so probe and degrade gracefully.
+@@ -145,20 +145,20 @@ _oxcy_probed_polly() {
+         fi
+ }
+ 
+-# OXCY: build caches (docs/xcyos/KERNEL.md, "Build time"). Two thirds of a kernel
++# OXCY: build caches (docs/xcyos/KERNEL.md, "Build time"). Two thirds of a kernel
+ # build is compiling 16,000 files that are the same as last time: after a
+ # policy change, a new patch, a point release. With XBPS_CCACHE=yes
+-# (`oxcy bootstrap` writes it to etc/conf) the compiler runs behind ccache,
++# (`oxcy bootstrap` writes it to etc/conf) the compiler runs behind ccache,
+ # whose cache lives in hostdir/ccache and survives the clean build tree.
+ # It does not change what is built: ccache hashes the preprocessed source
+ # and the compiler itself (CCACHE_COMPILERCHECK=content, set by xbps-src).
+-# Every make of this template goes through _oxcy_make, so the compiler is
++# Every make of this template goes through _oxcy_make, so the compiler is
+ # the same word in every phase. Measured 2026-12-10 (linux-xcyos-v3, 16
+ # CPUs): 18 min without a cache, 25 min filling it, 8 min from it.
+ # (The LTO links are not cached: the 7.3 Makefile passes lld no
+ # --thinlto-cache-dir, and a first attempt to link one in found nothing
+ # written there.)
+-_oxcy_make() {
++_oxcy_make() {
+         if [ -n "${XBPS_CCACHE}" ] && command -v ccache >/dev/null 2>&1; then
+                 # the build tree's path changes with the kernel version: keep
+                 # it out of the hash; room for two flavors with debug info
+@@ -169,46 +169,46 @@ _oxcy_make() {
+         fi
+ }
+ 
+-# OXCY: the make argument that names this flavor's AutoFDO profile, or
++# OXCY: the make argument that names this flavor's AutoFDO profile, or
+ # nothing. A function, because every build phase is its own shell.
+-_oxcy_afdo_arg() {
++_oxcy_afdo_arg() {
+         local profile="${_BASE_FILES}/autofdo/${pkgname}.afdo"
+         if [ -f "${profile}" ]; then
+                 printf 'CLANG_AUTOFDO_PROFILE=%s' "$(readlink -f "${profile}")"
+         fi
+ }
+ 
+-# OXCY: the patches `oxcy sync kernel` staged in the BASE kernel's
++# OXCY: the patches `oxcy sync kernel` staged in the BASE kernel's
+ # files/patches (every flavor applies the same set). Not patches/: xbps-src's
+ # own hook applies that directory too, after do_patch.
+ do_patch() {
+         local p
+         for p in ${_BASE_FILES}/patches/*.patch; do
+-                [ -f "$p" ] || msg_error "no staged patches in ${_BASE_FILES}/patches - run oxcy sync kernel\n"
++                [ -f "$p" ] || msg_error "no staged patches in ${_BASE_FILES}/patches - run oxcy sync kernel\n"
+                 msg_normal "${pkgver}: patching: ${p##*/}\n"
+                 patch -sNp1 -i "$p" || msg_error "${p##*/} does not apply\n"
+         done
+ }
+ 
+ post_patch() {
+-        # OXCY: fail the build early if the scheduler patch did not land --
+-        # `oxcy sync kernel` stages files/patches and do_patch applies them.
++        # OXCY: fail the build early if the scheduler patch did not land --
++        # `oxcy sync kernel` stages files/patches and do_patch applies them.
+         # (Default flavor = BORE; a PRJC experiment swaps this check AND
+         # the SCHED_BORE assertion in do_configure -- ADR-006.)
+         if ! grep -q "SCHED_BORE" ${wrksrc}/kernel/sched/fair.c 2>/dev/null; then
+-                msg_error "BORE not detected in kernel/sched/fair.c - did oxcy sync kernel stage files/patches?\n"
++                msg_error "BORE not detected in kernel/sched/fair.c - did oxcy sync kernel stage files/patches?\n"
+         fi
+-        # OXCY: BORE 7.0.2 or newer: 7.0.1-7.0.2 fixed the sleep credit
++        # OXCY: BORE 7.0.2 or newer: 7.0.1-7.0.2 fixed the sleep credit
+         # taken off the deadline in real rather than virtual time, sleep
+         # credit inherited across fork, and the children list walked without
+         # RCU (a use-after-free race). The version is the patch's own define.
+         _bore=$(sed -n 's/^#define SCHED_BORE_VERSION[[:space:]]*"\([0-9.]*\)".*/\1/p' \
+                 ${wrksrc}/include/linux/sched/bore.h 2>/dev/null)
+         case "${_bore}" in
+-        ""|[0-6].*|7.0.[01]) msg_error "BORE ${_bore:-of unknown version} is older than 7.0.2 - oxcy sync kernel to a newer kernel-patches commit\n" ;;
++        ""|[0-6].*|7.0.[01]) msg_error "BORE ${_bore:-of unknown version} is older than 7.0.2 - oxcy sync kernel to a newer kernel-patches commit\n" ;;
+         esac
+         msg_normal "BORE ${_bore}\n"
+-        # OXCY: the dkms-clang patch must land too: it drops the clang
++        # OXCY: the dkms-clang patch must land too: it drops the clang
+         # -Werror flags that break out-of-tree modules (NVIDIA DKMS). The
+         # marker is the line it removes (the old "--prefix=lib" marker
+         # belonged to an earlier revision of the patch; first Void build).
+@@ -224,16 +224,16 @@ post_patch() {
+ do_configure() {
+         local arch=x86_64
+ 
+-        # OXCY: probe Polly before composing KCFLAGS
++        # OXCY: probe Polly before composing KCFLAGS
+         local _pollyflags=""
+-        if _oxcy_probed_polly; then
++        if _oxcy_probed_polly; then
+                 _pollyflags="-mllvm -polly -mllvm -polly-vectorizer=stripmine"
+         else
+                 msg_normal "clang lacks Polly - continuing without it (optional optimisation)\n"
+         fi
+-        export KCFLAGS="-ffile-prefix-map=$wrksrc=. ${_oxcy_tuneflags} ${_pollyflags}"
++        export KCFLAGS="-ffile-prefix-map=$wrksrc=. ${_oxcy_tuneflags} ${_pollyflags}"
+ 
+-        # Seed config: start from Void's known-good x86_64-dotconfig. oxcy bootstrap
++        # Seed config: start from Void's known-good x86_64-dotconfig. oxcy bootstrap
+         # copies it from srcpkgs/linux7.3/files (SAME series as our kernel,
+         # verified 2026-11-26: linux7.3 = 7.3.6 in void-packages master) with
+         # linux6.18 (6.18.65 longterm, the default 'linux' meta target) as the
+@@ -244,10 +244,10 @@ do_configure() {
+         elif [ -f ${_BASE_FILES}/x86_64-dotconfig ]; then
+                 cp -f ${_BASE_FILES}/x86_64-dotconfig .config
+         else
+-                msg_error "No seed dotconfig in ${_BASE_FILES} - run oxcy bootstrap first.\n"
++                msg_error "No seed dotconfig in ${_BASE_FILES} - run oxcy bootstrap first.\n"
+         fi
+ 
+-        # OXCY: apply the xcyOS policy fragment (scripts/config directives).
++        # OXCY: apply the xcyOS policy fragment (scripts/config directives).
+         if [ -f ${_BASE_FILES}/xcyos-tweaks.cfg ]; then
+                 # --set-str takes the value without the fragment's quotes:
+                 # passed through as words, they became part of the value
+@@ -265,17 +265,17 @@ do_configure() {
+                 done < ${_BASE_FILES}/xcyos-tweaks.cfg
+         fi
+ 
+-        # OXCY: flavor overrides AFTER the fragment (deterministic, see header).
++        # OXCY: flavor overrides AFTER the fragment (deterministic, see header).
+         # Mainline 7.x dropped the CPU menu (only X86_NATIVE_CPU remains); the
+         # CachyOS sauce restores GENERIC_CPU/MZEN*. Enable GENERIC_CPU only if
+         # the patched tree actually carries the symbol -- otherwise mainline's
+         # hardcoded -march=x86-64 baseline is already what we want.
+                 msg_normal "zen flavor: -march=znver4 -mtune=znver5 applied via KCFLAGS (NOT portable)\n"
+ 
+-        # OXCY: AutoFDO (docs/xcyos/KERNEL.md). A sample profile of this flavor in
++        # OXCY: AutoFDO (docs/xcyos/KERNEL.md). A sample profile of this flavor in
+         # files/autofdo/<pkgname>.afdo is used; a file files/autofdo/collect
+         # builds a kernel that can be profiled (no profile needed yet).
+-        local _afdo="$(_oxcy_afdo_arg)"
++        local _afdo="$(_oxcy_afdo_arg)"
+         if [ -n "${_afdo}" ] || [ -f ${_BASE_FILES}/autofdo/collect ]; then
+                 ./scripts/config --enable AUTOFDO_CLANG
+                 msg_normal "AutoFDO: ${_afdo:-a build to profile, no profile yet}\n"
+@@ -284,9 +284,9 @@ do_configure() {
+         # Always stamp our revision into CONFIG_LOCALVERSION (Void pattern)
+         sed -i -e "s|^\(CONFIG_LOCALVERSION=\).*|\1\"-xcyos${_flavor:+-${_flavor}}_${revision}\"|" .config
+ 
+-        _oxcy_make ARCH=$arch ${makejobs} $(_oxcy_afdo_arg) olddefconfig
++        _oxcy_make ARCH=$arch ${makejobs} $(_oxcy_afdo_arg) olddefconfig
+ 
+-        # OXCY: hard assertions -- a silently-dropped symbol is a build failure,
++        # OXCY: hard assertions -- a silently-dropped symbol is a build failure,
+         # not a surprise at runtime. Extend this list when you extend the fragment.
+         # SCHED_CLASS_EXT and DEBUG_INFO_BTF are asserted since 2026-12-10: the
+         # old no-debug policy dropped both without a word (xcyos-tweaks.cfg
+@@ -334,7 +334,7 @@ do_configure() {
+                         msg_error "CONFIG_${sym}=y - it must be a module\n"
+                 fi
+         done
+-        # The seed (Void's x86_64-dotconfig, copied by oxcy bootstrap) is
++        # The seed (Void's x86_64-dotconfig, copied by oxcy bootstrap) is
+         # every symbol the fragment does not name: a changed seed is
+         # reviewed, not taken unseen. files/seed.sha256 holds the reviewed one.
+         _seed=$(sha256sum ${_BASE_FILES}/x86_64-dotconfig 2>/dev/null | cut -c1-64)
+@@ -362,8 +362,8 @@ do_build() {
+         local arch=x86_64
+         local _args="bzImage modules"
+         export LDFLAGS=
+-        _oxcy_make ARCH=$arch $(_oxcy_afdo_arg) ${makejobs} prepare
+-        _oxcy_make ARCH=$arch $(_oxcy_afdo_arg) ${makejobs} ${_args}
++        _oxcy_make ARCH=$arch $(_oxcy_afdo_arg) ${makejobs} prepare
++        _oxcy_make ARCH=$arch $(_oxcy_afdo_arg) ${makejobs} ${_args}
+ }
+ 
+ do_install() {
+@@ -375,7 +375,7 @@ do_install() {
+         ln -sf usr/lib/ ${DESTDIR}
+ 
+         # Install kernel, firmware and modules
+-        _oxcy_make ${makejobs} ARCH=${subarch} \
++        _oxcy_make ${makejobs} ARCH=${subarch} \
+                 INSTALL_MOD_PATH=${DESTDIR} modules_install
+         hdrdest=${DESTDIR}/usr/src/kernel-headers-${_kernver}
+         vinstall .config 644 boot config-${_kernver}
+@@ -460,7 +460,7 @@ do_install() {
+         cp tools/objtool/objtool ${hdrdest}/tools/objtool
+ 
+         # Extract debugging symbols and compress modules (Void, unchanged - uses
+-        # files/mv-debug which oxcy bootstrap copies from the upstream kernel pkg)
++        # files/mv-debug which oxcy bootstrap copies from the upstream kernel pkg)
+         msg_normal "$pkgver: extracting debug info and compressing modules, please wait...\n"
+         install -Dm644 vmlinux ${DESTDIR}/usr/lib/debug/boot/vmlinux-${_kernver}
+         # mv-debug signs and compresses plain .ko files: none means nothing
+diff --git a/system/srcpkgs/linux-xcyos/files/patchsets.list b/system/srcpkgs/linux-xcyos/files/patchsets.list
+index a917b84..49e029c 100644
+--- a/system/srcpkgs/linux-xcyos/files/patchsets.list
++++ b/system/srcpkgs/linux-xcyos/files/patchsets.list
+@@ -1,5 +1,5 @@
+ # patchsets.list -- the review of other kernels' patches for linux-xcyos.
+-# Read by `oxcy sync kernel` (docs/xcyos/KERNEL.md, "Patches of other kernels").
++# Read by `oxcy sync kernel` (docs/xcyos/KERNEL.md, "Patches of other kernels").
+ #
+ #   source NAME OWNER/REPO COMMIT DIRECTORY BRANCH
+ #   take   SOURCE PATCH SHA256  # why          applied after the CachyOS patches
+@@ -9,7 +9,7 @@
+ # A taken patch is fetched from the pinned commit and must have its sha256.
+ # One that the tree already has, or that no longer applies, is left out of
+ # that kernel and named in upstream.env; it never stops a kernel bump.
+-# `oxcy sync kernel --review` names upstream patches without a verdict.
++# `oxcy sync kernel --review` names upstream patches without a verdict.
+ #
+ # What is taken: small changes that were read line by line and are plain
+ # to judge (an id, a quirk, a fix on a failure path). What is deferred:
+diff --git a/system/srcpkgs/linux-xcyos/files/upstream.env b/system/srcpkgs/linux-xcyos/files/upstream.env
+index 4b8880d..e6ec999 100644
+--- a/system/srcpkgs/linux-xcyos/files/upstream.env
++++ b/system/srcpkgs/linux-xcyos/files/upstream.env
+@@ -1,5 +1,5 @@
+-# upstream.env -- the kernel lock, WRITTEN BY `oxcy sync kernel`. DO NOT HAND-EDIT.
+-# Committed: `oxcy sync kernel --locked` builds exactly these inputs.
++# upstream.env -- the kernel lock, WRITTEN BY `oxcy sync kernel`. DO NOT HAND-EDIT.
++# Committed: `oxcy sync kernel --locked` builds exactly these inputs.
+ _XCYOS_KERNEL_VERSION="7.3.10"
+ _XCYOS_BASE_TAG="cachyos-7.3.10-1"
+ _XCYOS_BASE_TARBALL="https://github.com/CachyOS/linux/releases/download/cachyos-7.3.10-1/cachyos-7.3.10-1.tar.gz"
+diff --git a/system/srcpkgs/linux-xcyos/files/upstream.env.example b/system/srcpkgs/linux-xcyos/files/upstream.env.example
+index 4aed6d3..171cbb5 100644
+--- a/system/srcpkgs/linux-xcyos/files/upstream.env.example
++++ b/system/srcpkgs/linux-xcyos/files/upstream.env.example
+@@ -1,5 +1,5 @@
+-# upstream.env -- the kernel lock, WRITTEN BY `oxcy sync kernel`. DO NOT HAND-EDIT.
+-# Committed: `oxcy sync kernel --locked` builds exactly these inputs.
++# upstream.env -- the kernel lock, WRITTEN BY `oxcy sync kernel`. DO NOT HAND-EDIT.
++# Committed: `oxcy sync kernel --locked` builds exactly these inputs.
+ #
+ # This .example shows the shape (ADR-X73). The sync resolves kernel.org's
+ # stable release, the newest CachyOS/linux release tag for it (tags are
+diff --git a/system/srcpkgs/linux-xcyos/files/xcyos-tweaks.cfg b/system/srcpkgs/linux-xcyos/files/xcyos-tweaks.cfg
+index 6f2f67a..ab8292a 100644
+--- a/system/srcpkgs/linux-xcyos/files/xcyos-tweaks.cfg
++++ b/system/srcpkgs/linux-xcyos/files/xcyos-tweaks.cfg
+@@ -93,7 +93,7 @@
+ # 7.3.7 failure: MODULE_SIG=y, 0 of 123 modules signed, tainted boots).
+ # do_install refuses a build with an unsigned module.
+ --disable MODULE_COMPRESS_ALL
+-# zstd for zram devices made by hand (oxcy-zram already asks for it;
++# zstd for zram devices made by hand (oxcy-zram already asks for it;
+ # the seed default is lzo)
+ --enable ZRAM_DEF_COMP_ZSTD
+ --disable ZRAM_DEF_COMP_LZO
+@@ -101,13 +101,13 @@
+ # --- 5. I/O scheduler ---------------------------------------------------------
+ # ADIOS ships inside the CachyOS base layer (the pre-patched tarball). If a
+ # patch-layer refresh drops it, DELETE the next two lines — the udev rule in
+-# oxcy-defaults still falls back per-device, and the template assertion
++# oxcy-defaults still falls back per-device, and the template assertion
+ # list excludes ADIOS for exactly this reason.
+ --enable MQ_IOSCHED_ADIOS
+ # the default is the bool of its own (7.3.10 has no DEFAULT_IOSCHED string:
+ # that line never held, the drift check found it)
+ --enable MQ_IOSCHED_DEFAULT_ADIOS
+-# BFQ for rotating disks: both udev rules in oxcy-defaults write it
++# BFQ for rotating disks: both udev rules in oxcy-defaults write it
+ # (60-xcyos-iosched.rules), so it is held here, built in, rather than
+ # left to the seed.
+ --enable IOSCHED_BFQ
+@@ -153,7 +153,7 @@
+ # which stages the OPEN kernel modules — the only path for Blackwell / RTX
+ # 5070 Ti, and NVIDIA's default since driver 560); with ThinLTO it MUST be
+ # built with clang too — see /etc/dkms/framework.conf.d/clang.conf in
+-# oxcy-defaults.
++# oxcy-defaults.
+ 
+ # --- 8. Gaming ----------------------------------------------------------------
+ --enable NTSYNC
+@@ -164,7 +164,7 @@
+ 
+ # --- 9. sched_ext, BTF and the debug policy ---------------------------------
+ # sched_ext (scx_lavd, scx_bpfland, ... from Void's scx package; the opt-in
+-# runit service is `scx` in oxcy-defaults) hard-depends on DEBUG_INFO_BTF
++# runit service is `scx` in oxcy-defaults) hard-depends on DEBUG_INFO_BTF
+ # (kernel/Kconfig.preempt: "depends on BPF_SYSCALL && BPF_JIT &&
+ # DEBUG_INFO_BTF"). Until 2026-12-10 this section said DEBUG_INFO_NONE, which
+ # silently removed BTF and sched_ext from a seed config that has both. BTF
+@@ -191,7 +191,7 @@
+ # notifier call. VIRT_CPU_ACCOUNTING_GEN is context tracking on every kernel
+ # entry and exit, worth it only with nohz_full (section 3 turns that off):
+ # the tick-based accounting is enough for a desktop. Asserted off by the
+-# template and `oxcy selftest` (kconfig-lockstep, sys::REQUIRED_OFF).
++# template and `oxcy selftest` (kconfig-lockstep, sys::REQUIRED_OFF).
+ --disable DEBUG_PREEMPT
+ --disable DEBUG_LIST
+ --disable DEBUG_VIRTUAL
+@@ -210,7 +210,7 @@
+ # every xcyOS kernel before 7.3.8_2 lost them without a word (the build's
+ # assertion found it). RCU_EXPERT is the other way in; it only shows the
+ # options, their defaults stay. No CPU is offloaded by default
+-# (RCU_NOCB_CPU_DEFAULT_ALL stays off): oxcy-defaults ships `rcu_nocbs=all`
++# (RCU_NOCB_CPU_DEFAULT_ALL stays off): oxcy-defaults ships `rcu_nocbs=all`
+ # as a command-line snippet (/usr/lib/xcyos/cmdline.d/40-xcyos-rcu.conf), so
+ # an administrator can mask it without a rebuild.
+ --enable CGROUP_DMEM
+@@ -230,12 +230,12 @@
+ 
+ # --- 12. Boot image and security modules -------------------------------------
+ # A zstd bzImage unpacks faster at boot than the seed's gzip (GRUB, Limine
+-# and the EFI stub do not read the payload; oxcy-image decodes zstd).
++# and the EFI stub do not read the payload; oxcy-image decodes zstd).
+ --enable KERNEL_ZSTD
+ --disable KERNEL_GZIP
+ # The security modules and their order, held here: ether's string lost
+ # bpf through an inherited seed. lockdown is listed but stays in mode none
+-# unless lockdown= asks; AppArmor is added at boot by `oxcy apparmor on`
++# unless lockdown= asks; AppArmor is added at boot by `oxcy apparmor on`
+ # (lsm=landlock,lockdown,yama,apparmor,bpf), never security=. `integrity`
+ # left with rev 4: 6.9 split it into ima and evm, and 7.x ignores the name.
+ --set-str LSM "landlock,lockdown,yama,bpf"
+diff --git a/system/srcpkgs/linux-xcyos/template b/system/srcpkgs/linux-xcyos/template
+index 0adb9dd..4ae0fe4 100644
+--- a/system/srcpkgs/linux-xcyos/template
++++ b/system/srcpkgs/linux-xcyos/template
+@@ -1,7 +1,7 @@
+ # Template file for 'linux-xcyos'
+ # =============================================================================
+ # xcyOS kernel -- adapted from void-packages srcpkgs/linux6.18 + linux7.3.
+-# Divergences from the Void original are tagged with "# OXCY:" comments.
++# Divergences from the Void original are tagged with "# OXCY:" comments.
+ # Every divergence is justified in the comments below.
+ #
+ # Source strategy (verified 2026-11-26, audit pass 3):
+@@ -18,12 +18,12 @@
+ #     7.3/misc/  : dkms-clang.patch, 0001-acpi-call.patch,
+ #                  0001-aufs-7.3-merge-*.patch, 0001-handheld.patch,
+ #                  0001-rt-i915.patch, nvidia/*, nvidia-580xx/*, r8125/*
+-#   `oxcy sync kernel` resolves tag + asset + patches (at a pinned
++#   `oxcy sync kernel` resolves tag + asset + patches (at a pinned
+ #   kernel-patches commit, never `master`) into files/upstream.env, the
+ #   COMMITTED kernel lock with the sha256 of every input (ADR-X73), stages
+ #   the patches into files/patches/, keeps version= below in lockstep
+ #   (NEVER hand-maintained) and gates the patches by applying them, in
+-#   order, to the exact tarball. A build runs `oxcy sync kernel --locked`:
++#   order, to the exact tarball. A build runs `oxcy sync kernel --locked`:
+ #   it fetches exactly the locked inputs and refuses any other bytes.
+ #   Scheduler alternatives: BORE (default) or PRJC via XCYOS_SCHED=prjc --
+ #   a PRJC build must also swap the SCHED_BORE assertion in do_configure
+@@ -46,15 +46,15 @@
+ pkgname=linux-xcyos
+ version=7.3.10
+ revision=5
+-_flavor=""                              # OXCY: empty = portable; the zen copy sets "zen"
++_flavor=""                              # OXCY: empty = portable; the zen copy sets "zen"
+ _kernver="${version}-xcyos${_flavor:+-${_flavor}}_${revision}"
+ short_desc="xcyOS Linux kernel and modules (${version}, BORE + Clang ThinLTO)"
+ maintainer="xcyOS Project <https://github.com/xcyOS/xcyOS>"
+ license="GPL-2.0-only"
+ homepage="https://www.kernel.org"
+ 
+-# OXCY: single source of truth for upstream coordinates is files/upstream.env,
+-# written by `oxcy sync kernel` (there are no defaults: build after a sync;
++# OXCY: single source of truth for upstream coordinates is files/upstream.env,
++# written by `oxcy sync kernel` (there are no defaults: build after a sync;
+ # files/upstream.env.example shows the shape), including the sha256 of the
+ # tarball the sync's patch gate verified. xbps-src parses a template
+ # before FILESDIR is set, so the path is spelled from XBPS_SRCPKGDIR (found
+@@ -69,7 +69,7 @@ _BASE_FILES="${_BASE_DIR}/files"
+ distfiles="${_base_tarball}"
+ checksum="${_base_sha256}"
+ 
+-# OXCY: we are intentionally x86_64-only for v1.0 (flavors are x86-tuned).
++# OXCY: we are intentionally x86_64-only for v1.0 (flavors are x86-tuned).
+ # Restore the multi-arch case blocks from Void's linux6.18 template if you
+ # ever add aarch64.
+ archs="x86_64*"
+@@ -85,7 +85,7 @@ hostmakedepends="tar xz bc elfutils-devel flex gmp-devel kmod libmpc-devel
+  pkg-config openssl-devel perl uboot-mkimage cpio pahole python3 zstd
+  clang lld llvm ccache"
+ 
+-# OXCY: kernel-hooks is an xbps TRIGGER shipped by xbps-triggers (>= 0.131)
++# OXCY: kernel-hooks is an xbps TRIGGER shipped by xbps-triggers (>= 0.131)
+ # as /usr/libexec/xbps-triggers/kernel-hooks; it runs every executable in
+ # /etc/kernel.d/{pre,post}-install and {pre,post}-remove with $PKGNAME and
+ # kernel_hooks_version as arguments. Dracut registers itself there via
+@@ -110,10 +110,10 @@ mutable_files="
+ 
+ # Reproducible build (unchanged from Void)
+ export KBUILD_BUILD_TIMESTAMP=$(LC_ALL=C date -ud @${SOURCE_DATE_EPOCH:-0})
+-export KBUILD_BUILD_USER=oxcy
+-export KBUILD_BUILD_HOST=oxcy
++export KBUILD_BUILD_USER=oxcy
++export KBUILD_BUILD_HOST=oxcy
+ 
+-# OXCY: compiler stack. CC=clang LD=ld.lld LLVM=1 LLVM_IAS=1 mirrors the
++# OXCY: compiler stack. CC=clang LD=ld.lld LLVM=1 LLVM_IAS=1 mirrors the
+ # CachyOS BUILD_FLAGS (their _use_llvm_lto=thin default). ThinLTO is selected
+ # via Kconfig (LTO_CLANG_THIN) in files/xcyos-tweaks.cfg, NOT via
+ # environment. Mainline also offers LTO_CLANG_THIN_DIST (distributed
+@@ -122,18 +122,18 @@ export KBUILD_BUILD_HOST=oxcy
+ export LLVM=1
+ export LLVM_IAS=1
+ 
+-# OXCY: micro-arch policy (see header note). KCFLAGS rides clang for both
++# OXCY: micro-arch policy (see header note). KCFLAGS rides clang for both
+ # flavors; the zen flavor (-march=znver4 -mtune=znver5: Zen 4 and Zen 5) is
+ # NOT portable ( SIGILL on any other CPU ) which is why it is a separate package.
+-# OXCY-TUNEFLAG-START (portable/locked case -- replaced by `oxcy flavor new`)
++# OXCY-TUNEFLAG-START (portable/locked case -- replaced by `oxcy flavor new`)
+ case "${_flavor}" in
+-        zen)    _oxcy_tuneflags="-march=znver4 -mtune=znver5 -O3" ;;
+-        *)      _oxcy_tuneflags="-mtune=znver5 -O3" ;;
++        zen)    _oxcy_tuneflags="-march=znver4 -mtune=znver5 -O3" ;;
++        *)      _oxcy_tuneflags="-mtune=znver5 -O3" ;;
+ esac
+-# OXCY-TUNEFLAG-END
++# OXCY-TUNEFLAG-END
+ 
+-_oxcy_probed_polly() {
+-        # OXCY: Polly is an LLVM pass enabled with -mllvm -polly -- there is
++_oxcy_probed_polly() {
++        # OXCY: Polly is an LLVM pass enabled with -mllvm -polly -- there is
+         # no CONFIG_POLLY kernel symbol (verified: 0 hits in torvalds/linux).
+         # Whether distro LLVM ships Polly varies (Debian: yes, Alpine: no) --
+         # Void's has not been verified, so probe and degrade gracefully.
+@@ -143,20 +143,20 @@ _oxcy_probed_polly() {
+         fi
+ }
+ 
+-# OXCY: build caches (docs/xcyos/KERNEL.md, "Build time"). Two thirds of a kernel
++# OXCY: build caches (docs/xcyos/KERNEL.md, "Build time"). Two thirds of a kernel
+ # build is compiling 16,000 files that are the same as last time: after a
+ # policy change, a new patch, a point release. With XBPS_CCACHE=yes
+-# (`oxcy bootstrap` writes it to etc/conf) the compiler runs behind ccache,
++# (`oxcy bootstrap` writes it to etc/conf) the compiler runs behind ccache,
+ # whose cache lives in hostdir/ccache and survives the clean build tree.
+ # It does not change what is built: ccache hashes the preprocessed source
+ # and the compiler itself (CCACHE_COMPILERCHECK=content, set by xbps-src).
+-# Every make of this template goes through _oxcy_make, so the compiler is
++# Every make of this template goes through _oxcy_make, so the compiler is
+ # the same word in every phase. Measured 2026-12-10 (linux-xcyos-v3, 16
+ # CPUs): 18 min without a cache, 25 min filling it, 8 min from it.
+ # (The LTO links are not cached: the 7.3 Makefile passes lld no
+ # --thinlto-cache-dir, and a first attempt to link one in found nothing
+ # written there.)
+-_oxcy_make() {
++_oxcy_make() {
+         if [ -n "${XBPS_CCACHE}" ] && command -v ccache >/dev/null 2>&1; then
+                 # the build tree's path changes with the kernel version: keep
+                 # it out of the hash; room for two flavors with debug info
+@@ -167,46 +167,46 @@ _oxcy_make() {
+         fi
+ }
+ 
+-# OXCY: the make argument that names this flavor's AutoFDO profile, or
++# OXCY: the make argument that names this flavor's AutoFDO profile, or
+ # nothing. A function, because every build phase is its own shell.
+-_oxcy_afdo_arg() {
++_oxcy_afdo_arg() {
+         local profile="${_BASE_FILES}/autofdo/${pkgname}.afdo"
+         if [ -f "${profile}" ]; then
+                 printf 'CLANG_AUTOFDO_PROFILE=%s' "$(readlink -f "${profile}")"
+         fi
+ }
+ 
+-# OXCY: the patches `oxcy sync kernel` staged in the BASE kernel's
++# OXCY: the patches `oxcy sync kernel` staged in the BASE kernel's
+ # files/patches (every flavor applies the same set). Not patches/: xbps-src's
+ # own hook applies that directory too, after do_patch.
+ do_patch() {
+         local p
+         for p in ${_BASE_FILES}/patches/*.patch; do
+-                [ -f "$p" ] || msg_error "no staged patches in ${_BASE_FILES}/patches - run oxcy sync kernel\n"
++                [ -f "$p" ] || msg_error "no staged patches in ${_BASE_FILES}/patches - run oxcy sync kernel\n"
+                 msg_normal "${pkgver}: patching: ${p##*/}\n"
+                 patch -sNp1 -i "$p" || msg_error "${p##*/} does not apply\n"
+         done
+ }
+ 
+ post_patch() {
+-        # OXCY: fail the build early if the scheduler patch did not land --
+-        # `oxcy sync kernel` stages files/patches and do_patch applies them.
++        # OXCY: fail the build early if the scheduler patch did not land --
++        # `oxcy sync kernel` stages files/patches and do_patch applies them.
+         # (Default flavor = BORE; a PRJC experiment swaps this check AND
+         # the SCHED_BORE assertion in do_configure -- ADR-006.)
+         if ! grep -q "SCHED_BORE" ${wrksrc}/kernel/sched/fair.c 2>/dev/null; then
+-                msg_error "BORE not detected in kernel/sched/fair.c - did oxcy sync kernel stage files/patches?\n"
++                msg_error "BORE not detected in kernel/sched/fair.c - did oxcy sync kernel stage files/patches?\n"
+         fi
+-        # OXCY: BORE 7.0.2 or newer: 7.0.1-7.0.2 fixed the sleep credit
++        # OXCY: BORE 7.0.2 or newer: 7.0.1-7.0.2 fixed the sleep credit
+         # taken off the deadline in real rather than virtual time, sleep
+         # credit inherited across fork, and the children list walked without
+         # RCU (a use-after-free race). The version is the patch's own define.
+         _bore=$(sed -n 's/^#define SCHED_BORE_VERSION[[:space:]]*"\([0-9.]*\)".*/\1/p' \
+                 ${wrksrc}/include/linux/sched/bore.h 2>/dev/null)
+         case "${_bore}" in
+-        ""|[0-6].*|7.0.[01]) msg_error "BORE ${_bore:-of unknown version} is older than 7.0.2 - oxcy sync kernel to a newer kernel-patches commit\n" ;;
++        ""|[0-6].*|7.0.[01]) msg_error "BORE ${_bore:-of unknown version} is older than 7.0.2 - oxcy sync kernel to a newer kernel-patches commit\n" ;;
+         esac
+         msg_normal "BORE ${_bore}\n"
+-        # OXCY: the dkms-clang patch must land too: it drops the clang
++        # OXCY: the dkms-clang patch must land too: it drops the clang
+         # -Werror flags that break out-of-tree modules (NVIDIA DKMS). The
+         # marker is the line it removes (the old "--prefix=lib" marker
+         # belonged to an earlier revision of the patch; first Void build).
+@@ -222,16 +222,16 @@ post_patch() {
+ do_configure() {
+         local arch=x86_64
+ 
+-        # OXCY: probe Polly before composing KCFLAGS
++        # OXCY: probe Polly before composing KCFLAGS
+         local _pollyflags=""
+-        if _oxcy_probed_polly; then
++        if _oxcy_probed_polly; then
+                 _pollyflags="-mllvm -polly -mllvm -polly-vectorizer=stripmine"
+         else
+                 msg_normal "clang lacks Polly - continuing without it (optional optimisation)\n"
+         fi
+-        export KCFLAGS="-ffile-prefix-map=$wrksrc=. ${_oxcy_tuneflags} ${_pollyflags}"
++        export KCFLAGS="-ffile-prefix-map=$wrksrc=. ${_oxcy_tuneflags} ${_pollyflags}"
+ 
+-        # Seed config: start from Void's known-good x86_64-dotconfig. oxcy bootstrap
++        # Seed config: start from Void's known-good x86_64-dotconfig. oxcy bootstrap
+         # copies it from srcpkgs/linux7.3/files (SAME series as our kernel,
+         # verified 2026-11-26: linux7.3 = 7.3.6 in void-packages master) with
+         # linux6.18 (6.18.65 longterm, the default 'linux' meta target) as the
+@@ -242,10 +242,10 @@ do_configure() {
+         elif [ -f ${_BASE_FILES}/x86_64-dotconfig ]; then
+                 cp -f ${_BASE_FILES}/x86_64-dotconfig .config
+         else
+-                msg_error "No seed dotconfig in ${_BASE_FILES} - run oxcy bootstrap first.\n"
++                msg_error "No seed dotconfig in ${_BASE_FILES} - run oxcy bootstrap first.\n"
+         fi
+ 
+-        # OXCY: apply the xcyOS policy fragment (scripts/config directives).
++        # OXCY: apply the xcyOS policy fragment (scripts/config directives).
+         if [ -f ${_BASE_FILES}/xcyos-tweaks.cfg ]; then
+                 # --set-str takes the value without the fragment's quotes:
+                 # passed through as words, they became part of the value
+@@ -263,13 +263,13 @@ do_configure() {
+                 done < ${_BASE_FILES}/xcyos-tweaks.cfg
+         fi
+ 
+-        # OXCY: flavor overrides AFTER the fragment (deterministic, see header).
++        # OXCY: flavor overrides AFTER the fragment (deterministic, see header).
+         # Mainline 7.x dropped the CPU menu (only X86_NATIVE_CPU remains); the
+         # CachyOS sauce restores GENERIC_CPU/MZEN*. Enable GENERIC_CPU only if
+         # the patched tree actually carries the symbol -- otherwise mainline's
+         # hardcoded -march=x86-64 baseline is already what we want.
+-        # OXCY-PORTABLEBRANCH-START (portable CPU-menu handling -- removed by
+-        # `oxcy flavor new` for locked flavors)
++        # OXCY-PORTABLEBRANCH-START (portable CPU-menu handling -- removed by
++        # `oxcy flavor new` for locked flavors)
+         case "${_flavor}" in
+                 zen)    msg_normal "zen flavor: -march=znver4 -mtune=znver5 applied via KCFLAGS (NOT portable)\n" ;;
+                 *)      if grep -q "^config GENERIC_CPU" arch/x86/Kconfig.cpu; then
+@@ -280,12 +280,12 @@ do_configure() {
+                         ./scripts/config --disable X86_NATIVE_CPU
+                         ./scripts/config --disable MZEN4 ;;
+         esac
+-        # OXCY-PORTABLEBRANCH-END
++        # OXCY-PORTABLEBRANCH-END
+ 
+-        # OXCY: AutoFDO (docs/xcyos/KERNEL.md). A sample profile of this flavor in
++        # OXCY: AutoFDO (docs/xcyos/KERNEL.md). A sample profile of this flavor in
+         # files/autofdo/<pkgname>.afdo is used; a file files/autofdo/collect
+         # builds a kernel that can be profiled (no profile needed yet).
+-        local _afdo="$(_oxcy_afdo_arg)"
++        local _afdo="$(_oxcy_afdo_arg)"
+         if [ -n "${_afdo}" ] || [ -f ${_BASE_FILES}/autofdo/collect ]; then
+                 ./scripts/config --enable AUTOFDO_CLANG
+                 msg_normal "AutoFDO: ${_afdo:-a build to profile, no profile yet}\n"
+@@ -294,9 +294,9 @@ do_configure() {
+         # Always stamp our revision into CONFIG_LOCALVERSION (Void pattern)
+         sed -i -e "s|^\(CONFIG_LOCALVERSION=\).*|\1\"-xcyos${_flavor:+-${_flavor}}_${revision}\"|" .config
+ 
+-        _oxcy_make ARCH=$arch ${makejobs} $(_oxcy_afdo_arg) olddefconfig
++        _oxcy_make ARCH=$arch ${makejobs} $(_oxcy_afdo_arg) olddefconfig
+ 
+-        # OXCY: hard assertions -- a silently-dropped symbol is a build failure,
++        # OXCY: hard assertions -- a silently-dropped symbol is a build failure,
+         # not a surprise at runtime. Extend this list when you extend the fragment.
+         # SCHED_CLASS_EXT and DEBUG_INFO_BTF are asserted since 2026-12-10: the
+         # old no-debug policy dropped both without a word (xcyos-tweaks.cfg
+@@ -344,7 +344,7 @@ do_configure() {
+                         msg_error "CONFIG_${sym}=y - it must be a module\n"
+                 fi
+         done
+-        # The seed (Void's x86_64-dotconfig, copied by oxcy bootstrap) is
++        # The seed (Void's x86_64-dotconfig, copied by oxcy bootstrap) is
+         # every symbol the fragment does not name: a changed seed is
+         # reviewed, not taken unseen. files/seed.sha256 holds the reviewed one.
+         _seed=$(sha256sum ${_BASE_FILES}/x86_64-dotconfig 2>/dev/null | cut -c1-64)
+@@ -372,8 +372,8 @@ do_build() {
+         local arch=x86_64
+         local _args="bzImage modules"
+         export LDFLAGS=
+-        _oxcy_make ARCH=$arch $(_oxcy_afdo_arg) ${makejobs} prepare
+-        _oxcy_make ARCH=$arch $(_oxcy_afdo_arg) ${makejobs} ${_args}
++        _oxcy_make ARCH=$arch $(_oxcy_afdo_arg) ${makejobs} prepare
++        _oxcy_make ARCH=$arch $(_oxcy_afdo_arg) ${makejobs} ${_args}
+ }
+ 
+ do_install() {
+@@ -385,7 +385,7 @@ do_install() {
+         ln -sf usr/lib/ ${DESTDIR}
+ 
+         # Install kernel, firmware and modules
+-        _oxcy_make ${makejobs} ARCH=${subarch} \
++        _oxcy_make ${makejobs} ARCH=${subarch} \
+                 INSTALL_MOD_PATH=${DESTDIR} modules_install
+         hdrdest=${DESTDIR}/usr/src/kernel-headers-${_kernver}
+         vinstall .config 644 boot config-${_kernver}
+@@ -470,7 +470,7 @@ do_install() {
+         cp tools/objtool/objtool ${hdrdest}/tools/objtool
+ 
+         # Extract debugging symbols and compress modules (Void, unchanged - uses
+-        # files/mv-debug which oxcy bootstrap copies from the upstream kernel pkg)
++        # files/mv-debug which oxcy bootstrap copies from the upstream kernel pkg)
+         msg_normal "$pkgver: extracting debug info and compressing modules, please wait...\n"
+         install -Dm644 vmlinux ${DESTDIR}/usr/lib/debug/boot/vmlinux-${_kernver}
+         # mv-debug signs and compresses plain .ko files: none means nothing
+diff --git a/system/srcpkgs/oxcy-base/template b/system/srcpkgs/oxcy-base/template
+similarity index 74%
+rename from system/srcpkgs/oxcy-base/template
+rename to system/srcpkgs/oxcy-base/template
+index 0f7cad2..234d37c 100644
+--- a/system/srcpkgs/oxcy-base/template
++++ b/system/srcpkgs/oxcy-base/template
+@@ -1,16 +1,16 @@
+-# Template file for 'oxcy-base'
++# Template file for 'oxcy-base'
+ # =============================================================================
+-# Metapackage consumed by the ISO build (mklive -b oxcy-base), the
++# Metapackage consumed by the ISO build (mklive -b oxcy-base), the
+ # installer, and users installing "the xcyOS layer" on a stock Void machine.
+ #
+ # It carries Void's base-system dependency list (base-system 0.114) WITHOUT
+ # `linux`: depending on base-system itself pulled Void's stock kernel
+ # (linux -> linux6.18) onto every xcyOS image and install next to
+-# linux-xcyos. `oxcy selftest` compares this list with Void's current
++# linux-xcyos. `oxcy selftest` compares this list with Void's current
+ # base-system so a change upstream is noticed. void-artwork stays out: it is
+ # Void's logo (TRADEMARKS.md). The desktop layer is not in
+ # the base, so servers and minimal images can use the kernel layer alone.
+-pkgname=oxcy-base
++pkgname=oxcy-base
+ version=0.1.0
+ revision=2
+ metapackage=yes
+@@ -25,8 +25,8 @@ depends="base-files ncurses coreutils findutils diffutils libgcc dash bash
+  pciutils usbutils iana-etc openssh dhcpcd kbd iproute2 iputils iw
+  wpa_supplicant xbps nvi sudo wifi-firmware traceroute ethtool
+  kmod acpid eudev runit-void removed-packages glibc-locales linux-base
+- linux-xcyos oxcy-defaults oxcy oxcy-keyring"
+-# oxcy-keyring (2026-12-06): the repository key as a package, so a key
++ linux-xcyos oxcy-defaults oxcy oxcy-keyring"
++# oxcy-keyring (2026-12-06): the repository key as a package, so a key
+ # rotation reaches installed systems as an update (Ryoku: ryoku-keyring).
+-# oxcy joined in v5: the toolchain (doctor, theme, menu, svc) is part
+-# of "the xcyOS layer" -- `oxcy doctor` is the post-install acceptance test.
++# oxcy joined in v5: the toolchain (doctor, theme, menu, svc) is part
++# of "the xcyOS layer" -- `oxcy doctor` is the post-install acceptance test.
+diff --git a/system/srcpkgs/oxcy-defaults/INSTALL b/system/srcpkgs/oxcy-defaults/INSTALL
+similarity index 82%
+rename from system/srcpkgs/oxcy-defaults/INSTALL
+rename to system/srcpkgs/oxcy-defaults/INSTALL
+index ce41868..48f4ddc 100644
+--- a/system/srcpkgs/oxcy-defaults/INSTALL
++++ b/system/srcpkgs/oxcy-defaults/INSTALL
+@@ -1,9 +1,9 @@
+-# oxcy-defaults INSTALL: /etc/os-release names xcyOS. It is a symlink to
++# oxcy-defaults INSTALL: /etc/os-release names xcyOS. It is a symlink to
+ # the packaged /usr/lib/xcyos-os-release, made here rather than shipped,
+ # because base-files owns /etc/os-release (the noextract rule in
+ # /usr/share/xbps.d/15-xcyos-identity.conf keeps its updates away).
+ #
+-# /usr/bin/update-grub the same way: a symlink to oxcy, made here because
++# /usr/bin/update-grub the same way: a symlink to oxcy, made here because
+ # Void's grub package owns that path (19-xcyos-grub.conf keeps its
+ # updates away). A grub unpacked in this same transaction has put its
+ # script there: the link replaces it.
+@@ -15,17 +15,17 @@
+ # the noextract rule in 17-xcyos-pam.conf keeps updates from replacing it.
+ case "${ACTION}" in
+ pre)
+-	# oxcy-maint runs the snapshot cleanup now: the old service's link
++	# oxcy-maint runs the snapshot cleanup now: the old service's link
+ 	# would dangle. A cleanup switched off there stays off.
+ 	links=etc/runit/runsvdir/default
+-	if [ -d etc/sv/oxcy-snapper-cleanup ] && [ ! -L $links/oxcy-snapper-cleanup ] && [ -f etc/snapper/configs/root ]; then
++	if [ -d etc/sv/oxcy-snapper-cleanup ] && [ ! -L $links/oxcy-snapper-cleanup ] && [ -f etc/snapper/configs/root ]; then
+ 		sed -i 's/^NUMBER_CLEANUP=.*/NUMBER_CLEANUP="no"/' etc/snapper/configs/root
+ 	fi
+-	rm -f $links/oxcy-snapper-cleanup
++	rm -f $links/oxcy-snapper-cleanup
+ 	;;
+ post)
+ 	ln -sf ../usr/lib/xcyos-os-release etc/os-release
+-	ln -sf oxcy usr/bin/update-grub
++	ln -sf oxcy usr/bin/update-grub
+ 	# one owner of org.freedesktop.Notifications: the noextract rule in
+ 	# 16-xcyos-shell.conf cannot stop a dunst unpacked in this same
+ 	# transaction (the live image, a fresh install), so its D-Bus
+diff --git a/system/srcpkgs/oxcy-defaults/files/60-xcyos-ddc.rules b/system/srcpkgs/oxcy-defaults/files/60-xcyos-ddc.rules
+similarity index 65%
+rename from system/srcpkgs/oxcy-defaults/files/60-xcyos-ddc.rules
+rename to system/srcpkgs/oxcy-defaults/files/60-xcyos-ddc.rules
+index dc4a93e..6259e49 100644
+--- a/system/srcpkgs/oxcy-defaults/files/60-xcyos-ddc.rules
++++ b/system/srcpkgs/oxcy-defaults/files/60-xcyos-ddc.rules
+@@ -1,3 +1,3 @@
+-# xcyOS: external monitor brightness over DDC/CI (ddcutil, oxcy display):
++# xcyOS: external monitor brightness over DDC/CI (ddcutil, oxcy display):
+ # the i2c buses belong to the i2c group, which installed people join.
+ SUBSYSTEM=="i2c-dev", KERNEL=="i2c-[0-9]*", GROUP="i2c", MODE="0660"
+diff --git a/system/srcpkgs/oxcy-defaults/files/60-xcyos-iosched.rules b/system/srcpkgs/oxcy-defaults/files/60-xcyos-iosched.rules
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/60-xcyos-iosched.rules
+rename to system/srcpkgs/oxcy-defaults/files/60-xcyos-iosched.rules
+diff --git a/system/srcpkgs/oxcy-defaults/files/61-xcyos-input.rules b/system/srcpkgs/oxcy-defaults/files/61-xcyos-input.rules
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/61-xcyos-input.rules
+rename to system/srcpkgs/oxcy-defaults/files/61-xcyos-input.rules
+diff --git a/system/srcpkgs/oxcy-defaults/files/61-xcyos-udisks-loop.rules b/system/srcpkgs/oxcy-defaults/files/61-xcyos-udisks-loop.rules
+similarity index 88%
+rename from system/srcpkgs/oxcy-defaults/files/61-xcyos-udisks-loop.rules
+rename to system/srcpkgs/oxcy-defaults/files/61-xcyos-udisks-loop.rules
+index 5045e92..e4c71c7 100644
+--- a/system/srcpkgs/oxcy-defaults/files/61-xcyos-udisks-loop.rules
++++ b/system/srcpkgs/oxcy-defaults/files/61-xcyos-udisks-loop.rules
+@@ -1,6 +1,6 @@
+ # 61-xcyos-udisks-loop.rules -- loop devices are not desktop drives
+ #
+-# Image tools (oxcy iso, void-mklive, xbps-src, losetup by hand) attach
++# Image tools (oxcy iso, void-mklive, xbps-src, losetup by hand) attach
+ # loop devices; without this hint udiskie and the file managers race them
+ # for the filesystems inside (mounts that make the tool's umount fail with
+ # EBUSY, dirty images). UDISKS_IGNORE is a hint for user interfaces only:
+diff --git a/system/srcpkgs/oxcy-defaults/files/90-xcyos-backlight.rules b/system/srcpkgs/oxcy-defaults/files/90-xcyos-backlight.rules
+similarity index 79%
+rename from system/srcpkgs/oxcy-defaults/files/90-xcyos-backlight.rules
+rename to system/srcpkgs/oxcy-defaults/files/90-xcyos-backlight.rules
+index 5026eca..fbd0035 100644
+--- a/system/srcpkgs/oxcy-defaults/files/90-xcyos-backlight.rules
++++ b/system/srcpkgs/oxcy-defaults/files/90-xcyos-backlight.rules
+@@ -1,8 +1,8 @@
+ # 90-xcyos-backlight.rules -- let the video group set the panel and
+-# keyboard brightness (oxcy display brightness, the shell's idle dim).
++# keyboard brightness (oxcy display brightness, the shell's idle dim).
+ #
+ # elogind's seat ACL (uaccess) covers backlight devices only on some
+ # drivers; on others (ASUS AMD+NVIDIA laptops among them) the keys and the
+-# dim step did nothing. Users are in the video group (oxcy install).
++# dim step did nothing. Users are in the video group (oxcy install).
+ ACTION=="add", SUBSYSTEM=="backlight", RUN+="/usr/bin/chgrp video /sys/class/backlight/%k/brightness", RUN+="/usr/bin/chmod g+w /sys/class/backlight/%k/brightness"
+ ACTION=="add", SUBSYSTEM=="leds", KERNEL=="*kbd_backlight*", RUN+="/usr/bin/chgrp video /sys/class/leds/%k/brightness", RUN+="/usr/bin/chmod g+w /sys/class/leds/%k/brightness"
+diff --git a/system/srcpkgs/oxcy-defaults/files/LICENSE b/system/srcpkgs/oxcy-defaults/files/LICENSE
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/LICENSE
+rename to system/srcpkgs/oxcy-defaults/files/LICENSE
+diff --git a/system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-no-audit.conf b/system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-no-audit.conf
+similarity index 60%
+rename from system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-no-audit.conf
+rename to system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-no-audit.conf
+index f345164..6c1d0ce 100644
+--- a/system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-no-audit.conf
++++ b/system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-no-audit.conf
+@@ -1,4 +1,4 @@
+ # No audit daemon runs on xcyOS: audit=0 disarms the per-syscall audit
+-# hooks (AUDITSYSCALL). `oxcy apparmor on` masks this file, because AppArmor
++# hooks (AUDITSYSCALL). `oxcy apparmor on` masks this file, because AppArmor
+ # reports its denials through audit.
+ audit=0
+diff --git a/system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-rcu.conf b/system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-rcu.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-rcu.conf
+rename to system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-rcu.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/core-services/01-xcyos-gpu.sh b/system/srcpkgs/oxcy-defaults/files/core-services/01-xcyos-gpu.sh
+similarity index 53%
+rename from system/srcpkgs/oxcy-defaults/files/core-services/01-xcyos-gpu.sh
+rename to system/srcpkgs/oxcy-defaults/files/core-services/01-xcyos-gpu.sh
+index 09f45c8..27d5b63 100644
+--- a/system/srcpkgs/oxcy-defaults/files/core-services/01-xcyos-gpu.sh
++++ b/system/srcpkgs/oxcy-defaults/files/core-services/01-xcyos-gpu.sh
+@@ -1,5 +1,5 @@
+ # /etc/runit/core-services/01-xcyos-gpu.sh -- sourced by runit stage 1
+ # after /run and /sys are mounted, before udev loads GPU drivers. Decides
+-# nouveau vs nvidia for this boot (oxcy gpu policy, /run/modprobe.d).
++# nouveau vs nvidia for this boot (oxcy gpu policy, /run/modprobe.d).
+ # One line (selftest contract): a failed policy never stops the boot, but it is printed.
+-[ -x /usr/bin/oxcy ] && { /usr/bin/oxcy gpu policy || echo "oxcy: gpu policy failed; the driver udev picks will load" >&2; } || :
++[ -x /usr/bin/oxcy ] && { /usr/bin/oxcy gpu policy || echo "oxcy: gpu policy failed; the driver udev picks will load" >&2; } || :
+diff --git a/system/srcpkgs/oxcy-defaults/files/core-services/06-xcyos-rshared.sh b/system/srcpkgs/oxcy-defaults/files/core-services/06-xcyos-rshared.sh
+similarity index 72%
+rename from system/srcpkgs/oxcy-defaults/files/core-services/06-xcyos-rshared.sh
+rename to system/srcpkgs/oxcy-defaults/files/core-services/06-xcyos-rshared.sh
+index 7b48601..87498ab 100644
+--- a/system/srcpkgs/oxcy-defaults/files/core-services/06-xcyos-rshared.sh
++++ b/system/srcpkgs/oxcy-defaults/files/core-services/06-xcyos-rshared.sh
+@@ -2,4 +2,4 @@
+ # systemd makes / shared at boot; rootless Podman and Flatpak sandboxes
+ # need it, and runit does not do it (an idea from Odyssey).
+ # One line (selftest contract): boot goes on with / private, but says so.
+-mount --make-rshared / || echo "oxcy: / is not shared; rootless Podman and Flatpak sandboxes will fail" >&2
++mount --make-rshared / || echo "oxcy: / is not shared; rootless Podman and Flatpak sandboxes will fail" >&2
+diff --git a/system/srcpkgs/oxcy-defaults/files/core-services/07-xcyos-firewall.sh b/system/srcpkgs/oxcy-defaults/files/core-services/07-xcyos-firewall.sh
+similarity index 80%
+rename from system/srcpkgs/oxcy-defaults/files/core-services/07-xcyos-firewall.sh
+rename to system/srcpkgs/oxcy-defaults/files/core-services/07-xcyos-firewall.sh
+index a9accb7..1cbc51f 100644
+--- a/system/srcpkgs/oxcy-defaults/files/core-services/07-xcyos-firewall.sh
++++ b/system/srcpkgs/oxcy-defaults/files/core-services/07-xcyos-firewall.sh
+@@ -4,4 +4,4 @@
+ # but it starts in stage 2 next to NetworkManager, and the lab found the
+ # table missing in the first second of stage 2 (2026-12-10).
+ # One line (selftest contract): the boot goes on without the rules, but the failure is printed.
+-[ -r /etc/nftables.conf ] && [ -x /usr/bin/nft ] && { /usr/bin/nft -f /etc/nftables.conf || echo "oxcy: firewall rules in /etc/nftables.conf did not load; no firewall is active" >&2; } || :
++[ -r /etc/nftables.conf ] && [ -x /usr/bin/nft ] && { /usr/bin/nft -f /etc/nftables.conf || echo "oxcy: firewall rules in /etc/nftables.conf did not load; no firewall is active" >&2; } || :
+diff --git a/system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.conf b/system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.conf
+similarity index 92%
+rename from system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.conf
+rename to system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.conf
+index 68ddd2e..f332612 100644
+--- a/system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.conf
++++ b/system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.conf
+@@ -1,7 +1,7 @@
+ <?xml version="1.0"?>
+ <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+-<!-- oxcy timedated: root owns the name; anyone may call it, and every
++<!-- oxcy timedated: root owns the name; anyone may call it, and every
+      change is authorized through polkit (org.freedesktop.timedate1.*). -->
+ <busconfig>
+   <policy user="root">
+diff --git a/system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.service b/system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.service
+similarity index 62%
+rename from system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.service
+rename to system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.service
+index 1430feb..c944936 100644
+--- a/system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.service
++++ b/system/srcpkgs/oxcy-defaults/files/dbus/org.freedesktop.timedate1.service
+@@ -1,7 +1,7 @@
+-# D-Bus activation of `oxcy timedated` (org.freedesktop.timedate1 on
++# D-Bus activation of `oxcy timedated` (org.freedesktop.timedate1 on
+ # runit): the date and time settings of the desktops start it on demand;
+ # it exits after a quiet minute.
+ [D-BUS Service]
+ Name=org.freedesktop.timedate1
+-Exec=/usr/bin/oxcy timedated
++Exec=/usr/bin/oxcy timedated
+ User=root
+diff --git a/system/srcpkgs/oxcy-defaults/files/dkms-clang.conf b/system/srcpkgs/oxcy-defaults/files/dkms-clang.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/dkms-clang.conf
+rename to system/srcpkgs/oxcy-defaults/files/dkms-clang.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/dracut-xcyos.conf b/system/srcpkgs/oxcy-defaults/files/dracut-xcyos.conf
+similarity index 89%
+rename from system/srcpkgs/oxcy-defaults/files/dracut-xcyos.conf
+rename to system/srcpkgs/oxcy-defaults/files/dracut-xcyos.conf
+index d26817b..3498e8b 100644
+--- a/system/srcpkgs/oxcy-defaults/files/dracut-xcyos.conf
++++ b/system/srcpkgs/oxcy-defaults/files/dracut-xcyos.conf
+@@ -1,7 +1,7 @@
+ # /usr/lib/dracut/dracut.conf.d/60-xcyos.conf -- initramfs policy
+ compress="zstd"
+ # No GPU drivers in the initramfs: they load in stage 1, after
+-# `oxcy gpu policy` has decided nouveau vs nvidia for this boot (a forced
++# `oxcy gpu policy` has decided nouveau vs nvidia for this boot (a forced
+ # nvidia here would load before that decision, and on every machine).
+ # hostonly="no" below would otherwise let Void's dracut add the whole GPU
+ # module set, and nouveau brings its GSP firmware with it (Ryoku's live
+@@ -25,8 +25,8 @@ filesystems+=" btrfs ext4 xfs vfat "
+ early_microcode="yes"
+ 
+ # The boot guard's first stage (ADR-X27): the dracut module
+-# 95oxcy-bootcount (shipped by oxcy-defaults) registers one POSIX sh
++# 95oxcy-bootcount (shipped by oxcy-defaults) registers one POSIX sh
+ # hook at pre-mount, initqueue/timeout and emergency. It counts a boot
+ # attempt on the FAT boot partition before the root is mounted.
+-add_dracutmodules+=" oxcy-bootcount oxcy-toram "
++add_dracutmodules+=" oxcy-bootcount oxcy-toram "
+ add_drivers+=" vfat nls_cp437 nls_iso8859_1 "
+diff --git a/system/srcpkgs/oxcy-defaults/files/dracut/module-setup.sh b/system/srcpkgs/oxcy-defaults/files/dracut/module-setup.sh
+similarity index 57%
+rename from system/srcpkgs/oxcy-defaults/files/dracut/module-setup.sh
+rename to system/srcpkgs/oxcy-defaults/files/dracut/module-setup.sh
+index dc51ba0..4b694b0 100644
+--- a/system/srcpkgs/oxcy-defaults/files/dracut/module-setup.sh
++++ b/system/srcpkgs/oxcy-defaults/files/dracut/module-setup.sh
+@@ -1,9 +1,9 @@
+ #!/bin/bash
+-# dracut module 95oxcy-bootcount (ADR-X27): puts the boot guard's first
++# dracut module 95oxcy-bootcount (ADR-X27): puts the boot guard's first
+ # stage into the initramfs. dracut has no dracut.conf key that installs a
+ # hook (`include+=` in a conf file is ignored; the lab's guard-early test
+ # proved it twice), so the hook needs this module. It only registers
+-# oxcy-bootcount.sh at the three hook points and brings the FAT drivers.
++# oxcy-bootcount.sh at the three hook points and brings the FAT drivers.
+ 
+ check() {
+     return 0
+@@ -19,7 +19,7 @@ installkernel() {
+ 
+ install() {
+     inst_multiple mount umount cat cp mkdir mv rm
+-    inst_hook pre-mount 10 "$moddir/oxcy-bootcount.sh"
+-    inst_hook initqueue/timeout 90 "$moddir/oxcy-bootcount.sh"
+-    inst_hook emergency 10 "$moddir/oxcy-bootcount.sh"
++    inst_hook pre-mount 10 "$moddir/oxcy-bootcount.sh"
++    inst_hook initqueue/timeout 90 "$moddir/oxcy-bootcount.sh"
++    inst_hook emergency 10 "$moddir/oxcy-bootcount.sh"
+ }
+diff --git a/system/srcpkgs/oxcy-defaults/files/dracut/oxcy-bootcount.sh b/system/srcpkgs/oxcy-defaults/files/dracut/oxcy-bootcount.sh
+new file mode 100644
+index 0000000..1df2cf1
+--- /dev/null
++++ b/system/srcpkgs/oxcy-defaults/files/dracut/oxcy-bootcount.sh
+@@ -0,0 +1,42 @@
++# xcyOS boot guard, stage 1 (ADR-X27; the same logic is in `oxcy` and
++# tested there). dracut sources this from the pre-mount, initqueue/timeout
++# and emergency hooks, so a root that never appears is counted too. Once
++# per boot: while oxcy staged a fallback menu on the boot partition (named
++# by oxcy.boot=<fs uuid>), count this attempt there; at attempt 2 put the
++# staged menu in place, so the next boot starts the pre-update snapshot.
++# Never fatal, plain POSIX sh (oxcy itself is not in the initramfs). The
++# once-per-boot marker is written only once the partition is mounted: a
++# boot partition that is not there yet at pre-mount is tried again by the
++# timeout and emergency hooks, instead of never being counted.
++if [ ! -e /run/xcyos-bootcount ] && oxcy_uuid=$(getarg oxcy.boot=) && [ -n "$oxcy_uuid" ]; then
++    oxcy_m=/run/xcyos-boot
++    mkdir -p "$oxcy_m"
++    if mount -t vfat -o rw,noatime "/dev/disk/by-uuid/$oxcy_uuid" "$oxcy_m" 2>/dev/null; then
++        echo 0 >/run/xcyos-bootcount
++        if [ -d "$oxcy_m/oxcy/armed" ]; then
++            oxcy_n=$(cat "$oxcy_m/oxcy/attempts" 2>/dev/null)
++            case "$oxcy_n" in '' | *[!0-9]*) oxcy_n=0 ;; esac
++            oxcy_n=$((oxcy_n + 1))
++            echo "$oxcy_n" >"$oxcy_m/oxcy/attempts" ||
++                echo "oxcy: cannot record boot attempt $oxcy_n on the boot partition" >&2
++            echo "$oxcy_n" >/run/xcyos-bootcount
++            if [ "$oxcy_n" -ge 2 ]; then
++                # each staged file is copied beside its target and renamed
++                # over it: a copy cut short (a full partition) leaves the
++                # menu that was there whole, never a truncated one
++                oxcy_a="$oxcy_m/oxcy/armed"
++                for oxcy_f in "$oxcy_a"/* "$oxcy_a"/*/*; do
++                    [ -f "$oxcy_f" ] || continue
++                    oxcy_t="$oxcy_m/${oxcy_f#"$oxcy_a"/}"
++                    if ! { mkdir -p "${oxcy_t%/*}" && cp "$oxcy_f" "$oxcy_t.new" &&
++                        mv -f "$oxcy_t.new" "$oxcy_t"; }; then
++                        rm -f "$oxcy_t.new"
++                        echo "oxcy: restoring ${oxcy_t#"$oxcy_m"/} of the pre-update boot menu failed; the one before is kept" >&2
++                    fi
++                done
++            fi
++        fi
++        umount "$oxcy_m" || echo "oxcy: cannot unmount the boot partition $oxcy_m" >&2
++    fi
++    unset oxcy_uuid oxcy_m oxcy_n oxcy_a oxcy_f oxcy_t
++fi
+diff --git a/system/srcpkgs/oxcy-defaults/files/dracut/oxcy-toram.sh b/system/srcpkgs/oxcy-defaults/files/dracut/oxcy-toram.sh
+new file mode 100644
+index 0000000..2150eb8
+--- /dev/null
++++ b/system/srcpkgs/oxcy-defaults/files/dracut/oxcy-toram.sh
+@@ -0,0 +1,20 @@
++# xcyOS live medium: run from memory only when it fits (the image
++# build writes the menu's words and does the arithmetic). The boot menu's RAM
++# entries say oxcy.toram=<MiB>, the memory the build measured that a
++# copy of the system image needs. With that much, dracut is told to copy
++# (rd.live.ram); with less, the system runs from the medium and says so,
++# where it used to stand still with a full tmpfs. Never fatal, plain
++# POSIX sh.
++if oxcy_need=$(getarg oxcy.toram=) || getargbool 0 oxcy.toram; then
++    case "$oxcy_need" in '' | *[!0-9]*) oxcy_need=8192 ;; esac
++    oxcy_have=$(sed -n 's/^MemTotal: *\([0-9]*\) kB$/\1/p' /proc/meminfo)
++    case "$oxcy_have" in '' | *[!0-9]*) oxcy_have=0 ;; esac
++    oxcy_have=$((oxcy_have / 1024))
++    if [ "$oxcy_have" -ge "$oxcy_need" ]; then
++        mkdir -p /etc/cmdline.d
++        echo "rd.live.ram=1" >/etc/cmdline.d/90-xcyos-toram.conf
++    else
++        warn "xcyOS: this machine has $oxcy_have MiB of memory and running from memory needs $oxcy_need: running from the medium (do not remove it)"
++    fi
++    unset oxcy_need oxcy_have
++fi
+diff --git a/system/srcpkgs/oxcy-defaults/files/dracut/toram-module-setup.sh b/system/srcpkgs/oxcy-defaults/files/dracut/toram-module-setup.sh
+similarity index 65%
+rename from system/srcpkgs/oxcy-defaults/files/dracut/toram-module-setup.sh
+rename to system/srcpkgs/oxcy-defaults/files/dracut/toram-module-setup.sh
+index baee2f8..1670699 100644
+--- a/system/srcpkgs/oxcy-defaults/files/dracut/toram-module-setup.sh
++++ b/system/srcpkgs/oxcy-defaults/files/dracut/toram-module-setup.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# dracut module 94oxcy-toram (K15): the live medium's "run from memory"
++# dracut module 94oxcy-toram (K15): the live medium's "run from memory"
+ # entries. It registers one hook at the cmdline stage, before dracut's
+ # own live-image code reads the command line.
+ 
+@@ -13,5 +13,5 @@ depends() {
+ 
+ install() {
+     inst_multiple sed mkdir
+-    inst_hook cmdline 20 "$moddir/oxcy-toram.sh"
++    inst_hook cmdline 20 "$moddir/oxcy-toram.sh"
+ }
+diff --git a/system/srcpkgs/oxcy-defaults/files/elogind/10-xcyos.conf b/system/srcpkgs/oxcy-defaults/files/elogind/10-xcyos.conf
+similarity index 93%
+rename from system/srcpkgs/oxcy-defaults/files/elogind/10-xcyos.conf
+rename to system/srcpkgs/oxcy-defaults/files/elogind/10-xcyos.conf
+index 604b750..f6d5a96 100644
+--- a/system/srcpkgs/oxcy-defaults/files/elogind/10-xcyos.conf
++++ b/system/srcpkgs/oxcy-defaults/files/elogind/10-xcyos.conf
+@@ -2,7 +2,7 @@
+ #
+ # elogind owns the lid and the suspend transaction; the shell owns the idle
+ # timers and the lock surface (one owner per job).
+-# `sudo oxcy power lid battery|ac|docked ACTION` writes
++# `sudo oxcy power lid battery|ac|docked ACTION` writes
+ # /etc/elogind/logind.conf.d/20-xcyos-lid.conf, which sorts after this
+ # file and wins.
+ [Login]
+diff --git a/system/srcpkgs/oxcy-defaults/files/gate.toml b/system/srcpkgs/oxcy-defaults/files/gate.toml
+similarity index 79%
+rename from system/srcpkgs/oxcy-defaults/files/gate.toml
+rename to system/srcpkgs/oxcy-defaults/files/gate.toml
+index 1526a22..97d3a77 100644
+--- a/system/srcpkgs/oxcy-defaults/files/gate.toml
++++ b/system/srcpkgs/oxcy-defaults/files/gate.toml
+@@ -1,9 +1,9 @@
+ # /etc/xcyos/gate.toml - who may do what, with or without a password.
+ #
+ # xcyOS authorization policy (ADR-X15). After editing, run:
+-#   sudo oxcy gate apply      compile to /etc/polkit-1/rules.d/49-xcyos-gate.rules
+-#   oxcy gate test ACTION --group wheel     see which rule decides an action
+-#   oxcy gate status          is what polkit loads what this file says?
++#   sudo oxcy gate apply      compile to /etc/polkit-1/rules.d/49-xcyos-gate.rules
++#   oxcy gate test ACTION --group wheel     see which rule decides an action
++#   oxcy gate status          is what polkit loads what this file says?
+ #
+ # Rules are tried in name order; the first that matches decides. An action
+ # no rule matches keeps the defaults its package declares
+@@ -38,19 +38,19 @@ actions = [
+ ]
+ 
+ [rule.20-wheel-admin]
+-# changes to disks, encrypted volumes and the system (through oxcy) ask for
++# changes to disks, encrypted volumes and the system (through oxcy) ask for
+ # the administrator's password once, then remember it for a few minutes
+ result = "auth_admin_keep"
+ group = "wheel"
+ session = "active"
+ actions = [
+-    # `pkexec oxcy ...` (its own action: /usr/share/polkit-1/actions/io.github.xcyOS.oxcy.policy)
+-    "io.github.xcyOS.oxcy.run",
++    # `pkexec oxcy ...` (its own action: /usr/share/polkit-1/actions/io.github.xcyOS.oxcy.policy)
++    "io.github.xcyOS.oxcy.run",
+     "org.freedesktop.udisks2.modify-device",
+     "org.freedesktop.udisks2.encrypted-unlock",
+     "org.freedesktop.Flatpak.*",
+     # firmware updates (fwupd, ADR-X27): the same answer under polkitd
+-    # and under oxcy-gate, which does not run fwupd's own rules file
++    # and under oxcy-gate, which does not run fwupd's own rules file
+     "org.freedesktop.fwupd.*",
+ ]
+ 
+diff --git a/system/srcpkgs/oxcy-defaults/files/grub-cmdline.example b/system/srcpkgs/oxcy-defaults/files/grub-cmdline.example
+similarity index 89%
+rename from system/srcpkgs/oxcy-defaults/files/grub-cmdline.example
+rename to system/srcpkgs/oxcy-defaults/files/grub-cmdline.example
+index c7a7fc3..e509066 100644
+--- a/system/srcpkgs/oxcy-defaults/files/grub-cmdline.example
++++ b/system/srcpkgs/oxcy-defaults/files/grub-cmdline.example
+@@ -1,5 +1,5 @@
+ # /etc/default/grub — xcyOS reference parameters (RTX 5070 Ti + 9950X3D).
+-# Merge into GRUB_CMDLINE_LINUX_DEFAULT, then run `update-grub` (oxcy shim)
++# Merge into GRUB_CMDLINE_LINUX_DEFAULT, then run `update-grub` (oxcy shim)
+ # and `xbps-reconfigure -fa dracut` to regenerate the initramfs.
+ #
+ #   loglevel=4
+@@ -10,8 +10,8 @@
+ #   split_lock_detect=off        # matches kernel.split_lock_mitigate=0
+ #   transparent_hugepage=madvise # latency-safe THP policy
+ #   zswap.enabled=0              # zram replaces zswap; never stack both
+-#   (nvidia-drm.modeset=1 is NOT needed here: `oxcy gpu policy` sets it at
+-#    boot when the nvidia driver is in use; oxcy.gpu=nouveau|nvidia
++#   (nvidia-drm.modeset=1 is NOT needed here: `oxcy gpu policy` sets it at
++#    boot when the nvidia driver is in use; oxcy.gpu=nouveau|nvidia
+ #    overrides that choice)
+ #
+ # OPTIONAL — personal gaming rig only, if you accept the security trade-off:
+diff --git a/system/srcpkgs/oxcy-defaults/files/limits-xcyos-core.conf b/system/srcpkgs/oxcy-defaults/files/limits-xcyos-core.conf
+similarity index 68%
+rename from system/srcpkgs/oxcy-defaults/files/limits-xcyos-core.conf
+rename to system/srcpkgs/oxcy-defaults/files/limits-xcyos-core.conf
+index 5c923ed..3dc6788 100644
+--- a/system/srcpkgs/oxcy-defaults/files/limits-xcyos-core.conf
++++ b/system/srcpkgs/oxcy-defaults/files/limits-xcyos-core.conf
+@@ -1,8 +1,8 @@
+ # /etc/security/limits.d/20-xcyos-core.conf -- crash capture (ADR-X27)
+ #
+ # Linux starts every process with a soft core limit of 0, which would make
+-# `oxcy crash collect` keep only records. A pipe collector is not bound by
+-# the limit, so oxcy honours it itself: a soft limit of 0 set by a program
++# `oxcy crash collect` keep only records. A pipe collector is not bound by
++# the limit, so oxcy honours it itself: a soft limit of 0 set by a program
+ # or by `ulimit -c 0` in a shell still means "no core". Raised here for
+ # login sessions only; delete this file to keep records without cores.
+ *    soft    core    unlimited
+diff --git a/system/srcpkgs/oxcy-defaults/files/limits-xcyos-esync.conf b/system/srcpkgs/oxcy-defaults/files/limits-xcyos-esync.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/limits-xcyos-esync.conf
+rename to system/srcpkgs/oxcy-defaults/files/limits-xcyos-esync.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/mimeapps.list b/system/srcpkgs/oxcy-defaults/files/mimeapps.list
+similarity index 94%
+rename from system/srcpkgs/oxcy-defaults/files/mimeapps.list
+rename to system/srcpkgs/oxcy-defaults/files/mimeapps.list
+index 9642a84..6739d5f 100644
+--- a/system/srcpkgs/oxcy-defaults/files/mimeapps.list
++++ b/system/srcpkgs/oxcy-defaults/files/mimeapps.list
+@@ -1,7 +1,7 @@
+-# mimeapps.list -- written by `oxcy apps` from the system's choices
++# mimeapps.list -- written by `oxcy apps` from the system's choices
+ # (/etc/xcyos/apps.conf; a role nobody chose gets its default).
+ # ~/.config/mimeapps.list and every app's "open with" win over it.
+-# Change it with `oxcy apps set ROLE APP` as root.
++# Change it with `oxcy apps set ROLE APP` as root.
+ [Default Applications]
+ x-scheme-handler/http=firefox.desktop
+ x-scheme-handler/https=firefox.desktop
+diff --git a/system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-bluetooth.conf b/system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-bluetooth.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-bluetooth.conf
+rename to system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-bluetooth.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-kvm.conf b/system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-kvm.conf
+similarity index 67%
+rename from system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-kvm.conf
+rename to system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-kvm.conf
+index 239d9ee..9cf7fdb 100644
+--- a/system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-kvm.conf
++++ b/system/srcpkgs/oxcy-defaults/files/modprobe-xcyos-kvm.conf
+@@ -1,4 +1,4 @@
+-# /usr/lib/modprobe.d/oxcy-kvm.conf -- KVM loads without claiming VT-x/AMD-V
++# /usr/lib/modprobe.d/oxcy-kvm.conf -- KVM loads without claiming VT-x/AMD-V
+ # until a VM starts, so VirtualBox (and other hypervisors) can run while
+ # kvm is loaded (kernel >= 6.12; an idea from Odyssey).
+ options kvm enable_virt_at_load=0
+diff --git a/system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-i2c.conf b/system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-i2c.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-i2c.conf
+rename to system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-i2c.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-pstore.conf b/system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-pstore.conf
+similarity index 60%
+rename from system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-pstore.conf
+rename to system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-pstore.conf
+index 0a0c2ae..bab3736 100644
+--- a/system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-pstore.conf
++++ b/system/srcpkgs/oxcy-defaults/files/modules-load-xcyos-pstore.conf
+@@ -1,6 +1,6 @@
+-# /usr/lib/modules-load.d/oxcy-pstore.conf -- the EFI pstore backend
++# /usr/lib/modules-load.d/oxcy-pstore.conf -- the EFI pstore backend
+ # (ADR-X27): the kernel keeps the log of an oops or a panic in an EFI
+ # variable, and the boot guard service moves it to /var/log/xcyos/pstore at
+-# the next boot (`oxcy crash kernel`), which frees the variable again.
++# the next boot (`oxcy crash kernel`), which frees the variable again.
+ # Built in on some kernels; then this line is a no-op.
+ efi_pstore
+diff --git a/system/srcpkgs/oxcy-defaults/files/nvidia-wayland-compositors.json b/system/srcpkgs/oxcy-defaults/files/nvidia-wayland-compositors.json
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/nvidia-wayland-compositors.json
+rename to system/srcpkgs/oxcy-defaults/files/nvidia-wayland-compositors.json
+diff --git a/system/srcpkgs/oxcy-defaults/files/os-info.json b/system/srcpkgs/oxcy-defaults/files/os-info.json
+similarity index 55%
+rename from system/srcpkgs/oxcy-defaults/files/os-info.json
+rename to system/srcpkgs/oxcy-defaults/files/os-info.json
+index d7a01a1..4455719 100644
+--- a/system/srcpkgs/oxcy-defaults/files/os-info.json
++++ b/system/srcpkgs/oxcy-defaults/files/os-info.json
+@@ -1,8 +1,8 @@
+ {
+- "schema": "oxcy.os-info/2",
++ "schema": "oxcy.os-info/2",
+  "id": "xcyos",
+  "name": "xcyOS",
+- "variant": "oxcyde (xcywm + xcysh)",
++ "variant": "oxcyde (xcywm + xcysh)",
+  "id_like": "void",
+  "pretty_name": "xcyOS",
+  "home_url": "https://os.xcy.cx",
+@@ -33,7 +33,7 @@
+  },
+  "session": {
+   "compositor": "xcywm",
+-  "launcher": "oxcy-session",
++  "launcher": "oxcy-session",
+   "seat_backends": [
+    "elogind",
+    "seatd",
+@@ -44,7 +44,7 @@
+    "xcywm"
+   ],
+   "live_desktop": "xcywm",
+-  "renderer": "usable 3D, else software drawing (oxcy_common::renderer; XCYOS_RENDERER, oxcy.renderer=)",
++  "renderer": "usable 3D, else software drawing (oxcy_common::renderer; XCYOS_RENDERER, oxcy.renderer=)",
+   "login_manager": "greetd with xcygreet; tuigreet as the fallback",
+   "locker": "xcysh (ext-session-lock-v1)"
+  },
+@@ -52,10 +52,10 @@
+   "binary_repo": "xbps",
+   "repo_hosting": "github-releases",
+   "kernel_flavors_installable": true,
+-  "zram": "oxcy-zram runit oneshot (oxcy applet)",
++  "zram": "oxcy-zram runit oneshot (oxcy applet)",
+   "boot_health_log": "/var/log/xcyos/doctor.log",
+   "kernel_hooks": [
+-   "50-xcyos-health (oxcy applet symlinks)",
++   "50-xcyos-health (oxcy applet symlinks)",
+    "50-xcyos-history (pre-remove: a kernel a snapshot starts goes to /boot/history)"
+   ],
+   "three_tier_config": "/usr/share/xcyos/defaults/<desktop> system tier + the user's own config, read last",
+@@ -63,35 +63,35 @@
+    "cobalt-night",
+    "titanium-dawn"
+   ],
+-  "theme_reach": "oxcy theme set: hands the accent to xcysh, which colours the desktop, GTK 3/4, Qt (qt6ct) and the apps ticked in its settings; --system: Limine, tuigreet, the graphical greeter, Plymouth",
+-  "wallpaper": "oxcy wallpaper (xcysh keeps it, xcywm draws it)",
+-  "update_orchestrator": "oxcy update (detached, sleep inhibitor, run state, boot-file check, --resume)",
+-  "shell_supervisor": "oxcy shell launch supervises the frontend (backoff, gives up after repeated quick failures, ~/.local/state/xcyos/shell.log, oxcy shell status)",
+-  "service_logs": "every oxcy-* service logs through vlogger to socklog (oxcy svc log, oxcy logs)",
+-  "maintenance": "oxcy-maint (weekly fstrim, monthly btrfs scrub on AC), earlyoom, oxcy-gpe-guard (ACPI GPE storms masked)",
+-  "installer": "oxcy install (LUKS, ext4|xfs|btrfs)",
++  "theme_reach": "oxcy theme set: hands the accent to xcysh, which colours the desktop, GTK 3/4, Qt (qt6ct) and the apps ticked in its settings; --system: Limine, tuigreet, the graphical greeter, Plymouth",
++  "wallpaper": "oxcy wallpaper (xcysh keeps it, xcywm draws it)",
++  "update_orchestrator": "oxcy update (detached, sleep inhibitor, run state, boot-file check, --resume)",
++  "shell_supervisor": "oxcy shell launch supervises the frontend (backoff, gives up after repeated quick failures, ~/.local/state/xcyos/shell.log, oxcy shell status)",
++  "service_logs": "every oxcy-* service logs through vlogger to socklog (oxcy svc log, oxcy logs)",
++  "maintenance": "oxcy-maint (weekly fstrim, monthly btrfs scrub on AC), earlyoom, oxcy-gpe-guard (ACPI GPE storms masked)",
++  "installer": "oxcy install (LUKS, ext4|xfs|btrfs)",
+   "privilege": "sudo (default) or doas (opendoas, /etc/doas.conf 0400, wheel persist); recorded in /etc/xcyos/privilege.conf; no sudo shim (ADR-X31)",
+   "uefi32": "BOOTIA32.EFI on the live ISO; the installer writes the IA32 loader (Limine BOOTIA32.EFI or grub-i386-efi) when fw_platform_size is 32 (ADR-X31)",
+-  "firstboot": "oxcy firstboot hardware inventory (/var/lib/xcyos/firstboot.json)",
+-  "audit": "oxcy audit (pkgdb-vs-filesystem integrity)",
+-  "session_verbs": "oxcy session lock|logout|suspend|hibernate|reboot|poweroff (elogind loginctl, no root; hibernate only with disk swap and resume=)",
+-  "settings_export": "oxcy settings export|import|reset (ustar, manifest oxcy.settings-export/1, sha256 per file, backup on import)",
+-  "battery_alerts": "oxcy power alerts (20/10/5 %, suspend or hibernate at the critical level)",
+-  "update_check": "xcysh (xcywm-updates, 6 h, skips metered); oxcy pkg check",
+-  "user_services": "oxcy usvc (Turnstile: pipewire, pipewire-pulse, wireplumber, oxcy-file-index)",
++  "firstboot": "oxcy firstboot hardware inventory (/var/lib/xcyos/firstboot.json)",
++  "audit": "oxcy audit (pkgdb-vs-filesystem integrity)",
++  "session_verbs": "oxcy session lock|logout|suspend|hibernate|reboot|poweroff (elogind loginctl, no root; hibernate only with disk swap and resume=)",
++  "settings_export": "oxcy settings export|import|reset (ustar, manifest oxcy.settings-export/1, sha256 per file, backup on import)",
++  "battery_alerts": "oxcy power alerts (20/10/5 %, suspend or hibernate at the critical level)",
++  "update_check": "xcysh (xcywm-updates, 6 h, skips metered); oxcy pkg check",
++  "user_services": "oxcy usvc (Turnstile: pipewire, pipewire-pulse, wireplumber, oxcy-file-index)",
+   "window_switcher": "Alt+Tab: xcysh",
+   "display_profiles": "xcywm msg displays save|apply|cycle (Super+P offers them), keyed by the connected monitors; xcywm applies them on hotplug",
+-  "greeter": "xcygreet (inside xcywm, greetd) by default; oxcy greeter use tui|xcygreet; tuigreet is the fallback",
+-  "file_search": "the launcher's / mode: oxcy search (per-user file-name index, 0600, no socket)",
+-  "night_light": "oxcy nightlight (xcywm's own gamma; schedule from the time zone)",
+-  "offline_docs": "/usr/share/doc/xcyos (oxcy help)",
+-  "iso_plane": "oxcy iso build|postsetup|verify|flash",
+-  "iso_qa": "oxcy iso qa (QEMU serial-marker timeline, release-gated)",
+-  "challenge": "oxcy challenge (GPG-signed reproducibility manifests + rebuild attestations)",
+-  "sandboxed_builds": "oxcy build --sandbox (unshare, fail closed)"
++  "greeter": "xcygreet (inside xcywm, greetd) by default; oxcy greeter use tui|xcygreet; tuigreet is the fallback",
++  "file_search": "the launcher's / mode: oxcy search (per-user file-name index, 0600, no socket)",
++  "night_light": "oxcy nightlight (xcywm's own gamma; schedule from the time zone)",
++  "offline_docs": "/usr/share/doc/xcyos (oxcy help)",
++  "iso_plane": "oxcy iso build|postsetup|verify|flash",
++  "iso_qa": "oxcy iso qa (QEMU serial-marker timeline, release-gated)",
++  "challenge": "oxcy challenge (GPG-signed reproducibility manifests + rebuild attestations)",
++  "sandboxed_builds": "oxcy build --sandbox (unshare, fail closed)"
+  },
+  "tooling": {
+-  "cli": "oxcy",
++  "cli": "oxcy",
+   "cli_commands": [
+    "sync",
+    "upstream",
+@@ -180,30 +180,30 @@
+    "help",
+    "version"
+   ],
+-  "man_page": "oxcy(1)",
++  "man_page": "oxcy(1)",
+   "native": "rust-std-only",
+   "workspace_crates": [
+-   "oxcy",
+-   "oxcy-boot",
+-   "oxcy-common",
+-   "oxcy-desktop",
+-   "oxcy-disk",
+-   "oxcy-distro",
+-   "oxcy-gate",
+-   "oxcy-install",
+-   "oxcy-iso",
+-   "oxcy-live",
+-   "oxcy-net",
+-   "oxcy-ops",
+-   "oxcy-power",
+-   "oxcy-qa",
+-   "oxcy-secure",
+-   "oxcy-sys",
+-   "oxcy-sysmaint",
+-   "oxcy-tui"
++   "oxcy",
++   "oxcy-boot",
++   "oxcy-common",
++   "oxcy-desktop",
++   "oxcy-disk",
++   "oxcy-distro",
++   "oxcy-gate",
++   "oxcy-install",
++   "oxcy-iso",
++   "oxcy-live",
++   "oxcy-net",
++   "oxcy-ops",
++   "oxcy-power",
++   "oxcy-qa",
++   "oxcy-secure",
++   "oxcy-sys",
++   "oxcy-sysmaint",
++   "oxcy-tui"
+   ],
+   "multicall_applets": [
+-   "oxcy-session",
++   "oxcy-session",
+    "update-grub",
+    "kernel.d hooks",
+    "runit services"
+diff --git a/system/srcpkgs/oxcy-defaults/files/os-release b/system/srcpkgs/oxcy-defaults/files/os-release
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/os-release
+rename to system/srcpkgs/oxcy-defaults/files/os-release
+diff --git a/system/srcpkgs/oxcy-defaults/files/oxcy-session.desktop b/system/srcpkgs/oxcy-defaults/files/oxcy-session.desktop
+similarity index 85%
+rename from system/srcpkgs/oxcy-defaults/files/oxcy-session.desktop
+rename to system/srcpkgs/oxcy-defaults/files/oxcy-session.desktop
+index 45108ae..614b258 100644
+--- a/system/srcpkgs/oxcy-defaults/files/oxcy-session.desktop
++++ b/system/srcpkgs/oxcy-defaults/files/oxcy-session.desktop
+@@ -1,5 +1,5 @@
+ [Desktop Entry]
+ Name=xcyOS (auto)
+ Comment=The xcyOS desktop, via the native session wrapper
+-Exec=oxcy-session
++Exec=oxcy-session
+ Type=Application
+diff --git a/system/srcpkgs/oxcy-defaults/files/oxcy-terminal.desktop b/system/srcpkgs/oxcy-defaults/files/oxcy-terminal.desktop
+similarity index 67%
+rename from system/srcpkgs/oxcy-defaults/files/oxcy-terminal.desktop
+rename to system/srcpkgs/oxcy-defaults/files/oxcy-terminal.desktop
+index 85865ed..87eb1a0 100644
+--- a/system/srcpkgs/oxcy-defaults/files/oxcy-terminal.desktop
++++ b/system/srcpkgs/oxcy-defaults/files/oxcy-terminal.desktop
+@@ -2,9 +2,9 @@
+ Type=Application
+ Name=Terminal
+ GenericName=Terminal
+-Comment=The terminal that works on this machine (oxcy term, oxcy apps set terminal)
+-Exec=oxcy term
+-TryExec=oxcy
++Comment=The terminal that works on this machine (oxcy term, oxcy apps set terminal)
++Exec=oxcy term
++TryExec=oxcy
+ Icon=utilities-terminal
+ Terminal=false
+ StartupNotify=false
+diff --git a/system/srcpkgs/oxcy-defaults/files/oxcyde.desktop b/system/srcpkgs/oxcy-defaults/files/oxcyde.desktop
+similarity index 87%
+rename from system/srcpkgs/oxcy-defaults/files/oxcyde.desktop
+rename to system/srcpkgs/oxcy-defaults/files/oxcyde.desktop
+index a197e0d..f7dff5d 100644
+--- a/system/srcpkgs/oxcy-defaults/files/oxcyde.desktop
++++ b/system/srcpkgs/oxcy-defaults/files/oxcyde.desktop
+@@ -1,6 +1,6 @@
+ [Desktop Entry]
+ Name=xcyOS (xcywm)
+ Comment=The xcyOS desktop — xcywm (infinite canvas) and xcysh via the native session wrapper
+-Exec=oxcy-session xcywm
++Exec=oxcy-session xcywm
+ Type=Application
+ DesktopNames=xcywm
+diff --git a/system/srcpkgs/oxcy-defaults/files/pam-login b/system/srcpkgs/oxcy-defaults/files/pam-login
+similarity index 93%
+rename from system/srcpkgs/oxcy-defaults/files/pam-login
+rename to system/srcpkgs/oxcy-defaults/files/pam-login
+index 1709cb0..b697aa2 100644
+--- a/system/srcpkgs/oxcy-defaults/files/pam-login
++++ b/system/srcpkgs/oxcy-defaults/files/pam-login
+@@ -1,6 +1,6 @@
+ #%PAM-1.0
+ # /etc/pam.d/login on xcyOS (a symlink to /usr/share/xcyos/pam.d/login,
+-# made by oxcy-defaults' INSTALL; Void's copy stays out through
++# made by oxcy-defaults' INSTALL; Void's copy stays out through
+ # /usr/share/xbps.d/17-xcyos-pam.conf). The stack is the one Void's greetd
+ # PAM file uses, plus gnome-keyring (P0-5 of the 2026-12-06 synergy
+ # review): the login password unlocks the keyring and the session starts
+diff --git a/system/srcpkgs/oxcy-defaults/files/polkit-actions/io.github.xcyOS.oxcy.policy b/system/srcpkgs/oxcy-defaults/files/polkit-actions/io.github.xcyOS.oxcy.policy
+similarity index 69%
+rename from system/srcpkgs/oxcy-defaults/files/polkit-actions/io.github.xcyOS.oxcy.policy
+rename to system/srcpkgs/oxcy-defaults/files/polkit-actions/io.github.xcyOS.oxcy.policy
+index 8b8fcdf..6eac718 100644
+--- a/system/srcpkgs/oxcy-defaults/files/polkit-actions/io.github.xcyOS.oxcy.policy
++++ b/system/srcpkgs/oxcy-defaults/files/polkit-actions/io.github.xcyOS.oxcy.policy
+@@ -1,23 +1,23 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+-<!-- `pkexec oxcy ...`: the desktop's own way to change the system (the
++<!-- `pkexec oxcy ...`: the desktop's own way to change the system (the
+      welcome screen, the settings pages, the app list). pkexec takes this
+-     action for /usr/bin/oxcy and its own org.freedesktop.policykit.exec
++     action for /usr/bin/oxcy and its own org.freedesktop.policykit.exec
+      for every other program, so /etc/xcyos/gate.toml can remember the
+-     administrator's password for oxcy without remembering it for any
++     administrator's password for oxcy without remembering it for any
+      command at all. -->
+ <policyconfig>
+   <vendor>xcyOS</vendor>
+   <vendor_url>https://github.com/xcyOS/xcyOS</vendor_url>
+-  <action id="io.github.xcyOS.oxcy.run">
+-    <description>Change the system with oxcy</description>
+-    <message>Authentication is required to change the system with oxcy.</message>
++  <action id="io.github.xcyOS.oxcy.run">
++    <description>Change the system with oxcy</description>
++    <message>Authentication is required to change the system with oxcy.</message>
+     <defaults>
+       <allow_any>auth_admin</allow_any>
+       <allow_inactive>auth_admin</allow_inactive>
+       <allow_active>auth_admin_keep</allow_active>
+     </defaults>
+-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/oxcy</annotate>
++    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/oxcy</annotate>
+   </action>
+ </policyconfig>
+diff --git a/system/srcpkgs/oxcy-defaults/files/polkit-actions/org.freedesktop.timedate1.policy b/system/srcpkgs/oxcy-defaults/files/polkit-actions/org.freedesktop.timedate1.policy
+similarity index 93%
+rename from system/srcpkgs/oxcy-defaults/files/polkit-actions/org.freedesktop.timedate1.policy
+rename to system/srcpkgs/oxcy-defaults/files/polkit-actions/org.freedesktop.timedate1.policy
+index 850f49f..587ed49 100644
+--- a/system/srcpkgs/oxcy-defaults/files/polkit-actions/org.freedesktop.timedate1.policy
++++ b/system/srcpkgs/oxcy-defaults/files/polkit-actions/org.freedesktop.timedate1.policy
+@@ -1,9 +1,9 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+-<!-- The actions `oxcy timedated` checks. The defaults ask for the
++<!-- The actions `oxcy timedated` checks. The defaults ask for the
+      administrator's password once (auth_admin_keep); /etc/xcyos/gate.toml
+-     can decide them like any other action (`oxcy gate test ACTION`). -->
++     can decide them like any other action (`oxcy gate test ACTION`). -->
+ <policyconfig>
+   <vendor>xcyOS</vendor>
+   <vendor_url>https://github.com/xcyOS/xcyOS</vendor_url>
+diff --git a/system/srcpkgs/oxcy-defaults/files/polkit/49-xcyos-gate.rules b/system/srcpkgs/oxcy-defaults/files/polkit/49-xcyos-gate.rules
+similarity index 91%
+rename from system/srcpkgs/oxcy-defaults/files/polkit/49-xcyos-gate.rules
+rename to system/srcpkgs/oxcy-defaults/files/polkit/49-xcyos-gate.rules
+index 17b1261..44507fb 100644
+--- a/system/srcpkgs/oxcy-defaults/files/polkit/49-xcyos-gate.rules
++++ b/system/srcpkgs/oxcy-defaults/files/polkit/49-xcyos-gate.rules
+@@ -1,5 +1,5 @@
+-// GENERATED by `oxcy gate apply` from /etc/xcyos/gate.toml -- do not edit.
+-// Edit the policy and run `oxcy gate apply` (ADR-X15).
++// GENERATED by `oxcy gate apply` from /etc/xcyos/gate.toml -- do not edit.
++// Edit the policy and run `oxcy gate apply` (ADR-X15).
+ 
+ polkit.addAdminRule(function (action, subject) {
+     return ["unix-group:wheel"];
+@@ -19,7 +19,7 @@ var R = [
+         {"id": "org.freedesktop.login1.hibernate", "prefix": false}
+     ]},
+     {"name": "20-wheel-admin", "result": "AUTH_ADMIN_KEEP", "group": "wheel", "active": true, "actions": [
+-        {"id": "io.github.xcyOS.oxcy.run", "prefix": false},
++        {"id": "io.github.xcyOS.oxcy.run", "prefix": false},
+         {"id": "org.freedesktop.udisks2.modify-device", "prefix": false},
+         {"id": "org.freedesktop.udisks2.encrypted-unlock", "prefix": false},
+         {"id": "org.freedesktop.Flatpak.", "prefix": true},
+diff --git a/system/srcpkgs/oxcy-defaults/files/profile.d/oxcy-session.sh b/system/srcpkgs/oxcy-defaults/files/profile.d/oxcy-session.sh
+similarity index 89%
+rename from system/srcpkgs/oxcy-defaults/files/profile.d/oxcy-session.sh
+rename to system/srcpkgs/oxcy-defaults/files/profile.d/oxcy-session.sh
+index b336fb5..93017ad 100644
+--- a/system/srcpkgs/oxcy-defaults/files/profile.d/oxcy-session.sh
++++ b/system/srcpkgs/oxcy-defaults/files/profile.d/oxcy-session.sh
+@@ -1,4 +1,4 @@
+-# /etc/profile.d/oxcy-session.sh - start the Wayland session on tty1.
++# /etc/profile.d/oxcy-session.sh - start the Wayland session on tty1.
+ #
+ # For regular users logging in on tty1 (the live user via live.autologin,
+ # installed users at the console login): exec the runit-native launcher
+@@ -19,8 +19,8 @@ if [ "$(id -u)" -ge 1000 ] \
+ 	&& [ -z "${WAYLAND_DISPLAY:-}" ] \
+ 	&& [ -z "${XCYOS_SESSION_GUARD:-}" ] \
+ 	&& [ ! -e "${HOME}/.config/xcyos/no-autostart" ] \
+-	&& command -v oxcy-session >/dev/null 2>&1; then
++	&& command -v oxcy-session >/dev/null 2>&1; then
+ 	XCYOS_SESSION_GUARD=1
+ 	export XCYOS_SESSION_GUARD
+-	exec oxcy-session
++	exec oxcy-session
+ fi
+diff --git a/system/srcpkgs/oxcy-defaults/files/sv/oxcy-zram/conf b/system/srcpkgs/oxcy-defaults/files/sv/oxcy-zram/conf
+similarity index 53%
+rename from system/srcpkgs/oxcy-defaults/files/sv/oxcy-zram/conf
+rename to system/srcpkgs/oxcy-defaults/files/sv/oxcy-zram/conf
+index cc95f57..4ba083d 100644
+--- a/system/srcpkgs/oxcy-defaults/files/sv/oxcy-zram/conf
++++ b/system/srcpkgs/oxcy-defaults/files/sv/oxcy-zram/conf
+@@ -1,5 +1,5 @@
+-# oxcy-zram options (v3+). The run/finish scripts are symlinks to
+-# /usr/bin/oxcy (the zram applet, v6) — the service logic is native Rust.
++# oxcy-zram options (v3+). The run/finish scripts are symlinks to
++# /usr/bin/oxcy (the zram applet, v6) — the service logic is native Rust.
+ # SIZE: a percentage of RAM ("50%") or a fixed zramctl size ("16G")
+ SIZE=50%
+ # STREAMS defaults to the CPU count (std::thread::available_parallelism)
+diff --git a/system/srcpkgs/oxcy-defaults/files/sysctl-50-xcyos-coredump.conf b/system/srcpkgs/oxcy-defaults/files/sysctl-50-xcyos-coredump.conf
+similarity index 81%
+rename from system/srcpkgs/oxcy-defaults/files/sysctl-50-xcyos-coredump.conf
+rename to system/srcpkgs/oxcy-defaults/files/sysctl-50-xcyos-coredump.conf
+index 77060f1..03ab7ea 100644
+--- a/system/srcpkgs/oxcy-defaults/files/sysctl-50-xcyos-coredump.conf
++++ b/system/srcpkgs/oxcy-defaults/files/sysctl-50-xcyos-coredump.conf
+@@ -1,12 +1,12 @@
+ # /usr/lib/sysctl.d/50-xcyos-coredump.conf -- crash capture (ADR-X27)
+ #
+-# Cores are piped to `oxcy crash collect`, which keeps them compressed under
++# Cores are piped to `oxcy crash collect`, which keeps them compressed under
+ # /var/lib/xcyos/crash with size, count and age limits, records the program,
+ # the signal and its package, and tells the user once. %c is the program's
+ # own core limit: 0 (`ulimit -c 0`) keeps the record and drops the core.
+ # %e comes last: since Linux 5.3 each field is one argument even when the
+ # name has spaces.
+-kernel.core_pattern=|/usr/bin/oxcy crash collect %P %u %g %s %t %c %e
++kernel.core_pattern=|/usr/bin/oxcy crash collect %P %u %g %s %t %c %e
+ # the kernel waits for at most this many collectors at once, and keeps
+ # /proc/<pid> of the crashed program readable while one runs
+ kernel.core_pipe_limit=4
+diff --git a/system/srcpkgs/oxcy-defaults/files/sysctl-99-xcyos.conf b/system/srcpkgs/oxcy-defaults/files/sysctl-99-xcyos.conf
+similarity index 96%
+rename from system/srcpkgs/oxcy-defaults/files/sysctl-99-xcyos.conf
+rename to system/srcpkgs/oxcy-defaults/files/sysctl-99-xcyos.conf
+index 443eff6..2a38928 100644
+--- a/system/srcpkgs/oxcy-defaults/files/sysctl-99-xcyos.conf
++++ b/system/srcpkgs/oxcy-defaults/files/sysctl-99-xcyos.conf
+@@ -1,6 +1,6 @@
+ # /usr/lib/sysctl.d/99-xcyos.conf -- xcyOS runtime policy
+ # Rationale per line below. Values assume the
+-# oxcy-zram service is active (zstd zram swap) and are tuned for a
++# oxcy-zram service is active (zstd zram swap) and are tuned for a
+ # desktop/gaming profile with large DRAM (reference rig: 64 GB DDR5-6000).
+ 
+ # --- Latency / responsiveness -------------------------------------------------
+diff --git a/system/srcpkgs/oxcy-defaults/files/terminal/alacritty.toml b/system/srcpkgs/oxcy-defaults/files/terminal/alacritty.toml
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/terminal/alacritty.toml
+rename to system/srcpkgs/oxcy-defaults/files/terminal/alacritty.toml
+diff --git a/system/srcpkgs/oxcy-defaults/files/terminal/foot.ini b/system/srcpkgs/oxcy-defaults/files/terminal/foot.ini
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/terminal/foot.ini
+rename to system/srcpkgs/oxcy-defaults/files/terminal/foot.ini
+diff --git a/system/srcpkgs/oxcy-defaults/files/terminal/ghostty b/system/srcpkgs/oxcy-defaults/files/terminal/ghostty
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/terminal/ghostty
+rename to system/srcpkgs/oxcy-defaults/files/terminal/ghostty
+diff --git a/system/srcpkgs/oxcy-defaults/files/terminal/kitty.conf b/system/srcpkgs/oxcy-defaults/files/terminal/kitty.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/terminal/kitty.conf
+rename to system/srcpkgs/oxcy-defaults/files/terminal/kitty.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/themes/cobalt-night/colors.toml b/system/srcpkgs/oxcy-defaults/files/themes/cobalt-night/colors.toml
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/themes/cobalt-night/colors.toml
+rename to system/srcpkgs/oxcy-defaults/files/themes/cobalt-night/colors.toml
+diff --git a/system/srcpkgs/oxcy-defaults/files/themes/high-contrast-light/colors.toml b/system/srcpkgs/oxcy-defaults/files/themes/high-contrast-light/colors.toml
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/themes/high-contrast-light/colors.toml
+rename to system/srcpkgs/oxcy-defaults/files/themes/high-contrast-light/colors.toml
+diff --git a/system/srcpkgs/oxcy-defaults/files/themes/high-contrast/colors.toml b/system/srcpkgs/oxcy-defaults/files/themes/high-contrast/colors.toml
+similarity index 87%
+rename from system/srcpkgs/oxcy-defaults/files/themes/high-contrast/colors.toml
+rename to system/srcpkgs/oxcy-defaults/files/themes/high-contrast/colors.toml
+index 0312570..d9e5515 100644
+--- a/system/srcpkgs/oxcy-defaults/files/themes/high-contrast/colors.toml
++++ b/system/srcpkgs/oxcy-defaults/files/themes/high-contrast/colors.toml
+@@ -1,6 +1,6 @@
+ # high-contrast — white on black, yellow focus (accessibility, ADR-X27).
+ # Every text colour reaches WCAG AAA (7:1) on the background; a unit test
+-# in oxcy-desktop checks the ratios of every shipped theme.
++# in oxcy-desktop checks the ratios of every shipped theme.
+ [palette]
+ accent     = "#ffd600"
+ background = "#000000"
+diff --git a/system/srcpkgs/oxcy-defaults/files/themes/large-text/colors.toml b/system/srcpkgs/oxcy-defaults/files/themes/large-text/colors.toml
+similarity index 84%
+rename from system/srcpkgs/oxcy-defaults/files/themes/large-text/colors.toml
+rename to system/srcpkgs/oxcy-defaults/files/themes/large-text/colors.toml
+index 5714c1d..29e9597 100644
+--- a/system/srcpkgs/oxcy-defaults/files/themes/large-text/colors.toml
++++ b/system/srcpkgs/oxcy-defaults/files/themes/large-text/colors.toml
+@@ -1,5 +1,5 @@
+ # large-text — cobalt-night's colours with lighter muted text (ADR-X27).
+-# `oxcy a11y on large-text` sets the text and cursor size.
++# `oxcy a11y on large-text` sets the text and cursor size.
+ [palette]
+ accent     = "#58a6ff"
+ background = "#0d1117"
+diff --git a/system/srcpkgs/oxcy-defaults/files/themes/templates/system/limine.conf.tpl b/system/srcpkgs/oxcy-defaults/files/themes/templates/system/limine.conf.tpl
+similarity index 80%
+rename from system/srcpkgs/oxcy-defaults/files/themes/templates/system/limine.conf.tpl
+rename to system/srcpkgs/oxcy-defaults/files/themes/templates/system/limine.conf.tpl
+index 9e6004a..c5fa897 100644
+--- a/system/srcpkgs/oxcy-defaults/files/themes/templates/system/limine.conf.tpl
++++ b/system/srcpkgs/oxcy-defaults/files/themes/templates/system/limine.conf.tpl
+@@ -1,5 +1,5 @@
+-# GENERATED by oxcy theme set --system ({{ __theme }}) — re-run it, do not hand-edit.
+-# /etc/xcyos/limine-theme.conf: `oxcy boot update` puts these lines at the
++# GENERATED by oxcy theme set --system ({{ __theme }}) — re-run it, do not hand-edit.
++# /etc/xcyos/limine-theme.conf: `oxcy boot update` puts these lines at the
+ # top of /boot/limine.conf, so the boot menu wears the system palette.
+ interface_branding_color: {{ bare accent }}
+ interface_help_color: {{ bare accent }}
+diff --git a/system/srcpkgs/oxcy-defaults/files/themes/templates/system/plymouth.tpl b/system/srcpkgs/oxcy-defaults/files/themes/templates/system/plymouth.tpl
+similarity index 95%
+rename from system/srcpkgs/oxcy-defaults/files/themes/templates/system/plymouth.tpl
+rename to system/srcpkgs/oxcy-defaults/files/themes/templates/system/plymouth.tpl
+index 3bd43a6..9eab152 100644
+--- a/system/srcpkgs/oxcy-defaults/files/themes/templates/system/plymouth.tpl
++++ b/system/srcpkgs/oxcy-defaults/files/themes/templates/system/plymouth.tpl
+@@ -1,6 +1,6 @@
+ [Plymouth Theme]
+ Name=xcyOS
+-Description=Firmware logo and spinner on the xcyOS palette ({{ __theme }}), written by oxcy theme set --system
++Description=Firmware logo and spinner on the xcyOS palette ({{ __theme }}), written by oxcy theme set --system
+ ModuleName=two-step
+ 
+ [two-step]
+diff --git a/system/srcpkgs/oxcy-defaults/files/themes/templates/system/tuigreet.tpl b/system/srcpkgs/oxcy-defaults/files/themes/templates/system/tuigreet.tpl
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/themes/templates/system/tuigreet.tpl
+rename to system/srcpkgs/oxcy-defaults/files/themes/templates/system/tuigreet.tpl
+diff --git a/system/srcpkgs/oxcy-defaults/files/themes/titanium-dawn/colors.toml b/system/srcpkgs/oxcy-defaults/files/themes/titanium-dawn/colors.toml
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/themes/titanium-dawn/colors.toml
+rename to system/srcpkgs/oxcy-defaults/files/themes/titanium-dawn/colors.toml
+diff --git a/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-firmware.conf b/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-firmware.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-firmware.conf
+rename to system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-firmware.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-grub.conf b/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-grub.conf
+similarity index 54%
+rename from system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-grub.conf
+rename to system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-grub.conf
+index 40d63cf..d365faa 100644
+--- a/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-grub.conf
++++ b/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-grub.conf
+@@ -1,9 +1,9 @@
+-# 19-xcyos-grub.conf -- one update-grub: the oxcy applet.
++# 19-xcyos-grub.conf -- one update-grub: the oxcy applet.
+ # Void's grub package ships /usr/bin/update-grub. xcyOS's update-grub is a
+-# symlink to oxcy (it refreshes limine.conf on a Limine system, and on a
++# symlink to oxcy (it refreshes limine.conf on a Limine system, and on a
+ # GRUB system runs grub-mkconfig and stages the boot guard's entry). The
+-# symlink is made by oxcy-defaults' INSTALL, not shipped: shipping it made
+-# every install with GRUB fail on a file conflict (found by `oxcy lab
++# symlink is made by oxcy-defaults' INSTALL, not shipped: shipping it made
++# every install with GRUB fail on a file conflict (found by `oxcy lab
+ # matrix`, 2026-12-10). This rule keeps grub's updates from putting its
+ # script back; `xbps-pkgdb -a` reporting the file as modified is EXPECTED.
+ noextract=/usr/bin/update-grub
+diff --git a/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-pam.conf b/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-pam.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-pam.conf
+rename to system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-pam.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-shell.conf b/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-shell.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-shell.conf
+rename to system/srcpkgs/oxcy-defaults/files/xbps-d-noextract-shell.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract.conf b/system/srcpkgs/oxcy-defaults/files/xbps-d-noextract.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/xbps-d-noextract.conf
+rename to system/srcpkgs/oxcy-defaults/files/xbps-d-noextract.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/xbps-kernel-ignore.conf b/system/srcpkgs/oxcy-defaults/files/xbps-kernel-ignore.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/xbps-kernel-ignore.conf
+rename to system/srcpkgs/oxcy-defaults/files/xbps-kernel-ignore.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/xcywm-portals.conf b/system/srcpkgs/oxcy-defaults/files/xcywm-portals.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-defaults/files/xcywm-portals.conf
+rename to system/srcpkgs/oxcy-defaults/files/xcywm-portals.conf
+diff --git a/system/srcpkgs/oxcy-defaults/files/xcywm/config.toml b/system/srcpkgs/oxcy-defaults/files/xcywm/config.toml
+similarity index 81%
+rename from system/srcpkgs/oxcy-defaults/files/xcywm/config.toml
+rename to system/srcpkgs/oxcy-defaults/files/xcywm/config.toml
+index b601efc..b41a48a 100644
+--- a/system/srcpkgs/oxcy-defaults/files/xcywm/config.toml
++++ b/system/srcpkgs/oxcy-defaults/files/xcywm/config.toml
+@@ -8,28 +8,28 @@
+ # Every other setting is xcywm's default: /usr/share/xcywm/config.reference.toml
+ # documents them all.
+ #
+-# The session model of every xcyOS desktop: the LAUNCHER (oxcy-session
++# The session model of every xcyOS desktop: the LAUNCHER (oxcy-session
+ # xcywm) owns the seat and the D-Bus session; the COMPOSITOR owns its user
+ # daemons. xcywm itself hands WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP and
+ # XDG_SESSION_TYPE to D-Bus activation and to Turnstile's user services.
+-# `oxcy session autostart` below starts the XDG autostart entries.
++# `oxcy session autostart` below starts the XDG autostart entries.
+ autostart = [
+     # the desktop is up: boot QA and the boot guard read this marker
+-    "oxcy-session --ready",
++    "oxcy-session --ready",
+     # audio and the update check are Turnstile user services
+-    "oxcy usvc ensure",
++    "oxcy usvc ensure",
+     # the desktop shell: xcysh, xcywm's own (ADR-X55). It writes its key bindings into xcywm's settings.toml
+     # and draws wallpaper, idle, night light and the polkit prompt, so the
+-    # oxcy verbs below for those stand down while it runs.
+-    "oxcy shell launch xcywm",
++    # oxcy verbs below for those stand down while it runs.
++    "oxcy shell launch xcywm",
+     # battery alerts (20/10/5 %); exits at once without a battery
+-    "oxcy power alerts run",
++    "oxcy power alerts run",
+     # clipboard history, one watcher for every type; wl-paste marks a
+     # password manager's copies CLIPBOARD_STATE=sensitive and cliphist skips them
+     "wl-paste --watch cliphist store",
+-    "oxcy nightlight session",
++    "oxcy nightlight session",
+     # the packages' XDG autostart entries, once
+-    "oxcy session autostart",
++    "oxcy session autostart",
+ ]
+ 
+ # The wallpaper is a layer of the shell (xcysh). xcywm paints its own canvas background above that layer, so the
+diff --git a/system/srcpkgs/oxcy-defaults/files/xdg-terminals.list b/system/srcpkgs/oxcy-defaults/files/xdg-terminals.list
+new file mode 100644
+index 0000000..e40ae58
+--- /dev/null
++++ b/system/srcpkgs/oxcy-defaults/files/xdg-terminals.list
+@@ -0,0 +1,5 @@
++# xdg-terminal-exec: the terminal desktop entries to try, in order.
++# oxcy-terminal.desktop runs `oxcy term`, which opens the terminal role of
++# `oxcy apps` (or the first one that works here). Put your own entry above
++# it in ~/.config/xdg-terminals.list.
++oxcy-terminal.desktop
+diff --git a/system/srcpkgs/oxcy-greetd/files/LICENSE b/system/srcpkgs/oxcy-greetd/files/LICENSE
+similarity index 100%
+rename from system/srcpkgs/oxcy-greetd/files/LICENSE
+rename to system/srcpkgs/oxcy-greetd/files/LICENSE
+diff --git a/system/srcpkgs/oxcy-greetd/files/greetd.conf b/system/srcpkgs/oxcy-greetd/files/greetd.conf
+similarity index 53%
+rename from system/srcpkgs/oxcy-greetd/files/greetd.conf
+rename to system/srcpkgs/oxcy-greetd/files/greetd.conf
+index 7995c26..fa3b4a0 100644
+--- a/system/srcpkgs/oxcy-greetd/files/greetd.conf
++++ b/system/srcpkgs/oxcy-greetd/files/greetd.conf
+@@ -1,26 +1,26 @@
+ # /etc/greetd/config.toml -- the xcyOS greetd configuration (v7, ADR-046)
+ #
+-# greetd itself is a runit service (/etc/sv/greetd, a oxcy applet symlink).
+-# tuigreet (and xcygreet, `oxcy greeter use xcygreet`, the default with
++# greetd itself is a runit service (/etc/sv/greetd, a oxcy applet symlink).
++# tuigreet (and xcygreet, `oxcy greeter use xcygreet`, the default with
+ # the xcywm desktop) list the /usr/share/wayland-sessions entries:
+-#   xcyOS (auto)     -- oxcy-session, the same desktop
++#   xcyOS (auto)     -- oxcy-session, the same desktop
+ #   xcyOS (xcywm)    -- the xcyOS desktop (xcywm + xcysh)
+ #
+-# vt 1 has one owner: agetty-tty1 or greetd (`oxcy svc enable greetd`
+-# warns about the others; `oxcy install --login greetd` sets it up):
+-#   oxcy svc disable agetty-tty1 && oxcy svc enable greetd
++# vt 1 has one owner: agetty-tty1 or greetd (`oxcy svc enable greetd`
++# warns about the others; `oxcy install --login greetd` sets it up):
++#   oxcy svc disable agetty-tty1 && oxcy svc enable greetd
+ 
+ [terminal]
+ # vt 1; ensure it matches the agetty you disable
+ vt = 1
+ 
+-# ADR-X30: `oxcy greeter use graphical` puts `oxcy greeter run -- ` in front
++# ADR-X30: `oxcy greeter use graphical` puts `oxcy greeter run -- ` in front
+ # of tuigreet below (the shell-styled greeter, tuigreet whenever it cannot
+-# start); `oxcy greeter use tui` takes it away again.
++# start); `oxcy greeter use tui` takes it away again.
+ 
+ [default_session]
+ command = "tuigreet --time --time-format '%Y-%m-%d %H:%M' --sessions /usr/share/wayland-sessions --remember --remember-session"
+-# the system account oxcy-greetd creates
++# the system account oxcy-greetd creates
+ user = "_greeter"
+ 
+ # No initial session (autologin): an installed system always authenticates. The
+diff --git a/system/srcpkgs/oxcy-greetd/template b/system/srcpkgs/oxcy-greetd/template
+similarity index 70%
+rename from system/srcpkgs/oxcy-greetd/template
+rename to system/srcpkgs/oxcy-greetd/template
+index 273916d..20dd837 100644
+--- a/system/srcpkgs/oxcy-greetd/template
++++ b/system/srcpkgs/oxcy-greetd/template
+@@ -1,15 +1,15 @@
+-# Template file for 'oxcy-greetd'
++# Template file for 'oxcy-greetd'
+ # =============================================================================
+ # v8, ADR-046: the OPTIONAL Rust login manager stack (greetd + tuigreet).
+ # The default login manager of an installed system that wants one
+-# (`oxcy install --login greetd`, or later `xbps-install oxcy-greetd` then
+-# `oxcy svc disable agetty-tty1 && oxcy svc enable greetd`); Ly is the opt-in
++# (`oxcy install --login greetd`, or later `xbps-install oxcy-greetd` then
++# `oxcy svc disable agetty-tty1 && oxcy svc enable greetd`); Ly is the opt-in
+ # alternative (ADR-X16). The live ISO keeps the v6 model (auto-login TTY ->
+-# oxcy-session, ADR-013), so the config carries no autologin.
+-pkgname=oxcy-greetd
++# oxcy-session, ADR-013), so the config carries no autologin.
++pkgname=oxcy-greetd
+ version=0.1.0
+ revision=3
+-depends="greetd tuigreet oxcy>=0.1.0"
++depends="greetd tuigreet oxcy>=0.1.0"
+ # the unprivileged account greetd runs tuigreet as ([default_session] user)
+ system_accounts="_greeter"
+ _greeter_homedir="/var/lib/greeter"
+@@ -22,10 +22,10 @@ license="BSD-2-Clause"
+ homepage="https://github.com/xcyOS/xcyOS"
+ 
+ do_install() {
+-	# greetd's run script = the oxcy applet symlink (busybox pattern,
++	# greetd's run script = the oxcy applet symlink (busybox pattern,
+ 	# ADR-036): runsv chdirs into /etc/sv/greetd and execve("./run")
+ 	vmkdir etc/sv/greetd
+-	ln -sf /usr/bin/oxcy ${DESTDIR}/etc/sv/greetd/run
++	ln -sf /usr/bin/oxcy ${DESTDIR}/etc/sv/greetd/run
+ 	vinstall ${FILESDIR}/greetd.conf 644 etc/greetd config.toml
+ 	vlicense ${FILESDIR}/LICENSE
+ }
+diff --git a/system/srcpkgs/oxcy-keyring/files/LICENSE b/system/srcpkgs/oxcy-keyring/files/LICENSE
+similarity index 100%
+rename from system/srcpkgs/oxcy-keyring/files/LICENSE
+rename to system/srcpkgs/oxcy-keyring/files/LICENSE
+diff --git a/system/srcpkgs/oxcy-keyring/files/oxcy.plist b/system/srcpkgs/oxcy-keyring/files/oxcy.plist
+similarity index 100%
+rename from system/srcpkgs/oxcy-keyring/files/oxcy.plist
+rename to system/srcpkgs/oxcy-keyring/files/oxcy.plist
+diff --git a/system/srcpkgs/oxcy-keyring/files/releases.conf b/system/srcpkgs/oxcy-keyring/files/releases.conf
+similarity index 73%
+rename from system/srcpkgs/oxcy-keyring/files/releases.conf
+rename to system/srcpkgs/oxcy-keyring/files/releases.conf
+index 771f59d..e3c300e 100644
+--- a/system/srcpkgs/oxcy-keyring/files/releases.conf
++++ b/system/srcpkgs/oxcy-keyring/files/releases.conf
+@@ -1,4 +1,4 @@
+ # /usr/share/xcyos/releases.conf -- where the xcyOS release ledger is
+-# (ADR-X73). `oxcy track` and `oxcy rollback --to` read it; a file of
++# (ADR-X73). `oxcy track` and `oxcy rollback --to` read it; a file of
+ # the same name in /etc/xcyos replaces this one whole.
+ index=https://github.com/xcyOS/pkgs/releases/download/ledger/index.json
+diff --git a/system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf b/system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf
+similarity index 85%
+rename from system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf
+rename to system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf
+index 03335e5..6b15238 100644
+--- a/system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf
++++ b/system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf
+@@ -1,6 +1,6 @@
+ # 00-00-xcyos-repository.conf -- the xcyOS package repository (ADR-X66).
+ # The stable release of xcyOS/xcyOS, signed by the key this package
+-# (oxcy-keyring) ships beside it; `oxcy track` moves a system to testing
++# (oxcy-keyring) ships beside it; `oxcy track` moves a system to testing
+ # or a frozen release with a drop-in that sorts before this file.
+ # Named to sort before Void's 00-repository-main.conf, so xcyOS packages
+ # win where names overlap. A file of the same name in /etc/xbps.d replaces
+diff --git a/system/srcpkgs/oxcy-keyring/template b/system/srcpkgs/oxcy-keyring/template
+similarity index 81%
+rename from system/srcpkgs/oxcy-keyring/template
+rename to system/srcpkgs/oxcy-keyring/template
+index 6d300d0..deeafee 100644
+--- a/system/srcpkgs/oxcy-keyring/template
++++ b/system/srcpkgs/oxcy-keyring/template
+@@ -1,5 +1,5 @@
+-# Template file for 'oxcy-keyring'
+-pkgname=oxcy-keyring
++# Template file for 'oxcy-keyring'
++pkgname=oxcy-keyring
+ version=0.1.0
+ revision=3
+ short_desc="xcyOS repository signing key, repository and release ledger"
+@@ -12,7 +12,7 @@ homepage="https://github.com/xcyOS/xcyOS"
+ # keys from /var/db/xbps/keys/<fingerprint>.plist. Shipping them as a
+ # package (Ryoku's ryoku-keyring) means a key rotation reaches installed
+ # systems as an ordinary update, signed by the old key, instead of a manual
+-# import. The file is stored as oxcy.plist because the fingerprint name has
++# import. The file is stored as oxcy.plist because the fingerprint name has
+ # colons, which not every checkout can hold.
+ _fingerprint="5a:e3:66:17:05:de:e5:16:aa:27:3c:0b:56:4a:22:38"
+ 
+@@ -20,10 +20,10 @@ _fingerprint="5a:e3:66:17:05:de:e5:16:aa:27:3c:0b:56:4a:22:38"
+ # Trust and location ship together (ADR-X73, as Ryoku's ryoku-keyring): the
+ # repository line and the release ledger are named by the same package that
+ # trusts their key, so a key rotation and a move of the repository reach a
+-# system in one update. `oxcy repo key check` proves before every
++# system in one update. `oxcy repo key check` proves before every
+ # publish that the signing key is this plist's key under this fingerprint.
+ do_install() {
+-	vinstall ${FILESDIR}/oxcy.plist 644 var/db/xbps/keys "${_fingerprint}.plist"
++	vinstall ${FILESDIR}/oxcy.plist 644 var/db/xbps/keys "${_fingerprint}.plist"
+ 	vinstall ${FILESDIR}/xbps-d-repository.conf 644 usr/share/xbps.d 00-00-xcyos-repository.conf
+ 	vinstall ${FILESDIR}/releases.conf 644 usr/share/xcyos
+ 	vlicense ${FILESDIR}/LICENSE
+diff --git a/system/srcpkgs/oxcy-tuning/files/60-linux-xcyos-iosched.rules b/system/srcpkgs/oxcy-tuning/files/60-linux-xcyos-iosched.rules
+similarity index 100%
+rename from system/srcpkgs/oxcy-tuning/files/60-linux-xcyos-iosched.rules
+rename to system/srcpkgs/oxcy-tuning/files/60-linux-xcyos-iosched.rules
+diff --git a/system/srcpkgs/oxcy-tuning/files/60-linux-xcyos-kvm.conf b/system/srcpkgs/oxcy-tuning/files/60-linux-xcyos-kvm.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-tuning/files/60-linux-xcyos-kvm.conf
+rename to system/srcpkgs/oxcy-tuning/files/60-linux-xcyos-kvm.conf
+diff --git a/system/srcpkgs/oxcy-tuning/files/60-linux-xcyos.conf b/system/srcpkgs/oxcy-tuning/files/60-linux-xcyos.conf
+similarity index 100%
+rename from system/srcpkgs/oxcy-tuning/files/60-linux-xcyos.conf
+rename to system/srcpkgs/oxcy-tuning/files/60-linux-xcyos.conf
+diff --git a/system/srcpkgs/oxcy-tuning/files/LICENSE b/system/srcpkgs/oxcy-tuning/files/LICENSE
+similarity index 100%
+rename from system/srcpkgs/oxcy-tuning/files/LICENSE
+rename to system/srcpkgs/oxcy-tuning/files/LICENSE
+diff --git a/system/srcpkgs/oxcy-tuning/files/README.md b/system/srcpkgs/oxcy-tuning/files/README.md
+similarity index 96%
+rename from system/srcpkgs/oxcy-tuning/files/README.md
+rename to system/srcpkgs/oxcy-tuning/files/README.md
+index 6fc3418..4c1f48b 100644
+--- a/system/srcpkgs/oxcy-tuning/files/README.md
++++ b/system/srcpkgs/oxcy-tuning/files/README.md
+@@ -1,4 +1,4 @@
+-# oxcy-tuning
++# oxcy-tuning
+ 
+ Runtime settings that go with the xcyOS kernel on stock Void Linux. Three
+ files, no program and no service:
+@@ -10,7 +10,7 @@ files, no program and no service:
+ | `/usr/lib/modprobe.d/60-linux-xcyos-kvm.conf` | KVM takes VT-x/AMD-V only when a KVM guest starts, so VirtualBox and VMware run beside it |
+ 
+ Override: put a file of the same name into `/etc/sysctl.d` or
+-`/etc/udev/rules.d`. Remove: `xbps-remove oxcy-tuning`, then
++`/etc/udev/rules.d`. Remove: `xbps-remove oxcy-tuning`, then
+ reboot (sysctls keep their value until then).
+ 
+ ## sched_ext schedulers
+diff --git a/system/srcpkgs/oxcy-tuning/template b/system/srcpkgs/oxcy-tuning/template
+similarity index 88%
+rename from system/srcpkgs/oxcy-tuning/template
+rename to system/srcpkgs/oxcy-tuning/template
+index ea12742..e9bbfc8 100644
+--- a/system/srcpkgs/oxcy-tuning/template
++++ b/system/srcpkgs/oxcy-tuning/template
+@@ -1,13 +1,13 @@
+-# Template file for 'oxcy-tuning'
++# Template file for 'oxcy-tuning'
+ # =============================================================================
+ # Runtime settings that go with the xcyOS kernel on STOCK Void Linux: a
+ # sysctl file and udev rules, nothing else. No program, no service, nothing
+ # of xcyOS is needed or pulled in. On xcyOS itself the same values come
+-# with oxcy-defaults, so the two do not install together.
+-pkgname=oxcy-tuning
++# with oxcy-defaults, so the two do not install together.
++pkgname=oxcy-tuning
+ version=0.1.0
+ revision=3
+-conflicts="oxcy-defaults>=0"
++conflicts="oxcy-defaults>=0"
+ short_desc="Runtime settings for the xcyOS kernel on Void Linux (sysctl, KVM, I/O schedulers)"
+ maintainer="xcyOS Project <https://github.com/xcyOS/xcyOS>"
+ license="BSD-2-Clause"
+diff --git a/system/srcpkgs/oxcy/template b/system/srcpkgs/oxcy/template
+similarity index 84%
+rename from system/srcpkgs/oxcy/template
+rename to system/srcpkgs/oxcy/template
+index 594f904..2b72deb 100644
+--- a/system/srcpkgs/oxcy/template
++++ b/system/srcpkgs/oxcy/template
+@@ -1,4 +1,4 @@
+-# Template file for 'oxcy'
++# Template file for 'oxcy'
+ # =============================================================================
+ # The xcyOS toolchain: one multi-call program for the build, the image,
+ # the installer and the installed system. std-only Rust: the package links no
+@@ -6,8 +6,8 @@
+ # crates.io index, as cargo resolves the developer-only crates too (ADR-X80).
+ #
+ # distfiles pin a monorepo commit (the same one as xcywm) until
+-# xcyOS tags releases; `oxcy build oxcy` packs the checkout instead.
+-pkgname=oxcy
++# xcyOS tags releases; `oxcy build oxcy` packs the checkout instead.
++pkgname=oxcy
+ version=0.1.0
+ revision=47
+ _commit=0b85d7804b4a2391da06bc2577cdedb5f263979b
+@@ -17,7 +17,7 @@ build_wrksrc=tools
+ # without the developer commands (the lab harness, selftest, sync, build,
+ # the repository factory): they need a source checkout
+ configure_args="--no-default-features"
+-make_install_args="--path crates/oxcy"
++make_install_args="--path crates/oxcy"
+ depends=""
+ short_desc="xcyOS toolchain - the Rust operating plane (std-only, multi-call)"
+ maintainer="xcyOS Project <https://github.com/xcyOS/xcyOS>"
+@@ -26,10 +26,10 @@ homepage="https://github.com/xcyOS/xcyOS"
+ wrksrc="xcyOS-${_commit}"
+ distfiles="https://github.com/xcyOS/xcyOS/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+ checksum=33749050f702acdfa25a6fc43357b647ee000d22b5cb73e06cffa645b2d79959
+-# ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/oxcy/template
++# ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/oxcy/template
+ 
+ post_install() {
+-	vman ${FILESDIR}/oxcy.1
++	vman ${FILESDIR}/oxcy.1
+ 	vlicense ${wrksrc}/LICENSE
+ 	vlicense ${wrksrc}/NOTICE
+ 	vdoc ${wrksrc}/NOTICE
+diff --git a/system/srcpkgs/oxcyde/template b/system/srcpkgs/oxcyde/template
+(not shown here)
+diff --git a/system/srcpkgs/oxcy-defaults/files/dracut/oxcy-toram.sh b/system/srcpkgs/oxcy-defaults/files/dracut/oxcy-toram.sh
+deleted file mode 100644
+index 6b67c11..0000000
+--- a/system/srcpkgs/oxcy-defaults/files/dracut/oxcy-toram.sh
++++ /dev/null
+@@ -1,20 +0,0 @@
+-# xcyOS live medium: run from memory only when it fits (the image
+-# build writes the menu's words and does the arithmetic). The boot menu's RAM
+-# entries say oxcy.toram=<MiB>, the memory the build measured that a
+-# copy of the system image needs. With that much, dracut is told to copy
+-# (rd.live.ram); with less, the system runs from the medium and says so,
+-# where it used to stand still with a full tmpfs. Never fatal, plain
+-# POSIX sh.
+-if oxcy_need=$(getarg oxcy.toram=) || getargbool 0 oxcy.toram; then
+-    case "$oxcy_need" in '' | *[!0-9]*) oxcy_need=8192 ;; esac
+-    oxcy_have=$(sed -n 's/^MemTotal: *\([0-9]*\) kB$/\1/p' /proc/meminfo)
+-    case "$oxcy_have" in '' | *[!0-9]*) oxcy_have=0 ;; esac
+-    oxcy_have=$((oxcy_have / 1024))
+-    if [ "$oxcy_have" -ge "$oxcy_need" ]; then
+-        mkdir -p /etc/cmdline.d
+-        echo "rd.live.ram=1" >/etc/cmdline.d/90-xcyos-toram.conf
+-    else
+-        warn "xcyOS: this machine has $oxcy_have MiB of memory and running from memory needs $oxcy_need: running from the medium (do not remove it)"
+-    fi
+-    unset oxcy_need oxcy_have
+-fi
+diff --git a/system/srcpkgs/oxcy-defaults/files/xdg-terminals.list b/system/srcpkgs/oxcy-defaults/files/xdg-terminals.list
+deleted file mode 100644
+index b179655..0000000
+--- a/system/srcpkgs/oxcy-defaults/files/xdg-terminals.list
++++ /dev/null
+@@ -1,5 +0,0 @@
+-# xdg-terminal-exec: the terminal desktop entries to try, in order.
+-# oxcy-terminal.desktop runs `oxcy term`, which opens the terminal role of
+-# `oxcy apps` (or the first one that works here). Put your own entry above
+-# it in ~/.config/xdg-terminals.list.
+-oxcy-terminal.desktop
+diff --git a/tools/crates/oxcy-disk/src/lib.rs b/tools/crates/oxcy-disk/src/lib.rs
+similarity index 84%
+rename from tools/crates/oxcy-disk/src/lib.rs
+rename to tools/crates/oxcy-disk/src/lib.rs
+index 3289081..9d50387 100644
+--- a/tools/crates/oxcy-disk/src/lib.rs
++++ b/tools/crates/oxcy-disk/src/lib.rs
+@@ -7,4 +7,4 @@ pub mod ntfs;
+ pub mod ptable;
+ pub mod resize;
+ #[cfg(test)]
+-use oxcy_common::testutil as testkit;
++use oxcy_common::testutil as testkit;
+diff --git a/tools/crates/oxcy-distro/src/edition.rs b/tools/crates/oxcy-distro/src/edition.rs
+(not shown here)

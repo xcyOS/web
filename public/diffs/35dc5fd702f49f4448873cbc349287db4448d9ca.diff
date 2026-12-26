@@ -1,0 +1,109 @@
+left 16 cut 0
+diff --git a/xcywm/login/src/data.rs b/xcywm/login/src/data.rs
+index 5d49068..2ba9e9a 100644
+--- a/xcywm/login/src/data.rs
++++ b/xcywm/login/src/data.rs
+@@ -198,6 +198,11 @@ pub fn look_json() -> serde_json::Value {
+         .unwrap_or(serde_json::Value::Null)
+ }
+ 
++/// before the first session writes look.json the login screen wears the look a new shell starts with
++pub fn or_new(v: serde_json::Value) -> serde_json::Value {
++    if v.is_object() { v } else { serde_json::json!({ "preset": "modern" }) }
++}
++
+ /// what is configured for the login screen (the shell's "login screen" tab, greet* keys in look.json)
+ #[derive(Clone, Debug)]
+ pub struct Opts {
+@@ -306,6 +311,12 @@ mod tests {
+         assert_eq!(crate::data::default_session(&[], ""), 0);
+     }
+     #[test]
++    fn a_new_machine_gets_the_new_look_and_an_old_one_keeps_its_own() {
++        let kind = |v| xcywm_px::look::Look::parse(&crate::data::or_new(v), None).style.kind;
++        assert_eq!(kind(serde_json::Value::Null), xcywm_px::style::Kind::Modern);
++        assert_eq!(kind(serde_json::json!({ "palette": "ice" })), xcywm_px::style::Kind::Pixel);
++    }
++    #[test]
+     fn without_a_session_file_oxcy_session_starts_xcywm() {
+         assert_eq!(crate::data::fallback_cmd(|p| p == "oxcy-session"), vec!["oxcy-session", "xcywm"]);
+         assert_eq!(crate::data::fallback_cmd(|_| false), vec!["xcywm-session"]);
+diff --git a/xcywm/login/src/main.rs b/xcywm/login/src/main.rs
+index 0f2e4c6..c730b65 100644
+--- a/xcywm/login/src/main.rs
++++ b/xcywm/login/src/main.rs
+@@ -213,7 +213,7 @@ fn greet(demo: bool) -> i32 {
+     }
+     // the wallpaper decodes while xcywm answers the first requests
+     let wall = std::thread::spawn(data::wall);
+-    let v = data::look_json();
++    let v = data::or_new(data::look_json());
+     let mut g = state(&v, demo);
+     if g.layouts.is_empty() {
+         // no look laid out: layouts come from the compositor ("English (US)" → "en", xcywm gives the code at once)
+@@ -239,10 +239,7 @@ fn shot(o: &ShotArgs) -> Result<Shots, String> {
+     if v.is_null() {
+         v = std::fs::read_to_string(xcywm_px::paths::shell_settings()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(serde_json::Value::Null);
+     }
+-    if !v.is_object() {
+-        // without an object "animations" is not written and the shot catches the reveal's black first frame
+-        v = serde_json::json!({});
+-    }
++    v = data::or_new(v);
+     if let Some(o) = v.as_object_mut() {
+         o.insert("animations".into(), false.into());
+         if !flags.lang.is_empty() {
+diff --git a/xcywm/shell/README.md b/xcywm/shell/README.md
+index 8d2f22f..1ee84df 100644
+--- a/xcywm/shell/README.md
++++ b/xcywm/shell/README.md
+@@ -64,7 +64,9 @@ from `../apps` and `../login`. Its lineage (neri, yami) and licence (MIT) are in
+   new keys right there (even ones xcywm itself uses), conflicts are freed and named, add your own
+   commands. Keyboard layouts follow the system languages by default (English `us`, Russian `us,ru`);
+   any xkb codes and switch combination are a choice.
+-- **One palette everywhere.** Eight presets or any accent recolour the shell, wallpaper, xcywm's
++- **Three styles.** Modern (fine lines, glass, corner marks), terminal (frames, a mono font, `[x]`)
++  and pixel; each works with every theme, dark or light, in the shell, the apps and the login screen.
++- **One palette everywhere.** Fifteen themes or any accent recolour the shell, wallpaper, xcywm's
+   background shaders, kitty, foot, cava, starship, btop, fastfetch, Qt/KDE and GTK apps, the browser's
+   menus (its own theme stays yours), the cursor and the login screen at once; your templates
+   (`~/.config/xcywm/templates`) recolour any other app. App icons are redrawn as 16×16 pixel art in
+@@ -136,9 +138,9 @@ Drawn by the shell and the apps themselves, with made-up data (`tools/readme-sho
+ 
+ <img src="docs/assets/screenshot-en.png" width="100%" alt="Screenshots: area, window or screen, then arrows, frames, marker, mosaic and badges">
+ 
+-**Settings → colour** · eight palettes or your own accent, the whole desktop follows
++**Settings → colour** · fifteen themes or your own accent, the whole desktop follows
+ 
+-<img src="docs/assets/settings-color-en.png" width="100%" alt="Settings → colour: eight palettes or your own accent, the whole desktop follows">
++<img src="docs/assets/settings-color-en.png" width="100%" alt="Settings → colour: fifteen themes or your own accent, the whole desktop follows">
+ 
+ **Settings → keys** · every binding by category, recorded live
+ 
+diff --git a/xcywm/shell/shell/i18n/uk.tsv b/xcywm/shell/shell/i18n/uk.tsv
+index d614fdf..eba5737 100644
+--- a/xcywm/shell/shell/i18n/uk.tsv
++++ b/xcywm/shell/shell/i18n/uk.tsv
+@@ -1056,7 +1056,7 @@ your own image	своє зображення
+ your own: {}	свій: {}
+ your templates	твої шаблони
+ your templates: render them and show what came out (force overwrites one changed by hand)	твої шаблони: зібрати й показати, що вийшло (force перезаписує змінений вручну)
+-your themes: a click applies one	твої теми: клацання застосовує
++your themes: a click applies one	твої теми: клік застосовує
+ your themes: keep the look, list, apply (remove deletes)	твої теми: зберегти вигляд, список, застосувати (remove видаляє)
+ your themes: list, apply, remove	твої теми: список, застосувати, прибрати
+ {:.0}%  {:.1}/{:.0} GB	{:.0}%  {:.1}/{:.0} ГБ
+diff --git a/xcywm/shell/shell/src/tick.rs b/xcywm/shell/shell/src/tick.rs
+index 7c26e49..b7ab9a8 100644
+--- a/xcywm/shell/shell/src/tick.rs
++++ b/xcywm/shell/shell/src/tick.rs
+@@ -136,6 +136,9 @@ impl App {
+         if let Some(t) = self.st.caffeine.until {
+             by(caffeine_wait_ms(t.saturating_duration_since(Instant::now()).as_millis() as u64));
+         }
++        if let Some(t) = self.shed_at.filter(|_| self.st.modal.is_none() && self.st.popup.is_none()) {
++            by((t.saturating_duration_since(Instant::now()).as_millis() as u64).max(1000));
++        }
+         idle_wait_ms(into, cap)
+     }
+     fn lyrics_live(&self) -> bool {

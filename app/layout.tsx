@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   // search engines are let in once there is something to download
   ...(!PUBLISHED && { robots: { index: false, follow: false } }),
   title: "xcyOS · Zero overhead, Void underneath",
-  description: "xcyOS: a fast, quiet Linux distribution on Void Linux (glibc, runit, xbps). It owns its stack: xcyde, a Rust compositor and shell on an infinite canvas, two tuned 7.3 kernels with BORE, a std-only system tool, updates that roll back, and one way in: signed packages.",
+  description: "xcyOS: a fast, quiet Linux distribution on Void Linux (glibc, runit, xbps). It owns its stack: oxcyde, a Rust compositor and shell on an infinite canvas, two tuned 7.3 kernels with BORE, a std-only system tool, updates that roll back, and one way in: signed packages.",
   alternates: { canonical: "/" },
   applicationName: "xcyOS",
   openGraph: {

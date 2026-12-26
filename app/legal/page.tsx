@@ -13,7 +13,7 @@ export const metadata = metaOf("/legal");
 
 /** Terms by part, as NOTICE has them: [part, path in the tree, terms, what else to know] */
 const TERMS: readonly (readonly [part: string, path: string, terms: string, note: string])[] = [
-  ["xcy, the system tool", "tools", "GPL-3.0-or-later", "the installer is part of it"],
+  ["oxcy, the system tool", "tools", "GPL-3.0-or-later", "the installer is part of it"],
   ["xcywm, the compositor", "xcywm/compositor", "GPL-3.0-or-later", "and the protocol the other programs speak to it"],
   ["xcysh, the shell", "xcywm/shell", "MIT sources", "ships as GPL-3.0-or-later, because it links that protocol"],
   ["the apps", "xcywm/apps", "MIT sources", "xcyshot links the protocol too, and ships as GPL-3.0-or-later"],

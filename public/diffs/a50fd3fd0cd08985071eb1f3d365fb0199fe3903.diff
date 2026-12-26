@@ -1,0 +1,523 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/bar.rs b/xcywm/shell/shell/src/bar.rs
+index 6001604..0e4fe7c 100644
+--- a/xcywm/shell/shell/src/bar.rs
++++ b/xcywm/shell/shell/src/bar.rs
+@@ -415,7 +415,8 @@ fn notch_draw(ui: &mut Ui, st: &State, out: &str, w: i32, at: Option<i32>, measu
+     let room = (w - 2 * EAR - 2 * pad).max(120);
+     let tw = if has_tasks { tasks_width(st, out, room * 6 / 10) } else { 0 };
+     let chev = if dynamic && click_mode { 22 } else { 0 };
+-    let cw = row(ui, st, out, &mut list.iter(), 0, 1, false, tw).min(room) + chev;
++    let (mods, len) = lay(ui, st, out, &list, 0, 1, tw);
++    let cw = len.min(room) + chev;
+     // an event widens the plate so the island pill has room
+     let event = dynamic && set.island && !matches!(crate::island::pick(st), crate::island::Pick::Nothing);
+     let mut want_w = if embedded || set.bar_notch_fit { cw + 2 * pad } else { (w * set.num("bar_width_pc") / 100).max(cw + 2 * pad) };
+@@ -530,7 +531,7 @@ fn notch_draw(ui: &mut Ui, st: &State, out: &str, w: i32, at: Option<i32>, measu
+     if event {
+         crate::island::draw(ui, st, w, H, free);
+     }
+-    row(ui, st, out, &mut list.iter(), rx, 1, true, tw);
++    show(ui, st, out, &mods, rx);
+     if chev > 0 {
+         let c = R::new(cur_x + cur_w - pad - 18, y0 + 4, 18, base_h - 8);
+         ui.cv.icon(if open { "up" } else { "down" }, c.x + 3, c.y + 2, 1, if ui.hover(c) { t.text_hi } else { t.text_dim });
+@@ -664,7 +665,7 @@ fn task_shares(ui: &mut Ui, st: &State, set: &Settings, out: &str, mid: i32, roo
+     if nat == 0 {
+         return tw;
+     }
+-    let over = groups_len(mid, std::array::from_fn(|g| row(ui, st, out, &mut groups[g].iter(), 0, 1, false, tw[g]))) - room;
++    let over = groups_len(mid, std::array::from_fn(|g| lay(ui, st, out, groups[g], 0, 1, tw[g]).1)) - room;
+     if over > 0 {
+         only(len(st, out, nat - over))
+     } else {
+@@ -686,6 +687,49 @@ fn groups_len(mid: i32, [a, b, c]: [i32; 3]) -> i32 {
+     a + b + c + mid * ((a > 0 && (b > 0 || c > 0)) as i32 + (b > 0 && c > 0) as i32)
+ }
+ 
++/// the bar's modules: laid out once, drawn after the plates under them
++struct Groups<'a> {
++    left: Vec<Placed<'a>>,
++    right: Vec<Placed<'a>>,
++    middle: Vec<Placed<'a>>,          // from 0; it is drawn from `at`
++    ends: (Option<i32>, Option<i32>), // of the left and the right group, None when empty
++    free: (i32, i32),                 // the middle's room
++    middle_len: i32,
++    at: i32,
++}
++
++fn groups<'a>(ui: &mut Ui, st: &State, set: &'a Settings, out: &str, len: i32, pads: (i32, i32), mid: i32) -> Groups<'a> {
++    let (from, to) = (pads.0, len - pads.1);
++    let tw = task_shares(ui, st, set, out, mid, to - from);
++    let (left, le) = lay(ui, st, out, &set.bar_left, from, 1, tw[0]);
++    let (right, rs) = lay(ui, st, out, &set.bar_right, to, -1, tw[2]);
++    let (middle, middle_len) = lay(ui, st, out, &set.bar_center, 0, 1, tw[1]);
++    let ends = (Some(le).filter(|_| le > from), Some(rs).filter(|_| rs < to));
++    let free = (ends.0.map_or(le, |e| e + mid), ends.1.map_or(rs, |e| e - mid));
++    // a long left group pushes the middle only enough not to overlap
++    let at = centre(set, len, middle_len, free.0, free.1);
++    Groups { left, right, middle, ends, free, middle_len, at }
++}
++
++/// what stands under the groups of a split bar
++fn plates(set: &Settings, w: i32, mid: i32, g: &Groups, middle: bool) -> Vec<R> {
++    let gap = set.bar_split_gap;
++    let span = |(a, b): (i32, i32)| R::new(a, 0, b - a, H);
++    let wide = |(a, b): (i32, i32)| (a - PAD_IN, b + PAD_IN);
++    let (mut v, inner, (lo, hi)): (Vec<R>, _, _) = if pills(set) {
++        let outer = spans_of(&g.left, 1).into_iter().chain(spans_of(&g.right, -1));
++        (outer.map(|s| span(wide(s))).collect(), spans_of(&g.middle, 1), (g.free.0 - mid + gap, g.free.1 + mid - gap))
++    } else {
++        let (l, r) = (g.ends.0.map(|e| e + PAD_IN), g.ends.1.map(|e| e - PAD_IN));
++        // neighbouring plates keep at least bar_split_gap
++        let room = (l.map_or(i32::MIN, |l| l + gap), r.map_or(i32::MAX, |r| r - gap));
++        (l.map(|l| (0, l)).into_iter().chain(r.map(|r| (r, w))).map(span).collect(), vec![(0, g.middle_len)], room)
++    };
++    let inner = inner.into_iter().map(|(a, b)| wide((g.at + a, g.at + b))).map(|(a, b)| (a.max(lo), b.min(hi)));
++    v.extend(inner.filter(|(a, b)| middle && b > a).map(span));
++    v
++}
++
+ fn draw_bar(ui: &mut Ui, st: &State, out: &str, w: i32, h: i32) {
+     if vert(&st.set) {
+         return draw_v(ui, st, out, h);
+@@ -735,65 +779,25 @@ fn draw_bar(ui: &mut Ui, st: &State, out: &str, w: i32, h: i32) {
+     // "hug": modules stay off the corner curves
+     let ins = if shape(set) == "hug" { EAR / 2 } else { 0 };
+     let (pad_l, pad_r) = (set.num("bar_pad_l") + ins, set.num("bar_pad_r") + ins);
+-    let tw = task_shares(ui, st, set, out, mid, w - pad_l - pad_r);
++    let g = groups(ui, st, set, out, w, (pad_l, pad_r), mid);
+     if split(set) {
+-        let pad_in = PAD_IN;
+-        let le = row(ui, st, out, &mut set.bar_left.iter(), pad_l, 1, false, tw[0]);
+-        let rs = row(ui, st, out, &mut set.bar_right.iter().rev(), w - pad_r, -1, false, tw[2]);
+-        let (sx0, sx1) = (if le > pad_l { le + mid } else { le }, if rs < w - pad_r { rs - mid } else { rs });
+-        let gw = row(ui, st, out, &mut set.bar_center.iter(), 0, 1, false, tw[1]);
+-        let scx = centre(set, w, gw, sx0, sx1);
+-        let mut plates: Vec<R> = vec![];
+-        if le > pad_l {
+-            plates.push(R::new(0, 0, le + pad_in, H));
+-        }
+-        if rs < w - pad_r {
+-            plates.push(R::new(rs - pad_in, 0, w - rs + pad_in, H));
+-        }
+         // while the island covers the middle its pill is the plate
+-        if gw > 0 && !island_covers(st) && !(embedded(set) && set.bar_notch_plate == "never") {
+-            let c = R::new(scx - pad_in, 0, gw + 2 * pad_in, H);
+-            // neighbouring plates keep at least bar_split_gap
+-            let gap = set.bar_split_gap;
+-            let lo = plates.first().filter(|p| p.x == 0).map_or(c.x, |p| c.x.max(p.right() + gap));
+-            let hi = plates.iter().find(|p| p.x > 0).map_or(c.right(), |p| c.right().min(p.x - gap));
+-            if hi > lo {
+-                plates.push(R::new(lo, 0, hi - lo, H));
+-            }
+-        }
+-        if pills(set) {
+-            let left = spans(ui, st, out, &mut set.bar_left.iter(), pad_l, 1, tw[0]);
+-            let right = spans(ui, st, out, &mut set.bar_right.iter().rev(), w - pad_r, -1, tw[2]);
+-            plates = left.into_iter().chain(right).map(|(a, b)| R::new(a - pad_in, 0, b - a + 2 * pad_in, H)).collect();
+-            if gw > 0 && !island_covers(st) && !(embedded(set) && set.bar_notch_plate == "never") {
+-                let (lo, hi) = (sx0 - mid + set.bar_split_gap, sx1 + mid - set.bar_split_gap);
+-                for (a, b) in spans(ui, st, out, &mut set.bar_center.iter(), scx, 1, tw[1]) {
+-                    let (x0, x1) = ((a - pad_in).max(lo), (b + pad_in).min(hi));
+-                    if x1 > x0 {
+-                        plates.push(R::new(x0, 0, x1 - x0, H));
+-                    }
+-                }
+-            }
+-        }
+-        for p in plates {
++        let middle = g.middle_len > 0 && !island_covers(st) && !(embedded(set) && set.bar_notch_plate == "never");
++        for p in plates(set, w, mid, &g, middle) {
+             plate(ui, st, p);
+             ui.zone(p, Act::BarBg, Cur::Default);
+         }
+     }
+-    let left_end = row(ui, st, out, &mut set.bar_left.iter(), pad_l, 1, true, tw[0]);
+-    let right_start = row(ui, st, out, &mut set.bar_right.iter().rev(), w - pad_r, -1, true, tw[2]);
+-    let x0 = if left_end > pad_l { left_end + mid } else { left_end };
+-    let x1 = if right_start < w - pad_r { right_start - mid } else { right_start };
+-    let gw = row(ui, st, out, &mut set.bar_center.iter(), 0, 1, false, tw[1]);
+-    // the centre: a long left group pushes the middle only enough not to overlap
+-    let cx = centre(set, w, gw, x0, x1);
++    show(ui, st, out, &g.left, 0);
++    show(ui, st, out, &g.right, 0);
++    let (x0, x1) = g.free;
+     crate::island::set_span(out, x0, x1);
+     // the island's pill takes the clock's place
+     if !island_covers(st) {
+         // a notch inside the bar opens downward, past the bar's height
+         let tall = if embedded(set) { H + EXP + 8 } else { H };
+         ui.cv.push_clip(R::new(if embedded(set) { 0 } else { x0 }, 0, if embedded(set) { w } else { (x1 - x0).max(0) }, tall));
+-        row(ui, st, out, &mut set.bar_center.iter(), cx, 1, true, tw[1]);
++        show(ui, st, out, &g.middle, g.at);
+         ui.cv.pop_clip();
+     }
+     // a dynamic notch inside the bar shows events itself: no island over it
+@@ -837,31 +841,31 @@ fn place<'a>(list: impl IntoIterator<Item = (&'a str, i32)>, x0: i32, dir: i32,
+ }
+ 
+ type DrawModule = fn(&mut Ui, &State, &str, &str, i32, bool) -> i32;
+-/// the row's modules with their lengths; tw is the length of desk windows in this row (0: none)
+-fn measured<'a>(ui: &mut Ui, st: &State, out: &str, list: &mut dyn Iterator<Item = &'a String>, tw: i32) -> Vec<(&'a str, i32)> {
++/// the modules of a group from x0 (from its last one when `dir` is -1) and its outer edge; tw is the length of desk windows in it (0: none)
++fn lay<'a>(ui: &mut Ui, st: &State, out: &str, list: &'a [String], x0: i32, dir: i32, tw: i32) -> (Vec<Placed<'a>>, i32) {
+     let module: DrawModule = if vert(&st.set) { vmodule } else { module };
+-    list.map(|m| {
+-        (
+-            m.as_str(),
+-            match m.as_str() {
+-                "sep" => 0,
+-                "tasks" => tw,
+-                _ => module(ui, st, out, m, 0, true),
+-            },
+-        )
+-    })
+-    .collect()
++    let mut items: Vec<(&str, i32)> = vec![];
++    for m in list {
++        let len = match m.as_str() {
++            "sep" => 0,
++            "tasks" => tw,
++            _ => module(ui, st, out, m, 0, true),
++        };
++        items.push((m, len));
++    }
++    if dir < 0 {
++        items.reverse();
++    }
++    place(items, x0, dir, st.set.num("bar_gap"), sep_room(st))
+ }
+ 
+-/// returns the outer edge of the last module; draw = false only measures
+-#[allow(clippy::too_many_arguments)]
+-fn row(ui: &mut Ui, st: &State, out: &str, list: &mut dyn Iterator<Item = &String>, x0: i32, dir: i32, draw: bool, tw: i32) -> i32 {
++/// draws a laid out group, moved by `by`
++fn show(ui: &mut Ui, st: &State, out: &str, group: &[Placed], by: i32) {
+     let (sw, v) = (sep_room(st), vert(&st.set));
+-    let items = measured(ui, st, out, list, tw);
+-    let (placed, end) = place(items, x0, dir, st.set.num("bar_gap"), sw);
+-    for Placed { m, at: mx, len: mw, sep: before } in placed.into_iter().filter(|_| draw) {
++    for &Placed { m, at, len: mw, sep: before } in group {
++        let mx = at + by;
+         if let Some(x) = before.filter(|_| !pills(&st.set)) {
+-            (if v { vsep } else { sep })(ui, st, x, sw);
++            (if v { vsep } else { sep })(ui, st, x + by, sw);
+         }
+         if v {
+             if m == "tasks" {
+@@ -891,15 +895,9 @@ fn row(ui: &mut Ui, st: &State, out: &str, list: &mut dyn Iterator<Item = &Strin
+         ui.cv.ox -= fdx;
+         ui.cv.oy -= fdy;
+     }
+-    end
+ }
+ 
+ /// for pills: the stretches between separators
+-fn spans(ui: &mut Ui, st: &State, out: &str, list: &mut dyn Iterator<Item = &String>, x0: i32, dir: i32, tw: i32) -> Vec<(i32, i32)> {
+-    let items = measured(ui, st, out, list, tw);
+-    spans_of(&place(items, x0, dir, st.set.num("bar_gap"), sep_room(st)).0, dir)
+-}
+-
+ fn spans_of(placed: &[Placed], dir: i32) -> Vec<(i32, i32)> {
+     let mut v = vec![];
+     for group in placed.chunk_by(|_, b| b.sep.is_none()) {
+@@ -960,36 +958,14 @@ fn desks(ui: &mut Ui, st: &State, out: &str, (x, y): (i32, i32), vert: bool, mea
+             let at = i as i32 * 26;
+             let r = if vert { R::new(x, y + at, 22, 22) } else { R::new(x + at, y, 22, 22) };
+             let (on, busy, hov) = (shown == Some(&d.name), !d.wins.is_empty(), ui.hover(r));
+-            let fill = if on {
+-                t.red
+-            } else if hov {
+-                t.surface_hi
+-            } else if busy {
+-                t.surface
+-            } else {
+-                CLEAR
+-            };
+-            let outline = if on {
+-                t.ember
+-            } else if busy {
+-                t.border
+-            } else {
+-                t.border.fade(0.5)
++            let (fill, outline, ink) = match (on, busy) {
++                (true, _) => (t.red, t.ember, t.on_accent),
++                (_, true) => (if hov { t.surface_hi } else { t.surface }, t.border, t.text),
++                _ => (if hov { t.surface_hi } else { CLEAR }, t.border.fade(0.5), t.text_faint),
+             };
+             ui.cv.pxbox(r, &BoxStyle::new(fill, outline).bevel(on || busy).shadow(if on { 2 } else { 0 }));
+             let label: String = d.name.chars().take(1).collect();
+-            ui.text_center(
+-                PX,
+-                r,
+-                &label,
+-                if on {
+-                    t.on_accent
+-                } else if busy {
+-                    t.text
+-                } else {
+-                    t.text_faint
+-                },
+-            );
++            ui.text_center(PX, r, &label, ink);
+             ui.zone(r, Act::Desk(d.name.clone()), Cur::Pointer);
+         }
+     }
+@@ -1007,23 +983,12 @@ mod look {
+     }
+     pub fn battery_colors(t: &Theme, b: &crate::sys::Bat, hov: bool) -> (bool, C, C) {
+         let low = b.pct <= 15 && !b.charging && !b.plugged;
+-        (
+-            low,
+-            if low {
+-                t.ember
+-            } else if b.charging || b.plugged {
+-                t.ok
+-            } else {
+-                t.red
+-            },
+-            if low {
+-                t.ember
+-            } else if hov {
+-                t.text_hi
+-            } else {
+-                t.text_dim
+-            },
+-        )
++        let body = if hov { t.text_hi } else { t.text_dim };
++        match (low, b.charging || b.plugged) {
++            (true, _) => (low, t.ember, t.ember),
++            (_, true) => (low, t.ok, body),
++            _ => (low, t.red, body),
++        }
+     }
+     pub fn heat(t: &Theme, hot: bool, hov: bool) -> C {
+         match (hot, hov) {
+@@ -1032,6 +997,23 @@ mod look {
+             _ => t.text_dim,
+         }
+     }
++    /// the word and the icon that name a load module, and its history
++    pub fn names(m: &str) -> (&'static str, &'static str, &'static str) {
++        match m {
++            "cpu" => ("цп", "cpu", "cpu"),
++            "ram" => ("озу", "ram", "ram"),
++            "gpu" => ("гп", "screen", "gpu_load"),
++            "disk" => ("диск", "save", "temp"),
++            _ => ("t°", "temp", "temp"),
++        }
++    }
++    /// the disk has no history: its "graph" is a gauge
++    pub fn style<'a>(st: &'a State, m: &str) -> &'a str {
++        match st.set.cpu_style.as_str() {
++            "graph" if m == "disk" => "gauge",
++            style => style,
++        }
++    }
+     pub fn load(m: &str, s: &crate::sys::Sys) -> (f32, bool) {
+         match m {
+             "cpu" => (s.cpu, s.cpu > 0.85),
+@@ -1096,12 +1078,7 @@ fn thermometer(ui: &mut Ui, st: &State, x: i32, y: i32, hot: bool) {
+ }
+ 
+ fn graph(ui: &mut Ui, st: &State, m: &str, n: usize, full_h: f32, (gx, bottom): (i32, i32), col: crate::gfx::C) {
+-    let (ser, full) = st.sys.series(match m {
+-        "cpu" => "cpu",
+-        "ram" => "ram",
+-        "gpu" => "gpu_load",
+-        _ => "temp",
+-    });
++    let (ser, full) = st.sys.series(look::names(m).2);
+     let pts = ser.tail(n);
+     for (i, p) in pts.iter().enumerate() {
+         let hh = ((p / full).clamp(0.0, 1.0) * full_h).round() as i32;
+@@ -1112,21 +1089,11 @@ fn graph(ui: &mut Ui, st: &State, m: &str, n: usize, full_h: f32, (gx, bottom):
+ fn task_plate(ui: &mut Ui, r: R, focused: bool, hidden: bool) {
+     let t = ui.t;
+     let hov = ui.hover(r);
+-    let fill = if focused {
+-        t.selection
+-    } else if hov {
+-        t.surface_hi
+-    } else if hidden {
+-        CLEAR
+-    } else {
+-        t.surface
+-    };
+-    let outline = if focused || hov {
+-        t.red
+-    } else if hidden {
+-        t.border.fade(0.6)
+-    } else {
+-        t.border
++    let (fill, outline) = match (focused, hov, hidden) {
++        (true, ..) => (t.selection, t.red),
++        (_, true, _) => (t.surface_hi, t.red),
++        (.., true) => (CLEAR, t.border.fade(0.6)),
++        _ => (t.surface, t.border),
+     };
+     ui.cv.pxbox(r, &BoxStyle::new(fill, outline).bevel(!hidden).shadow(if focused { 2 } else { 0 }));
+     if focused {
+@@ -1167,32 +1134,19 @@ fn cell(t: &xcywm_px::theme::Theme, st: &State, m: &str) -> Option<Cell> {
+         "bt" => {
+             let on = st.bt.powered;
+             let n = st.bt.present.then(|| st.bt.devices.iter().filter(|d| d.connected).count())?;
+-            Cell {
+-                lights: on,
+-                text: count(n),
+-                text_tone: Some(t.text),
+-                ..c(
+-                    "bt",
+-                    if !on {
+-                        t.text_faint
+-                    } else if n > 0 {
+-                        t.red
+-                    } else {
+-                        t.text_dim
+-                    },
+-                    Act::Popup("bt"),
+-                )
+-            }
++            let tone = match (on, n) {
++                (false, _) => t.text_faint,
++                (_, 0) => t.text_dim,
++                _ => t.red,
++            };
++            Cell { lights: on, text: count(n), text_tone: Some(t.text), ..c("bt", tone, Act::Popup("bt")) }
+         }
+         "profile" => {
+-            let tone = if !st.prof.present {
+-                t.text_faint
+-            } else if st.prof.active == "performance" {
+-                t.red
+-            } else if st.prof.active == "power-saver" {
+-                t.ok
+-            } else {
+-                t.text_dim
++            let tone = match st.prof.active.as_str() {
++                _ if !st.prof.present => t.text_faint,
++                "performance" => t.red,
++                "power-saver" => t.ok,
++                _ => t.text_dim,
+             };
+             c(st.prof.icon(), tone, Act::Popup("profile"))
+         }
+@@ -1228,12 +1182,10 @@ fn cell(t: &xcywm_px::theme::Theme, st: &State, m: &str) -> Option<Cell> {
+         }
+         "notif" => {
+             let (n, dnd) = (st.notifs.history.len(), crate::notif::dnd_on(&st.set));
+-            let tone = if dnd {
+-                t.text_faint
+-            } else if n > 0 {
+-                t.red
+-            } else {
+-                t.text_dim
++            let tone = match (dnd, n) {
++                (true, _) => t.text_faint,
++                (_, 0) => t.text_dim,
++                _ => t.red,
+             };
+             Cell { lights: !dnd, text: count(n), text_tone: Some(t.text), ..c(if dnd { "bellx" } else { "bell" }, tone, Act::Popup("cal")) }
+         }
+@@ -1356,22 +1308,15 @@ fn module(ui: &mut Ui, st: &State, out: &str, m: &str, x: i32, measure: bool) ->
+             }
+             let s = &st.sys;
+             let (v, hot) = look::load(m, s);
+-            let label = match m {
+-                "cpu" => "цп",
+-                "ram" => "озу",
+-                "gpu" => "гп",
+-                "disk" => "диск",
+-                _ => "t°",
+-            };
+             let txt = match m {
+                 "gpu" if s.gpu_sleep => crate::i18n::tr("сон").to_string(),
+                 "gpu" if s.gpu_gone => "—".to_string(),
+                 "temp" => format!("{}°", s.temp.round()),
+                 _ => format!("{}%", (v * 100.0).round()),
+             };
++            let label = look::names(m).0;
+             let lw = ui.w(PX, label);
+-            // the disk has no history: the "graph" is a gauge
+-            let style = if m == "disk" && st.set.cpu_style == "graph" { "gauge" } else { st.set.cpu_style.as_str() };
++            let style = look::style(st, m);
+             let gw = if style == "number" { 0 } else { 48 };
+             let w = lw + 6 + gw + if gw > 0 { 6 } else { 0 } + 34;
+             if measure {
+@@ -1523,15 +1468,12 @@ fn draw_v(ui: &mut Ui, st: &State, out: &str, h: i32) {
+     };
+     let mid = set.num("bar_mid");
+     let (pad_t, pad_b) = (set.num("bar_pad_l"), set.num("bar_pad_r"));
+-    let th = task_shares(ui, st, set, out, mid, h - pad_t - pad_b);
+-    let top_end = row(ui, st, out, &mut set.bar_left.iter(), pad_t, 1, true, th[0]);
+-    let bot_start = row(ui, st, out, &mut set.bar_right.iter().rev(), h - pad_b, -1, true, th[2]);
+-    let y0 = if top_end > pad_t { top_end + mid } else { top_end };
+-    let y1 = if bot_start < h - pad_b { bot_start - mid } else { bot_start };
+-    let gh = row(ui, st, out, &mut set.bar_center.iter(), 0, 1, false, th[1]);
+-    let cy = centre(set, h, gh, y0, y1);
++    let g = groups(ui, st, set, out, h, (pad_t, pad_b), mid);
++    show(ui, st, out, &g.left, 0);
++    show(ui, st, out, &g.right, 0);
++    let (y0, y1) = g.free;
+     ui.cv.push_clip(R::new(0, y0, H, (y1 - y0).max(0)));
+-    row(ui, st, out, &mut set.bar_center.iter(), cy, 1, true, th[1]);
++    show(ui, st, out, &g.middle, g.at);
+     ui.cv.pop_clip();
+ }
+ 
+@@ -1675,13 +1617,6 @@ fn vmodule(ui: &mut Ui, st: &State, out: &str, m: &str, y: i32, measure: bool) -
+             let s = &st.sys;
+             // an icon as the label: a word in any language does not fit a 31 px column
+             let (v, hot) = look::load(m, s);
+-            let icon = match m {
+-                "cpu" => "cpu",
+-                "ram" => "ram",
+-                "gpu" => "screen",
+-                "disk" => "save",
+-                _ => "temp",
+-            };
+             let txt = match m {
+                 "gpu" if s.gpu_sleep => "z".to_string(),
+                 "gpu" if s.gpu_gone => "-".to_string(),
+@@ -1689,13 +1624,7 @@ fn vmodule(ui: &mut Ui, st: &State, out: &str, m: &str, y: i32, measure: bool) -
+                 _ => format!("{}", (v * 100.0).round()),
+             };
+             let compact = m == "temp" && st.set.temp_style == "compact";
+-            let style = if compact {
+-                "number"
+-            } else if m == "disk" && st.set.cpu_style == "graph" {
+-                "gauge"
+-            } else {
+-                st.set.cpu_style.as_str()
+-            };
++            let style = if compact { "number" } else { look::style(st, m) };
+             let gh = if style == "number" { 0 } else { 12 };
+             let h = if compact { 14 + 2 + 14 } else { 16 + gh + 14 };
+             if measure {
+@@ -1709,7 +1638,7 @@ fn vmodule(ui: &mut Ui, st: &State, out: &str, m: &str, y: i32, measure: bool) -
+                 thermometer(ui, st, cx - 2, y, hot);
+                 ty += 16;
+             } else {
+-                vicon(ui, st, icon, y, if hov { t.text_dim } else { t.text_faint });
++                vicon(ui, st, look::names(m).1, y, if hov { t.text_dim } else { t.text_faint });
+                 ty += 16;
+                 let gx = cx - 12;
+                 if style == "graph" {
+@@ -1942,12 +1871,10 @@ fn tasks(ui: &mut Ui, st: &State, out: &str, area: R) {
+             cx += 20;
+         }
+         let title = if w.title.is_empty() { &w.app_id } else { &w.title };
+-        let c = if w.focused {
+-            t.text_hi
+-        } else if hidden {
+-            t.text_faint
+-        } else {
+-            t.text
++        let c = match (w.focused, hidden) {
++            (true, _) => t.text_hi,
++            (_, true) => t.text_faint,
++            _ => t.text,
+         };
+         // several windows of one program: the end of the title tells them apart
+         let room = r.right() - cx - 6;

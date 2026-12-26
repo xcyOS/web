@@ -1,0 +1,139 @@
+left 3 cut 0
+diff --git a/xcywm/compositor/src/render/capture.rs b/xcywm/compositor/src/render/capture.rs
+index 593cc64..7b5cc85 100644
+--- a/xcywm/compositor/src/render/capture.rs
++++ b/xcywm/compositor/src/render/capture.rs
+@@ -18,11 +18,9 @@ use smithay::reexports::wayland_server::protocol::wl_buffer::WlBuffer;
+ use smithay::reexports::wayland_server::protocol::wl_shm;
+ use smithay::utils::{Physical, Point, Rectangle, Scale, Size, Transform};
+ use std::time::Duration;
+-/// One rendering of composed elements into a client's buffer.
+ struct CaptureJob<'a> {
+     buffer: &'a WlBuffer,
+     size: Size<i32, Physical>,
+-    /// As the elements were composed.
+     scale: Scale<f64>,
+     transform: Transform,
+     paint_cursors: bool,
+@@ -58,7 +56,6 @@ impl CaptureJob<'_> {
+     }
+ }
+ 
+-/// Minimum interval between capture frames for a `max_capture_fps` setting (0 = unlimited → `None`).
+ fn capture_min_interval(max_fps: u32) -> Option<Duration> {
+     (max_fps > 0).then(|| Duration::from_secs_f64(1.0 / max_fps as f64))
+ }
+diff --git a/xcywm/compositor/src/render/chrome.rs b/xcywm/compositor/src/render/chrome.rs
+index 036abd3..55b3475 100644
+--- a/xcywm/compositor/src/render/chrome.rs
++++ b/xcywm/compositor/src/render/chrome.rs
+@@ -176,7 +176,6 @@ pub(super) fn push_fill<R: DriftRenderer>(
+     push_chrome(target, TrimmedElement::from_element(GlesBridge(elem), dst), view);
+ }
+ 
+-/// Pushes `elem`, built at `view.scale`, through the zoom and the animation.
+ pub(super) fn push_chrome<R: DriftRenderer, E: Element>(target: &mut Vec<OutputRenderElements<R>>, elem: E, view: Projection)
+ where
+     OutputRenderElements<R>: From<PixelSnapRescaleElement<E>> + From<WindowTransformElement<PixelSnapRescaleElement<E>>>,
+@@ -292,7 +291,6 @@ impl WindowChrome {
+     pub(crate) fn content_clip(&self) -> Option<[f32; 4]> {
+         self.drawn.content_clip(self.bare, self.fullscreen)
+     }
+-    /// What this pass draws of the border and shadow; `focused` picks the border colour.
+     pub(crate) fn border_and_shadow(&self, focused: bool) -> BorderAndShadow {
+         let border_color = if focused { self.border_color_focused } else { self.border_color };
+         self.drawn.border_and_shadow(border_color, focused)
+diff --git a/xcywm/compositor/src/render/closing.rs b/xcywm/compositor/src/render/closing.rs
+index 6763d42..d2a8597 100644
+--- a/xcywm/compositor/src/render/closing.rs
++++ b/xcywm/compositor/src/render/closing.rs
+@@ -337,7 +337,6 @@ fn fitting_scale(size: Size<f64, Logical>, flatten_scale: f64, max: i32) -> f64
+     }
+     fitted
+ }
+-/// `paint` run on a clear offscreen of `size` texels; `None` when either fails.
+ fn bake_offscreen(
+     renderer: &mut GlesRenderer,
+     size: Size<i32, Physical>,
+diff --git a/xcywm/compositor/src/render/elements.rs b/xcywm/compositor/src/render/elements.rs
+index 12f60fa..5aea8ed 100644
+--- a/xcywm/compositor/src/render/elements.rs
++++ b/xcywm/compositor/src/render/elements.rs
+@@ -372,7 +372,6 @@ impl<R: Renderer, E: RenderElement<R>> RenderElement<R> for Nudged<E> {
+     forward_render_element!();
+ }
+ 
+-/// Per-window affine on top of the camera zoom.
+ #[derive(Debug)]
+ pub struct WindowTransformElement<E> {
+     element: E,
+diff --git a/xcywm/compositor/src/render/lifecycle.rs b/xcywm/compositor/src/render/lifecycle.rs
+index f2d1b29..af362fc 100644
+--- a/xcywm/compositor/src/render/lifecycle.rs
++++ b/xcywm/compositor/src/render/lifecycle.rs
+@@ -157,7 +157,6 @@ pub fn any_window_translucent(state: &crate::state::Wm) -> bool {
+     state.stage.windows().filter_map(|w| w.client()).any(|w| state.effective_opacity_of(w, focused.as_ref()) < 1.0)
+ }
+ 
+-/// Records the view a frame was drawn at, for the next one to tell whether it moved.
+ pub fn stamp_rendered_view(state: &crate::state::Wm, output: &Output) {
+     let (camera, zoom) = state.world_view(output);
+     let mut os = crate::state::output_state(output);
+@@ -208,7 +207,6 @@ pub fn post_render_with_occlusion(state: &mut crate::state::Wm, output: &Output,
+         let on_screen = !lock_frame && canvas_layer_on_screen(cl.position.map(|pos| pos.to_f64()), cl.surface.bbox_with_popups().to_f64(), visible_rect);
+         cl.surface.send_frame(output, time, Some(FRAME_CALLBACK_THROTTLE), frame_callback_filter(output, on_screen));
+     }
+-    // Cursor surface frame callbacks (animated cursors need these to advance).
+     if let CursorImageStatus::Surface(ref surface) = state.cursor.cursor_status {
+         smithay::desktop::utils::send_frames_surface_tree(surface, output, time, Some(Duration::ZERO), frame_callback_filter(output, true));
+     }
+diff --git a/xcywm/compositor/src/render/mod.rs b/xcywm/compositor/src/render/mod.rs
+index 23e24ef..2e10861 100644
+--- a/xcywm/compositor/src/render/mod.rs
++++ b/xcywm/compositor/src/render/mod.rs
+@@ -94,7 +94,6 @@ pub(super) fn texel_src(texels: Size<i32, Physical>) -> Rectangle<f64, Logical>
+     Rectangle::from_size(Size::from((texels.w as f64, texels.h as f64)))
+ }
+ impl WindowRenderAnimation {
+-    /// Same affine the element decorator applies, so the frost rect follows the animated window.
+     fn transform_phys_rect(&self, rect: Rectangle<i32, Physical>) -> Rectangle<i32, Physical> {
+         let x0 = self.origin.x + (rect.loc.x as f64 - self.origin.x) * self.scale.x + self.offset.x;
+         let y0 = self.origin.y + (rect.loc.y as f64 - self.origin.y) * self.scale.y + self.offset.y;
+@@ -195,7 +194,6 @@ fn push_corner_clipped_elements<R: DriftRenderer>(
+ fn push_plain_elements<R: DriftRenderer>(target: &mut Vec<OutputRenderElements<R>>, elems: ClientElements<R>, view: Projection) {
+     target.extend(elems.map(|elem| chrome::chrome_element(elem, view)));
+ }
+-/// Move one placement's whole run by `by` (see [`zoom_pixel_offset`]).
+ fn nudge_run<R: DriftRenderer>(run: &mut [OutputRenderElements<R>], by: Point<i32, Physical>) {
+     if by == Point::default() {
+         return;
+@@ -477,7 +475,6 @@ fn plot_frame(visible_windows: u32, shadow_elems: u32, camera: Point<f64, Logica
+     let Some(client) = tracy_client::Client::running() else { return };
+     client.plot(tracy_client::plot_name!("frame.visible_windows"), visible_windows as f64);
+     client.plot(tracy_client::plot_name!("frame.shadow_elems"), shadow_elems as f64);
+-    // Per-frame camera deltas measure motion uniformity (judder) independent of frame cadence.
+     client.plot(tracy_client::plot_name!("frame.camera_x"), camera.x);
+     client.plot(tracy_client::plot_name!("frame.camera_y"), camera.y);
+ }
+diff --git a/xcywm/compositor/src/render/render_elements_macro.rs b/xcywm/compositor/src/render/render_elements_macro.rs
+index 9ded4df..9761666 100644
+--- a/xcywm/compositor/src/render/render_elements_macro.rs
++++ b/xcywm/compositor/src/render/render_elements_macro.rs
+@@ -1,5 +1,3 @@
+-//! Imports come from where a macro is used.
+-
+ /// What a wrapper reports as the element in its field does. `all` adds where it is, its damage and what of it is opaque.
+ macro_rules! forward_element_methods {
+     ($field:tt) => {
+diff --git a/xcywm/compositor/src/render/shader_chunks.rs b/xcywm/compositor/src/render/shader_chunks.rs
+index c2390cc..22bfc55 100644
+--- a/xcywm/compositor/src/render/shader_chunks.rs
++++ b/xcywm/compositor/src/render/shader_chunks.rs
+@@ -343,7 +343,6 @@ pub(crate) fn visible_chunks(viewport: Rectangle<f64, Logical>, chunk_canvas_siz
+     chunks_between((near.x, far.x), (near.y, far.y), chunk_canvas_size).collect()
+ }
+ 
+-/// The chunks a span of each axis touches, row by row.
+ pub(super) fn chunks_between(x: (f64, f64), y: (f64, f64), chunk_canvas_size: i32) -> impl Iterator<Item = (i64, i64)> {
+     let size = f64::from(chunk_canvas_size);
+     // The far edge is exclusive: for a fractional one the last chunk isn't `edge - 1`'s.

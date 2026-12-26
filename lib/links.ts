@@ -35,12 +35,12 @@ export const CHANNEL = (c: "testing" | "stable"): Href => (PUBLISHED ? `${SOURCE
 export const DOWNLOAD = (c: "testing" | "stable", file = "") => `${BRAND.packages}/${c}/${file}`;
 export const LEDGER = `${SOURCE}/releases/tag/ledger`;
 export const LEDGER_JSON = `${BRAND.packages}/ledger/index.json`;
-/** the address xbps reads, the same one xcy-keyring ships, and where the images will be */
+/** the address xbps reads, the same one oxcy-keyring ships, and where the images will be */
 export const PACKAGES = `${BRAND.packages}/testing`;
 export const IMAGES = `iso.${BRAND.domain.replace(/^os\./, "")}`;
 export const REPOSITORY_LINE = `repository=${PACKAGES}`;
 
-/** the signing key: RSA-4096, signed-by xcyOS, shipped by xcy-keyring */
+/** the signing key: RSA-4096, signed-by xcyOS, shipped by oxcy-keyring */
 export const KEY_FP = "5a:e3:66:17:05:de:e5:16:aa:27:3c:0b:56:4a:22:38";
 
 /** upstreams, credited in NOTICE */

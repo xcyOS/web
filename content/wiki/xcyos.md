@@ -25,10 +25,10 @@ box: Status = testing
 | Desktop | [[xcywm\|xcywm]] and [[xcysh\|xcysh]] | a compositor with an infinite canvas, and the shell drawn over it |
 | Login | [[xcygreet\|xcygreet]] | the login screen, drawn by the desktop itself |
 | Apps | [[apps\|xcyfiles, xcyview, xcyplay, xcyshot]] | files, pictures, media and screenshots |
-| System tool | [[xcy-manual\|xcy]] | one command that installs, updates, checks and repairs the machine |
+| System tool | [[oxcy-manual\|oxcy]] | one command that installs, updates, checks and repairs the machine |
 | Kernels | [[kernels\|linux-xcyos, linux-xcyos-zen]] | one portable build, one for Zen 4 and Zen 5 |
 | Packages | [[releases\|the repository]] | a signed repository with two channels and a ledger |
-| Installer | [[installer\|xcy install]] | asks first, then installs without a network |
+| Installer | [[installer\|oxcy install]] | asks first, then installs without a network |
 
 ## What is different
 
@@ -36,7 +36,7 @@ box: Status = testing
 
 **No glue.** The compositor and the shell share typed messages from one workspace ([[xcywm-ipc]]). A change that touches both is one commit and one update.
 
-**A tool without dependencies.** What an installed machine runs of `xcy` links nothing but Rust's standard library.
+**A tool without dependencies.** What an installed machine runs of `oxcy` links nothing but Rust's standard library.
 
 **A way back.** On btrfs, every update is put between two snapshots, and a [[updates-and-rollback|boot guard]] goes back by itself after two failed boots.
 

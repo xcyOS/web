@@ -1,0 +1,614 @@
+left 8 cut 0
+diff --git a/xcywm/compositor/src/render/background.rs b/xcywm/compositor/src/render/background.rs
+index 6f4fc6b..5dbc769 100644
+--- a/xcywm/compositor/src/render/background.rs
++++ b/xcywm/compositor/src/render/background.rs
+@@ -157,7 +157,9 @@ impl BackgroundElement {
+         Some(match &self.kind {
+             BgKind::None => return None,
+             BgKind::Shader(e) => OutputRenderElements::Background(GlesBridge(RescaleRenderElement::from_element(e.clone(), origin, zoom))),
+-            BgKind::Tile(e) | BgKind::TexturedShader(e) => OutputRenderElements::TileBg(GlesBridge(RescaleRenderElement::from_element(e.clone(), origin, zoom))),
++            BgKind::Tile(e) | BgKind::TexturedShader(e) => {
++                OutputRenderElements::TileBg(GlesBridge(RescaleRenderElement::from_element(e.clone(), origin, zoom)))
++            }
+             BgKind::Wallpaper(e) => OutputRenderElements::WallpaperBg(GlesBridge(e.clone())),
+         })
+     }
+diff --git a/xcywm/compositor/src/render/chrome.rs b/xcywm/compositor/src/render/chrome.rs
+index fec09aa..036abd3 100644
+--- a/xcywm/compositor/src/render/chrome.rs
++++ b/xcywm/compositor/src/render/chrome.rs
+@@ -196,7 +196,7 @@ where
+     OutputRenderElements<R>: From<E> + From<WindowTransformElement<E>>,
+ {
+     match animation {
+-        Some(a) => WindowTransformElement::new(elem, a.origin, a.offset, a.scale).into(),
++        Some(a) => WindowTransformElement::new(elem, a).into(),
+         None => elem.into(),
+     }
+ }
+diff --git a/xcywm/compositor/src/render/closing.rs b/xcywm/compositor/src/render/closing.rs
+index ead7105..6763d42 100644
+--- a/xcywm/compositor/src/render/closing.rs
++++ b/xcywm/compositor/src/render/closing.rs
+@@ -8,7 +8,7 @@ use smithay::backend::allocator::Fourcc;
+ use smithay::backend::renderer::element::memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement};
+ use smithay::backend::renderer::element::texture::{TextureBuffer, TextureRenderElement};
+ use smithay::backend::renderer::element::{Element as _, Kind, RenderElement};
+-use smithay::backend::renderer::gles::{GlesPixelProgram, GlesRenderer, GlesTexProgram, GlesTexture};
++use smithay::backend::renderer::gles::{GlesFrame, GlesPixelProgram, GlesRenderer, GlesTexProgram, GlesTexture};
+ use smithay::backend::renderer::utils::{Buffer, RendererSurfaceStateUserData, import_surface};
+ use smithay::backend::renderer::{Bind as _, Color32F, Frame as _, Offscreen, Renderer as _};
+ use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
+@@ -205,11 +205,8 @@ impl ResizeCrossfade {
+             Some(size),
+             Kind::Unspecified,
+         );
+-        let (origin, offset, scale) = match animation {
+-            Some(a) => (a.origin, a.offset, a.scale),
+-            None => (Point::default(), Point::default(), Scale::from(1.0)),
+-        };
+-        OutputRenderElements::ClosingWindow(WindowTransformElement::new(GlesBridge(texture), origin, offset, scale))
++        let still = WindowRenderAnimation { origin: Point::default(), offset: Point::default(), scale: Scale::from(1.0) };
++        OutputRenderElements::ClosingWindow(WindowTransformElement::new(GlesBridge(texture), animation.unwrap_or(still)))
+     }
+ }
+ /// Flattens captured content into a crossfade overlay; live chrome keeps drawing. It covers exactly the geometry rect
+@@ -296,12 +293,7 @@ pub(crate) struct CloseChrome<'a> {
+     pub bar: Option<(&'a MemoryRenderBuffer, i32)>,
+ }
+ /// Draws one element into the bound offscreen. `None` on failure: a snapshot missing a piece would fade out broken.
+-fn bake_draw(
+-    frame: &mut smithay::backend::renderer::gles::GlesFrame<'_, '_>,
+-    element: &dyn RenderElement<GlesRenderer>,
+-    scale: Scale<f64>,
+-    target: Rectangle<i32, Physical>,
+-) -> Option<()> {
++fn bake_draw(frame: &mut GlesFrame<'_, '_>, element: &dyn RenderElement<GlesRenderer>, scale: Scale<f64>, target: Rectangle<i32, Physical>) -> Option<()> {
+     let src = element.src();
+     let mut dst = element.geometry(scale);
+     dst.loc -= target.loc;
+@@ -345,6 +337,24 @@ fn fitting_scale(size: Size<f64, Logical>, flatten_scale: f64, max: i32) -> f64
+     }
+     fitted
+ }
++/// `paint` run on a clear offscreen of `size` texels; `None` when either fails.
++fn bake_offscreen(
++    renderer: &mut GlesRenderer,
++    size: Size<i32, Physical>,
++    paint: impl FnOnce(&mut GlesFrame<'_, '_>) -> Option<()>,
++) -> Option<TextureBuffer<GlesTexture>> {
++    if size.w <= 0 || size.h <= 0 {
++        return None;
++    }
++    let mut texture = Offscreen::<GlesTexture>::create_buffer(renderer, Fourcc::Abgr8888, size.to_logical(1).to_buffer(1, Transform::Normal)).ok()?;
++    let mut target = renderer.bind(&mut texture).ok()?;
++    let mut frame = renderer.render(&mut target, size, Transform::Normal).ok()?;
++    let _ = frame.clear(Color32F::TRANSPARENT, &[Rectangle::from_size(size)]);
++    paint(&mut frame)?;
++    let _ = frame.finish().inspect_err(|e| tracing::debug!("close snapshot dropped: finishing its bake failed: {e:?}")).ok()?;
++    drop(target);
++    Some(TextureBuffer::from_texture(renderer, texture, 1, Transform::Normal, None))
++}
+ /// An offscreen of exactly `bounds` (surface-local), at most `max_texture` a side; overhang is cropped, as live.
+ fn bake_content(
+     renderer: &mut GlesRenderer,
+@@ -356,15 +366,7 @@ fn bake_content(
+     let flatten_scale = fitting_scale(bounds.size, flatten_scale, max_texture);
+     let scale = Scale::from(flatten_scale);
+     let phys_size = phys_size_of(bounds, flatten_scale);
+-    if phys_size.w <= 0 || phys_size.h <= 0 {
+-        return None;
+-    }
+-    let buffer_size = phys_size.to_logical(1).to_buffer(1, Transform::Normal);
+-    let mut texture = Offscreen::<GlesTexture>::create_buffer(renderer, Fourcc::Abgr8888, buffer_size).ok()?;
+-    {
+-        let mut target = renderer.bind(&mut texture).ok()?;
+-        let mut frame = renderer.render(&mut target, phys_size, Transform::Normal).ok()?;
+-        let _ = frame.clear(Color32F::TRANSPARENT, &[Rectangle::from_size(phys_size)]);
++    let buffer = bake_offscreen(renderer, phys_size, |frame| {
+         // The surface tree walks top-most first; an offscreen is painter's order (bottom first), so draw in reverse.
+         for surface in pixels.surfaces.iter().rev() {
+             let loc = surface.location - bounds.loc;
+@@ -376,14 +378,10 @@ fn bake_content(
+                 Some(surface.dst),
+                 Kind::Unspecified,
+             );
+-            bake_draw(&mut frame, &element, scale, Rectangle::from_size(phys_size))?;
++            bake_draw(frame, &element, scale, Rectangle::from_size(phys_size))?;
+         }
+-        if let Err(e) = frame.finish() {
+-            tracing::debug!("close snapshot dropped: baking its content failed: {e:?}");
+-            return None;
+-        }
+-    }
+-    let buffer = TextureBuffer::from_texture(renderer, texture, 1, Transform::Normal, None);
++        Some(())
++    })?;
+     Some((buffer, phys_size))
+ }
+ /// Shadow, border, clipped content and SSD bar in one texture, with its surface-local extent; without `chrome` just the
+@@ -438,12 +436,6 @@ fn flatten(
+     // Pass 1: content into the geometry rect's whole px, inside `bounds`, so it fits at this scale too.
+     let (content_buffer, content_phys) = bake_content(renderer, pixels, chrome.geometry, flatten_scale, max)?;
+     let bake_rect = super::elements::corner_round_rect(bounds.to_physical(scale), Scale::from(1.0));
+-    let phys_size = bake_rect.size;
+-    if phys_size.w <= 0 || phys_size.h <= 0 {
+-        return None;
+-    }
+-    let buffer_size = phys_size.to_logical(1).to_buffer(1, Transform::Normal);
+-    let mut texture = Offscreen::<GlesTexture>::create_buffer(renderer, Fourcc::Abgr8888, buffer_size).ok()?;
+     // Before the frame borrows `renderer`. The content is drawn one texel per px from its rounded corner, the px the clip below assumes.
+     let content_dst = Rectangle::new(content_rect.loc.to_physical_precise_round(scale), content_phys);
+     let content_element = TrimmedElement::from_element(
+@@ -478,34 +470,27 @@ fn flatten(
+         false,
+     );
+     let clip_uniforms = clip.uniforms(flatten_scale as f32, clamped);
+-    {
+-        let mut target = renderer.bind(&mut texture).ok()?;
+-        let mut frame = renderer.render(&mut target, phys_size, Transform::Normal).ok()?;
+-        let _ = frame.clear(Color32F::TRANSPARENT, &[Rectangle::from_size(phys_size)]);
++    let buffer = bake_offscreen(renderer, bake_rect.size, |frame| {
+         // Painter's order: shadow, border, content, bar (the reverse of the live front-to-back element vec).
+         for (element, _) in [&shadow_element, &border_element].into_iter().flatten() {
+-            bake_draw(&mut frame, element, scale, bake_rect)?;
++            bake_draw(frame, element, scale, bake_rect)?;
+         }
+         match chrome.corner_clip {
+             Some(clip) => {
+                 frame.override_default_tex_program(clip.clone(), clip_uniforms);
+-                bake_draw(&mut frame, &content_element, scale, bake_rect)?;
++                bake_draw(frame, &content_element, scale, bake_rect)?;
+                 frame.clear_tex_program_override();
+             }
+-            None => bake_draw(&mut frame, &content_element, scale, bake_rect)?,
++            None => bake_draw(frame, &content_element, scale, bake_rect)?,
+         }
+         if let Some(ref element) = bar_element {
+-            bake_draw(&mut frame, element, scale, bake_rect)?;
++            bake_draw(frame, element, scale, bake_rect)?;
+         }
+-        if let Err(e) = frame.finish() {
+-            tracing::debug!("close snapshot dropped: flattening it failed: {e:?}");
+-            return None;
+-        }
+-    }
+-    let buffer = TextureBuffer::from_texture(renderer, texture, 1, Transform::Normal, None);
++        Some(())
++    })?;
+     // The bake's px rect re-derived from logical values lands next to whole px, never on a rounding tie.
+     let baked = bake_rect.to_f64().to_logical(scale);
+-    Some((buffer, Rectangle::new(baked.loc - origin, baked.size), phys_size))
++    Some((buffer, Rectangle::new(baked.loc - origin, baked.size), bake_rect.size))
+ }
+ /// `camera` is the view the window was last drawn under: pieces are built on that frame's px.
+ #[allow(clippy::too_many_arguments)]
+@@ -535,18 +520,9 @@ pub(crate) fn snapshot_screen(
+     alpha_only: bool,
+     chrome: Option<&CloseChrome<'_>>,
+ ) -> Option<ClosingSnapshot> {
+-    let (buffer, bounds, texels) = flatten(renderer, pixels, screen_origin.to_f64(), flatten_scale.max(1.0), chrome)?;
+-    let screen_rect = Rectangle::new(screen_origin.to_f64() + bounds.loc, bounds.size);
+-    Some(ClosingSnapshot {
+-        buffer,
+-        texels,
+-        canvas_rect: Rectangle::default(),
+-        pinned: Some((output, screen_rect)),
+-        alpha_only,
+-        scale_amplitude,
+-        hidden: pixels.hidden,
+-        progress: 0.0,
+-    })
++    let mut shot = snapshot_canvas(renderer, pixels, screen_origin.to_f64(), Point::default(), flatten_scale, scale_amplitude, alpha_only, chrome)?;
++    shot.pinned = Some((output, std::mem::take(&mut shot.canvas_rect)));
++    Some(shot)
+ }
+ impl ClosingSnapshot {
+     fn render_element<R: DriftRenderer>(
+@@ -584,9 +560,7 @@ impl ClosingSnapshot {
+         let dst = super::elements::corner_round_rect(Rectangle::new(loc_phys, size_phys), Scale::from(1.0));
+         let element = OutputRenderElements::ClosingSnapshot(WindowTransformElement::new(
+             TrimmedElement::from_element(GlesBridge(texture), dst),
+-            center,
+-            Point::default(),
+-            Scale::from(close_scale),
++            WindowRenderAnimation { origin: center, offset: Point::default(), scale: Scale::from(close_scale) },
+         ));
+         Some(if self.hidden { Uncaptured::wrap(element) } else { element })
+     }
+diff --git a/xcywm/compositor/src/render/elements.rs b/xcywm/compositor/src/render/elements.rs
+index c4c551c..12f60fa 100644
+--- a/xcywm/compositor/src/render/elements.rs
++++ b/xcywm/compositor/src/render/elements.rs
+@@ -1,9 +1,9 @@
+ use crate::backend::udev::{MultiGpuFrame, MultiGpuRenderer, MultiGpuRendererError};
++use crate::render::WindowRenderAnimation;
+ use crate::render::bridge::GlesBridge;
+ use crate::render::renderer::{AsGlesFrame, DriftRenderer};
+ use crate::render::uncaptured::Uncaptured;
+ use smithay::backend::drm::DrmDeviceFd;
+-use smithay::backend::renderer::{Frame, Renderer, RendererSuper, Texture};
+ use smithay::backend::renderer::element::memory::MemoryRenderBufferRenderElement;
+ use smithay::backend::renderer::element::solid::SolidColorRenderElement;
+ use smithay::backend::renderer::element::surface::{WaylandSurfaceRenderElement, WaylandSurfaceTexture};
+@@ -14,6 +14,7 @@ use smithay::backend::renderer::gles::element::PixelShaderElement;
+ use smithay::backend::renderer::gles::{GlesError, GlesFrame, GlesRenderer, GlesTexProgram, GlesTexture, Uniform, UniformValue};
+ use smithay::backend::renderer::multigpu::gbm::GbmGlesBackend;
+ use smithay::backend::renderer::utils::{CommitCounter, DamageSet, OpaqueRegions};
++use smithay::backend::renderer::{Frame, Renderer, RendererSuper, Texture};
+ use smithay::utils::user_data::UserDataMap;
+ use smithay::utils::{Buffer, Logical, Physical, Point, Rectangle, Scale, Size, Transform};
+ /// Tracks like `PixelShaderElement` but draws a texture through the shader, so it can sample the tile.
+@@ -371,42 +372,30 @@ impl<R: Renderer, E: RenderElement<R>> RenderElement<R> for Nudged<E> {
+     forward_render_element!();
+ }
+ 
+-/// Per-window affine on top of the camera zoom. `origin` and `offset` are physical; `scale` is the visual stretch.
++/// Per-window affine on top of the camera zoom.
+ #[derive(Debug)]
+ pub struct WindowTransformElement<E> {
+     element: E,
+-    origin: Point<f64, Physical>,
+-    offset: Point<f64, Physical>,
+-    scale: Scale<f64>,
++    animation: WindowRenderAnimation,
+ }
+ impl<E> WindowTransformElement<E> {
+-    pub fn new(element: E, origin: Point<f64, Physical>, offset: Point<f64, Physical>, scale: Scale<f64>) -> Self {
+-        Self { element, origin, offset, scale }
++    pub(super) fn new(element: E, animation: WindowRenderAnimation) -> Self {
++        Self { element, animation }
+     }
+     pub fn element_mut(&mut self) -> &mut E {
+         &mut self.element
+     }
+-    fn transform_rect(&self, rect: Rectangle<i32, Physical>) -> Rectangle<i32, Physical> {
+-        let x0 = self.origin.x + (rect.loc.x as f64 - self.origin.x) * self.scale.x + self.offset.x;
+-        let y0 = self.origin.y + (rect.loc.y as f64 - self.origin.y) * self.scale.y + self.offset.y;
+-        let x1 = self.origin.x + ((rect.loc.x + rect.size.w) as f64 - self.origin.x) * self.scale.x + self.offset.x;
+-        let y1 = self.origin.y + ((rect.loc.y + rect.size.h) as f64 - self.origin.y) * self.scale.y + self.offset.y;
+-        Rectangle::new(
+-            Point::from((x0.round() as i32, y0.round() as i32)),
+-            Size::from(((x1.round() as i32 - x0.round() as i32).max(0), (y1.round() as i32 - y0.round() as i32).max(0))),
+-        )
+-    }
+ }
+ 
+ impl<E: Element> Element for WindowTransformElement<E> {
+     forward_element_methods!(element);
+ 
+     fn geometry(&self, scale: Scale<f64>) -> Rectangle<i32, Physical> {
+-        self.transform_rect(self.element.geometry(scale))
++        self.animation.transform_phys_rect(self.element.geometry(scale))
+     }
+     fn damage_since(&self, scale: Scale<f64>, commit: Option<CommitCounter>) -> DamageSet<i32, Physical> {
+         // The damage tracker's geometry/alpha diffing supplies the per-frame motion damage.
+-        self.element.damage_since(scale, commit).into_iter().map(|rect| rect.to_f64().upscale(self.scale).to_i32_up()).collect()
++        self.element.damage_since(scale, commit).into_iter().map(|rect| rect.to_f64().upscale(self.animation.scale).to_i32_up()).collect()
+     }
+     fn opaque_regions(&self, _scale: Scale<f64>) -> OpaqueRegions<i32, Physical> {
+         // Under animated alpha and fractional transforms, safety beats a small occlusion optimization.
+@@ -809,8 +798,7 @@ pub(in crate::render) mod tests {
+         let src = Rectangle::from_size(texels.to_f64());
+         let painted = painted_rect(geometry, scale);
+         let m = clip_uniforms(elem, painted, zoom, src, texels, texels, false).input_to_geo;
+-        let drawn =
+-            PixelSnapRescaleElement::from_element(StubElement { id: Id::new(), geometry: elem, opaque: Vec::new() }, Point::from((0, 0)), zoom).geometry(scale);
++        let drawn = snapped(elem, &[], zoom).geometry(scale);
+         // The whole buffer spans the drawn rect, so its UV is the fraction of the way across it.
+         let on_screen =
+             |geo: f64, scale_uv: f32, offset: f32, at: i32, len: i32| f64::from(at) + (geo - f64::from(offset)) / f64::from(scale_uv) * f64::from(len);
+@@ -986,6 +974,12 @@ pub(in crate::render) mod tests {
+         geometry: Rectangle<i32, Physical>,
+         opaque: Vec<Rectangle<i32, Physical>>,
+     }
++    fn stub(geometry: Rectangle<i32, Physical>, opaque: &[Rectangle<i32, Physical>]) -> StubElement {
++        StubElement { id: Id::new(), geometry, opaque: opaque.to_vec() }
++    }
++    fn snapped(geometry: Rectangle<i32, Physical>, opaque: &[Rectangle<i32, Physical>], zoom: f64) -> PixelSnapRescaleElement<StubElement> {
++        PixelSnapRescaleElement::from_element(stub(geometry, opaque), Point::default(), zoom)
++    }
+     impl Element for StubElement {
+         fn id(&self) -> &Id {
+             &self.id
+@@ -1019,7 +1013,7 @@ pub(in crate::render) mod tests {
+         );
+         let mut dst = painted_rect(Rectangle::new(loc, size), scale);
+         dst.size.h = inner.size.h;
+-        let bar = TrimmedElement::from_element(StubElement { id: Id::new(), geometry: inner, opaque: Vec::new() }, dst);
++        let bar = TrimmedElement::from_element(stub(inner, &[]), dst);
+         let bar_bottom = bar.geometry(scale).loc.y + bar.geometry(scale).size.h;
+         assert_eq!(bar_bottom, ((loc.y + size.h) * scale.y).round() as i32);
+         assert_eq!(bar.geometry(scale).size.w, inner.size.w - 1);
+@@ -1029,7 +1023,7 @@ pub(in crate::render) mod tests {
+         let scale = Scale::from(1.5);
+         let inner = Rectangle::new(Point::<i32, Physical>::from((16, 16)), Size::from((2540, 1580)));
+         let dst = Rectangle::new(inner.loc, Size::from((2539, 1579)));
+-        let element = TrimmedElement::from_element(StubElement { id: Id::new(), geometry: inner, opaque: vec![Rectangle::from_size(inner.size)] }, dst);
++        let element = TrimmedElement::from_element(stub(inner, &[Rectangle::from_size(inner.size)]), dst);
+         assert_eq!(element.geometry(scale), dst);
+         let regions: Vec<_> = element.opaque_regions(scale).into_iter().collect();
+         assert_eq!(regions, vec![Rectangle::from_size(dst.size)]);
+@@ -1037,15 +1031,7 @@ pub(in crate::render) mod tests {
+     /// A larger opaque rect would swallow the band, and age 2 with one history entry damages the whole output and hides it.
+     #[test]
+     fn an_opaque_band_collapsed_by_zoom_leaves_an_idle_frame_undamaged() {
+-        let elements = [PixelSnapRescaleElement::from_element(
+-            StubElement {
+-                id: Id::new(),
+-                geometry: Rectangle::new(Point::from((100, 100)), Size::from((400, 400))),
+-                opaque: vec![Rectangle::new(Point::from((0, 1)), Size::from((400, 1)))],
+-            },
+-            Point::from((0, 0)),
+-            0.5,
+-        )];
++        let elements = [snapped(Rectangle::new((100, 100).into(), (400, 400).into()), &[Rectangle::new((0, 1).into(), (400, 1).into())], 0.5)];
+         let mut tracker = OutputDamageTracker::new((1920, 1080), 1.0, Transform::Normal);
+         tracker.damage_output(0, &elements).unwrap();
+         let (damage, _) = tracker.damage_output(1, &elements).unwrap();
+@@ -1073,22 +1059,18 @@ pub(in crate::render) mod tests {
+     }
+     #[test]
+     fn a_nudge_moves_the_geometry_and_leaves_what_is_element_local() {
+-        let stub = || StubElement {
+-            id: Id::new(),
+-            geometry: Rectangle::new(Point::from((100, 100)), Size::from((40, 30))),
+-            opaque: vec![Rectangle::from_size(Size::from((40, 30)))],
+-        };
++        let whole = || stub(Rectangle::new((100, 100).into(), (40, 30).into()), &[Rectangle::from_size((40, 30).into())]);
+         let by = Point::<i32, Physical>::from((3, -2));
+         let scale = Scale::from(1.0);
+         fn opaque(e: &impl Element, scale: Scale<f64>) -> Vec<Rectangle<i32, Physical>> {
+             e.opaque_regions(scale).into_iter().collect()
+         }
+-        let mut snapped = PixelSnapRescaleElement::from_element(stub(), Point::from((0, 0)), 4.0);
+-        let before = (snapped.geometry(scale), opaque(&snapped, scale));
+-        snapped.nudge(by);
+-        assert_eq!(snapped.geometry(scale), Rectangle::new(before.0.loc + by, before.0.size));
+-        assert_eq!(opaque(&snapped, scale), before.1);
+-        let mut nudged = Nudged::new(stub());
++        let mut zoomed = PixelSnapRescaleElement::from_element(whole(), Point::default(), 4.0);
++        let before = (zoomed.geometry(scale), opaque(&zoomed, scale));
++        zoomed.nudge(by);
++        assert_eq!(zoomed.geometry(scale), Rectangle::new(before.0.loc + by, before.0.size));
++        assert_eq!(opaque(&zoomed, scale), before.1);
++        let mut nudged = Nudged::new(whole());
+         let before = (nudged.geometry(scale), opaque(&nudged, scale));
+         nudged.nudge(by);
+         assert_eq!(nudged.geometry(scale), Rectangle::new(before.0.loc + by, before.0.size));
+@@ -1104,11 +1086,7 @@ pub(in crate::render) mod tests {
+             let chunk = |origin: f64| {
+                 let area = Rectangle::<i32, Logical>::new(Point::from(((origin - camera_whole) as i32, 0)), Size::from((1024, 1024)));
+                 let (near, far) = chunk_zoom_offsets(area, Point::from((origin, 0.0)), Point::from((camera, 0.0)), scale, 4.0);
+-                let mut elem = PixelSnapRescaleElement::from_element(
+-                    StubElement { id: Id::new(), geometry: corner_round_rect(area.to_f64(), scale), opaque: Vec::new() },
+-                    Point::from((0, 0)),
+-                    4.0,
+-                );
++                let mut elem = snapped(corner_round_rect(area.to_f64(), scale), &[], 4.0);
+                 elem.nudge_corners(near, far);
+                 elem.geometry(scale)
+             };
+@@ -1120,11 +1098,7 @@ pub(in crate::render) mod tests {
+     }
+     #[test]
+     fn a_chunk_whose_corners_close_in_claims_no_opaque_px_past_its_edge() {
+-        let mut elem = PixelSnapRescaleElement::from_element(
+-            StubElement { id: Id::new(), geometry: Rectangle::from_size(Size::from((100, 100))), opaque: vec![Rectangle::from_size(Size::from((100, 100)))] },
+-            Point::from((0, 0)),
+-            4.0,
+-        );
++        let mut elem = snapped(Rectangle::from_size((100, 100).into()), &[Rectangle::from_size((100, 100).into())], 4.0);
+         elem.nudge_corners(Point::from((1, 1)), Point::from((-1, -1)));
+         let scale = Scale::from(1.0);
+         let geometry = elem.geometry(scale);
+@@ -1135,15 +1109,8 @@ pub(in crate::render) mod tests {
+     #[test]
+     fn opaque_regions_drop_rects_that_collapse_and_keep_the_rest() {
+         let rect = |x, y, w, h| Rectangle::<i32, Physical>::new(Point::from((x, y)), Size::from((w, h)));
+-        let element = PixelSnapRescaleElement::from_element(
+-            StubElement {
+-                id: Id::new(),
+-                geometry: rect(100, 100, 400, 400),
+-                opaque: vec![rect(0, 1, 400, 1), rect(1, 0, 1, 400), rect(10, 10, 0, 50), rect(0, 2, 400, 396), rect(1, 3, 400, 396)],
+-            },
+-            Point::from((0, 0)),
+-            0.5,
+-        );
++        let element =
++            snapped(rect(100, 100, 400, 400), &[rect(0, 1, 400, 1), rect(1, 0, 1, 400), rect(10, 10, 0, 50), rect(0, 2, 400, 396), rect(1, 3, 400, 396)], 0.5);
+         let regions: Vec<_> = element.opaque_regions(Scale::from(1.0)).into_iter().collect();
+         assert_eq!(regions, vec![rect(0, 1, 200, 198), rect(1, 2, 199, 197)]);
+     }
+diff --git a/xcywm/compositor/src/render/mod.rs b/xcywm/compositor/src/render/mod.rs
+index dbbafe4..23e24ef 100644
+--- a/xcywm/compositor/src/render/mod.rs
++++ b/xcywm/compositor/src/render/mod.rs
+@@ -69,8 +69,8 @@ use uncaptured::{ClientElements, client_elements};
+ use window::{WindowPlacement, WindowRun, push_window};
+ /// Affine transform of an in-flight open/close/geometry animation, shared by every chrome push so they lerp together.
+ /// Physical `origin`/`offset`; `scale` is relative to the live rect.
+-#[derive(Clone, Copy)]
+-pub(super) struct WindowRenderAnimation {
++#[derive(Clone, Copy, Debug)]
++pub(crate) struct WindowRenderAnimation {
+     origin: Point<f64, Physical>,
+     offset: Point<f64, Physical>,
+     scale: Scale<f64>,
+@@ -100,7 +100,7 @@ impl WindowRenderAnimation {
+         let y0 = self.origin.y + (rect.loc.y as f64 - self.origin.y) * self.scale.y + self.offset.y;
+         let x1 = self.origin.x + ((rect.loc.x + rect.size.w) as f64 - self.origin.x) * self.scale.x + self.offset.x;
+         let y1 = self.origin.y + ((rect.loc.y + rect.size.h) as f64 - self.origin.y) * self.scale.y + self.offset.y;
+-        // Round each corner independently like `WindowTransformElement`, so frost and element rects agree to the pixel.
++        // Round each corner independently, so windows sharing an edge still share it.
+         Rectangle::new(
+             Point::from((x0.round() as i32, y0.round() as i32)),
+             Size::from(((x1.round() as i32 - x0.round() as i32).max(0), (y1.round() as i32 - y0.round() as i32).max(0))),
+@@ -300,7 +300,8 @@ pub(crate) fn compose_capture_elements(
+         );
+     }
+     // Canvas layer widgets sit between normal windows and widget toplevels, as in `compose_frame`. Screen-anchored panels aren't canvas content.
+-    let canvas_layers = if isolate.is_some() { Vec::new() } else { build_canvas_layer_elements(state, renderer, output_scale, camera, zoom, visible_rect, None) };
++    let canvas_layers =
++        if isolate.is_some() { Vec::new() } else { build_canvas_layer_elements(state, renderer, output_scale, camera, zoom, visible_rect, None) };
+     normal.into_iter().chain(canvas_layers).chain(widgets).collect()
+ }
+ struct FrameCtx<'a> {
+@@ -473,17 +474,12 @@ fn update_title_bar(
+ }
+ #[cfg(feature = "profile-with-tracy")]
+ fn plot_frame(visible_windows: u32, shadow_elems: u32, camera: Point<f64, Logical>) {
+-    static PLOTS: std::sync::OnceLock<[tracy_client::PlotName; 4]> = std::sync::OnceLock::new();
++    let Some(client) = tracy_client::Client::running() else { return };
++    client.plot(tracy_client::plot_name!("frame.visible_windows"), visible_windows as f64);
++    client.plot(tracy_client::plot_name!("frame.shadow_elems"), shadow_elems as f64);
+     // Per-frame camera deltas measure motion uniformity (judder) independent of frame cadence.
+-    let [visible, shadows, cam_x, cam_y] = PLOTS.get_or_init(|| {
+-        ["frame.visible_windows", "frame.shadow_elems", "frame.camera_x", "frame.camera_y"].map(|name| tracy_client::PlotName::new_leak(name.to_string()))
+-    });
+-    if let Some(client) = tracy_client::Client::running() {
+-        client.plot(*visible, visible_windows as f64);
+-        client.plot(*shadows, shadow_elems as f64);
+-        client.plot(*cam_x, camera.x);
+-        client.plot(*cam_y, camera.y);
+-    }
++    client.plot(tracy_client::plot_name!("frame.camera_x"), camera.x);
++    client.plot(tracy_client::plot_name!("frame.camera_y"), camera.y);
+ }
+ fn standin_placement(
+     ctx: &FrameCtx,
+diff --git a/xcywm/compositor/src/render/shader_chunks.rs b/xcywm/compositor/src/render/shader_chunks.rs
+index dff0abc..c2390cc 100644
+--- a/xcywm/compositor/src/render/shader_chunks.rs
++++ b/xcywm/compositor/src/render/shader_chunks.rs
+@@ -224,15 +224,9 @@ impl ShaderChunkCache {
+             return vec![self.live_element(viewport, camera, zoom)];
+         }
+         #[cfg(feature = "profile-with-tracy")]
+-        {
+-            static VRAM_PLOT: std::sync::OnceLock<tracy_client::PlotName> = std::sync::OnceLock::new();
+-            static TARGET_LOD_PLOT: std::sync::OnceLock<tracy_client::PlotName> = std::sync::OnceLock::new();
+-            let vram = VRAM_PLOT.get_or_init(|| tracy_client::PlotName::new_leak("shader_chunks.vram_mb".to_string()));
+-            let target = TARGET_LOD_PLOT.get_or_init(|| tracy_client::PlotName::new_leak("shader_chunks.target_lod".to_string()));
+-            if let Some(client) = tracy_client::Client::running() {
+-                client.plot(*vram, self.chunks.mib());
+-                client.plot(*target, target_lod as f64);
+-            }
++        if let Some(client) = tracy_client::Client::running() {
++            client.plot(tracy_client::plot_name!("shader_chunks.vram_mb"), self.chunks.mib());
++            client.plot(tracy_client::plot_name!("shader_chunks.target_lod"), target_lod as f64);
+         }
+         // The coarsest LOD spans a huge canvas area per chunk, so the few cover cells are baked once: the never-blank
+         // floor under the sharp layer. Stamped each frame so the LRU keeps them.
+@@ -345,21 +339,16 @@ pub(crate) fn visible_chunks(viewport: Rectangle<f64, Logical>, chunk_canvas_siz
+     if chunk_canvas_size <= 0 || viewport.size.w <= 0.0 || viewport.size.h <= 0.0 {
+         return Vec::new();
+     }
++    let (near, far) = (viewport.loc, viewport.loc + viewport.size);
++    chunks_between((near.x, far.x), (near.y, far.y), chunk_canvas_size).collect()
++}
++
++/// The chunks a span of each axis touches, row by row.
++pub(super) fn chunks_between(x: (f64, f64), y: (f64, f64), chunk_canvas_size: i32) -> impl Iterator<Item = (i64, i64)> {
+     let size = f64::from(chunk_canvas_size);
+-    let index = |v: f64| v.div_euclid(size) as i64;
+-    // The edge is exclusive: for a fractional one the last chunk isn't `edge - 1`'s.
+-    let last = |edge: f64| (edge / size).ceil() as i64 - 1;
+-    let cx_min = index(viewport.loc.x);
+-    let cx_max = last(viewport.loc.x + viewport.size.w);
+-    let cy_min = index(viewport.loc.y);
+-    let cy_max = last(viewport.loc.y + viewport.size.h);
+-    let mut out = Vec::with_capacity(((cx_max - cx_min + 1) * (cy_max - cy_min + 1)).max(0) as usize);
+-    for cy in cy_min..=cy_max {
+-        for cx in cx_min..=cx_max {
+-            out.push((cx, cy));
+-        }
+-    }
+-    out
++    // The far edge is exclusive: for a fractional one the last chunk isn't `edge - 1`'s.
++    let touched = move |(near, far): (f64, f64)| near.div_euclid(size) as i64..(far / size).ceil() as i64;
++    touched(y).flat_map(move |cy| touched(x).map(move |cx| (cx, cy)))
+ }
+ #[cfg(test)]
+ mod tests {
+diff --git a/xcywm/compositor/src/render/tile_chunks.rs b/xcywm/compositor/src/render/tile_chunks.rs
+index c50a4b1..dcb3c1f 100644
+--- a/xcywm/compositor/src/render/tile_chunks.rs
++++ b/xcywm/compositor/src/render/tile_chunks.rs
+@@ -2,11 +2,12 @@
+ //! coarsest cached LOD that covers the region (blurry-then-sharp loading).
+ 
+ use super::background::{shader_camera, tile_camera_period};
++use super::bridge::GlesBridge;
+ use super::chunk_store::{ChunkStore, ChunkView};
++use super::shader_chunks::chunks_between;
+ use super::shaders::tile_uniforms;
+ use super::tile_chunks_tiff::{FileVersion, TiffSource, whole_lod};
+ use super::tile_worker::{TileRequest, WorkerPool};
+-use super::bridge::GlesBridge;
+ use super::{PixelSnapRescaleElement, TileShaderElement};
+ use calloop::LoopSignal;
+ use smithay::backend::allocator::Fourcc;
+@@ -410,32 +411,14 @@ pub(crate) fn chunks_intersecting(
+     if chunk_canvas_size <= 0 {
+         return Vec::new();
+     }
+-    let img_w = f64::from(image_dims.0);
+-    let img_h = f64::from(image_dims.1);
+     // Relative to the instance, so small whatever the viewport's distance.
+-    let rel_min_x = viewport.loc.x - instance_origin.x;
+-    let rel_min_y = viewport.loc.y - instance_origin.y;
+-    let rel_max_x = rel_min_x + viewport.size.w;
+-    let rel_max_y = rel_min_y + viewport.size.h;
+-    let clip_min_x = rel_min_x.max(0.0);
+-    let clip_min_y = rel_min_y.max(0.0);
+-    let clip_max_x = rel_max_x.min(img_w);
+-    let clip_max_y = rel_max_y.min(img_h);
+-    if clip_min_x >= clip_max_x || clip_min_y >= clip_max_y {
++    let near = viewport.loc - instance_origin;
++    let clip = |near: f64, len: f64, image: u32| (near.max(0.0), (near + len).min(f64::from(image)));
++    let (x, y) = (clip(near.x, viewport.size.w, image_dims.0), clip(near.y, viewport.size.h, image_dims.1));
++    if x.0 >= x.1 || y.0 >= y.1 {
+         return Vec::new();
+     }
+-    let size = f64::from(chunk_canvas_size);
+-    let cx_min = (clip_min_x / size).floor() as i32;
+-    let cx_max = (clip_max_x / size).ceil() as i32 - 1;
+-    let cy_min = (clip_min_y / size).floor() as i32;
+-    let cy_max = (clip_max_y / size).ceil() as i32 - 1;
+-    let mut chunks = Vec::with_capacity(((cx_max - cx_min + 1) * (cy_max - cy_min + 1)) as usize);
+-    for cy in cy_min..=cy_max {
+-        for cx in cx_min..=cx_max {
+-            chunks.push((cx, cy));
+-        }
+-    }
+-    chunks
++    chunks_between(x, y, chunk_canvas_size).map(|(cx, cy)| (cx as i32, cy as i32)).collect()
+ }
+ 
+ fn instance_origin(kx: i64, ky: i64, image_position: Point<i32, Logical>, image_dims: (u32, u32)) -> Point<f64, Logical> {
+@@ -472,19 +455,10 @@ pub fn chunk_render_elements(
+     let target_lod = pick_lod(zoom, cache.n_lods());
+     let coarsest = cache.n_lods() - 1;
+     #[cfg(feature = "profile-with-tracy")]
+-    {
+-        // Static plot names (`new_leak`) so each survives across frames as the same line on the Tracy timeline.
+-        static VRAM_PLOT: std::sync::OnceLock<tracy_client::PlotName> = std::sync::OnceLock::new();
+-        static IN_FLIGHT_PLOT: std::sync::OnceLock<tracy_client::PlotName> = std::sync::OnceLock::new();
+-        static TARGET_LOD_PLOT: std::sync::OnceLock<tracy_client::PlotName> = std::sync::OnceLock::new();
+-        let vram = VRAM_PLOT.get_or_init(|| tracy_client::PlotName::new_leak("bg_chunks.vram_mb".to_string()));
+-        let in_flight = IN_FLIGHT_PLOT.get_or_init(|| tracy_client::PlotName::new_leak("bg_chunks.in_flight".to_string()));
+-        let target = TARGET_LOD_PLOT.get_or_init(|| tracy_client::PlotName::new_leak("bg_chunks.target_lod".to_string()));
+-        if let Some(client) = tracy_client::Client::running() {
+-            client.plot(*vram, cache.chunks.mib());
+-            client.plot(*in_flight, cache.in_flight.len() as f64);
+-            client.plot(*target, target_lod as f64);
+-        }
++    if let Some(client) = tracy_client::Client::running() {
++        client.plot(tracy_client::plot_name!("bg_chunks.vram_mb"), cache.chunks.mib());
++        client.plot(tracy_client::plot_name!("bg_chunks.in_flight"), cache.in_flight.len() as f64);
++        client.plot(tracy_client::plot_name!("bg_chunks.target_lod"), target_lod as f64);
+     }
+     // Per-tile resolve only across LODs strictly finer than coarsest; the coarsest is the fallback plane.
+     let mut to_render: HashSet<(u32, i32, i32, i64, i64)> = HashSet::new();

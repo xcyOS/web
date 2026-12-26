@@ -81,7 +81,7 @@ export function collect(dir, ref = "origin/main") {
   }
 
   // the tool's own tables of known failures and of steps, as they stand in its source
-  const src = (f) => at(ref, origin(`tools/crates/xcy-common/src/${f}`)) ?? "";
+  const src = (f) => at(ref, origin(`tools/crates/oxcy-common/src/${f}`)) ?? "";
   const str = '"((?:[^"\\\\]|\\\\.)*)"', un = (s) => s.replace(/\\\n\s*/g, "").replace(/\\(.)/g, "$1"), list = (s) => [...s.matchAll(new RegExp(str, "g"))].map((m) => un(m[1]));
   const fields = (block, names) => Object.fromEntries(names.map((n) => { const m = new RegExp(`\\b${n}:\\s*(?:${str}|&\\[([\\s\\S]*?)\\n?\\s*\\],)`).exec(block); return [n, m ? (m[1] !== undefined ? un(m[1]) : list(m[2])) : ""]; }));
   const table = (file, type, names) => src(file).split(new RegExp(`^    ${type} \\{$`, "m")).slice(1).map((b) => fields(b.split(/^    \},$/m)[0], names)).filter((x) => x[names[0]] && !OUT.test(JSON.stringify(x))).map((x) => JSON.parse(brand(clean(JSON.stringify(x)))));

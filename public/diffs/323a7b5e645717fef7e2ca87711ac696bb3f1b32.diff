@@ -1,0 +1,148 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-install/src/dryrun/tests.rs b/tools/crates/oxcy-install/src/dryrun/tests.rs
+index df8bcd2..966987a 100644
+--- a/tools/crates/oxcy-install/src/dryrun/tests.rs
++++ b/tools/crates/oxcy-install/src/dryrun/tests.rs
+@@ -232,6 +232,7 @@ fn refused_options(base: &Options) -> Vec<(&'static str, Options, &'static str)>
+             with(&|o| (o.luks, o.yes, o.luks_passphrase) = (true, true, None)),
+             "passphrase",
+         ),
++        ("a passphrase no prompt reads whole", with(&|o| (o.luks, o.luks_passphrase) = (true, Some(Secret("x".repeat(512))))), "511"),
+         ("an empty passphrase", with(&|o| (o.luks, o.luks_passphrase) = (true, Some(Secret(String::new())))), "passphrase"),
+         ("installing alongside on BIOS", with(&|o| (o.efi, o.alongside) = (false, Some((2048, 99_999_999)))), "UEFI"),
+     ]
+diff --git a/tools/crates/oxcy-install/src/install.rs b/tools/crates/oxcy-install/src/install.rs
+index 566383d..bc15c83 100644
+--- a/tools/crates/oxcy-install/src/install.rs
++++ b/tools/crates/oxcy-install/src/install.rs
+@@ -385,10 +385,10 @@ fn refuse_texts(o: &Options) -> Result<()> {
+         ));
+     }
+     if let Some(Secret(pass)) = &o.luks_passphrase
+-        && (pass.is_empty() || pass.chars().any(char::is_control))
++        && (pass.is_empty() || pass.len() > crate::screens::form::MAX_SECRET || pass.chars().any(char::is_control))
+     {
+         // it is typed at every boot: a line break in it could never be
+-        return Err(Error::invalid("the encryption passphrase is empty or has a character that cannot be typed"));
++        return Err(Error::invalid("the encryption passphrase is empty, over 511 bytes or has a character that cannot be typed"));
+     }
+     for p in &o.packages {
+         // each becomes an argument of xbps-install
+@@ -592,10 +592,7 @@ fn is_local_repository(url: &str) -> bool {
+ 
+ /// Regular files only: xbps reads nothing else, and copying a directory there stopped the install.
+ fn read_conf_dir(dir: &str) -> Vec<(String, String)> {
+-    let mut v: Vec<(String, String)> = oxcy_common::sys::read_dir_optional(world::path(dir))
+-        .into_iter()
+-        .flatten()
+-        .flatten()
++    let mut v: Vec<(String, String)> = oxcy_common::sys::dir_entries(world::path(dir))
+         .filter(|e| e.file_name().to_string_lossy().ends_with(".conf"))
+         .filter(|e| e.path().is_file())
+         .filter_map(|e| oxcy_common::sys::read_to_string_optional(e.path()).map(|t| (e.file_name().to_string_lossy().into_owned(), t)))
+@@ -1335,12 +1332,7 @@ pub fn pinned_keys(available: &[String], pinned: &[String]) -> (Vec<String>, Vec
+ fn stage_repo_keys(root: &str) -> Result<()> {
+     log("staging the pinned repository keys into the target");
+     let key_dir = "/var/db/xbps/keys";
+-    let available: Vec<String> = oxcy_common::sys::read_dir_optional(world::path(key_dir))
+-        .into_iter()
+-        .flatten()
+-        .flatten()
+-        .map(|e| e.file_name().to_string_lossy().into_owned())
+-        .collect();
++    let available: Vec<String> = oxcy_common::sys::dir_entries(world::path(key_dir)).map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+     let (keys, skipped) = match read_pins()? {
+         Some(pinned) => pinned_keys(&available, &pinned),
+         None => {
+diff --git a/tools/crates/oxcy-install/src/screens/form.rs b/tools/crates/oxcy-install/src/screens/form.rs
+index 1596940..23dbe80 100644
+--- a/tools/crates/oxcy-install/src/screens/form.rs
++++ b/tools/crates/oxcy-install/src/screens/form.rs
+@@ -5,7 +5,8 @@ use super::theme::{self, Glyphs};
+ use oxcy_tui::color;
+ use oxcy_tui::keys::Key;
+ use oxcy_tui::text;
+-pub const MAX_LEN: usize = 256;
++/// Bytes: PAM and cryptsetup's prompt read no more of a password, so a longer one never opens again.
++pub const MAX_SECRET: [hidden] = 511;
+ #[derive(Debug, Clone, PartialEq)]
+ pub struct Field {
+     pub label: &'static str,
+@@ -63,9 +64,7 @@ impl Form {
+                 }
+             }
+             Key::Char(c) if !c.is_control() => {
+-                if let Some(f) = self.fields.get_mut(self.focus)
+-                    && f.value.chars().count() < MAX_LEN
+-                {
++                if let Some(f) = self.fields.get_mut(self.focus) {
+                     f.value.push(c);
+                 }
+             }
+diff --git a/tools/crates/oxcy-install/src/screens/i18n.tsv b/tools/crates/oxcy-install/src/screens/i18n.tsv
+index 53f9a35..2cebffa 100644
+--- a/tools/crates/oxcy-install/src/screens/i18n.tsv
++++ b/tools/crates/oxcy-install/src/screens/i18n.tsv
+@@ -129,6 +129,10 @@ no match	kein Treffer	sin resultados	aucun résultat
+ use letters, digits and inner dashes (at most 63)	Buchstaben, Ziffern und innere Bindestriche (höchstens 63)	usa letras, dígitos y guiones internos (máximo 63)	lettres, chiffres et tirets internes (63 au plus)
+ lowercase letters, digits, - and _; starts with a letter	Kleinbuchstaben, Ziffern, - und _; beginnt mit einem Buchstaben	minúsculas, dígitos, - y _; empieza por una letra	minuscules, chiffres, - et _ ; commence par une lettre
+ the passphrases do not match	die Passphrasen stimmen nicht überein	las frases de paso no coinciden	les phrases secrètes ne correspondent pas
++the full name cannot contain a colon	der vollständige Name darf keinen Doppelpunkt enthalten	el nombre completo no puede llevar dos puntos	le nom complet ne peut pas contenir de deux-points
++at least 8 characters	mindestens 8 Zeichen	al menos 8 caracteres	au moins 8 caractères
++at least 8 characters · argon2id	mindestens 8 Zeichen · argon2id	al menos 8 caracteres · argon2id	au moins 8 caractères · argon2id
++too long: no prompt reads more than 511 bytes	zu lang: keine Abfrage liest mehr als 511 Bytes	demasiado larga: ningún aviso lee más de 511 bytes	trop long : aucune invite ne lit plus de 511 octets
+ type a password	Passwort eingeben	escribe una contraseña	saisissez un mot de passe
+ the passwords do not match	die Passwörter stimmen nicht überein	las contraseñas no coinciden	les mots de passe ne correspondent pas
+ # welcome, install, done
+diff --git a/tools/crates/oxcy-install/src/screens/update.rs b/tools/crates/oxcy-install/src/screens/update.rs
+index 000b014..60619e7 100644
+--- a/tools/crates/oxcy-install/src/screens/update.rs
++++ b/tools/crates/oxcy-install/src/screens/update.rs
+@@ -1,6 +1,6 @@
+ //! update — what each key does on each screen and step.
+ 
+-use super::form::{Field, Form, Out};
++use super::form::{Field, Form, MAX_SECRET, Out};
+ use super::model::{Abort, Action, Kind, MIN_DISK_GIB, Model, Person, Screen};
+ use super::picker::Outcome;
+ use crate::install::refuse_if;
+@@ -276,6 +276,7 @@ fn hostname(m: &mut Model, k: Key) -> Action {
+ fn hashed(form: &Form, pw: &str, confirm: &str) -> oxcy_common::Result<String> {
+     let (a, b) = (form.get(pw), form.get(confirm));
+     refuse_if(a.is_empty(), || "type a password")?;
++    refuse_if(a.len() > MAX_SECRET, || TOO_LONG)?;
+     refuse_if(a != b, || "the passwords do not match")?;
+     oxcy_common::sha512::hash_password(a)
+ }
+@@ -403,6 +404,7 @@ fn add_person(m: &mut Model) {
+     }
+ }
+ pub const MIN_PASSPHRASE: usize = 8;
++const TOO_LONG: &str = "too long: no prompt reads more than 511 bytes";
+ fn encryption(m: &mut Model, k: Key) -> Action {
+     if !m.luks {
+         match k {
+@@ -418,6 +420,8 @@ fn encryption(m: &mut Model, k: Key) -> Action {
+             let (a, b) = (m.form.get("Passphrase"), m.form.get("Confirm"));
+             if a.chars().count() < MIN_PASSPHRASE {
+                 m.error = format!("at least {MIN_PASSPHRASE} characters");
++            } else if a.len() > MAX_SECRET {
++                m.error = TOO_LONG.into();
+             } else if a != b {
+                 m.error = "the passphrases do not match".into();
+             } else {
+@@ -530,6 +534,14 @@ mod tests {
+             encryption(&mut m, k);
+         }
+         assert_eq!(m.luks_pass, "long-one");
++        for (length, taken) in [(super::MAX_SECRET, true), (super::MAX_SECRET + 1, false)] {
++            m.idx = m.flow.iter().position(|s| s.key == "encryption").unwrap();
++            m.load();
++            m.luks_pass.clear();
++            let typed = || std::iter::repeat_n(Key::Char('x'), length).chain([Key::Enter]);
++            typed().chain(typed()).for_each(|k| drop(encryption(&mut m, k)));
++            assert_eq!((m.luks_pass.len(), m.error.contains("too long")), if taken { (length, false) } else { (0, true) });
++        }
+     }
+     #[test]
+     fn another_filesystem_and_back_keeps_snapshots_off() {

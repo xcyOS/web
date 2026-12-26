@@ -18,10 +18,10 @@ export default function Stack() {
       <Card>
         <Layers rows={[
           ["apps", <>files, view, play, shot; kitty, and whatever you install</>, "ours + void", "both"],
-          ["shell", <><Link className="ul" href="/xcyde">xcysh</Link>: bar, launcher, dock, notifications, lock, settings</>, "ours", "ours"],
+          ["shell", <><Link className="ul" href="/oxcyde">xcysh</Link>: bar, launcher, dock, notifications, lock, settings</>, "ours", "ours"],
           ["compositor", <><Link className="ul" href="/desktop">xcywm</Link>: the canvas, input, outputs, effects</>, "ours, on smithay", "ours"],
           ["session", <>greetd, xcygreet, elogind, Turnstile, PipeWire, portals</>, "ours + void", "both"],
-          ["system tool", <><Link className="ul" href="/xcy">xcy</Link>: install, update, roll back, settings, checks</>, "ours", "ours"],
+          ["system tool", <><Link className="ul" href="/oxcy">oxcy</Link>: install, update, roll back, settings, checks</>, "ours", "ours"],
           ["base", <>glibc, runit, xbps, Mesa, NetworkManager</>, "void", "base"],
           ["kernel", <><Link className="ul" href="/kernel">linux-xcyos</Link>, two builds; Void&apos;s own as the rescue</>, "ours, from the cachyos tree", "ours"],
           ["boot", <>Limine or GRUB, the <Link className="ul" href="/boot">boot guard</Link>, the snapshot menu</>, "ours + upstream", "both"],

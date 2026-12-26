@@ -1,0 +1,166 @@
+left 0 cut 0
+diff --git a/xcywm/apps/files/src/fm.rs b/xcywm/apps/files/src/fm.rs
+index 957eed6..3000f3f 100644
+--- a/xcywm/apps/files/src/fm.rs
++++ b/xcywm/apps/files/src/fm.rs
+@@ -144,7 +144,6 @@ impl View {
+         }
+         self.items.iter().map(|&k| &self.all[k]).filter(|e| self.sel.contains(&e.path)).collect()
+     }
+-    /// the selection, and with none, what is under the cursor
+     pub fn targets(&self) -> Vec<PathBuf> {
+         let s: Vec<PathBuf> = self.selected().iter().map(|e| e.path.clone()).collect();
+         if !s.is_empty() {
+@@ -152,7 +151,6 @@ impl View {
+         }
+         self.cur_entry().map(|e| vec![e.path.clone()]).unwrap_or_default()
+     }
+-    /// whether a change in `dir` changes what this pane lists
+     pub fn shows(&self, dir: &Path) -> bool {
+         self.dir == dir || self.trash && crate::trash::is_trashed(&dir.join("x"))
+     }
+diff --git a/xcywm/apps/files/src/ops.rs b/xcywm/apps/files/src/ops.rs
+index 1370cd9..6fb55c8 100644
+--- a/xcywm/apps/files/src/ops.rs
++++ b/xcywm/apps/files/src/ops.rs
+@@ -350,7 +350,6 @@ fn real_dir(p: &Path) -> bool {
+     std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir())
+ }
+ 
+-/// bytes under `p` for the gauge; cancel ends the walk
+ fn size_of(p: &Path, stop: &AtomicBool) -> u64 {
+     match std::fs::symlink_metadata(p) {
+         Ok(m) if m.is_dir() => crate::fsx::du(p, stop).bytes,
+@@ -362,13 +361,12 @@ fn size_of(p: &Path, stop: &AtomicBool) -> u64 {
+ fn delete_tree(c: &mut Ctx, dir: &Path) -> std::io::Result<()> {
+     use std::os::unix::fs::OpenOptionsExt;
+     let held = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_DIRECTORY).open(dir)?;
+-    let inside = std::fs::read_dir(format!("/proc/self/fd/{}", held.as_raw_fd()))?.map(|e| e.and_then(|e| Ok((e.path(), e.file_type()?.is_dir()))));
+-    for (p, folder) in inside.collect::<std::io::Result<Vec<_>>>()? {
++    let inside = std::fs::read_dir(format!("/proc/self/fd/{}", held.as_raw_fd()))?.map(|e| e.map(|e| e.path()));
++    for p in inside.collect::<std::io::Result<Vec<_>>>()? {
+         if c.stopped() {
+             return Ok(());
+         }
+-        match if folder { delete_tree(c, &p) } else { std::fs::remove_file(&p) } {
+-            // gone already: someone else removed it, which is what was asked
++        match if real_dir(&p) { delete_tree(c, &p) } else { std::fs::remove_file(&p) } {
+             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+             _ => c.tick("", false),
+         }
+@@ -390,7 +388,6 @@ fn keep_mode(from: &File, to: &File, m: &std::fs::Metadata, moving: bool) {
+     if !moving {
+         return;
+     }
+-    // the kernel's limit for one list of names and for one value
+     let (mut names, mut value) = (vec![0u8; 64 << 10], vec![0u8; 64 << 10]);
+     let (a, b) = (from.as_raw_fd(), to.as_raw_fd());
+     // SAFETY: an open descriptor, and the buffer goes with its own length
+@@ -681,7 +678,6 @@ fn run_with(job: Job, send: &dyn Fn(Ev), sys: Sys) {
+                     break;
+                 }
+                 let r = if real_dir(s) { delete_tree(&mut c, s) } else { std::fs::remove_file(s) };
+-                // cancelled inside: what is left stays, with its trash record
+                 if c.stopped() && std::fs::symlink_metadata(s).is_ok() {
+                     break;
+                 }
+@@ -1003,7 +999,6 @@ mod tests {
+         std::fs::rename(p, &t).map_err(xcywm_px::trash::PutErr::Io)?;
+         Ok(t)
+     }
+-    /// the to_bin trash is in dir/bin
+     fn replace_job(kind: Kind, src: &Path, dst: &Path, trash: fn(&Path) -> Result<PathBuf, xcywm_px::trash::PutErr>) -> (Vec<String>, Vec<(PathBuf, PathBuf)>) {
+         job_answering(kind, vec![src.to_path_buf()], dst, Sys { trash, ..SYS }, &[Resolve::Replace])
+     }
+@@ -1051,7 +1046,6 @@ mod tests {
+         let (a, b) = (dir.join("a"), dir.join("b"));
+         put(&dir, &[("a/x/f", "new f"), ("a/x/h", "only new"), ("b/x/f", "old f")]);
+         let (errors, _) = job_answering(Kind::Move, vec![a.join("x")], &b, BINNED, &[Resolve::Skip]);
+-        // the first question is about the folder itself: "skip" and nothing is touched
+         assert!(errors.is_empty(), "{errors:?}");
+         assert_eq!(std::fs::read(a.join("x/f")).unwrap(), b"new f");
+         let (errors, pairs) = job_answering(Kind::Move, vec![a.join("x")], &b, Sys { rename: other_disk, ..BINNED }, &[Resolve::Replace, Resolve::Skip]);
+@@ -1078,7 +1072,6 @@ mod tests {
+             run_with(job, &|_| {}, BINNED);
+         }
+         assert_eq!(names(&dir), vec!["a", "b"]);
+-        // and inside one folder, where a link is removed as a link
+         put(&dir, &[("t/in/f", "x")]);
+         std::os::unix::fs::symlink(&*dir, dir.join("t/ln")).unwrap();
+         let mut c = ctx(&quiet);
+@@ -1100,7 +1093,6 @@ mod tests {
+         put(&dir, &[("src/photos/a", "a"), ("src/@at", "at"), ("src/-Cx", "dash")]);
+         let (src, out) = (dir.join("src"), dir.join("out"));
+         std::fs::create_dir(&out).unwrap();
+-        // "@at" and "-Cx" mean something else to bsdtar as bare arguments
+         let job = |kind, srcs, dst: &Path, name: &str| {
+             run_with(Job { id: 0, kind, srcs, dst: dst.to_path_buf(), name: name.into(), stop: Default::default(), pause: Default::default() }, &|_| {}, SYS)
+         };
+@@ -1125,7 +1117,6 @@ mod tests {
+         std::fs::create_dir_all(&out).unwrap();
+         let tar = dir.join("cut.tar");
+         assert!(Command::new("tar").arg("-cf").arg(&tar).arg("-C").arg(&src).args(["a", "b"]).status().unwrap().success());
+-        // cut in the middle of the second file: the first unpacks, then an error
+         let f = std::fs::OpenOptions::new().write(true).open(&tar).unwrap();
+         f.set_len(4096 + 512 * 3 + 4096).unwrap();
+         let (errors, pairs) = job_answering(Kind::Extract, vec![tar], &out, BINNED, &[]);
+@@ -1203,7 +1194,6 @@ mod tests {
+         assert_eq!(std::fs::read(dir.join("bin/y/keep")).unwrap(), b"old folder", "the old folder is in the trash, whole");
+         assert_eq!(std::fs::read(dir.join("bin/x")).unwrap(), b"old file");
+         assert_eq!(names(&b), vec!["x", "y"]);
+-        // what is replaced lies on the way to the destination folder: a folder "me" with a link back out of it
+         put(&dir, &[("a/me", "into me"), ("b/me/old", "x")]);
+         std::os::unix::fs::symlink(&b, b.join("me/up")).unwrap();
+         std::os::unix::fs::symlink(b.join("me/up"), dir.join("hop")).unwrap();
+@@ -1451,7 +1441,6 @@ mod tests {
+         let dir = crate::testdir("ops-ro-part");
+         let (a, b) = (dir.join("a"), dir.join("b"));
+         put(&dir, &[("a/x/ro/f", "data"), ("b/x", "old file")]);
+-        // a socket cannot be copied: the job fails after the read-only folder has its mode
+         std::os::unix::net::UnixListener::bind(a.join("x/s")).unwrap();
+         std::fs::set_permissions(a.join("x/ro"), std::fs::Permissions::from_mode(0o555)).unwrap();
+         let (errors, _) = replace_job(Kind::Copy, &a.join("x"), &b, to_bin);
+@@ -1497,7 +1486,6 @@ mod tests {
+         put(&dir, &left.iter().map(|l| (l.as_str(), "the only copy")).collect::<Vec<_>>());
+         assert!(crate::fsx::absent(&temp_name(&dir, "f")));
+     }
+-    /// the `user.oxcy` attribute of `p`, set first when given
+     fn tag(p: &Path, set: Option<&str>) -> String {
+         use std::os::unix::ffi::OsStrExt;
+         let (p, key, mut v) = (std::ffi::CString::new(p.as_os_str().as_bytes()).unwrap(), c"user.oxcy", [0u8; 16]);
+diff --git a/xcywm/apps/files/src/remote.rs b/xcywm/apps/files/src/remote.rs
+index d8f8264..39aaa31 100644
+--- a/xcywm/apps/files/src/remote.rs
++++ b/xcywm/apps/files/src/remote.rs
+@@ -444,7 +444,6 @@ pub fn unmount(d: &Dev) -> Result<(), String> {
+ fn gio_err(e: &str) -> String {
+     let l = e.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("").trim();
+     let l = l.strip_prefix("gio: ").unwrap_or(l);
+-    // "smb://host/: Failed to mount..." -> "Failed to mount..."
+     let l = match l.find(": ") {
+         Some(i) if l[..i].contains("://") => &l[i + 2..],
+         _ => l,
+diff --git a/xcywm/apps/files/src/trash.rs b/xcywm/apps/files/src/trash.rs
+index bd4f0e5..74d9268 100644
+--- a/xcywm/apps/files/src/trash.rs
++++ b/xcywm/apps/files/src/trash.rs
+@@ -66,7 +66,6 @@ fn local_fs(fs: &str) -> bool {
+             | "nilfs2"
+             | "udf"
+             | "msdos"
+-            // /tmp on xcyOS: what is trashed there must show
+             | "tmpfs"
+     )
+ }
+diff --git a/xcywm/apps/view/src/view.rs b/xcywm/apps/view/src/view.rs
+index ce9ca81..9b58728 100644
+--- a/xcywm/apps/view/src/view.rs
++++ b/xcywm/apps/view/src/view.rs
+@@ -1036,7 +1036,6 @@ mod tests {
+         }
+         let mut v = viewer(vec![edit.clone(), a]);
+         v.cache.insert(edit.clone(), Rc::new(Pic { path: edit.clone(), frames: vec![(image::RgbaImage::new(4, 4), 0)], ..Default::default() }));
+-        // and one still under way
+         v.pending.push(edit.clone());
+         v.saved(edit.clone(), None);
+         assert!(!v.cache.contains_key(&edit) && v.fx.contains(&Fx::Load(edit)), "the old decode is read again");

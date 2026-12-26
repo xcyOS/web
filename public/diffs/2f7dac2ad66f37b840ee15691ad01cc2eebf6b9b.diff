@@ -1,0 +1,108 @@
+left 3 cut 0
+diff --git a/xcywm/shell/shell/i18n/ar.tsv b/xcywm/shell/shell/i18n/ar.tsv
+index cea4d2d..8323ad6 100644
+--- a/xcywm/shell/shell/i18n/ar.tsv
++++ b/xcywm/shell/shell/i18n/ar.tsv
+@@ -1603,3 +1603,5 @@ advanced: rollback	متقدّم: التراجع
+ oxcyde's parts are packages: what is installed is what you have.	أجزاء oxcyde حِزم: ما هو مثبّت هو ما لديك.
+ done: every part is in place	تم: كل الأجزاء في مكانها
+ install what is missing	ثبّت ما هو ناقص
++not found: get it from github.com/Open-Wine-Components/umu-launcher	غير موجود: احصل عليه من github.com/Open-Wine-Components/umu-launcher
++no Proton-GE: xcywm-game prepare downloads it	لا يوجد Proton-GE: ينزّله xcywm-game prepare
+diff --git a/xcywm/shell/shell/i18n/de.tsv b/xcywm/shell/shell/i18n/de.tsv
+index 94f3849..2a93499 100644
+--- a/xcywm/shell/shell/i18n/de.tsv
++++ b/xcywm/shell/shell/i18n/de.tsv
+@@ -1602,3 +1602,5 @@ wired	Kabel
+ {} of {} are here, {} missing	{} von {} da, fehlend: {}
+ {}: no city resolved yet (the weather widget or night light on auto asks)	{}: noch keine Stadt ermittelt (das Wetter-Widget oder das Nachtlicht im Auto-Modus fragt)
+ not a xcywm file (export)	keine xcywm-Datei (Export)
++not found: get it from github.com/Open-Wine-Components/umu-launcher	nicht gefunden: erhältlich unter github.com/Open-Wine-Components/umu-launcher
++no Proton-GE: xcywm-game prepare downloads it	kein Proton-GE: xcywm-game prepare lädt es herunter
+diff --git a/xcywm/shell/shell/i18n/es.tsv b/xcywm/shell/shell/i18n/es.tsv
+index 0974e33..8051bbe 100644
+--- a/xcywm/shell/shell/i18n/es.tsv
++++ b/xcywm/shell/shell/i18n/es.tsv
+@@ -1602,3 +1602,5 @@ wired	cable
+ {} is already there, it is yours: left alone	{} ya está ahí, es tuyo: se dejó como está
+ {} of {} are here, {} missing	{} de {} están aquí, pendientes: {}
+ {}: no city resolved yet (the weather widget or night light on auto asks)	{}: aún no hay ciudad (el widget del tiempo o la luz nocturna en automático la piden)
++not found: get it from github.com/Open-Wine-Components/umu-launcher	no encontrado: descárgalo de github.com/Open-Wine-Components/umu-launcher
++no Proton-GE: xcywm-game prepare downloads it	sin Proton-GE: xcywm-game prepare lo descarga
+diff --git a/xcywm/shell/shell/i18n/fr.tsv b/xcywm/shell/shell/i18n/fr.tsv
+index 08ab1ac..4b5f748 100644
+--- a/xcywm/shell/shell/i18n/fr.tsv
++++ b/xcywm/shell/shell/i18n/fr.tsv
+@@ -1602,3 +1602,5 @@ wired	filaire
+ {} is already there, it is yours: left alone	{} est déjà là, il est à vous : laissé tel quel
+ {} of {} are here, {} missing	{} sur {} sont là, manquants : {}
+ {}: no city resolved yet (the weather widget or night light on auto asks)	{} : aucune ville déterminée pour l'instant (le widget météo ou la lumière nocturne en auto la demande)
++not found: get it from github.com/Open-Wine-Components/umu-launcher	introuvable : à télécharger sur github.com/Open-Wine-Components/umu-launcher
++no Proton-GE: xcywm-game prepare downloads it	pas de Proton-GE : xcywm-game prepare le télécharge
+diff --git a/xcywm/shell/shell/i18n/pairs.tsv b/xcywm/shell/shell/i18n/pairs.tsv
+index e1317ef..2491ca3 100644
+--- a/xcywm/shell/shell/i18n/pairs.tsv
++++ b/xcywm/shell/shell/i18n/pairs.tsv
+@@ -202,8 +202,6 @@ Proton получает PROTON_USE_NTSYNC=1	Proton gets PROTON_USE_NTSYNC=1
+ Windows-игры (Proton):	Windows games (Proton):
+ не найдено	not found
+ найден	found
+-не найден: oxcyde скачает сам, с проверкой подписи, спросив тебя	not found: oxcyde downloads it, signature-checked, after asking you
+-нет раннера (Proton-GE): скачивается так же, с твоего согласия	no runner (Proton-GE): downloaded the same way, with your consent
+ нет 32-битного Vulkan: многие игры и сам Steam не запустятся	no 32-bit Vulkan: many games and Steam itself will not start
+ для Windows-игр добавить:	for Windows games add:
+ Драйвер NVIDIA установлен, но для запущенного ядра нет модуля nvidia (так бывает после обновления ядра, пока модуль не собран): перезагрузись в прошлое ядро или пересобери модуль (akmods / dkms).	The NVIDIA driver is installed but the running kernel has no nvidia module (this happens after a kernel update until the module is built): boot the previous kernel or rebuild the module (akmods / dkms).
+diff --git a/xcywm/shell/shell/i18n/pl.tsv b/xcywm/shell/shell/i18n/pl.tsv
+index f40e95d..ace70f5 100644
+--- a/xcywm/shell/shell/i18n/pl.tsv
++++ b/xcywm/shell/shell/i18n/pl.tsv
+@@ -1602,3 +1602,5 @@ wired	przewodowe
+ {} is already there, it is yours: left alone	{} już tam jest, jest twój: pozostawiono bez zmian
+ {} of {} are here, {} missing	{} z {} tu, brakujących: {}
+ {}: no city resolved yet (the weather widget or night light on auto asks)	{}: miasta jeszcze nie ustalono (pyta o nie widżet pogody lub nocne światło w trybie auto)
++not found: get it from github.com/Open-Wine-Components/umu-launcher	nie znaleziono: pobierz z github.com/Open-Wine-Components/umu-launcher
++no Proton-GE: xcywm-game prepare downloads it	brak Proton-GE: pobierze go xcywm-game prepare
+diff --git a/xcywm/shell/shell/i18n/pt_br.tsv b/xcywm/shell/shell/i18n/pt_br.tsv
+index 26fb731..de2229a 100644
+--- a/xcywm/shell/shell/i18n/pt_br.tsv
++++ b/xcywm/shell/shell/i18n/pt_br.tsv
+@@ -33,8 +33,6 @@ dedicated	dedicada
+ xcywm-game scan (Steam) · xcywm-game add · click a .exe	xcywm-game scan (Steam) · xcywm-game add · clique em um .exe
+ Windows games (Proton):	jogos de Windows (Proton):
+ found	encontrado
+-not found: oxcyde downloads it, signature-checked, after asking you	não encontrado: o oxcyde baixa, com verificação de assinatura, depois de perguntar
+-no runner (Proton-GE): downloaded the same way, with your consent	sem runner (Proton-GE): baixado do mesmo modo, com o seu consentimento
+ no 32-bit Vulkan: many games and Steam itself will not start	sem Vulkan de 32 bits: muitos jogos e o próprio Steam não iniciam
+ for Windows games add:	para jogos de Windows adicionar:
+ The NVIDIA driver is installed but the running kernel has no nvidia module (this happens after a kernel update until the module is built): boot the previous kernel or rebuild the module (akmods / dkms).	O driver da NVIDIA está instalado, mas o kernel em uso não tem o módulo nvidia (acontece após atualizar o kernel, até o módulo ser compilado): inicie o kernel anterior ou recompile o módulo (akmods / dkms).
+diff --git a/xcywm/shell/shell/i18n/uk.tsv b/xcywm/shell/shell/i18n/uk.tsv
+index d75a1e4..f3360b6 100644
+--- a/xcywm/shell/shell/i18n/uk.tsv
++++ b/xcywm/shell/shell/i18n/uk.tsv
+@@ -1602,3 +1602,5 @@ wired	дротове
+ {} is already there, it is yours: left alone	{} вже є, він ваш: залишено як є
+ {} of {} are here, {} missing	{} з {} є, відсутньо: {}
+ {}: no city resolved yet (the weather widget or night light on auto asks)	{}: місто ще не визначено (його запитує віджет погоди або нічне світло в авто)
++not found: get it from github.com/Open-Wine-Components/umu-launcher	не знайдено: візьми з github.com/Open-Wine-Components/umu-launcher
++no Proton-GE: xcywm-game prepare downloads it	немає Proton-GE: завантажить xcywm-game prepare
+diff --git a/xcywm/shell/shell/src/keys.rs b/xcywm/shell/shell/src/keys.rs
+index 5d13c1c..7a135b6 100644
+--- a/xcywm/shell/shell/src/keys.rs
++++ b/xcywm/shell/shell/src/keys.rs
+@@ -407,6 +407,7 @@ fn game_env(set: &crate::config::Settings, ntsync: bool) -> Vec<(String, Value)>
+ /// only what changed since last time, so a key the person moves in xcywm's file is not fought
+ fn write_xcywm(set: &crate::config::Settings) {
+     let rec = crate::config::state_dir().join("xcywm-settings.json");
++    // JUSTIFICATION: an unreadable record means nothing is known to be held: every key is sent again and the record rewritten
+     let before: Vec<(String, Value)> = std::fs::read_to_string(&rec).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+     let mut held = before.clone();
+     land(&xcywm_changes(&before, &xcywm_settings(set)), &|c| crate::xcywm::apply(c).map(drop), &mut held);
+@@ -933,7 +934,7 @@ mod tests {
+         assert!(binds.contains(&("mod+Space".into(), "send xcysh.sock launcher".into())), "{binds:?}");
+         assert!(binds.iter().all(|(_, a)| !a.contains("workspace")), "xcywm has no workspaces");
+         // every action is one xcywm has
+-        let actions = include_str!("../../../compositor/src/config/parse.rs");
++        let actions = concat!(include_str!("../../../compositor/src/config/parse.rs"), include_str!("../../../compositor/src/config/display.rs"));
+         for (_, act) in &binds {
+             let verb = act.split(' ').next().unwrap();
+             assert!(actions.contains(&format!("\"{verb}\"")), "xcywm has no {verb}");

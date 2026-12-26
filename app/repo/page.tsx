@@ -18,7 +18,7 @@ export default function Repo() {
       <Sub id="channels" note={PUBLISHED ? "live from the releases" : "nothing is published yet"}>Where the channels stand</Sub>
       <Card><Channels initial={t} /></Card>
       <Sub id="path" note={<a className="ul" href={blob("release/README.md")}>release/README.md</a>}>A package&apos;s way to you</Sub>
-      <Card><Flow label="from a template to an installed package" steps={[["build", "Once, in dependency order. Unchanged inputs are reused.", "xcy repo build"], ["hold back", "A library changed and a user of it was not rebuilt? Nothing goes up.", "xcy repo staged"], ["lint", "Signatures, licences, revisions, sources.", "xcy repo lint"], ["testing", "Packages first, the index last, then read back and compared.", "xcy repo publish"], ["the lab", "Installs, updates, power cuts, rollbacks.", "xcy lab cycle"], ["stable", "The same files, unchanged, frozen in the ledger.", "xcy repo promote"]]} /></Card>
+      <Card><Flow label="from a template to an installed package" steps={[["build", "Once, in dependency order. Unchanged inputs are reused.", "oxcy repo build"], ["hold back", "A library changed and a user of it was not rebuilt? Nothing goes up.", "oxcy repo staged"], ["lint", "Signatures, licences, revisions, sources.", "oxcy repo lint"], ["testing", "Packages first, the index last, then read back and compared.", "oxcy repo publish"], ["the lab", "Installs, updates, power cuts, rollbacks.", "oxcy lab cycle"], ["stable", "The same files, unchanged, frozen in the ledger.", "oxcy repo promote"]]} /></Card>
       <Sub id="use">Use it</Sub>
       <Cards />
       <Sub id="needs" note="point at a package">What needs what</Sub>
@@ -28,9 +28,9 @@ export default function Repo() {
       <Sub id="rules">Rules a client can rely on</Sub>
       <div className="tune">
         <Card sig="A REVISION NEVER LIES"><p className="desc">xbps never replaces a package whose version and revision did not move. So changed inputs under the same revision are refused at build time, and lab snapshots can never be published.</p></Card>
-        <Card sig="A RELEASE NEVER CHANGES"><p className="desc">A tag is frozen once, with the hash of its index in the ledger. <code>xcy rollback --to TAG</code> checks that hash before it moves a single package.</p></Card>
+        <Card sig="A RELEASE NEVER CHANGES"><p className="desc">A tag is frozen once, with the hash of its index in the ledger. <code>oxcy rollback --to TAG</code> checks that hash before it moves a single package.</p></Card>
         <Card sig="THE SOURCE COMES ALONG" k="beside the binaries"><Sources initial={t} /></Card>
-        <Card sig="ONE KEY" k="xcy-keyring"><p className="desc">signed-by xcyOS, fingerprint</p><p className="pre">{KEY_FP}</p><p className="desc">Publishing with any other key is refused. <File name="x86_64-repodata">The index</File> is signed with it as well.</p></Card>
+        <Card sig="ONE KEY" k="oxcy-keyring"><p className="desc">signed-by xcyOS, fingerprint</p><p className="pre">{KEY_FP}</p><p className="desc">Publishing with any other key is refused. <File name="x86_64-repodata">The index</File> is signed with it as well.</p></Card>
       </div>
     </Page>
   );

@@ -29,7 +29,7 @@ export default function Tuning() {
   return (
     <Page path="/tuning" facts={[["sysctl keys", facts.sysctl.length], ["default files", facts.defaults.length], ["zram", <>50% <small>of RAM</small></>], ["TCP", "bbr + cake"], ["doctor fixes", "a few, by name"], ["mitigations off", "never"]]}
       jump={[["sysctl", "sysctl"], ["memory", "memory"], ["cpu", "CPU and storage"], ["files", "every file"], ["doctor", "the doctor"]]}>
-      <Sub id="sysctl" note={<a className="ul" href={blob("system/srcpkgs/xcy-defaults/files/sysctl-99-xcyos.conf")}>sysctl-99-xcyos.conf</a>}>Each key, with its reason</Sub>
+      <Sub id="sysctl" note={<a className="ul" href={blob("system/srcpkgs/oxcy-defaults/files/sysctl-99-xcyos.conf")}>sysctl-99-xcyos.conf</a>}>Each key, with its reason</Sub>
       <div className="tune">
         {groups.map((g) => { const rows = facts.sysctl.filter((s) => s.g === g); return <Card key={g} wide={rows.length > 4} sig={g.replace(/\s*\(.*/, "").toUpperCase()} k={`${rows.length} keys`}><Html html={table(["key", "value", "why"], rows.map((s) => [s.k, `<span class="n">${shown(s.v)}</span>`, rich(s.w || (s.k.endsWith("control") ? "keeps queues short on lossy and long links" : s.k.endsWith("fastopen") ? "saves a round trip, both as client and server" : "room for bursts on fast links"))]))} /></Card>; })}
       </div>
@@ -40,7 +40,7 @@ export default function Tuning() {
       <Sub id="cpu">CPU, storage and the checks</Sub>
       <Cards />
 
-      <Sub id="files" note={<a className="ul" href={tree("system/srcpkgs/xcy-defaults/files")}>xcy-defaults/files</a>}>Every file the defaults package puts down</Sub>
+      <Sub id="files" note={<a className="ul" href={tree("system/srcpkgs/oxcy-defaults/files")}>oxcy-defaults/files</a>}>Every file the defaults package puts down</Sub>
       <Card>
         <Finder label="filter files, e.g. bluetooth or limits" unit="files" count={facts.defaults.length} />
         <Html html={defaultsList()} />
@@ -49,11 +49,11 @@ export default function Tuning() {
 
       <Sub id="doctor">The doctor reads it back</Sub>
       <div className="tune">
-        <Card sig="XCY DOCTOR // READS" k="changes nothing">
+        <Card sig="OXCY DOCTOR // READS" k="changes nothing">
           <p className="desc">After a boot it compares the running machine with what this page says: the kernel and its config, the command line, the CPU driver, the scheduler of each disk, zram, BBR and the queue, the boot volume, drivers, and whether an update was interrupted.</p>
-          <Html className="pre" html={`<b>$</b> xcy doctor\n<b>$</b> xcy doctor --check zram\n<b>$</b> xcy doctor --json\n<b>$</b> xcy doctor --trend   <i># pass and fail per kernel</i>`} />
+          <Html className="pre" html={`<b>$</b> oxcy doctor\n<b>$</b> oxcy doctor --check zram\n<b>$</b> oxcy doctor --json\n<b>$</b> oxcy doctor --trend   <i># pass and fail per kernel</i>`} />
         </Card>
-        <Card sig="XCY DOCTOR --FIX" k="a short list, held by a test">
+        <Card sig="OXCY DOCTOR --FIX" k="a short list, held by a test">
           <ul className="fl"><li>turn the zram service on</li><li>set BBR and CAKE</li><li>make a read-only <code>/boot</code> writable again, with a file system check when it must</li><li>rebuild an initramfs older than its kernel or modules</li><li>refresh the boot loader&apos;s copies and its menu</li><li>move recovered fragments out of the boot volume</li></ul>
           <p className="hint">it never frees space by itself; everything else stays a finding with a hint</p>
         </Card>

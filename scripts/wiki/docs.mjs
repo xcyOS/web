@@ -4,7 +4,7 @@
 export const CATS = [
   ["start", "Start here", "What xcyOS is, how to get it running, and how it keeps itself running."],
   ["desktop", "The desktop", "xcywm, xcysh, the login screen and the apps: every option, rule and command."],
-  ["system", "The system tool", "xcy, one command for the whole machine: installing, updating, checking and settings."],
+  ["system", "The system tool", "oxcy, one command for the whole machine: installing, updating, checking and settings."],
   ["kernel", "Kernel and tuning", "What the two kernels are made of, their policy, patches, and the defaults around them."],
   ["packages", "Packages and releases", "How a change becomes a signed package, and how packages become an image."],
   ["build", "Building and testing", "The gates, the lab, the tools, and what each failure means."],
@@ -39,13 +39,13 @@ export const DOCS = [
   ["xcyplay", "desktop", "xcywm/apps/play/README.md", "xcyplay", "The media player."],
   ["xcyshot", "desktop", "xcywm/apps/shot/README.md", "xcyshot", "The screenshot tool."],
 
-  ["xcy-manual", "system", "docs/xcyos/XCY.md", "The xcy manual", "The user guide of the system tool, command by command."],
+  ["oxcy-manual", "system", "docs/xcyos/OXCY.md", "The oxcy manual", "The user guide of the system tool, command by command."],
   ["system-tool", "system", "docs/xcyos/README.md", "About the system tool", "What the tool ships, how it is checked, and where its guides are."],
-  ["shell-protocol", "system", "docs/xcyos/SHELL-PROTOCOL.md", "Shell protocol", "The protocol between xcy and the desktop shell."],
+  ["shell-protocol", "system", "docs/xcyos/SHELL-PROTOCOL.md", "Shell protocol", "The protocol between oxcy and the desktop shell."],
   ["rust-tiers", "system", "docs/xcyos/RUST-TIERS.md", "What is Rust", "Which parts of the system are Rust, which are not, and what would change that."],
 
   ["kernels", "kernel", "docs/xcyos/KERNEL.md", "The kernels", "What they are made of, how patches are reviewed, sched_ext and AutoFDO."],
-  ["kernel-tuning", "kernel", "system/srcpkgs/xcy-tuning/files/README.md", "Kernel tuning package", "The runtime side of the kernel: what the package sets and how to undo it."],
+  ["kernel-tuning", "kernel", "system/srcpkgs/oxcy-tuning/files/README.md", "Kernel tuning package", "The runtime side of the kernel: what the package sets and how to undo it."],
   ["kernel-patches", "kernel", "system/srcpkgs/linux-xcyos/files/patches/README.md", "Kernel patches", "Where patches come from and the rules a patch has to pass."],
 
   ["releases", "packages", "release/README.md", "The package repository", "Channels, keys, the ledger, and how a package gets from a commit to your disk."],

@@ -11,7 +11,7 @@ const RULES: readonly (readonly [string, string, string])[] = [
   ["Delivery first", "Nothing ships that an update from the signed repository cannot deliver to a machine that is already installed.", "no-dangling gate"],
   ["Event-driven only", "No sleep-and-look-again loops in session code. A resting desktop does nothing.", "review, and the wakeup budget"],
   ["Budgets are measured on a real GPU", "Submissions per frame, idle redraws, wakeups, memory. Until a number was read on real hardware, it is not claimed.", "still open"],
-  ["No hosted CI", "The gates run where the work is done: locally and in the lab.", "xcy selftest"],
+  ["No hosted CI", "The gates run where the work is done: locally and in the lab.", "oxcy selftest"],
   ["What is installed stays std-only", "The tool on your machine links no third-party crate. Only developer commands may, and only three.", "std-only gate"],
   ["Every bug leaves a gate", "A fix comes with the test or the rule that would have caught it.", "tests, spectra rules"],
   ["On Void, not of Void", "Built on Void Linux and not affiliated with it. The structure learned from Ryoku, and says so.", "NOTICE"],

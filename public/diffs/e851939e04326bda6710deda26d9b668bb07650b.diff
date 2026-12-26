@@ -1,0 +1,348 @@
+left 7 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 2740979..e56c379 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -13,6 +13,23 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   the lock screen, the apps and the login screen all follow. A new install
+   starts with modern and noir; yours keeps the look it has.
+ * Text a little too long for its place is set smaller instead of being cut.
++* The shell opens its panels with less processor time, and gives memory back
++  when it rests on installed machines too: the kernel ignored the old request
++  for files that belong to root. The apps and the login screen gain the same.
++* Quiet and coloured texts are easier to read over a bright or busy wallpaper.
++* Fixed in xcysh:
++  * Unplugging a monitor no longer leaves a second bar on the one that stays,
++    and the lock screen's password field moves to a monitor that is there.
++  * A tray program that registers by its name no longer freezes the tray and the
++    notifications, and a hung player or tray program no longer stops the others.
++  * The clock is right at once after sleep or a time change.
++  * One mistyped key binding no longer blocks the other settings; Super+P screen
++    modes work before the screens page was opened.
++  * The launcher finds accented names as typed, keeps its actions list where it
++    belongs, and never starts another program when one is installed meanwhile.
++  * A bar script that prints without pause no longer fills the memory, and a
++    theme cannot give a widget a size that breaks the shell.
++  * `notify-send --wait` returns when a repeat takes the message's place.
+ * New in xcysh, from neri since the fork: `loginctl lock-session` and a lid set to
+   `lock` lock the screen; the lock screen says when the password check itself is
+   broken; a click on a notification without an action of its own goes to the
+diff --git a/xcywm/apps/files/src/draw.rs b/xcywm/apps/files/src/draw.rs
+index da1c33e..0b3a4f3 100644
+--- a/xcywm/apps/files/src/draw.rs
++++ b/xcywm/apps/files/src/draw.rs
+@@ -929,7 +929,7 @@ pub(crate) fn menu(ui: &mut Ui, fm: &Fm, m: &Menu, w: i32, h: i32) {
+     if !m.title.is_empty() && m.title != "≡" {
+         let hr = R::new(r.x + 1, r.y + 1, r.w - 2, 24);
+         ui.cv.fill(R::new(hr.x + 8, hr.cy() - 2, 4, 4), t.red);
+-        ui.cv.text_in(ui.f, PX, R::new(hr.x + 18, hr.y, hr.w - 24, hr.h), &m.title, t.red);
++        ui.cv.text_in(ui.f, PX, R::new(hr.x + 18, hr.y, hr.w - 24, hr.h), &m.title, t.accent_text());
+         ui.cv.fill(R::new(hr.x + 6, hr.bottom(), hr.w - 12, 1), t.border);
+     }
+     menu_items(ui, &m.items, r, m.hover, m.sub.map(|s| s.0), false);
+diff --git a/xcywm/shell/shell/i18n/es.tsv b/xcywm/shell/shell/i18n/es.tsv
+index c4f0cb9..b9ec720 100644
+--- a/xcywm/shell/shell/i18n/es.tsv
++++ b/xcywm/shell/shell/i18n/es.tsv
+@@ -689,7 +689,7 @@ palettes	paletas
+ panel	panel
+ panel brightness	brillo del panel
+ panel opacity	opacidad del panel
+-launcher opacity	opacidad del lanzador
++launcher opacity	opacidad lanzador
+ like the panels	como los paneles
+ the cheat sheet and power menu too	y la hoja de atajos y apagado
+ panels like on an old monitor	paneles como en un monitor antiguo
+diff --git a/xcywm/shell/shell/px/src/theme.rs b/xcywm/shell/shell/px/src/theme.rs
+index 2ce3538..4dac8e9 100644
+--- a/xcywm/shell/shell/px/src/theme.rs
++++ b/xcywm/shell/shell/px/src/theme.rs
+@@ -165,8 +165,9 @@ fn lift_to(fg: C, bgs: &[C], ratio: f32, toward: C) -> C {
+ }
+ pub const GLASS_FLOOR: f32 = 0.86; // K-12: below these, text on a bright or busy wallpaper was 1.2-2:1 (`tools/readability.py`).
+ pub const PLATE_FLOOR: f32 = 0.9;
+-const DIM_MIN: f32 = 7.0;
+-const FAINT_MIN: f32 = 5.6;
++const DIM_MIN: f32 = 8.0;
++const FAINT_MIN: f32 = 7.0;
++const INK_MIN: f32 = 6.4; // coloured text: higher bleaches a deep accent
+ pub fn lightness(c: C) -> f32 {
+     let (r, g, b) = c.rgbf();
+     (r.max(g).max(b) + r.min(g).min(b)) / 2.0
+@@ -208,7 +209,7 @@ impl Theme {
+         if self.plate_floor == 0.0 {
+             return c;
+         }
+-        self.lifted(c, FAINT_MIN)
++        self.lifted(c, INK_MIN)
+     }
+     pub fn over(fill: C) -> C {
+         let dark = C::hex(0x0b0909);
+@@ -407,7 +408,7 @@ mod contrast_tests {
+                 let t = Theme::new(accent, 0.6, 0.8, 0.0, 0.7, light);
+                 for bg in [t.bg, t.panel, t.surface, t.surface_hi, t.code_bg] {
+                     let c = contrast(t.accent_text(), bg.alpha(1.0));
+-                    assert!(c >= FAINT_MIN - 0.05, "{accent:06x} light={light}: {c}");
++                    assert!(c >= INK_MIN - 0.05, "{accent:06x} light={light}: {c}");
+                 }
+             }
+         }
+diff --git a/xcywm/shell/shell/px/src/ui.rs b/xcywm/shell/shell/px/src/ui.rs
+index 7bdea8b..328cd4f 100644
+--- a/xcywm/shell/shell/px/src/ui.rs
++++ b/xcywm/shell/shell/px/src/ui.rs
+@@ -556,7 +556,7 @@ impl<'a, 'b, A: Action> Ui<'a, 'b, A> {
+     pub fn lit(&self) -> (C, C, C) {
+         let t = self.t;
+         match self.cv.style.kind {
+-            Kind::Modern => (t.panel.lerp(t.red, 0.22), t.red, t.accent_text()),
++            Kind::Modern => (t.panel.lerp(t.red, 0.22), t.red, t.accent_text().lerp(t.text_hi, 0.42)),
+             Kind::Terminal => (t.red, t.red, Theme::over(t.red)),
+             _ => (t.red, t.ember, t.on_accent),
+         }
+diff --git a/xcywm/shell/shell/src/bartab.rs b/xcywm/shell/shell/src/bartab.rs
+index 774a40a..74448e0 100644
+--- a/xcywm/shell/shell/src/bartab.rs
++++ b/xcywm/shell/shell/src/bartab.rs
+@@ -140,7 +140,7 @@ pub(crate) fn tab_bar(ui: &mut Ui, st: &State, b: R) {
+         if si == 3 && !notch_on {
+             continue;
+         }
+-        ui.text_in(PX, R::new(b.x, y + 4, 76, 20), side_name(si, crate::bar::vert(&st.set)), t.red);
++        ui.text_in(PX, R::new(b.x, y + 4, 76, 20), side_name(si, crate::bar::vert(&st.set)), t.accent_text());
+         let items: Vec<(usize, &String)> = list.iter().enumerate().filter(|(i, _)| drag.and_then(|d| d.from) != Some((si, *i))).collect();
+         let ws: Vec<i32> = items.iter().map(|(_, m)| chip_w(ui, m)).collect();
+         let mut area = R::new(b.x + 80, y, b.w - 80, 32);
+diff --git a/xcywm/shell/shell/src/caldesign.rs b/xcywm/shell/shell/src/caldesign.rs
+index f4b07cd..57d31e1 100644
+--- a/xcywm/shell/shell/src/caldesign.rs
++++ b/xcywm/shell/shell/src/caldesign.rs
+@@ -5,13 +5,13 @@ use crate::config::Widget;
+ use crate::font::{self, PX};
+ use crate::gfx::{BoxStyle, R};
+ use crate::ui::Ui;
+-use crate::widgets::{days_from_civil, days_in_month, is_weekend, readable, week_start_col};
++use crate::widgets::{days_from_civil, days_in_month, is_weekend, week_start_col};
+ pub const DESIGNS: &[(&str, &str)] = &[("", "классический"), ("washi", "японский")];
+ /// columns from Monday, like the rest of the calendar code (0 = Mon ... 6 = Sun)
+ const KANJI_DAY: [char; 7] = ['月', '火', '水', '木', '金', '土', '日'];
+ pub(crate) fn washi(ui: &mut Ui, st: &crate::app::State, w: &Widget, r: R, c: crate::gfx::C) {
+     let t = ui.t;
+-    let ar = readable(t.red, t.bg, 4.5);
++    let ar = t.accent_text();
+     let now = local_now();
+     let (y, m) = (now.year, now.mon);
+     let pad = if w.frame { 12 } else { 4 };
+diff --git a/xcywm/shell/shell/src/keys.rs b/xcywm/shell/shell/src/keys.rs
+index 439c603..10830ca 100644
+--- a/xcywm/shell/shell/src/keys.rs
++++ b/xcywm/shell/shell/src/keys.rs
+@@ -609,7 +609,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
+         "щелчок по сочетанию — записать новое, стрелка справа — как было"
+     };
+     if cat != "layout" {
+-        ui.text_in(PX, R::new(b.x, y, b.w, 20), hint, if k.capture.is_some() { t.red } else { t.text_faint });
++        ui.text_in(PX, R::new(b.x, y, b.w, 20), hint, if k.capture.is_some() { t.accent_text() } else { t.text_faint });
+         y += 28;
+     }
+     let list = R::new(b.x, y, b.w, b.bottom() - y);
+diff --git a/xcywm/shell/shell/src/menu.rs b/xcywm/shell/shell/src/menu.rs
+index 12f25e5..0baf688 100644
+--- a/xcywm/shell/shell/src/menu.rs
++++ b/xcywm/shell/shell/src/menu.rs
+@@ -165,7 +165,7 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
+     let mut y = 4;
+     let title = &m.top().0;
+     if !title.is_empty() {
+-        ui.text_in(PX, R::new(10, y, fr.w - 20, 20), title, t.red);
++        ui.text_in(PX, R::new(10, y, fr.w - 20, 20), title, t.accent_text());
+         y += 20;
+     }
+     let rows = m.rows();
+diff --git a/xcywm/shell/shell/src/notif.rs b/xcywm/shell/shell/src/notif.rs
+index 3c2ddbd..e7ccb27 100644
+--- a/xcywm/shell/shell/src/notif.rs
++++ b/xcywm/shell/shell/src/notif.rs
+@@ -386,10 +386,10 @@ pub fn draw_card(ui: &mut Ui, n: &Note, r: R, close: bool) {
+     let t = ui.t;
+     let x = note_icon(ui, n, r.x, r.y + 1);
+     let app = group_key(&n.app);
+-    let aw = ui.text_in(PX, R::new(x, r.y, r.w / 2, 18), &app, if n.critical { t.ember } else { t.red });
++    let aw = ui.text_in(PX, R::new(x, r.y, r.w / 2, 18), &app, if n.critical { t.ember } else { t.accent_text() });
+     let tw = ui.text_in(PX, R::new(x + aw + 8, r.y, 60, 18), &n.time, t.text_faint);
+     if n.count > 1 {
+-        ui.text_in(PX, R::new(x + aw + 8 + tw + 8, r.y, 50, 18), &format!("×{}", n.count), t.red);
++        ui.text_in(PX, R::new(x + aw + 8 + tw + 8, r.y, 50, 18), &format!("×{}", n.count), t.accent_text());
+     }
+     if close {
+         ui.button(R::new(r.right() - 18, r.y, 18, 18), "", "close", Tone::Ghost, false, true, Act::NotifDel(n.id));
+diff --git a/xcywm/shell/shell/src/popups.rs b/xcywm/shell/shell/src/popups.rs
+index fa2e51d..3d9b2cd 100644
+--- a/xcywm/shell/shell/src/popups.rs
++++ b/xcywm/shell/shell/src/popups.rs
+@@ -255,7 +255,7 @@ fn cal(ui: &mut Ui, st: &State, b: R) {
+         );
+         ui.zone(r, Act::NotifGroup(key.clone()), Cur::Pointer);
+         let x = crate::notif::note_icon(ui, latest, r.x + 8, r.y + 6);
+-        let aw = ui.text_in(PX, R::new(x, r.y + 4, r.w / 2, 18), &key, t.red);
++        let aw = ui.text_in(PX, R::new(x, r.y + 4, r.w / 2, 18), &key, t.accent_text());
+         let chip = format!("×{}", idx.len());
+         let cw = ui.w(PX, &chip);
+         ui.text_in(PX, R::new(x + aw + 8, r.y + 4, cw + 4, 18), &chip, t.ember);
+@@ -281,7 +281,7 @@ fn note_card(ui: &mut Ui, note: &crate::notif::Note, at: R) -> i32 {
+     ui.zone(r, Act::NotifClick(note.id), Cur::Pointer);
+     let x = crate::notif::note_icon(ui, note, r.x + 8, r.y + 6);
+     let app = if note.app.is_empty() { "система".to_string() } else { note.app.to_lowercase() };
+-    let aw = ui.text_in(PX, R::new(x, r.y + 4, r.w / 2, 18), &app, t.red);
++    let aw = ui.text_in(PX, R::new(x, r.y + 4, r.w / 2, 18), &app, t.accent_text());
+     ui.text_in(PX, R::new(x + aw + 8, r.y + 4, 60, 18), &note.time, t.text_faint);
+     ui.ghost(R::new(r.right() - 24, r.y + 4, 20, 18), "close", Act::NotifDel(note.id));
+     ui.text_in(PX, R::new(r.x + 8, r.y + 26, r.w - 16, 18), &note.summary, t.text);
+@@ -412,7 +412,7 @@ fn media(ui: &mut Ui, st: &State, b: R) {
+     y += step;
+     if m.length > 0.0 {
+         let at = st.seek.map(|f| f as f64 * m.length).unwrap_or(m.now_pos());
+-        ui.cv.text_in(ui.f, PX, R::new(b.x, y, b.w / 2, 20), &xcywm_px::clock(at), if st.seek.is_some() { t.red } else { t.text_dim });
++        ui.cv.text_in(ui.f, PX, R::new(b.x, y, b.w / 2, 20), &xcywm_px::clock(at), if st.seek.is_some() { t.accent_text() } else { t.text_dim });
+         ui.cv.text_right(ui.f, PX, R::new(b.x, y, b.w, 20), &xcywm_px::clock(m.length), t.text_faint);
+     }
+     if m.length > 0.0 || m.shuffle.is_some() || !m.looping.is_empty() {
+@@ -520,7 +520,7 @@ fn net(ui: &mut Ui, st: &State, b: R) {
+     let full = s.h_rx.max().max(s.h_tx.max()).max(64.0 * 1024.0);
+     let rx: Vec<f32> = s.h_rx.tail(120).iter().map(|v| v / full).collect();
+     let tx: Vec<f32> = s.h_tx.tail(120).iter().map(|v| v / full).collect();
+-    let w1 = ui.text_in(PX, R::new(b.x, y, 160, 20), &crate::tf!("↓ {}/с", "↓ {}/s", "↓ {}/s", crate::sys::rate(s.rx)), t.red);
++    let w1 = ui.text_in(PX, R::new(b.x, y, 160, 20), &crate::tf!("↓ {}/с", "↓ {}/s", "↓ {}/s", crate::sys::rate(s.rx)), t.accent_text());
+     ui.text_in(PX, R::new(b.x + w1 + 16, y, 160, 20), &crate::tf!("↑ {}/с", "↑ {}/s", "↑ {}/s", crate::sys::rate(s.tx)), t.text_dim);
+     ui.text_right(PX, R::new(b.x, y, b.w, 20), &crate::tf!("пик {}/с", "peak {}/s", "pico {}/s", crate::sys::rate(full as f64)), t.text_faint);
+     y += 24;
+diff --git a/xcywm/shell/shell/src/power.rs b/xcywm/shell/shell/src/power.rs
+index 844c2b5..cfb2128 100644
+--- a/xcywm/shell/shell/src/power.rs
++++ b/xcywm/shell/shell/src/power.rs
+@@ -4,6 +4,7 @@ use crate::font::PX;
+ use crate::gfx::R;
+ use crate::ui::{Act, Tone, Ui};
+ use smithay_client_toolkit::seat::keyboard::{KeyEvent, Keysym};
++use xcywm_px::{style::Kind, theme::Theme};
+ pub const SIZE: (i32, i32) = (306, 272);
+ pub const ACTIONS: &[(&str, &str, &str, &str)] = &[
+     ("lock", "заблокировать", "L", "lock"),
+@@ -28,12 +29,17 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
+         let cur = st.power_cur == i;
+         let arm = armed(st, ACTIONS[i].3);
+         let label = if arm { "нажми ещё раз" } else { text };
+-        ui.button(r, label, icon, if danger || arm { Tone::Danger } else { Tone::Plain }, arm, true, Act::PowerDo(i));
++        let hov = ui.button(r, label, icon, if danger || arm { Tone::Danger } else { Tone::Plain }, arm, true, Act::PowerDo(i));
+         if cur {
+             ui.cv.outline(r, t.ember, 1);
+         }
+-        // K-12: the faint role on red was 1.8:1
+-        let hint = if danger || arm { t.text_hi } else { t.text_faint };
++        // K-12: the hint stands on whatever the style fills the button with
++        let hint = match (ui.cv.style.kind, danger || arm) {
++            (Kind::Terminal, loud) if hov || arm => Theme::over(if loud { t.err } else { t.text }),
++            (Kind::Pixel | Kind::Plain, true) => Theme::over(if arm { t.blood } else { t.err }),
++            (_, true) => t.text_hi,
++            _ => t.text_faint,
++        };
+         ui.text_right(PX, R::new(r.x, r.y, r.w - 10, r.h), key, hint);
+     }
+ }
+diff --git a/xcywm/shell/shell/src/settabs.rs b/xcywm/shell/shell/src/settabs.rs
+index deb256a..5458e2c 100644
+--- a/xcywm/shell/shell/src/settabs.rs
++++ b/xcywm/shell/shell/src/settabs.rs
+@@ -997,7 +997,7 @@ fn gallery_tile(ui: &mut Ui, st: &State, px: i32, pw: i32, y: i32, wv: &crate::c
+ fn key_rows(ui: &mut Ui, b: R, mut y: i32, key_w: i32, rows: &[(&str, &str)]) -> i32 {
+     let t = ui.t;
+     for (k, v) in rows {
+-        ui.text_in(PX, R::new(b.x, y, key_w, 20), k, t.red);
++        ui.text_in(PX, R::new(b.x, y, key_w, 20), k, t.accent_text());
+         ui.text_in(PX, R::new(b.x + key_w + 10, y, b.w - key_w - 10, 20), v, t.text_dim);
+         y += 22;
+     }
+diff --git a/xcywm/shell/shell/src/updpage.rs b/xcywm/shell/shell/src/updpage.rs
+index 8cca10b..075f34c 100644
+--- a/xcywm/shell/shell/src/updpage.rs
++++ b/xcywm/shell/shell/src/updpage.rs
+@@ -429,7 +429,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
+     }
+     let mut y = by + 44;
+     if u.applying {
+-        ui.cv.text_in(ui.f, PX, R::new(b.x, y - 8, b.w, 18), crate::i18n::tr("обновляю…"), t.red);
++        ui.cv.text_in(ui.f, PX, R::new(b.x, y - 8, b.w, 18), crate::i18n::tr("обновляю…"), t.accent_text());
+         y += 14;
+     }
+     for (g, name, icon, act) in GROUPS {
+diff --git a/xcywm/shell/shell/src/welcome.rs b/xcywm/shell/shell/src/welcome.rs
+index 891904b..61934c7 100644
+--- a/xcywm/shell/shell/src/welcome.rs
++++ b/xcywm/shell/shell/src/welcome.rs
+@@ -252,7 +252,7 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
+     ui.ghost(R::new(fr.right() - 30, 8, 24, 22), "close", Act::CloseModal);
+     progress(ui, wz, R::new(x, 16, COL, 6));
+     let cur = wz.cur();
+-    let nw = ui.text_in(PX, R::new(x, 38, COL / 2, 18), cur.chapter, t.red);
++    let nw = ui.text_in(PX, R::new(x, 38, COL / 2, 18), cur.chapter, t.accent_text());
+     let count = crate::tf!("шаг {} из {}", "step {} of {}", "passo {} de {}", wz.step + 1, wz.steps.len());
+     ui.cv.text_in(ui.f, PX, R::new(x + nw + 12, 38, COL / 2, 18), &count, t.text_faint);
+     ui.text_in(PX24, R::new(x, 58, COL - 80, 30), cur.title, t.text_hi);
+diff --git a/xcywm/shell/shell/src/widgetpanel.rs b/xcywm/shell/shell/src/widgetpanel.rs
+index 7f1a0be..9344755 100644
+--- a/xcywm/shell/shell/src/widgetpanel.rs
++++ b/xcywm/shell/shell/src/widgetpanel.rs
+@@ -289,7 +289,6 @@ fn hard_shadow(ui: &mut Ui, r: R, rad: i32, d: i32, c: C) {
+     }
+ }
+ 
+-/// outside the shape only, runs of equal alpha
+ fn shadow_alpha(x: i32, y: i32, r: R, rad: i32, amp: f32, spread: i32, dy: i32) -> u32 {
+     let (px, py, rf) = (x as f32 + 0.5, y as f32 + 0.5, rad as f32);
+     let own = cover(sdf(px, py, r, rf, 0.0));
+@@ -301,8 +300,12 @@ fn shadow_alpha(x: i32, y: i32, r: R, rad: i32, amp: f32, spread: i32, dy: i32)
+ fn soft_shadow(cv: &mut crate::gfx::Canvas, r: R, rad: i32, color: C, amp: f32, spread: i32, dy: i32) {
+     let (x0, x1) = (r.x - spread, r.right() + spread);
+     let (y0, y1) = (r.y - spread + dy.min(0), r.bottom() + spread + dy.max(0));
+-    for y in y0..y1 {
+-        // under the panel itself nothing is drawn: most of a big widget is skipped
++    // rows beside the straight part of the panel are all alike
++    let same = r.y + rad + dy.max(0)..r.bottom() - rad + dy.min(0);
++    let mut next = y0;
++    while next < y1 {
++        let y = next;
++        next = if y == same.start { same.end.max(y + 1) } else { y + 1 };
+         let inset = if (r.y + rad..r.bottom() - rad).contains(&y) { 0 } else { rad };
+         let inside = if (r.y..r.bottom()).contains(&y) { r.x + inset..r.right() - inset } else { 0..0 };
+         let (mut start, mut run, mut x) = (x0, 0, x0);
+@@ -310,7 +313,7 @@ fn soft_shadow(cv: &mut crate::gfx::Canvas, r: R, rad: i32, color: C, amp: f32,
+             let q = if x == x1 || inside.contains(&x) { 0 } else { shadow_alpha(x, y, r, rad, amp, spread, dy) };
+             if q != run {
+                 if run > 0 {
+-                    cv.fill(R::new(start, y, x - start, 1), color.alpha(run as f32 / 255.0));
++                    cv.fill(R::new(start, y, x - start, next - y), color.alpha(run as f32 / 255.0));
+                 }
+                 (start, run) = (x, q);
+             }
+diff --git a/xcywm/shell/shell/src/widgets.rs b/xcywm/shell/shell/src/widgets.rs
+index 94c4e86..ccb7177 100644
+--- a/xcywm/shell/shell/src/widgets.rs
++++ b/xcywm/shell/shell/src/widgets.rs
+@@ -562,7 +562,7 @@ pub(crate) fn vitals_body(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
+ pub(crate) fn draw_week(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
+     let r = card(ui, st, w, r, 18);
+     let t = ui.t;
+-    let ar = readable(t.red, t.bg, 4.5);
++    let ar = t.accent_text();
+     let now = local_now();
+     let today = days_from_civil(now.year, now.mon, now.day);
+     let first_col = week_start_col(&st.set.week_start);
+@@ -1014,7 +1014,7 @@ pub fn media_card(ui: &mut Ui, st: &State, r: R, style: &str, c: C, label: bool,
+ 
+ pub fn calendar(ui: &mut Ui, st: &State, r: R, month_shift: i32, c: C, nav: bool) {
+     let t = ui.t;
+-    let ar = readable(t.red, t.bg, 4.5);
++    let ar = t.accent_text();
+     let now = local_now();
+     let mut y = now.year;
+     let mut m = now.mon as i32 - 1 + month_shift;

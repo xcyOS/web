@@ -21,7 +21,7 @@ const block = (title: string, n: number, body: string) => `<div data-g><h3 class
 
 const SECTION = (s: string) => s.replace(/\s*\(.*$/, "").toLowerCase();
 export const commandList = () => [...groups(facts.commands, (c) => c.s)].map(([s, cs]) => block(SECTION(s), cs.length, cs.map((c) =>
-  `<li data-q data-k="${c.k}"><b>xcy ${esc(c.c)}</b><span>${rich(c.w)}${c.sub.length ? `<br><small>${c.sub.map((x) => esc(x.c)).join(" · ")}</small>` : ""}</span><em class="k-${c.k}">${c.k}</em></li>`).join(""))).join("");
+  `<li data-q data-k="${c.k}"><b>oxcy ${esc(c.c)}</b><span>${rich(c.w)}${c.sub.length ? `<br><small>${c.sub.map((x) => esc(x.c)).join(" · ")}</small>` : ""}</span><em class="k-${c.k}">${c.k}</em></li>`).join(""))).join("");
 
 export const gateList = () => [...groups(facts.gates, (g) => g.area)].map(([a, gs]) => block(a, gs.length, gs.map((g) =>
   `<li data-q data-k="${g.area}"><b>${esc(g.id)}</b><span>${rich(g.w)}</span><em>${g.area}</em></li>`).join(""))).join("");
@@ -53,7 +53,7 @@ export const imageList = () => facts.image.map((g) => block(g.g.replace(/\s*\(.*
   `<li data-q data-k="${p.own ? "own" : "void"}"><b>${esc(p.n)}</b><span>${rich(p.w)}</span><em class="${p.own ? "k-y" : ""}">${p.own ? "this tree" : "void"}</em></li>`).join(""))).join("");
 
 export const crateList = (at: string) => table(["crate", "what it holds", "uses", "lines"], facts.crates.filter((c) => c.at.startsWith(at)).toSorted((a, b) => b.n - a.n).map((c) =>
-  [link(tree(c.at), c.name), rich(c.w.replace(/^xcy(-\w+)? (engine|— )/, (m) => (m.endsWith("engine") ? "the engine behind " + c.name.replace("xcy-", "xcy ") : ""))), String(c.deps.length || "none"), `<span class="n">${num(c.n)}</span>`]));
+  [link(tree(c.at), c.name), rich(c.w.replace(/^oxcy(-\w+)? (engine|— )/, (m) => (m.endsWith("engine") ? "the engine behind " + c.name.replace("oxcy-", "oxcy ") : ""))), String(c.deps.length || "none"), `<span class="n">${num(c.n)}</span>`]));
 
 export const templateList = () => table(["template", "what it builds", "version", "licence"], facts.templates.map((t) =>
   [link(blob(t.p), t.n), esc(t.w), `<span class="n">${esc(t.v)}_${t.r}</span>`, esc(t.l)]));

@@ -1,0 +1,201 @@
+left 1 cut 0
+diff --git a/tools/crates/oxcy-boot/src/boot.rs b/tools/crates/oxcy-boot/src/boot.rs
+index 9f4a18c..c4076db 100644
+--- a/tools/crates/oxcy-boot/src/boot.rs
++++ b/tools/crates/oxcy-boot/src/boot.rs
+@@ -327,6 +327,10 @@ fn update_limine_locked(root: &Path, may_arm: bool) -> Result<String> {
+     if found.iter().any(|k| !theirs.contains(&k.version)) {
+         found.retain(|k| !theirs.contains(&k.version));
+     }
++    // a removed package leaves its kernel but not its initramfs: as the newest it was the default, and mounted no root
++    if found.iter().any(|k| k.has_initramfs) {
++        found.retain(|k| k.has_initramfs);
++    }
+     let ks = menu_order(found, choices.kernel.as_deref(), choices.rescue.as_deref());
+     if ks.is_empty() {
+         return Err(Error::missing(format!("no vmlinuz-* in {}", boot.display())));
+@@ -682,6 +686,10 @@ mod tests {
+         assert!(conf.contains(crate::loader::FIXTURE_KERNEL) && !conf.contains("//linux 6.18.2_1"), "{conf}");
+         let images = crate::boothealth::findings(&root).into_iter().find(|f| f.name == "boot-images").expect("a check");
+         assert_eq!(images.ok, Some(true), "{}", images.detail);
++        // the newest package was removed: xbps left its kernel and modules, dracut deleted the initramfs
++        root.stubs(&["boot/vmlinuz-9.9.9_1", "usr/lib/modules/9.9.9_1/modules.dep"]);
++        update_limine(&root).expect("menu");
++        assert!(!read(&root, "boot/limine.conf").contains("9.9.9_1"), "it would start first and mount no root");
+         // with no kernel of its own left the root still gets a menu
+         std::fs::remove_file(root.join("boot").join(format!("vmlinuz-{}", crate::loader::FIXTURE_KERNEL))).expect("rm");
+         update_limine(&root).expect("a menu all the same");
+diff --git a/tools/crates/oxcy-boot/src/bootdir.rs b/tools/crates/oxcy-boot/src/bootdir.rs
+index d93271c..d6bcbc4 100644
+--- a/tools/crates/oxcy-boot/src/bootdir.rs
++++ b/tools/crates/oxcy-boot/src/bootdir.rs
+@@ -159,7 +159,17 @@ fn grub_images(root: &Path) -> Result<Vec<(String, PathBuf)>> {
+ 
+ /// Removes them with their headers and DKMS builds. A snapshot boots its own copy, so a rollback loses nothing.
+ pub fn purge_superseded(root: &Path) -> Result<Vec<String>> {
+-    let old = superseded(root)?;
++    purge(root, &|_| true)
++}
++
++/// The same for one series whose package was just removed.
++pub fn purge_removed(root: &Path, series: &str) -> Result<Vec<String>> {
++    purge(root, &|v| oxcy_distro::kernels::release_is(v, series))
++}
++
++fn purge(root: &Path, which: &dyn Fn(&str) -> bool) -> Result<Vec<String>> {
++    let mut old = superseded(root)?;
++    old.retain(|v| which(v));
+     let images: Vec<PathBuf> = grub_images(root)?.into_iter().filter(|(v, _)| old.contains(v)).map(|(_, image)| image).collect();
+     for image in &images {
+         fsx::remove_file_if_present(image)?;
+@@ -472,7 +482,8 @@ mod tests {
+         put(&root, &format!(".snapshots/9/snapshot/boot/vmlinuz-{own}"), "k");
+         put(&root, "proc/sys/kernel/osrelease", format!("{now}\n"));
+         put(&root, "var/db/xbps/.k-files.plist", files_plist(&[&format!("./boot/vmlinuz-{now}")]));
+-        assert_eq!(purge_superseded(&root).expect("purge"), [own]);
++        assert!(purge_removed(&root, "linux6.12").expect("another series").is_empty());
++        assert_eq!(purge_removed(&root, "linux6.18").expect("purge"), [own]);
+         let mut left = crate::snapmenu::names_in(&root.join("boot")).expect("boot").expect("there");
+         left.retain(|n| is_void_kernel_file(n) && !n.contains(now));
+         left.sort();
+diff --git a/tools/crates/oxcy-boot/src/snapmenu.rs b/tools/crates/oxcy-boot/src/snapmenu.rs
+index 3705aeb..7088548 100644
+--- a/tools/crates/oxcy-boot/src/snapmenu.rs
++++ b/tools/crates/oxcy-boot/src/snapmenu.rs
+@@ -42,10 +42,7 @@ fn unescape(text: &str) -> String {
+ 
+ pub fn list(root: &Path) -> Vec<Snap> {
+     let dir = root.join(".snapshots");
+-    let mut out: Vec<Snap> = oxcy_common::sys::read_dir_optional(&dir)
+-        .into_iter()
+-        .flatten()
+-        .flatten()
++    let mut out: Vec<Snap> = oxcy_common::sys::dir_entries(&dir)
+         .filter(|e| e.path().join("snapshot").is_dir())
+         .filter_map(|e| parse_info(&oxcy_common::sys::read_to_string_optional(e.path().join("info.xml"))?))
+         .collect();
+@@ -70,25 +67,25 @@ impl From<&crate::boot::Kernel> for BootKernel {
+     }
+ }
+ 
++/// xbps leaves a removed package's kernel in `/boot` (`preserve=yes`) while dracut deletes its initramfs, so a
++/// whole pair in the history goes before a lone kernel.
+ pub fn kernel_for(boot: &Path, modules: &[String]) -> Option<BootKernel> {
+     let mut versions = modules.to_vec();
+     versions.sort_by_key(|v| std::cmp::Reverse(crate::boot::version_key(v)));
+     versions.into_iter().find_map(|v| {
+-        [String::new(), format!("{HISTORY}/{v}/")].into_iter().find(|dir| boot.join(format!("{dir}vmlinuz-{v}")).is_file()).map(|dir| BootKernel {
+-            path: format!("{dir}vmlinuz-{v}"),
+-            initramfs: Some(format!("{dir}initramfs-{v}.img")).filter(|i| boot.join(i).is_file()),
+-            version: v,
+-        })
++        let found =
++            [String::new(), format!("{HISTORY}/{v}/")].into_iter().filter(|dir| boot.join(format!("{dir}vmlinuz-{v}")).is_file()).map(|dir| BootKernel {
++                path: format!("{dir}vmlinuz-{v}"),
++                initramfs: Some(format!("{dir}initramfs-{v}.img")).filter(|i| boot.join(i).is_file()),
++                version: v.clone(),
++            });
++        // the first of equals
++        found.rev().max_by_key(|k| k.initramfs.is_some())
+     })
+ }
+ 
+ pub fn module_versions(root: &Path) -> Vec<String> {
+-    oxcy_common::sys::read_dir_optional(root.join("usr/lib/modules"))
+-        .into_iter()
+-        .flatten()
+-        .flatten()
+-        .map(|e| e.file_name().to_string_lossy().into_owned())
+-        .collect()
++    oxcy_common::sys::dir_entries(root.join("usr/lib/modules")).map(|e| e.file_name().to_string_lossy().into_owned()).collect()
+ }
+ 
+ /// A rescuing entry must not resume a hibernated session instead (pure). The image it skips does not stay
+@@ -228,7 +225,9 @@ pub fn keep_kernel(root: &Path, version: &str) -> Result<()> {
+     let dir = boot.join(HISTORY).join(version);
+     for f in kernel_files(version).iter().filter(|f| boot.join(f).is_file()) {
+         std::fs::create_dir_all(&dir).map_err(|e| Error::io("create", &dir, e))?;
+-        copy(&boot.join(f), &dir.join(f))?;
++        let (from, to) = (boot.join(f), dir.join(f));
++        // a full /boot has no room for a second copy: the file, about to be deleted, moves
++        copy(&from, &to).or_else(|e| std::fs::rename(&from, &to).map_err(|_| e))?;
+     }
+     Ok(())
+ }
+@@ -352,13 +351,13 @@ mod tests {
+             .filter(|n| n.starts_with('.'))
+             .collect();
+         assert!(left.is_empty(), "{left:?}");
+-        for gone in ["vmlinuz-6.19.1_1", "initramfs-6.19.1_1.img"] {
+-            std::fs::remove_file(boot.join(gone)).expect("the package goes");
+-        }
++        // xbps keeps the kernel of a removed package, dracut deletes its initramfs
++        std::fs::remove_file(boot.join("initramfs-6.19.1_1.img")).expect("the package goes");
+         prune_history(&root).expect("prune");
+         let snaps = list(&root);
+         let k = snapshot_kernel(&root, &boot, &snaps[0]).expect("kept kernel");
+         assert_eq!(k.path, "history/6.19.1_1/vmlinuz-6.19.1_1");
++        assert_eq!(k.initramfs.as_deref(), Some("history/6.19.1_1/initramfs-6.19.1_1.img"));
+         put(&root, ARMED, "12\n");
+         let b = menu(&root, "root=UUID=a rw rootflags=subvol=@");
+         assert!(b.contains("//#12 "));
+@@ -439,6 +438,15 @@ mod tests {
+         put(&root, ARMED, "soon\n");
+         armed(&root, cmdline).expect_err("neither a number nor rescue");
+     }
++    #[test]
++    fn a_kernel_that_cannot_be_copied_is_moved() {
++        let root = kept_system("snapmenu-full");
++        put(&root, "boot/vmlinuz-6.19.1_1", "whole");
++        // in the way of the copy's aside file, as a full partition is
++        root.dir("boot/history/6.19.1_1/.vmlinuz-6.19.1_1.oxcy-new");
++        keep_kernel(&root, "6.19.1_1").expect("moved");
++        assert_eq!(read(&root, "boot/history/6.19.1_1/vmlinuz-6.19.1_1"), "whole");
++    }
+     #[cfg(target_os = "linux")]
+     #[test]
+     fn a_failed_copy_leaves_nothing_behind() {
+diff --git a/tools/crates/oxcy/src/kernelchoice.rs b/tools/crates/oxcy/src/kernelchoice.rs
+index 276e5b3..759d084 100644
+--- a/tools/crates/oxcy/src/kernelchoice.rs
++++ b/tools/crates/oxcy/src/kernelchoice.rs
+@@ -121,7 +121,11 @@ pub fn remove(root: &Path, name: &str) -> Result<String> {
+     if c.rescue.as_deref() == Some(series.as_str()) {
+         bootmenu::record(root, "RESCUE", None)?;
+     }
+-    Ok(format!("removed {}\n{}", pkgs.join(" "), bootmenu::remake(root)?))
++    // xbps leaves the kernel and its modules, dracut deletes the initramfs: GRUB would start that kernel first
++    let purged = oxcy_boot::bootdir::purge_removed(root, &series);
++    let menu = bootmenu::remake(root)?;
++    purged.map_err(|e| e.context(format!("removed {}, but its files stay", pkgs.join(" "))))?;
++    Ok(format!("removed {}\n{menu}", pkgs.join(" ")))
+ }
+ 
+ pub fn default(root: &Path, name: Option<&str>) -> Result<String> {
+diff --git a/tools/crates/oxcy/src/main.rs b/tools/crates/oxcy/src/main.rs
+index 9d5ce3d..e600018 100644
+--- a/tools/crates/oxcy/src/main.rs
++++ b/tools/crates/oxcy/src/main.rs
+@@ -29,7 +29,7 @@ fn cmd_applets() -> ExitCode {
+         let contract = match app {
+             Applet::Session => "argv[0] basename",
+             Applet::UpdateGrub => "argv[0] basename",
+-            Applet::KernelHookPostInstall | Applet::KernelHookPostRemove => "kernel.d path target",
++            Applet::KernelHookPostInstall | Applet::KernelHookPreRemove | Applet::KernelHookPostRemove => "kernel.d path target",
+             _ => "runit service dir (parent of cwd)",
+         };
+         page.push_fmt(format_args!("{name:<28} {link:<44} {contract}\n"));
+diff --git a/tools/crates/oxcy/src/state/rollback.rs b/tools/crates/oxcy/src/state/rollback.rs
+index cd469ce..bf508e5 100644
+--- a/tools/crates/oxcy/src/state/rollback.rs
++++ b/tools/crates/oxcy/src/state/rollback.rs
+@@ -101,8 +101,7 @@ impl BootMoves {
+ 
+ /// Other kernels go to history, the root's newest and `rescue` come back; without its own rescue, /boot's stays.
+ pub fn shuffle_kernels(boot: &Path, modules: &[String], rescue: Option<&str>, moves: &mut BootMoves) -> Result<()> {
+-    let names: Vec<String> =
+-        oxcy_common::sys::read_dir_optional(boot).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
++    let names = oxcy_boot::boot::boot_names(boot)?;
+     let hist = boot.join(snapmenu::HISTORY);
+     // found before anything moves: a snapshot without a kernel leaves /boot untouched
+     let k = snapmenu::kernel_for(boot, modules).ok_or_else(|| Error::missing("a kernel for the snapshot in /boot or /boot/history"))?;

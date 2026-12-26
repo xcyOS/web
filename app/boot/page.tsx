@@ -9,9 +9,9 @@ import { metaOf } from "@/lib/meta";
 
 export const metadata = metaOf("/boot");
 const WHY: Record<string, string> = {
-  dbus: "the message bus", polkitd: "who may do what, from gate.toml", NetworkManager: "wired and Wi-Fi", "xcy-zram": "compressed swap in RAM", "xcy-firstboot": "one-time setup, then nothing", "xcy-guard": "counts the boot, confirms it, goes back if it must",
-  "xcy-backlight": "brightness kept across reboots", "xcy-snapper-cleanup": "old snapshots go, after a confirmed boot only", "xcy-greeter-guard": "a greeter that cannot show twice hands over to the text one", "xcy-power": "power policy", "xcy-maint": "weekly trim, monthly scrub on AC power",
-  nanoklogd: "the kernel's log", turnstiled: "user services", nftables: "the firewall", "power-profiles-daemon": "the profile switch", sshd: "remote login", "xcy-gate": "the native authority, instead of polkitd",
+  dbus: "the message bus", polkitd: "who may do what, from gate.toml", NetworkManager: "wired and Wi-Fi", "oxcy-zram": "compressed swap in RAM", "oxcy-firstboot": "one-time setup, then nothing", "oxcy-guard": "counts the boot, confirms it, goes back if it must",
+  "oxcy-backlight": "brightness kept across reboots", "oxcy-snapper-cleanup": "old snapshots go, after a confirmed boot only", "oxcy-greeter-guard": "a greeter that cannot show twice hands over to the text one", "oxcy-power": "power policy", "oxcy-maint": "weekly trim, monthly scrub on AC power",
+  nanoklogd: "the kernel's log", turnstiled: "user services", nftables: "the firewall", "power-profiles-daemon": "the profile switch", sshd: "remote login", "oxcy-gate": "the native authority, instead of polkitd",
 };
 const always = facts.services.filter((s) => s.on === "every boot").length;
 
@@ -41,7 +41,7 @@ function Guard() {
 
 export default function Boot() {
   return (
-    <Page path="/boot" facts={[["firmware", "BIOS + UEFI"], ["runit stages", 3], ["services", facts.services.length], ["at every boot", always], ["ways back", 3], ["boot crate, lines", num(facts.crates.find((c) => c.name === "xcy-boot")!.n)]]}
+    <Page path="/boot" facts={[["firmware", "BIOS + UEFI"], ["runit stages", 3], ["services", facts.services.length], ["at every boot", always], ["ways back", 3], ["boot crate, lines", num(facts.crates.find((c) => c.name === "oxcy-boot")!.n)]]}
       jump={[["sim", "watch it"], ["timeline", "timeline"], ["menu", "the menu"], ["guard", "the guard"], ["cmdline", "command line"], ["services", "services"]]}>
       <Sub id="sim">Watch it start</Sub>
       <Sim />
@@ -57,13 +57,13 @@ export default function Boot() {
         { name: "login", box: mb(pkg("xcygreet").size), figure: mb(pkg("xcygreet").size), unit: "the login screen, as a package", title: "Your name, then your desktop", body: <><p>greetd starts xcygreet in a xcywm of its own. After the password, xcywm and xcysh start for you, and the boot counts as good.</p>{tel([["started by", "greetd"], ["then", `xcywm ${mb(pkg("xcywm").size)} · xcysh ${mb(pkg("xcysh").size)}`]])}</> },
       ]} />
 
-      <Sub id="menu" note={<a className="ul" href={tree("tools/crates/xcy-boot/src")}>xcy-boot</a>}>The menu is a function of what is installed</Sub>
+      <Sub id="menu" note={<a className="ul" href={tree("tools/crates/oxcy-boot/src")}>oxcy-boot</a>}>The menu is a function of what is installed</Sub>
       <div className="tune">
         <Card sig="LIMINE.CONF // AS WRITTEN" k="example">
           <Html className="pre" html={`<b>xcyOS · Limine</b>\n\n<b>▸ linux 7.3.10-xcyos-zen_4</b>          <i>default</i>\n  linux 7.3.10-xcyos-zen_4 (fallback)\n  linux 7.3.10-xcyos_4\n  linux 7.3.10-xcyos_4 (fallback)\n  <u>linux 6.12 (rescue)</u>                  <i>listed last</i>\n  Snapshots ▸                          <i>from snapper</i>`} />
           <p className="desc">Fallback entries leave out <code>quiet splash</code>. GRUB users get the same choices from the same data.</p>
         </Card>
-        <Card sig="XCY BOOT UPDATE" k="safe at every step">
+        <Card sig="OXCY BOOT UPDATE" k="safe at every step">
           <ul className="fl">
             <li>a kernel file no package owns, no snapshot needs and nobody is running is removed</li>
             <li>the order is the menu, then the loader, then the removals</li>
@@ -71,7 +71,7 @@ export default function Boot() {
             <li>it never removes the last kernel, another system&apos;s kernel or anything in <code>EFI/</code></li>
             <li>a test cuts the plan after every step and checks that the menu names only files that exist</li>
           </ul>
-          <div className="eco-links"><a className="btn" href={blob("docs/xcyos/XCY.md")}>how it is specified</a></div>
+          <div className="eco-links"><a className="btn" href={blob("docs/xcyos/OXCY.md")}>how it is specified</a></div>
         </Card>
       </div>
 
@@ -83,19 +83,19 @@ export default function Boot() {
 
       <Sub id="cmdline">The command line comes from snippets</Sub>
       <div className="tune">
-        <Card sig="WHO WRITES WHICH WORD" k="xcy boot cmdline --explain">
+        <Card sig="WHO WRITES WHICH WORD" k="oxcy boot cmdline --explain">
           <Html html={table(["file", "holds"], [["/etc/xcyos/kernel-cmdline", rich("the words only the installer knows: `root=`, `rootflags=`, `rd.luks.uuid=`, `resume=`")], ["/usr/lib/xcyos/cmdline.d/*.conf", "what packages ask for"], ["/etc/xcyos/cmdline.d/*.conf", "what you ask for; a file of the same name replaces the shipped one, an empty one masks it"]])} />
         </Card>
         <Card sig="SHIPPED SNIPPETS" k="each one can be masked">
           <dl className="tel cl">
-            <dt><a href={blob("system/srcpkgs/xcy-defaults/files/cmdline-40-xcyos-rcu.conf")}>rcu_nocbs=all</a></dt><dd>RCU callbacks run in kernel threads, not on the CPU that happens to draw the desktop</dd>
-            <dt><a href={blob("system/srcpkgs/xcy-defaults/files/cmdline-40-xcyos-no-audit.conf")}>audit=0</a></dt><dd>no audit daemon runs, so the per-syscall hooks are off; AppArmor turns them back on</dd>
+            <dt><a href={blob("system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-rcu.conf")}>rcu_nocbs=all</a></dt><dd>RCU callbacks run in kernel threads, not on the CPU that happens to draw the desktop</dd>
+            <dt><a href={blob("system/srcpkgs/oxcy-defaults/files/cmdline-40-xcyos-no-audit.conf")}>audit=0</a></dt><dd>no audit daemon runs, so the per-syscall hooks are off; AppArmor turns them back on</dd>
           </dl>
           <p className="hint">a snippet may not touch root, LUKS or resume: such a word is refused with a note</p>
         </Card>
       </div>
 
-      <Sub id="services" note={<a className="ul" href={blob("tools/crates/xcy-distro/src/distro.rs")}>distro.rs</a>}>What runs after that</Sub>
+      <Sub id="services" note={<a className="ul" href={blob("tools/crates/oxcy-distro/src/distro.rs")}>distro.rs</a>}>What runs after that</Sub>
       <Card>
         <Html html={table(["service", "starts", "why it is here"], facts.services.map((s) => [s.n, `<span class="${s.on === "every boot" ? "ok" : ""}">${s.on}</span>`, rich(s.w || WHY[s.n] || "")]))} />
       </Card>

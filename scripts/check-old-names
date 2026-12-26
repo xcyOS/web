@@ -21,9 +21,9 @@ NULL//VOID
 xcyos
 xcywm
 xcyshell
-xcy-login
-xcy-apps
-xcy-gate
+(?<![a-z])xcy-login
+(?<![a-z])xcy-apps
+(?<![a-z])xcy-gate
 syndr
 yarro
 quickshell

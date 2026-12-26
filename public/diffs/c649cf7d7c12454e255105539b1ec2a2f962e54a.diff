@@ -1,0 +1,14 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-install/src/screens/view.rs b/tools/crates/oxcy-install/src/screens/view.rs
+index cac597f..821edbf 100644
+--- a/tools/crates/oxcy-install/src/screens/view.rs
++++ b/tools/crates/oxcy-install/src/screens/view.rs
+@@ -293,7 +293,7 @@ fn done(m: &Model) -> Vec<String> {
+         String::new(),
+         theme::t("what's next"),
+         theme::sub(&format!("log in as {user}  ·  run oxcy doctor once")),
+-        theme::sub("snapshots and rollback from the boot menu"),
++        if m.layout.snapshots && m.layout.fs == "btrfs" { theme::sub("snapshots and rollback from the boot menu") } else { String::new() },
+         String::new(),
+     ];
+     let inner = 58;

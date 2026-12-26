@@ -7,7 +7,7 @@ const PAGE = [`┌${"─".repeat(WIDE + 1)}┐`, ...LINES.map((l) => `│ ${l.pa
 
 /** the windows of the desktop sim: title and body. Canvas positions are in lib/sims/desktop.ts. */
 export const APPS: readonly { t: string; body: string }[] = [
-  { t: "kitty · ~", body: "$ xcy session status\nsession   xcyde (xcywm)\nshell     xcysh\nlogin     xcygreet\n\n$ xcy doctor\n✓ kernel     7.3.10-xcyos-zen\n✓ scheduler  bore (1000 hz)\n✓ i/o        adios\n✓ zram       zstd (50%)\n$ █" },
+  { t: "kitty · ~", body: "$ oxcy session status\nsession   oxcyde (xcywm)\nshell     xcysh\nlogin     xcygreet\n\n$ oxcy doctor\n✓ kernel     7.3.10-xcyos-zen\n✓ scheduler  bore (1000 hz)\n✓ i/o        adios\n✓ zram       zstd (50%)\n$ █" },
   { t: "launcher · xcysh", body: "> 2+2*3\n  = 8\n> vrr\n  settings › screens › vrr\n> /notes\n  ~/notes/plan.md\n  ─────────────\n  apps · windows · files" },
   { t: "nvim · plan.md", body: "## Done\n- one tree, one version\n- packages built and signed\n- two 7.3.10 kernels\n\n## Next\n- the first publish\n- the first image\n- v0.1.0 on stable\n- real hardware" },
   { t: "btop", body: "cpu ▁▁▂▁▁▁▁▁▂▁▁▁\nmem ███░░░░░░░ 2.1G\nnet ▁▁▁▂▁▁▁▁▁▁\n\nxcywm          0.4%\nxcysh          0.1%\npipewire      0.3%\nkitty         0.1%" },

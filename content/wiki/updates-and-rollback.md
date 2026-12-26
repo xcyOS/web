@@ -2,27 +2,27 @@
 title: Updates and rollback
 cat: start
 say: What happens during an update, and the ways back when one goes wrong.
-box: Command = `sudo xcy update`
-box: Undo = `xcy rollback`
+box: Command = `sudo oxcy update`
+box: Undo = `oxcy rollback`
 box: Needs = btrfs for snapshots
-box: Guard = [[packages|xcy-guard]]
+box: Guard = [[packages|oxcy-guard]]
 ---
 An update on xcyOS is one command, and it is built so that a closed terminal, a power cut or a bad package does not leave you without a system. The [rollback page](/rollback) shows the same thing as pictures, and lets you break it.
 
 ## An update
 
 ```sh
-sudo xcy update            # the whole update
-sudo xcy update --check    # only say what would happen
-xcy update --stale         # what still runs on replaced code
+sudo oxcy update            # the whole update
+sudo oxcy update --check    # only say what would happen
+oxcy update --stale         # what still runs on replaced code
 ```
 
 1. **Before.** On btrfs, a snapshot of the system is taken.
 2. **Packages.** xbps installs the new packages. The run is detached from the terminal, so closing the window does not stop it.
 3. **After.** The boot entries are written from what is now installed, and a second snapshot is taken.
-4. **If it stops halfway**, the next start picks the update up again with `sudo xcy update --resume`.
+4. **If it stops halfway**, the next start picks the update up again with `sudo oxcy update --resume`.
 
-Where packages come from is told in [[releases]]. Which channel the machine follows is `xcy track`.
+Where packages come from is told in [[releases]]. Which channel the machine follows is `oxcy track`.
 
 ## The boot guard
 
@@ -34,11 +34,11 @@ You do not have to do anything, and you do not need a working screen for it.
 
 | When | What to do |
 |---|---|
-| the desktop starts, but something is worse than before | `sudo xcy rollback`, with the number of a snapshot if it is not the last one |
+| the desktop starts, but something is worse than before | `sudo oxcy rollback`, with the number of a snapshot if it is not the last one |
 | the system starts, but not the desktop | choose an older snapshot in the boot menu |
 | the new kernel does not start | choose the other kernel in the boot menu |
 
-A frozen release of the package set is a way back too. `xcy rollback --list` shows them, `sudo xcy rollback --to previous` goes one back, and `sudo xcy track` keeps the machine on the one you name.
+A frozen release of the package set is a way back too. `oxcy rollback --list` shows them, `sudo oxcy rollback --to previous` goes one back, and `sudo oxcy track` keeps the machine on the one you name.
 
 ## Without btrfs
 

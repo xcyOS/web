@@ -13,7 +13,7 @@ const nameOf = (dep: string) => dep.replace(/[<>=].*$|-[^-<>=]+_\d+$/, "");
     A package stands to the right of all it needs, so every arc reads right to left. */
 export function Arcs({ initial }: { initial: Channel }) {
   const ch = useLive()?.testing ?? initial;
-  const [at, setAt] = useState("xcyde");
+  const [at, setAt] = useState("oxcyde");
   const { row, arcs } = useMemo(() => {
     const by = new Map(ch.packages.map((p) => [p.name, p])), deep = new Map<string, number>();
     const inside = (p: Pkg) => p.deps.map(nameOf).filter((d) => by.has(d));

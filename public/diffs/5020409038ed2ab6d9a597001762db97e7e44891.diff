@@ -1,0 +1,437 @@
+left 1 cut 0
+diff --git a/NOTICE b/NOTICE
+index 0a3e4f5..ee4026d 100644
+--- a/NOTICE
++++ b/NOTICE
+@@ -51,7 +51,7 @@ Built on
+ 
+ - neri, https://github.com/HamzaAkramv15/neri
+   Copyright (c) 2026 Hamza Akram and the neri contributors. MIT.
+-  xcysh starts from neri main 3cbce82; xcywm/apps from neri-files,
++  xcysh starts from neri main 3cbce82, with fixes up to 1f60040; xcywm/apps from neri-files,
+   -view, -play and -shot; xcygreet from neri-greet.
+ 
+ - yami, https://github.com/Trendorin/yami
+@@ -78,8 +78,10 @@ Built on
+   builder downloads it from Anthropic on the machine that installs it.
+ 
+ - Fonts: Noto Sans, Noto Sans Arabic and Noto Emoji (Google), DotGothic16,
+-  Tiny5 and Terminess (Terminus Font by Dimitar Zhekov, in the Nerd Fonts
+-  build by Ryan L McIntyre and contributors): SIL OFL 1.1, texts in
++  Geist and Geist Mono (Vercel with basement.studio), Doto (the Doto
++  project authors), Tiny5 and Terminess (Terminus Font by Dimitar Zhekov,
++  in the Nerd Fonts build by Ryan L McIntyre and contributors): SIL OFL
++  1.1, texts in
+   xcywm/shell/fonts/ (Nerd Fonts: LICENSE-nerd-fonts.txt).
+ 
+ - Pictures: docs/assets/CREDITS.md names the source and terms of every
+diff --git a/xcywm/shell/shell/src/app.rs b/xcywm/shell/shell/src/app.rs
+index 3997a60..a1c5502 100644
+--- a/xcywm/shell/shell/src/app.rs
++++ b/xcywm/shell/shell/src/app.rs
+@@ -146,6 +146,7 @@ pub enum Msg {
+     ActFailed(String),
+     PaletteFailed(String),
+     PrepareSleep,
++    Lock, // logind asks this session to lock
+     Ipc(String),
+     Audio(audio::AudioState),
+     Viz(Vec<f32>),
+@@ -164,7 +165,7 @@ pub enum Msg {
+     Bright(f32, bool), // backlight level 0..1; true: it changed, show the OSD
+     Camera(Vec<String>),
+     CastWho(u32, String), // who watches through the portal with this pid
+-    Pam(bool),
++    Pam(Option<bool>),    // None: the check could not run
+     Prof(crate::profile::Prof),
+     Clip(Vec<String>),
+     ClipFailed,
+diff --git a/xcywm/shell/shell/src/audio.rs b/xcywm/shell/shell/src/audio.rs
+index cedbc91..8a7662f 100644
+--- a/xcywm/shell/shell/src/audio.rs
++++ b/xcywm/shell/shell/src/audio.rs
+@@ -522,7 +522,7 @@ const VIZ_RETRY: Duration = Duration::from_secs(5);
+ fn viz_run(cmd: &mut Command, on: &AtomicBool, tx: &Sender<Msg>) -> Duration {
+     let edges: Vec<usize> = (0..=BANDS).map(|i| ((40.0f32 * (14000.0f32 / 40.0).powf(i as f32 / BANDS as f32)) / RATE * N as f32).round() as usize).collect();
+     let win: Vec<f32> = (0..N).map(|i| 0.5 - 0.5 * (2.0 * std::f32::consts::PI * i as f32 / (N - 1) as f32).cos()).collect();
+-    const CHUNK: usize = 512;
++    const CHUNK: usize = 1024; // 23 ms a read: half the wakeups of 512
+     let (mut ring, mut re, mut im) = (vec![0f32; N], vec![0f32; N], vec![0f32; N]);
+     let mut buf = vec![0u8; CHUNK * 2];
+     let Ok(mut c) = cmd.spawn() else { return VIZ_RETRY };
+@@ -542,13 +542,13 @@ fn viz_run(cmd: &mut Command, on: &AtomicBool, tx: &Sender<Msg>) -> Duration {
+             pause = VIZ_RETRY;
+             break;
+         }
+-        // ring: old samples shift left, new ones go to the tail, no allocation every 12 ms
++        // ring: old samples shift left, new ones go to the tail, no allocation every read
+         ring.copy_within(CHUNK.., 0);
+         for (d, b) in ring[N - CHUNK..].iter_mut().zip(buf.as_chunks::<2>().0) {
+             *d = i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0;
+         }
+-        // spectrum once per frame (~30 ms), not per chunk: a third of the work
+-        if last_send.elapsed().as_millis() < 30 {
++        // spectrum once per frame (~46 ms), not per chunk: a third of the work
++        if last_send.elapsed().as_millis() < 38 {
+             continue;
+         }
+         last_send = std::time::Instant::now();
+@@ -586,7 +586,7 @@ fn viz_thread(tx: Sender<Msg>) {
+                 }
+                 let mut parec = Command::new("parec");
+                 parec
+-                    .args(["--raw", "--format=s16le", "--rate=44100", "--channels=1", "--latency-msec=20", "-d", "@DEFAULT_MONITOR@"])
++                    .args(["--raw", "--format=s16le", "--rate=44100", "--channels=1", "--latency-msec=40", "-d", "@DEFAULT_MONITOR@"])
+                     .stdout(Stdio::piped())
+                     .stderr(Stdio::null());
+                 std::thread::sleep(viz_run(crate::proc::owned(&mut parec), &VIZ_ON, &tx));
+diff --git a/xcywm/shell/shell/src/dbus.rs b/xcywm/shell/shell/src/dbus.rs
+index c5fa8b8..2d18809 100644
+--- a/xcywm/shell/shell/src/dbus.rs
++++ b/xcywm/shell/shell/src/dbus.rs
+@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
+ use std::sync::{Arc, Mutex, OnceLock};
+ use zbus::blocking::{Connection, MessageIterator, Proxy};
+ use zbus::zvariant::{OwnedValue, Value};
++const WATCHER: &str = "org.kde.StatusNotifierWatcher";
+ static CONN: OnceLock<Connection> = OnceLock::new();
+ /// sender's bus name: replies, actions and close go only to it, so another program can't read a reply
+ static SENDERS: Mutex<Vec<(u32, String)>> = Mutex::new(Vec::new());
+@@ -694,17 +695,19 @@ pub fn spawn(tx: Sender<Msg>, notif: bool, tray: bool) {
+                 }
+             });
+             let _ = c.object_server().at("/StatusNotifierWatcher", Watcher { items: items.clone(), refresh: refresh.clone() });
+-            let own = c.request_name_with_flags("org.kde.StatusNotifierWatcher", RequestNameFlags::DoNotQueue.into()).is_ok();
++            let claim = || c.request_name_with_flags(WATCHER, RequestNameFlags::DoNotQueue.into()).is_ok();
++            let mut own = claim();
+             let host = format!("org.kde.StatusNotifierHost-{}", std::process::id());
+             let _ = c.request_name(host.as_str());
+             if !own {
+-                if let Ok(p) = Proxy::new(&c, "org.kde.StatusNotifierWatcher", "/StatusNotifierWatcher", "org.kde.StatusNotifierWatcher") {
++                if let Ok(p) = Proxy::new(&c, WATCHER, "/StatusNotifierWatcher", WATCHER) {
+                     let _ = p.call_method("RegisterStatusNotifierHost", &(host.as_str(),));
+                     for s in p.get_property::<Vec<String>>("RegisteredStatusNotifierItems").unwrap_or_default() {
+                         adopt(&c, &items, &refresh, &s);
+                     }
+                 }
+             }
++            let mut watcher = if own { String::new() } else { name_owner(&c, WATCHER) };
+             c.clone().set_max_queued(256);
+             // listening before the rules are added: nothing between the two is lost
+             let it = MessageIterator::from(&c);
+@@ -729,12 +732,12 @@ pub fn spawn(tx: Sender<Msg>, notif: bool, tray: bool) {
+                             refresh.ask(&r.bus, &r.path);
+                         }
+                     }
+-                    ("org.kde.StatusNotifierWatcher", "StatusNotifierItemRegistered") if !own => {
++                    (WATCHER, "StatusNotifierItemRegistered") if told_by(own, &sender, &watcher) => {
+                         if let Ok(s) = m.body().deserialize::<String>() {
+                             adopt(&c, &items, &refresh, &s);
+                         }
+                     }
+-                    ("org.kde.StatusNotifierWatcher", "StatusNotifierItemUnregistered") if !own => {
++                    (WATCHER, "StatusNotifierItemUnregistered") if told_by(own, &sender, &watcher) => {
+                         if let Ok(s) = m.body().deserialize::<String>() {
+                             let (b, pa) = split_service(&s);
+                             let key = format!("{b}{pa}");
+@@ -742,8 +745,12 @@ pub fn spawn(tx: Sender<Msg>, notif: bool, tray: bool) {
+                             let _ = tx.send(Msg::Tray(TrayEv::Remove(key)));
+                         }
+                     }
+-                    ("org.freedesktop.DBus", "NameOwnerChanged") => {
++                    ("org.freedesktop.DBus", "NameOwnerChanged") if sender == "org.freedesktop.DBus" => {
+                         if let Ok((name, _old, new)) = m.body().deserialize::<(String, String, String)>() {
++                            if name == WATCHER && !own {
++                                own = new.is_empty() && claim();
++                                watcher.clone_from(&new);
++                            }
+                             if new.is_empty() {
+                                 let gone: Vec<Reg> = items.lock().unwrap().extract_if(.., |r| r.owner == name || r.bus == name).collect();
+                                 for r in gone {
+@@ -760,10 +767,14 @@ pub fn spawn(tx: Sender<Msg>, notif: bool, tray: bool) {
+ }
+ 
+ /// only the signals the tray reads: every other one on the session bus would wake the loop for nothing
++/// any program can send a Registered signal: only those of the watcher we are a guest of count
++fn told_by(own: bool, sender: &str, watcher: &str) -> bool {
++    !own && !watcher.is_empty() && sender == watcher
++}
+ fn subscribe(c: &Connection) -> zbus::Result<()> {
+     use zbus::message::Type::Signal;
+     let bus = zbus::blocking::fdo::DBusProxy::new(c)?;
+-    for iface in ["org.kde.StatusNotifierItem", "org.kde.StatusNotifierWatcher"] {
++    for iface in ["org.kde.StatusNotifierItem", WATCHER] {
+         bus.add_match_rule(zbus::MatchRule::builder().msg_type(Signal).interface(iface)?.build())?;
+     }
+     bus.add_match_rule(zbus::MatchRule::builder().msg_type(Signal).sender("org.freedesktop.DBus")?.member("NameOwnerChanged")?.build())?;
+@@ -883,6 +894,11 @@ mod tray_tests {
+         assert_eq!(got, ["here"]);
+     }
+     #[test]
++    fn a_tray_signal_counts_only_from_the_real_watcher() {
++        assert_eq!([(false, ":1.5"), (true, ":1.5"), (false, ":1.6"), (false, "")].map(|(o, s)| told_by(o, s, ":1.5")), [true, false, false, false]);
++        assert!(!told_by(false, "", ""));
++    }
++    #[test]
+     fn markup_is_stripped_a_lone_less_than_stays_and_entities_decode_once() {
+         assert_eq!(strip_markup("<b>bold</b> and <a href=\"x\">link</a>"), "bold and link");
+         assert_eq!(strip_markup("1 < 2 and 3 > 2"), "1 < 2 and 3 > 2", "a stray `<` is text");
+@@ -908,7 +924,6 @@ mod tray_tests {
+         assert_eq!(regs.lock().unwrap().len(), 64);
+     }
+ }
+-/// the tray against a private bus
+ #[cfg(test)]
+ mod tray_bus_tests {
+     use super::*;
+diff --git a/xcywm/shell/shell/src/launcher.rs b/xcywm/shell/shell/src/launcher.rs
+index 63c9e90..8adc870 100644
+--- a/xcywm/shell/shell/src/launcher.rs
++++ b/xcywm/shell/shell/src/launcher.rs
+@@ -1104,6 +1104,7 @@ impl App {
+                 l.set_mode(l.clip, &self.st.apps, &self.st.wm.wins);
+             }
+             Keysym::Escape => self.close_modal(),
++            k if l.clip && self.mods.alt && digit(k).is_some() => self.launcher_run(digit(k).unwrap_or(0)),
+             Keysym::Return | Keysym::KP_Enter if self.mods.alt && !l.clip && l.actions_of.is_none() => {
+                 let c = l.cur;
+                 l.show_actions(c, &self.st.apps);
+@@ -1442,12 +1443,19 @@ pub(crate) fn frecency(count: u32, last: Option<u64>, now: u64) -> f32 {
+     };
+     count.min(40) as f32 * k
+ }
++fn digit(k: Keysym) -> Option<usize> {
++    k.key_char()?.to_digit(10)?.checked_sub(1).map(|n| n as usize)
++}
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+     use super::{clip_payload, frecency, pin_in, piped, score, unpin_in, LState, Pin};
+     use super::{in_term_of, term_of};
+     #[test]
++    fn alt_and_a_digit_pick_a_row_counted_from_one() {
++        assert_eq!([Keysym::_1, Keysym::_9, Keysym::_0, Keysym::a].map(super::digit), [Some(0), Some(8), None, None]);
++    }
++    #[test]
+     fn a_command_ending_in_a_comment_or_ampersand_still_waits_for_enter() {
+         for cmd in ["true # note", "true &"] {
+             let line = super::held_open(cmd);
+diff --git a/xcywm/shell/shell/src/lock.rs b/xcywm/shell/shell/src/lock.rs
+index bb9514d..9cef285 100644
+--- a/xcywm/shell/shell/src/lock.rs
++++ b/xcywm/shell/shell/src/lock.rs
+@@ -71,7 +71,7 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32, main: bool) {
+     } else {
+         "enter — войти".to_string()
+     };
+-    let sc = if st.lock_fails > 0 && st.lock_status.is_empty() { t.ember } else { t.text_faint };
++    let sc = if st.lock_status == LOCK_BROKEN || (st.lock_fails > 0 && st.lock_status.is_empty()) { t.ember } else { t.text_faint };
+     ui.text_center(PX, R::new(fx, fy + 48, fw, 20), &status, sc);
+     ui.zone(R::new(0, 0, w, h), Act::Block, Cur::Default);
+     ui.zone(fr, Act::LockField, Cur::Text);
+@@ -140,6 +140,7 @@ fn free_slot(live: impl ExactSizeIterator<Item = bool>) -> Option<usize> {
+     live.enumerate().find(|(_, live)| !live).map(|(i, _)| i).or((n < 64).then_some(n))
+ }
+ 
++const LOCK_BROKEN: &str = "проверка пароля не работает: войдите в консоли Ctrl+Alt+F3";
+ impl LockSurf {
+     fn free(self) {
+         if let Some(f) = self.frac {
+@@ -157,6 +158,7 @@ impl App {
+         if self.st.lock_status == "проверяю…" {
+             return;
+         }
++        self.st.lock_status.clear();
+         match e.keysym {
+             Keysym::Return | Keysym::KP_Enter => {
+                 if self.st.lock_field.text.is_empty() {
+@@ -184,8 +186,12 @@ impl App {
+         }
+         self.dirty_locks();
+     }
+-    pub fn on_pam(&mut self, ok: bool) {
++    pub fn on_pam(&mut self, ok: Option<bool>) {
+         self.st.lock_status.clear();
++        let Some(ok) = ok else {
++            self.st.lock_status = LOCK_BROKEN.into();
++            return self.dirty_locks();
++        };
+         if ok {
+             self.st.lock_fails = 0;
+             self.st.lock_wait = None;
+diff --git a/xcywm/shell/shell/src/msgs.rs b/xcywm/shell/shell/src/msgs.rs
+index a39e658..c0dd10c 100644
+--- a/xcywm/shell/shell/src/msgs.rs
++++ b/xcywm/shell/shell/src/msgs.rs
+@@ -173,6 +173,8 @@ impl App {
+                 self.privacy_dirty();
+             }
+             Msg::PrepareSleep => self.prepare_sleep(),
++            Msg::Lock if self.st.locked => {}
++            Msg::Lock => self.lock_now(),
+             Msg::Pam(ok) => self.on_pam(ok),
+             Msg::Prof(p) => self.on_prof(p),
+             Msg::A11y(i, click) => self.a11y_request(i, click),
+diff --git a/xcywm/shell/shell/src/notif.rs b/xcywm/shell/shell/src/notif.rs
+index 4e4aa19..d9e04b4 100644
+--- a/xcywm/shell/shell/src/notif.rs
++++ b/xcywm/shell/shell/src/notif.rs
+@@ -813,12 +813,22 @@ impl App {
+         }
+     }
+     pub fn notif_click(&mut self, id: u32, default: bool) {
+-        if default && self.st.notifs.get(id).is_some_and(|n| n.actions.iter().any(|a| a.0 == "default")) {
+-            crate::dbus::notif_action(id, "default");
++        if let Some(n) = self.st.notifs.get(id).filter(|_| default) {
++            if n.actions.iter().any(|a| a.0 == "default") {
++                crate::dbus::notif_action(id, "default");
++            } else if let Some(w) = sender_window(&self.st, &n.app) {
++                self.st.wm.act(crate::wm::Command::Focus(w));
++            }
+         }
+         self.notif_dismiss(id);
+     }
+ }
++/// a card without an action of its own leads to its program's newest window
++fn sender_window(st: &State, app: &str) -> Option<u64> {
++    let name = |w: &crate::wm::Win| crate::icons::app_for(&st.apps, &w.app_id).map_or("", |a| &a.name);
++    let own = st.wm.wins.iter().filter(|w| crate::dock::app_matches(app, &w.app_id, name(w)));
++    own.max_by(|a, b| a.ts.total_cmp(&b.ts)).map(|w| w.id)
++}
+ pub const POS: &[(&str, &str)] = &[
+     ("top-right", "справа сверху"),
+     ("top-left", "слева сверху"),
+@@ -897,6 +907,14 @@ pub(crate) mod tests {
+         assert_eq!([layer_name(true), popup_layer_name("cal", true), popup_layer_name("net", false)], ["xcywm-notif", "xcywm-popup", "xcywm-popup"]);
+     }
+     #[test]
++    fn a_click_leads_to_the_senders_newest_window() {
++        let mut st = State::new(Default::default(), Default::default());
++        for (id, app, ts) in [(1, "kitty", 9.0), (2, "firefox", 3.0), (3, "firefox", 5.0)] {
++            st.wm.wins.push(crate::wm::Win { id, app_id: app.into(), ts, ..Default::default() });
++        }
++        assert_eq!(["Firefox", "mail"].map(|a| sender_window(&st, a)), [Some(3), None]);
++    }
++    #[test]
+     fn a_pill_is_round_at_the_ends_and_straight_between() {
+         let s = round_spans(56, 28, 28);
+         assert_eq!(s.len(), 56);
+diff --git a/xcywm/shell/shell/src/pam.rs b/xcywm/shell/shell/src/pam.rs
+index b72ea6e..cb71da7 100644
+--- a/xcywm/shell/shell/src/pam.rs
++++ b/xcywm/shell/shell/src/pam.rs
+@@ -88,9 +88,16 @@ fn ensure_service(dir: &std::path::Path) -> std::io::Result<()> {
+     std::fs::write(&f, SERVICE)
+ }
+ 
+-pub fn check(password: [hidden] -> bool {
++/// PAM codes for a check that broke (service, system, buffer, conversation, abort), not a wrong password
++const BROKEN: [c_int; 5] = [3, 4, 5, 19, 26];
++fn verdict(rc: c_int) -> Option<bool> {
++    (!BROKEN.contains(&rc)).then_some(rc == PAM_SUCCESS)
++}
++
++/// None: the check could not run, which is not a wrong password
++pub fn check(password: [hidden] -> Option<bool> {
+     let dir = crate::config::state_dir().join("pam");
+-    let Some(user) = xcywm_px::paths::user_name_of(xcywm_px::paths::uid()) else { return false };
++    let user = xcywm_px::paths::user_name_of(xcywm_px::paths::uid())?;
+     let mut sys = if local_user(user.to_bytes()) { None } else { system_service() };
+     if sys.is_none() {
+         // without the file a right password would read as wrong: fall back to the system login service
+@@ -99,14 +106,12 @@ pub fn check(password: [hidden] -> bool {
+             sys = system_service();
+             if sys.is_none() {
+                 eprintln!("xcywm: no PAM service is available: the screen cannot be unlocked with a password");
+-                return false;
++                return None;
+             }
+         }
+     }
+-    let (Ok(svc), Ok(pass), Ok(cdir)) = (CString::new(sys.unwrap_or("xcywm-lock")), CString::new(password), CString::new(dir.to_string_lossy().as_bytes()))
+-    else {
+-        return false;
+-    };
++    let Ok(pass) = CString::new(password) else { return Some(false) }; // a NUL cannot be in a password
++    let (svc, cdir) = (CString::new(sys.unwrap_or("xcywm-lock")).ok()?, CString::new(dir.to_string_lossy().as_bytes()).ok()?);
+     let c = PamConv { conv, appdata_ptr: pass.as_ptr() as *mut c_void };
+     let mut h: *mut c_void = std::ptr::null_mut();
+     // SAFETY: every string and `c` outlive the calls; `h` is used only when pam_start succeeded, and ended once
+@@ -116,10 +121,12 @@ pub fn check(password: [hidden] -> bool {
+         } else {
+             pam_start_confdir(svc.as_ptr(), user.as_ptr(), &c, cdir.as_ptr(), &mut h)
+         };
+-        let ok = started == PAM_SUCCESS && {
++        let ok = if started == PAM_SUCCESS {
+             let r = pam_authenticate(h, 0);
+             pam_end(h, r);
+-            r == PAM_SUCCESS
++            verdict(r)
++        } else {
++            None
+         };
+         // wiped even when PAM failed to start
+         let mut b = pass.into_bytes();
+@@ -131,6 +138,11 @@ pub fn check(password: [hidden] -> bool {
+ mod tests {
+     use super::*;
+     #[test]
++    fn a_check_that_broke_is_not_a_wrong_password() {
++        assert_eq!([0, 7, 10, 11].map(verdict), [Some(true), Some(false), Some(false), Some(false)]);
++        assert!(BROKEN.iter().all(|c| verdict(*c).is_none()));
++    }
++    #[test]
+     fn the_service_file_is_written_and_a_failure_is_an_error() {
+         let d = crate::testdir("xcywm-pam");
+         ensure_service(&d.join("pam")).unwrap();
+diff --git a/xcywm/shell/shell/src/sleep.rs b/xcywm/shell/shell/src/sleep.rs
+index 80f43ab..c919dec 100644
+--- a/xcywm/shell/shell/src/sleep.rs
++++ b/xcywm/shell/shell/src/sleep.rs
+@@ -11,6 +11,30 @@ fn inhibit(c: &Connection) -> Option<zbus::zvariant::OwnedFd> {
+     m.body().deserialize::<zbus::zvariant::OwnedFd>().ok()
+ }
+ 
++fn signals(c: &Connection, iface: &'static str, member: &'static str) -> Option<MessageIterator> {
++    let rule = zbus::MatchRule::builder().msg_type(zbus::message::Type::Signal).sender("org.freedesktop.login1").ok()?;
++    MessageIterator::for_match_rule(rule.interface(iface).ok()?.member(member).ok()?.build(), c, Some(8)).ok()
++}
++
++/// `loginctl lock-session` and a lid set to `lock` only send this signal: without a listener nothing locks
++fn spawn_lock(c: Connection, tx: Sender<Msg>) {
++    let _ = std::thread::Builder::new().name("lock-signal".into()).spawn(move || {
++        let own = own_session(&c);
++        for m in signals(&c, "org.freedesktop.login1.Session", "Lock").into_iter().flatten().flatten() {
++            if own.as_deref().is_none_or(|p| m.header().path().is_some_and(|q| q.as_str() == p)) && tx.send(Msg::Lock).is_err() {
++                return;
++            }
++        }
++    });
++}
++
++/// this session's object path; another seat's lock is not ours. None: unknown, any lock counts
++fn own_session(c: &Connection) -> Option<String> {
++    let id = std::env::var("XDG_SESSION_ID").ok().filter(|s| !s.is_empty())?;
++    let m = c.call_method(Some("org.freedesktop.login1"), "/org/freedesktop/login1", Some("org.freedesktop.login1.Manager"), "GetSession", &(id,)).ok()?;
++    m.body().deserialize::<zbus::zvariant::OwnedObjectPath>().ok().map(|p| p.to_string())
++}
++
+ /// returns where the main thread reports "locked"
+ pub fn spawn(tx: Sender<Msg>) -> mpsc::Sender<()> {
+     let (ack_tx, ack_rx) = mpsc::channel::<()>();
+@@ -18,13 +42,8 @@ pub fn spawn(tx: Sender<Msg>) -> mpsc::Sender<()> {
+         .name("sleep".into())
+         .spawn(move || {
+             let Some(c) = crate::net::system() else { return };
+-            let rule = zbus::MatchRule::builder()
+-                .msg_type(zbus::message::Type::Signal)
+-                .interface("org.freedesktop.login1.Manager")
+-                .and_then(|b| b.member("PrepareForSleep"))
+-                .map(|b| b.build());
+-            let Ok(rule) = rule else { return };
+-            let Ok(it) = MessageIterator::for_match_rule(rule, &c, Some(8)) else { return };
++            spawn_lock(c.clone(), tx.clone());
++            let Some(it) = signals(&c, "org.freedesktop.login1.Manager", "PrepareForSleep") else { return };
+             let mut fd = inhibit(&c);
+             if fd.is_none() {
+                 return;

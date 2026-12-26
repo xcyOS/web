@@ -59,8 +59,8 @@ for (const rec of git("log", "--format=%x01%H%x00%aI%x00%s%x00%b%x02", "--numsta
   commits.push({ sha, date, subject: ok(subject) ? clean(subject) : "(subject not shown)", body: ok(body) ? body.trim().split("\n").map(clean).join("\n") : "", files: st.length, add, del, areas: Object.entries(areas).sort((a, b) => b[1] - a[1]).slice(0, 4).map((x) => x[0]) });
 }
 
-// ---- xcy: its commands, gates and crates ----
-const cmdSrc = read("tools/crates/xcy-common/src/commands.rs");
+// ---- oxcy: its commands, gates and crates ----
+const cmdSrc = read("tools/crates/oxcy-common/src/commands.rs");
 const commands = [];
 for (const sec of cmdSrc.slice(cmdSrc.indexOf("pub const SECTIONS")).split(/\n {4}Section \{/).slice(1)) {
   const title = sec.match(/title: "([^"]+)"/)[1];
@@ -71,17 +71,17 @@ for (const sec of cmdSrc.slice(cmdSrc.indexOf("pub const SECTIONS")).split(/\n {
     commands.push({ s: title, c: name, k: cls, w: summary, sub: own.filter((r) => r.c !== name && ok(r)) });
   }
 }
-const gateSrc = read("tools/crates/xcy-ops/src/selftest.rs");
+const gateSrc = read("tools/crates/oxcy-ops/src/selftest.rs");
 const gates = [...gateSrc.matchAll(/gate!\s*\{?\s*\(?\s*"([^"]+)",\s*"([^"]+)",[\s\S]*?"((?:[^"\\]|\\.)*)"/g)].map((m) => ({ id: m[1], area: m[2], w: m[3].replace(/\\\n\s*/g, "") }));
-for (const m of read("tools/crates/xcy-ops/src/selftest/invariants.rs").matchAll(/\bg\(\s*"([\w-]+)",\s*"(\w+)",\s*"((?:[^"\\]|\\.)*)"/g)) gates.push({ id: m[1], area: m[2], w: m[3] });
+for (const m of read("tools/crates/oxcy-ops/src/selftest/invariants.rs").matchAll(/\bg\(\s*"([\w-]+)",\s*"(\w+)",\s*"((?:[^"\\]|\\.)*)"/g)) gates.push({ id: m[1], area: m[2], w: m[3] });
 for (const m of gateSrc.matchAll(/\brust\(\s*"(rust-[\w-]+)",[^"]*(?:"cargo[\w-]*"\),\s*)?"((?:[^"\\]|\\.)*)"/g)) gates.push({ id: m[1], area: "rust", w: m[2] });
-const services = [...read("tools/crates/xcy-distro/src/distro.rs").matchAll(/^ {4}(?:\/\/ (.+)\n {4})?svc_row\("([\w-]+)", Activation::(\w+)/gm)].map((m) => ({ n: m[2], on: { Boot: "every boot", EnableOnce: "on, off stays off", Conditional: "when it applies", OnDemand: "on demand" }[m[3]], w: (m[1] ?? "").replace(/ \(ADR.*$/, "") }));
+const services = [...read("tools/crates/oxcy-distro/src/distro.rs").matchAll(/^ {4}(?:\/\/ (.+)\n {4})?svc_row\("([\w-]+)", Activation::(\w+)/gm)].map((m) => ({ n: m[2], on: { Boot: "every boot", EnableOnce: "on, off stays off", Conditional: "when it applies", OnDemand: "on demand" }[m[3]], w: (m[1] ?? "").replace(/ \(ADR.*$/, "") }));
 const crateDirs = (root) => PATHS.filter((p) => p.startsWith(root) && p.endsWith("/Cargo.toml") && !p.includes("/fuzz/"));
 const crates = [];
 for (const p of [...crateDirs("tools/"), ...crateDirs("xcywm/")]) {
   const t = read(p), name = t.match(/^\[package\][\s\S]*?^name = "([^"]+)"/m)?.[1];
   if (!name) continue;
-  const at = p.replace("/Cargo.toml", ""), deps = [...t.matchAll(/^((?:xcy|xcywm)[\w-]*)(?:\.workspace)?\s*=/gm)].map((m) => m[1]);
+  const at = p.replace("/Cargo.toml", ""), deps = [...t.matchAll(/^((?:oxcy|xcywm)[\w-]*)(?:\.workspace)?\s*=/gm)].map((m) => m[1]);
   const inside = crateDirs(at + "/").map((x) => x.replace("Cargo.toml", "")).filter((x) => x !== at + "/");
   const n = rust.filter((f) => f.path.startsWith(at + "/") && !inside.some((i) => f.path.startsWith(i))).reduce((a, f) => a + f.n, 0);
   crates.push({ name, at, n, deps: [...new Set(deps)].filter((d) => d !== name), w: (t.match(/^description = "([^"]+)"/m)?.[1] ?? "").replace(/^xcyOS (?:toolchain|ISO plane:|live-system plane:)\s*[—-]?\s*/, "").replace(/ \((?:GX3 of the plan|plan UPD|v8[^)]*)\)/g, "").replace(/ engine \(v8\)/, " engine") });
@@ -113,7 +113,7 @@ const patches = lines(KF + "patchsets.list").map((l) => l.match(/^(take|defer|sk
 const lock = lines(KF + "upstream.env").map((l) => l.match(/^_XCYOS_(\w+)="([^"]*)"/)).filter((m) => m && m[2]).map((m) => ({ k: m[1], v: m[2] }));
 
 // ---- the defaults ----
-const D = "system/srcpkgs/xcy-defaults/files/";
+const D = "system/srcpkgs/oxcy-defaults/files/";
 function sysctl(file) {
   const out = [];
   let why = "", group = "";
@@ -162,15 +162,15 @@ const cli = [];
 }
 
 // ---- the installer, the lab, the owners, the image, the templates ----
-const model = read("tools/crates/xcy-install/src/screens/model.rs");
+const model = read("tools/crates/oxcy-install/src/screens/model.rs");
 const steps = [...model.slice(model.indexOf("const STEPS")).split("];")[0].matchAll(/^\s+\("([^"]+)", "([^"]+)", Kind::(\w+), &\[(.*)\]\),$/gm)].map((m) => ({ k: m[1], t: m[2], kind: m[3], w: strs(m[4]).filter(ok).join(" ") }));
-const matrix = [...read("tools/crates/xcy-qa/src/lab/matrix.rs").matchAll(/Row \{\s*name: "([^"]+)",\s*(?:desktop: "[^"]+",\s*)?fs: "([^"]+)",\s*bootloader: "([^"]+)",\s*efi: (\w+),\s*luks: (\w+)/g)].map((m) => ({ n: m[1], fs: m[2], boot: m[3], efi: m[4] === "true", luks: m[5] === "true" }));
+const matrix = [...read("tools/crates/oxcy-qa/src/lab/matrix.rs").matchAll(/Row \{\s*name: "([^"]+)",\s*(?:desktop: "[^"]+",\s*)?fs: "([^"]+)",\s*bootloader: "([^"]+)",\s*efi: (\w+),\s*luks: (\w+)/g)].map((m) => ({ n: m[1], fs: m[2], boot: m[3], efi: m[4] === "true", luks: m[5] === "true" }));
 const lab = tables("docs/xcyos/LAB.md").filter((t) => t.head.length >= 3 && t.rows.length).slice(0, 8);
 const owners = [...read("OWNERS.toml").matchAll(/^\[(\w+)\]\nowner = "([^"]+)"[^\S\n]*(?:# *(.*))?\n(?:readers = \[([^\]]*)\].*\n?)?(?:note = "([^"]*)")?/gm)].map((m) => ({ c: m[1].replace(/_/g, " "), o: m[2], w: m[3] || m[5] || "", r: strs(m[4] ?? "") }));
 const image = [];
 for (const l of lines("installation/mklive/packages.xcywm.txt")) {
   const g = l.match(/^# --- (.+?) -*$/), p = l.match(/^([\w.+-]+)\s*(?:#\s*(.*))?$/);
-  if (g) image.push({ g: g[1].replace(/\s*\((?:XCY OVERLAY|VOID)[^)]*\)?\s*$/, "").replace(/\s*\($/, ""), p: [] }); else if (p && image.length) image.at(-1).p.push({ n: p[1], w: (p[2] ?? "").replace(/^overlay; ?/, ""), own: /^overlay/.test(p[2] ?? "") });
+  if (g) image.push({ g: g[1].replace(/\s*\((?:OXCY OVERLAY|VOID)[^)]*\)?\s*$/, "").replace(/\s*\($/, ""), p: [] }); else if (p && image.length) image.at(-1).p.push({ n: p[1], w: (p[2] ?? "").replace(/^overlay; ?/, ""), own: /^overlay/.test(p[2] ?? "") });
 }
 const templates = PATHS.filter((p) => /^system\/srcpkgs\/[^/]+\/template$/.test(p)).map((p) => {
   const t = read(p), v = (k) => t.match(new RegExp(`^${k}=(?:"([^"]*)"|(\\S+))`, "m"))?.slice(1).find((x) => x != null) ?? "";

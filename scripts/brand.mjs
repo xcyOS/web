@@ -28,7 +28,7 @@ writeFileSync(`${OUT}/repo.json`, JSON.stringify({ ...index, repos: brandAll(ind
 for (const f of ["lib/data/facts.json", "lib/data/compare-full.json"]) writeFileSync(f, JSON.stringify(brandAll(json(f)), null, 1) + "\n");
 // a spelling of the old names that brand() does not know shows up here rather than on a page; an address keeps the path its repository has
 const before = json("lib/data/former.json").map((/** @type {any} */ set) => stale(set, BRAND)).filter(Boolean);
-const OLD = new RegExp(["[uµμ]11//", "v[øo]1[dđ]", "[Nn]ull(?:wm|void|-void)", "NULL(?:WM|VOID|-VOID)", "xcyde(?:[Oo][Ss]|-noir)", ...before].join("|"), "gu");
+const OLD = new RegExp(["[uµμ]11//", "v[øo]1[dđ]", "[Nn]ull(?:wm|void|-void)", "NULL(?:WM|VOID|-VOID)", "oxcyde(?:[Oo][Ss]|-noir)", ...before].join("|"), "gu");
 const left = ["lib/data/facts.json", "lib/data/compare-full.json", ...["repo.json", ...chunks].map((f) => `${OUT}/${f}`)].flatMap((f) => { const text = readFileSync(f, "utf8").replace(/(?<=\/(?:blob|tree)\/)[^"\s)]+/g, ""); return [...text.matchAll(OLD)].map((m) => `${f}: ${text.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\n/g, " ")}`); });
 if (left.length) { console.error(`brand: an old name is left ${left.length} times\n${left.slice(0, 12).join("\n")}`); process.exit(1); }
 console.log(`brand: ${files.length} paths, ${files.filter(([p]) => origin(p) !== p).length} of them renamed, every one leads back`);

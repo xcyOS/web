@@ -37,7 +37,7 @@ on the pages and does not answer yet.
 | [![Source explorer](.github/readme/explorer.webp)](https://os.xcy.cx/git) | [![Boot simulation](.github/readme/boot.webp)](https://os.xcy.cx/boot) |
 | **Source explorer.** The tree of xcyOS, line counts and file previews, filtered by name or language. | **Boot.** Limine with both kernels, then runit stage 1 and 2, down to the greeter. |
 | [![Desktop simulation](.github/readme/desktop.webp)](https://os.xcy.cx/desktop) | [![Installer simulation](.github/readme/installer.webp)](https://os.xcy.cx/install) |
-| **Desktop.** xcyde's canvas, cluster and overview, laying out the same windows. | **Installer.** The steps of `xcy install --guided`, replayed. |
+| **Desktop.** oxcyde's canvas, cluster and overview, laying out the same windows. | **Installer.** The steps of `oxcy install --guided`, replayed. |
 
 [![One package followed through five stages](.github/readme/trace.webp)](https://os.xcy.cx/#trace)
 
@@ -55,10 +55,10 @@ The [front page](https://os.xcy.cx/) holds every section in short: the cube, one
 | [install](https://os.xcy.cx/install) | Every screen, every layout |
 | [verify](https://os.xcy.cx/verify) | Signatures, gates, attestations |
 | [git](https://os.xcy.cx/git) | File explorer, commits with a diff viewer, a map of the tree, the releases |
-| [xcy](https://os.xcy.cx/xcy) | Every command, crate, decision |
+| [oxcy](https://os.xcy.cx/oxcy) | Every command, crate, decision |
 | [wiki](https://os.xcy.cx/wiki) | The manuals, references and decisions of the repository as linked, searchable articles |
 | [desktop](https://os.xcy.cx/desktop) | Canvas, gestures, options |
-| [xcyde](https://os.xcy.cx/xcyde) | xcywm, xcysh, apps, login |
+| [oxcyde](https://os.xcy.cx/oxcyde) | xcywm, xcysh, apps, login |
 | [stack](https://os.xcy.cx/stack) | Layers, crates, templates |
 | [kernel](https://os.xcy.cx/kernel) | Policy, patches, lock |
 | [tuning](https://os.xcy.cx/tuning) | Sysctl, services, udev |
@@ -189,7 +189,7 @@ references, the decision log, and lists made from the source (commands, keys, pa
 | `lib/engines/` | The two WebGL2 render engines and the 2D fallback, with typed entry points |
 | `lib/workers/` | Worker entry points for the engines |
 | `lib/sims/` | The boot, installer and desktop simulations |
-| `lib/ascii.ts` | The ASCII art as frames of a character grid: the kernel and xcyde drawings, the sign in the footer and the emblem of each page (drawn from its menu icon) |
+| `lib/ascii.ts` | The ASCII art as frames of a character grid: the kernel and oxcyde drawings, the sign in the footer and the emblem of each page (drawn from its menu icon) |
 | `lib/effects.ts` | Pointer and scroll effects: card lights, reveal, counters, meters |
 | `scripts/build.mjs` | `npm run build`: syncs, builds, hashes the inline scripts into one policy a page, verifies |
 | `scripts/sync.mjs`, `facts.mjs` | `npm run sync`: reads xcyOS and its releases into `lib/data/` |

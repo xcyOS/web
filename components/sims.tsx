@@ -46,7 +46,7 @@ export function BootSim({ children }: { children: ReactNode }) {
 
 /** 09 / install */
 export function InstallerSim({ children }: { children: ReactNode }) {
-  return <Replayable start={startInstaller} frame="tall inst" tag="SIM · XCY INSTALL --GUIDED" screen="tui">{children}</Replayable>;
+  return <Replayable start={startInstaller} frame="tall inst" tag="SIM · OXCY INSTALL --GUIDED" screen="tui">{children}</Replayable>;
 }
 
 /** 02 / desktop: the same six windows on xcywm's canvas, three ways */
@@ -88,7 +88,7 @@ export function DesktopSim({ children }: { children: ReactNode }) {
   );
 }
 
-/** 04 / rollback: click a snapshot, watch `xcy rollback` make it the system */
+/** 04 / rollback: click a snapshot, watch `oxcy rollback` make it the system */
 export function RollbackSim({ children }: { children: ReactNode }) {
   const [cur, setCur] = useState(SNAPS.length - 1);
   const [rolled, setRolled] = useState(false);
@@ -105,7 +105,7 @@ export function RollbackSim({ children }: { children: ReactNode }) {
     busy.current = true;
     const s = SNAPS[i];
     const steps = [
-      `<span class=dm>$</span> sudo xcy rollback ${s.id}`,
+      `<span class=dm>$</span> sudo oxcy rollback ${s.id}`,
       `  snapshot     #${s.id} (${s.tag}, ${s.what})`,
       `  keep         @ → @.before-rollback-2026-12-20`,
       `  new root     @snapshots/${s.id}/snapshot → @`,
@@ -123,7 +123,7 @@ export function RollbackSim({ children }: { children: ReactNode }) {
     <div className="card rb fx rv">
       <Fx />
       <div className="rb-head">
-        <span className="k">snapper · @snapshots · xcy rollback</span>
+        <span className="k">snapper · @snapshots · oxcy rollback</span>
         <span className="k" id="rb-state">tracking <b>{rolled ? `#${SNAPS[cur].id} ${SNAPS[cur].tag}` : "current"}</b></span>
       </div>
       <div className="rb-line" id="rb-line">

@@ -1,0 +1,17 @@
+left 1 cut 0
+diff --git a/xcywm/compositor/src/input/touch.rs b/xcywm/compositor/src/input/touch.rs
+index 46c2092..f8b4647 100644
+--- a/xcywm/compositor/src/input/touch.rs
++++ b/xcywm/compositor/src/input/touch.rs
+@@ -268,9 +268,9 @@ impl Wm {
+                     TimeoutAction::Drop
+                 })
+                 .ok();
+-            // Without a deadline events could sit withheld until the finger lifts; degrade to eager forwarding.
++            // Without a deadline events could sit withheld until the finger lifts: forward them once the grab lets the handle go.
+             if buffer.timer.is_none() {
+-                self.flush_touch_holdback();
++                self.loop_handle.insert_idle(Wm::flush_touch_holdback);
+             }
+         }
+     }

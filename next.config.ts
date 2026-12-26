@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
     const domains = former.map((f) => f.domain).filter((d) => d !== brand.domain)
       .map((d) => ({ source: "/:path*", has: [{ type: "host" as const, value: d.replaceAll(".", "\\.") }], destination: `https://${brand.domain}/:path*`, permanent: false }));
     // the addresses from before each rename, and an article that is not there: its words are looked for
-    return [...domains, ...[...movedPaths(), ["/wiki/kyzenos", "/wiki/xcyos"], ...(unknown ? [[unknown, "/wiki/search?q=:words"]] : []), ["/source", "/git"], ["/nullvoid", "/xcy"], ["/null", "/xcyde"], ["/NULL", "/xcyde"]].map(([source, destination]) => ({ source, destination, permanent: false }))];
+    return [...domains, ...[...movedPaths(), ["/wiki/kyzenos", "/wiki/xcyos"], ...(unknown ? [[unknown, "/wiki/search?q=:words"]] : []), ["/source", "/git"], ["/nullvoid", "/oxcy"], ["/null", "/oxcyde"], ["/NULL", "/oxcyde"]].map(([source, destination]) => ({ source, destination, permanent: false }))];
   },
   async headers() {
     return [

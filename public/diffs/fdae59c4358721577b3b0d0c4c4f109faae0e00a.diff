@@ -1,0 +1,345 @@
+left 0 cut 0
+diff --git a/xcywm/compositor/src/render/elements.rs b/xcywm/compositor/src/render/elements.rs
+index 5aea8ed..8821a5e 100644
+--- a/xcywm/compositor/src/render/elements.rs
++++ b/xcywm/compositor/src/render/elements.rs
+@@ -27,7 +27,6 @@ pub struct TileShaderElement {
+     id: Id,
+     commit_counter: CommitCounter,
+     area: Rectangle<i32, Logical>,
+-    /// Sampled sub-rect of the texture in buffer (texel) coords.
+     src: Rectangle<f64, Buffer>,
+     opaque_regions: Vec<Rectangle<i32, Logical>>,
+     alpha: f32,
+@@ -104,11 +103,8 @@ impl Element for TileShaderElement {
+         let origin = corner_round_rect(self.area.to_f64(), scale).loc;
+         self.opaque_regions
+             .iter()
+-            .map(|region| {
+-                let mut r = corner_round_rect(region.to_f64(), scale);
+-                r.loc -= origin;
+-                r
+-            })
++            .map(|region| corner_round_rect(region.to_f64(), scale))
++            .map(|region| Rectangle::new(region.loc - origin, region.size))
+             .collect()
+     }
+     fn alpha(&self) -> f32 {
+@@ -308,14 +304,7 @@ impl<E: Element> Element for TrimmedElement<E> {
+     fn damage_since(&self, scale: Scale<f64>, commit: Option<CommitCounter>) -> DamageSet<i32, Physical> {
+         // Rebased onto `dst`, not clipped: over-damaging by the trimmed sliver only costs a repaint.
+         let offset = self.element.geometry(scale).loc - self.dst.loc;
+-        self.element
+-            .damage_since(scale, commit)
+-            .into_iter()
+-            .map(|mut rect| {
+-                rect.loc += offset;
+-                rect
+-            })
+-            .collect()
++        self.element.damage_since(scale, commit).into_iter().map(|rect| Rectangle::new(rect.loc + offset, rect.size)).collect()
+     }
+     fn opaque_regions(&self, scale: Scale<f64>) -> OpaqueRegions<i32, Physical> {
+         // The damage tracker never clips opaque regions: untrimmed, one claims pixels this element no longer covers.
+@@ -323,12 +312,8 @@ impl<E: Element> Element for TrimmedElement<E> {
+         self.element
+             .opaque_regions(scale)
+             .into_iter()
+-            .filter_map(|mut rect| {
+-                rect.loc += inner.loc;
+-                let mut clipped = rect.intersection(self.dst)?;
+-                clipped.loc -= self.dst.loc;
+-                Some(clipped)
+-            })
++            .filter_map(|rect| Rectangle::new(rect.loc + inner.loc, rect.size).intersection(self.dst))
++            .map(|rect| Rectangle::new(rect.loc - self.dst.loc, rect.size))
+             .collect()
+     }
+ }
+@@ -342,10 +327,13 @@ impl<R: Renderer, E: RenderElement<R>> RenderElement<R> for TrimmedElement<E> {
+ pub struct Nudged<E> {
+     element: E,
+     offset: Point<i32, Physical>,
++    drawn: Size<i32, Physical>,
++    hole: Rectangle<i32, Physical>,
+ }
+ impl<E> Nudged<E> {
+-    pub fn new(element: E) -> Self {
+-        Self { element, offset: Point::default() }
++    /// `hole` is the part of the element, `drawn` px big, where its shader answers zero: left out, a translucent window's repaint blends nothing over itself.
++    pub fn new(element: E, drawn: Size<i32, Physical>, hole: Rectangle<i32, Physical>) -> Self {
++        Self { element, offset: Point::default(), drawn, hole }
+     }
+     pub fn nudge(&mut self, by: Point<i32, Physical>) {
+         self.offset += by;
+@@ -369,7 +357,23 @@ impl<E: Element> Element for Nudged<E> {
+ }
+ 
+ impl<R: Renderer, E: RenderElement<R>> RenderElement<R> for Nudged<E> {
+-    forward_render_element!();
++    fn draw(
++        &self,
++        frame: &mut R::Frame<'_, '_>,
++        src: Rectangle<f64, Buffer>,
++        dst: Rectangle<i32, Physical>,
++        damage: &[Rectangle<i32, Physical>],
++        opaque_regions: &[Rectangle<i32, Physical>],
++        cache: Option<&UserDataMap>,
++    ) -> Result<(), R::Error> {
++        // An animation stretches the picture, and the hole with it.
++        let hole = (dst.size == self.drawn && !self.hole.is_empty()).then_some(self.hole);
++        let around = Rectangle::subtract_rects_many(damage.iter().copied(), hole);
++        if around.is_empty() {
++            return Ok(());
++        }
++        self.element.draw(frame, src, dst, &around, opaque_regions, cache)
++    }
+ }
+ 
+ #[derive(Debug)]
+@@ -616,6 +620,25 @@ impl<R: DriftRenderer> RoundedCornerElement<R> {
+         let clip = clip_uniforms(self.inner.geometry(scale), painted_rect(self.geometry, scale), self.zoom, src, texels, drawn, y_inverted);
+         clip.uniforms(aa_scale, self.corner_radius)
+     }
++    /// Runs `draw` under the corner-clip shader. The override lives on the underlying GlesFrame, while on two GPUs the surface draws through the MultiFrame
++    /// (primary GPU, PRIME-copied to scanout), so it is set there around that draw.
++    fn draw_clipped<'frame, 'buffer: 'frame, F: AsGlesFrame<'frame, 'buffer>, E>(
++        &self,
++        frame: &mut F,
++        y_inverted: impl FnOnce(&mut F, &R::TextureId) -> bool,
++        draw: impl FnOnce(&mut F) -> Result<(), E>,
++    ) -> Result<(), E> {
++        // The input_to_geo math ignores buffer transforms, so rotated or flipped surfaces would clip against the wrong edges; without the shader the content is
++        // at least visible. A client that sets one needs a transform-aware UV→geo matrix in `compute_uniforms`.
++        if self.inner.transform() != Transform::Normal {
++            return draw(frame);
++        }
++        let y_inverted = matches!(self.inner.texture(), WaylandSurfaceTexture::Texture(texture) if y_inverted(frame, texture));
++        frame.as_gles_frame().override_default_tex_program(self.shader.clone(), self.compute_uniforms(y_inverted));
++        let result = draw(frame);
++        frame.as_gles_frame().clear_tex_program_override();
++        result
++    }
+ }
+ 
+ impl<R: DriftRenderer> Element for RoundedCornerElement<R> {
+@@ -651,14 +674,7 @@ impl<R: DriftRenderer> Element for RoundedCornerElement<R> {
+         }
+         // Subtract the rounded-corner square cutouts (geometry-local), offset into element-local coords.
+         let offset = geo.loc;
+-        let corners: Vec<Rectangle<i32, Physical>> = self
+-            .corner_cutouts(scale)
+-            .into_iter()
+-            .map(|mut r| {
+-                r.loc += offset;
+-                r
+-            })
+-            .collect();
++        let corners = self.corner_cutouts(scale).map(|corner| Rectangle::new(corner.loc + offset, corner.size));
+         Rectangle::subtract_rects_many(clipped, corners).into_iter().collect()
+     }
+ }
+@@ -673,27 +689,13 @@ impl RenderElement<GlesRenderer> for RoundedCornerElement<GlesRenderer> {
+         opaque_regions: &[Rectangle<i32, Physical>],
+         user_data: Option<&UserDataMap>,
+     ) -> Result<(), GlesError> {
+-        // The input_to_geo math ignores buffer transforms, so rotated or flipped surfaces would clip against the wrong edges; without the shader the content is
+-        // at least visible. A client that sets one needs a transform-aware UV→geo matrix in `compute_uniforms`.
+-        if self.inner.transform() != Transform::Normal {
+-            return self.inner.draw(frame, src, dst, damage, opaque_regions, user_data);
+-        }
+-        let y_inverted = matches!(
+-            self.inner.texture(),
+-            WaylandSurfaceTexture::Texture(texture) if texture.is_y_inverted()
+-        );
+-        frame.override_default_tex_program(self.shader.clone(), self.compute_uniforms(y_inverted));
+-        let result = self.inner.draw(frame, src, dst, damage, opaque_regions, user_data);
+-        frame.clear_tex_program_override();
+-        result
++        self.draw_clipped(frame, |_, texture| texture.is_y_inverted(), |frame| self.inner.draw(frame, src, dst, damage, opaque_regions, user_data))
+     }
+     fn underlying_storage(&self, renderer: &mut GlesRenderer) -> Option<UnderlyingStorage<'_>> {
+         self.inner.underlying_storage(renderer)
+     }
+ }
+ 
+-// The corner-clip shader override lives on the underlying GlesFrame, while the surface draws through the MultiFrame
+-// (primary GPU, PRIME-copied to scanout), so it is set there around that draw.
+ impl<'render> RenderElement<MultiGpuRenderer<'render>> for RoundedCornerElement<MultiGpuRenderer<'render>> {
+     fn draw(
+         &self,
+@@ -704,19 +706,10 @@ impl<'render> RenderElement<MultiGpuRenderer<'render>> for RoundedCornerElement<
+         opaque_regions: &[Rectangle<i32, Physical>],
+         user_data: Option<&UserDataMap>,
+     ) -> Result<(), MultiGpuRendererError<'render>> {
+-        if self.inner.transform() != Transform::Normal {
+-            return self.inner.draw(frame, src, dst, damage, opaque_regions, user_data);
+-        }
+-        let y_inverted = match self.inner.texture() {
+-            WaylandSurfaceTexture::Texture(texture) => {
+-                texture.get::<GbmGlesBackend<GlesRenderer, DrmDeviceFd>>(&frame.as_gles_frame().context_id()).is_some_and(|texture| texture.is_y_inverted())
+-            }
+-            WaylandSurfaceTexture::SolidColor(_) => false,
++        let y_inverted = |frame: &mut MultiGpuFrame<'render, '_, '_>, texture: &<MultiGpuRenderer<'render> as RendererSuper>::TextureId| {
++            texture.get::<GbmGlesBackend<GlesRenderer, DrmDeviceFd>>(&frame.as_gles_frame().context_id()).is_some_and(|texture| texture.is_y_inverted())
+         };
+-        frame.as_gles_frame().override_default_tex_program(self.shader.clone(), self.compute_uniforms(y_inverted));
+-        let result = self.inner.draw(frame, src, dst, damage, opaque_regions, user_data);
+-        frame.as_gles_frame().clear_tex_program_override();
+-        result
++        self.draw_clipped(frame, y_inverted, |frame| self.inner.draw(frame, src, dst, damage, opaque_regions, user_data))
+     }
+     fn underlying_storage(&self, renderer: &mut MultiGpuRenderer<'render>) -> Option<UnderlyingStorage<'_>> {
+         self.inner.underlying_storage(renderer)
+@@ -1069,7 +1062,7 @@ pub(in crate::render) mod tests {
+         zoomed.nudge(by);
+         assert_eq!(zoomed.geometry(scale), Rectangle::new(before.0.loc + by, before.0.size));
+         assert_eq!(opaque(&zoomed, scale), before.1);
+-        let mut nudged = Nudged::new(whole());
++        let mut nudged = Nudged::new(whole(), Size::default(), Rectangle::default());
+         let before = (nudged.geometry(scale), opaque(&nudged, scale));
+         nudged.nudge(by);
+         assert_eq!(nudged.geometry(scale), Rectangle::new(before.0.loc + by, before.0.size));
+diff --git a/xcywm/compositor/src/render/shaders.rs b/xcywm/compositor/src/render/shaders.rs
+index eda2eae..5b55f5a 100644
+--- a/xcywm/compositor/src/render/shaders.rs
++++ b/xcywm/compositor/src/render/shaders.rs
+@@ -60,7 +60,6 @@ impl BgView {
+             Uniform::new("u_canvas_rect", self.canvas_rect),
+         ]
+     }
+-    /// The values of [`BG_TEX_UNIFORMS`].
+     pub(super) fn textured(self, output: (f32, f32), texture: (f32, f32)) -> Vec<Uniform<'static>> {
+         let mut all = self.uniforms();
+         all.extend([Uniform::new("u_output_size", output), Uniform::new("u_texture_size", texture)]);
+@@ -68,7 +67,6 @@ impl BgView {
+     }
+ }
+ 
+-/// The values of [`TILE_BG_UNIFORMS`].
+ pub(super) fn tile_uniforms(camera: (f32, f32), tile: (f32, f32), output: (f32, f32)) -> Vec<Uniform<'static>> {
+     vec![Uniform::new("u_camera", camera), Uniform::new("u_tile_size", tile), Uniform::new("u_output_size", output)]
+ }
+@@ -118,6 +116,12 @@ impl ShaderUnits {
+     }
+ }
+ 
++/// The largest rect of `body`'s shape that keeps a px clear of its edge and its corners' arcs, on which it is inset by `1 - 1/sqrt(2)` of the radius.
++fn inside_corners(body: Rectangle<i32, Physical>, radius: f32) -> Rectangle<i32, Physical> {
++    let inset = (radius * 0.3).ceil() as i32 + 1;
++    Rectangle::new(body.loc + Point::from((inset, inset)), Size::from(((body.size.w - 2 * inset).max(0), (body.size.h - 2 * inset).max(0))))
++}
++
+ fn rgba(color: [u8; 4]) -> [f32; 4] {
+     color.map(|channel| channel as f32 / 255.0)
+ }
+@@ -192,7 +196,6 @@ pub(super) fn bake_shadow_element(
+     (PixelShaderElement::new(shader.clone(), shadow_area, None, 1.0, uniforms(), Kind::Unspecified), shadow_area)
+ }
+ 
+-/// Uncached border element in bake-local coords (zoom and alpha 1, see [`bake_shadow_element`]).
+ pub(super) fn bake_border_element(
+     shader: &GlesPixelProgram,
+     inner_logical: Rectangle<f64, Logical>,
+@@ -221,6 +224,7 @@ fn push_cached_chrome<R: DriftRenderer, K: PartialEq + Copy>(
+     shader: &GlesPixelProgram,
+     area: Rectangle<i32, Logical>,
+     (fresh_key, uniforms): (K, impl Fn() -> Vec<Uniform<'static>>),
++    hole: Rectangle<i32, Physical>,
+     opacity: f64,
+     view: Projection,
+ ) {
+@@ -237,10 +241,11 @@ fn push_cached_chrome<R: DriftRenderer, K: PartialEq + Copy>(
+     }
+     elem.resize(area, None);
+     let rescaled = RescaleRenderElement::from_element(elem.clone(), Point::<i32, Physical>::from((0, 0)), view.zoom);
+-    target.push(animated_element(Nudged::new(GlesBridge(rescaled)), view.animation));
++    let drawn = post_zoom_rect(area, view.scale, view.zoom);
++    let hole = Rectangle::new(hole.loc - drawn.loc, hole.size);
++    target.push(animated_element(Nudged::new(GlesBridge(rescaled), drawn.size, hole), view.animation));
+ }
+ 
+-/// Pushes the shadow cast by `inner_logical` grown by the ring.
+ #[allow(clippy::too_many_arguments)]
+ pub(super) fn push_shadow_element<R: DriftRenderer>(
+     target: &mut Vec<OutputRenderElements<R>>,
+@@ -255,7 +260,8 @@ pub(super) fn push_shadow_element<R: DriftRenderer>(
+     let area = shadow_area_for(inner_logical, chrome.border_width);
+     let inner_r_phys = chrome.corner_radius as f32 * view.scale.x as f32 * view.zoom as f32;
+     let fresh = shadow_uniforms(inner_logical, chrome.border_width, area, view, inner_r_phys);
+-    push_cached_chrome(target, cache, surface_id, shader, area, fresh, opacity, view);
++    let hole = inside_corners(fresh.0.0, ring_outer_radius(inner_r_phys, chrome.border_width, view.total()));
++    push_cached_chrome(target, cache, surface_id, shader, area, fresh, hole, opacity, view);
+ }
+ const BORDER_SHADER_SRC: &str = include_str!("../shaders/border.glsl");
+ pub(super) const BORDER_UNIFORMS: &[UniformName<'static>] = &[
+@@ -298,7 +304,6 @@ fn ring_outer_radius(inner_radius_phys: f32, border_width_logical: i32, total_sc
+     if border_width_logical > 0 { outer_corner_radius(inner_radius_phys, stroke_px(border_width_logical, total_scale)) } else { inner_radius_phys }
+ }
+ 
+-/// Phys key and uniforms of a border element (see [`shadow_uniforms`]).
+ fn border_uniforms(
+     inner_logical: Rectangle<f64, Logical>,
+     border_area: Rectangle<i32, Logical>,
+@@ -326,7 +331,6 @@ fn border_uniforms(
+     (key, uniforms)
+ }
+ 
+-/// Pushes a border element, its stroke outside `inner_logical` on every side.
+ #[allow(clippy::too_many_arguments)]
+ pub(super) fn push_border_element<R: DriftRenderer>(
+     target: &mut Vec<OutputRenderElements<R>>,
+@@ -342,7 +346,8 @@ pub(super) fn push_border_element<R: DriftRenderer>(
+     let (area, stroke) = border_area_for(inner_logical, chrome.border_width, view.total());
+     let inner_r_phys = chrome.corner_radius as f32 * view.scale.x as f32 * view.zoom as f32;
+     let fresh = border_uniforms(inner_logical, area, view, inner_r_phys, stroke, chrome.border_color, chrome.focused);
+-    push_cached_chrome(target, cache, surface_id, shader, area, fresh, opacity, view);
++    let hole = inside_corners(fresh.0.0, inner_r_phys);
++    push_cached_chrome(target, cache, surface_id, shader, area, fresh, hole, opacity, view);
+ }
+ const FILL_SHADER_SRC: &str = include_str!("../shaders/fill.glsl");
+ pub(super) const FILL_UNIFORMS: &[UniformName<'static>] =
+@@ -373,13 +378,8 @@ pub(super) fn fill_element(
+     {
+         return elem.clone();
+     }
+-    let a = color[3] as f32 / 255.0;
+-    let channel = |c: u8| c as f32 / 255.0 * a;
+-    let uniforms = vec![
+-        Uniform::new("u_corner_radius", radii),
+-        Uniform::new("u_aa_scale", aa_scale),
+-        Uniform::new("u_color", (channel(color[0]), channel(color[1]), channel(color[2]), a)),
+-    ];
++    let [r, g, b, a] = rgba(color);
++    let uniforms = vec![Uniform::new("u_corner_radius", radii), Uniform::new("u_aa_scale", aa_scale), Uniform::new("u_color", (r * a, g * a, b * a, a))];
+     let elem = PixelShaderElement::new(shader.clone(), Rectangle::from_size(size), None, alpha, uniforms, Kind::Unspecified);
+     *slot = Some((elem.clone(), key));
+     elem
+@@ -426,7 +426,6 @@ pub(super) const BG_TEX_UNIFORMS: &[UniformName<'static>] = &[
+     uniform("u_canvas_rect", UniformType::_4f),
+ ];
+ 
+-/// Compiles a user background shader as a texture shader so `tex` samples the configured image.
+ pub(super) fn compile_textured_bg_shader(renderer: &mut GlesRenderer, src: &str) -> Result<GlesTexProgram, String> {
+     renderer.compile_custom_texture_shader(src, BG_TEX_UNIFORMS).map_err(|e| format!("compile error: {e}"))
+ }
+@@ -441,6 +440,19 @@ mod tests {
+         assert_eq!(outer_corner_radius(1.0, 0.0), 1.0);
+         assert_eq!(outer_corner_radius(-1.0, 2.0), 0.0);
+     }
++    /// The shadow and the ring answer zero only inside the body's shape: a hole that reached an arc would cut a notch into them.
++    #[test]
++    fn the_hole_left_out_of_a_shadow_stays_clear_of_the_bodys_edge_and_arcs() {
++        for radius in 0..=60 {
++            let r = f64::from(radius);
++            let hole = inside_corners(Rectangle::new((7, -3).into(), (200, 150).into()), radius as f32);
++            let corner = hole.loc - Point::from((7, -3));
++            assert_eq!((hole.size.w, hole.size.h), (200 - 2 * corner.x, 150 - 2 * corner.y), "radius {radius}: the same on every side");
++            let from_centre = (r - f64::from(corner.x)).max(0.0) * std::f64::consts::SQRT_2;
++            assert!(radius == 0 || from_centre < r, "radius {radius}: the hole's corner is {from_centre} px from the arc's centre");
++        }
++        assert!(inside_corners(Rectangle::from_size((9, 300).into()), 20.0).is_empty(), "nothing is left of a sliver");
++    }
+     /// f32 uniforms stray a few ten-thousandths of a px, far under the px a mis-rounded edge is off by.
+     const EDGE_SLACK: f64 = 0.01;
+     fn uniform(uniforms: &[Uniform<'static>], name: &str) -> [f64; 4] {

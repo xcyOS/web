@@ -13,7 +13,7 @@ xcyOS is a stack of small parts with one rule: every concern has one owner. This
 ## Power button to login
 
 1. **Firmware** starts Limine, on UEFI or BIOS.
-2. **Limine** shows one menu: the kernels, the snapshots and the rescue entry. `xcy boot` writes that menu from what is installed.
+2. **Limine** shows one menu: the kernels, the snapshots and the rescue entry. `oxcy boot` writes that menu from what is installed.
 3. **The kernel** starts with the policy in [[kernel-policy]].
 4. **The boot guard** counts this boot before anything else can fail ([[updates-and-rollback]]).
 5. **runit** starts the services in three stages. The list is in [[defaults]].
@@ -31,7 +31,7 @@ The two are separate programs, so a crash of the shell takes no window with it.
 
 ## The tool underneath
 
-`xcy` is not a daemon. It runs when you or the desktop call it, and ends. The settings window of the desktop calls the same commands you can type, over the protocol in [[shell-protocol]].
+`oxcy` is not a daemon. It runs when you or the desktop call it, and ends. The settings window of the desktop calls the same commands you can type, over the protocol in [[shell-protocol]].
 
 ## From source to disk
 

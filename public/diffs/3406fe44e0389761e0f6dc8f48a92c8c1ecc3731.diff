@@ -1,0 +1,34 @@
+left 1 cut 0
+diff --git a/xcywm/compositor/src/input/see_through.rs b/xcywm/compositor/src/input/see_through.rs
+index 143a548..1f4229f 100644
+--- a/xcywm/compositor/src/input/see_through.rs
++++ b/xcywm/compositor/src/input/see_through.rs
+@@ -14,25 +14,13 @@ const REACH: f64 = 8.0;
+ /// Pixels one question may read, since every pointer motion asks.
+ const MAX_READ: i64 = 10_000;
+ #[derive(Default)]
+-struct Asked {
+-    last: Cell<Option<(Point<f64, Logical>, bool)>>,
+-    logged: Cell<bool>,
+-}
++struct Logged(Cell<bool>);
+ pub(super) fn is_see_through(layer: &LayerSurface, point: Point<f64, Logical>) -> bool {
+-    let asked = layer.user_data().get_or_insert(Asked::default);
+-    if let Some((at, answer)) = asked.last.get() {
+-        let moved = point - at;
+-        if moved.x.abs().max(moved.y.abs()) < 0.5 {
+-            return answer;
+-        }
+-    }
+     let clear = is_clear(layer.wl_surface(), point);
+-    if clear.is_none() && !asked.logged.replace(true) {
++    if clear.is_none() && !layer.user_data().get_or_insert(Logged::default).0.replace(true) {
+         tracing::warn!("click_through has no effect on the layer surface {:?}: its pixels can't be read", layer.namespace());
+     }
+-    let answer = clear == Some(true);
+-    asked.last.set(Some((point, answer)));
+-    answer
++    clear == Some(true)
+ }
+ fn is_clear(root: &WlSurface, point: Point<f64, Logical>) -> Option<bool> {
+     let reach = Point::from((REACH, REACH));

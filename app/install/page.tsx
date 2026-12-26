@@ -34,7 +34,7 @@ function Disks() {
 
 export default function Install() {
   return (
-    <Page path="/install" facts={[["screens", facts.steps.length], ["network needed", "no"], ["disk strategies", 3], ["file systems", 3], ["layouts in the lab", facts.matrix.length], ["installer, lines", num(facts.crates.find((c) => c.name === "xcy-install")!.n)]]}
+    <Page path="/install" facts={[["screens", facts.steps.length], ["network needed", "no"], ["disk strategies", 3], ["file systems", 3], ["layouts in the lab", facts.matrix.length], ["installer, lines", num(facts.crates.find((c) => c.name === "oxcy-install")!.n)]]}
       jump={[["sim", "watch it"], ["how", "how it runs"], ["screens", "every screen"], ["disk", "the disk"], ["lab", "in the lab"]]}>
       <Card className="flat"><p className="desc"><b>There is no image to download yet.</b> The lab builds one, boots it and installs from it on BIOS and UEFI; the first release image is the next step on the <a className="ul" href="/roadmap">roadmap</a>. What follows is how that image installs.</p></Card>
       <Sub id="sim">Watch an install</Sub>
@@ -46,7 +46,7 @@ export default function Install() {
         <p className="hint">a failed install says what to check first for the stage it stopped in, keeps its log, and can simply be started again</p>
       </Card>
 
-      <Sub id="screens" note={<a className="ul" href={tree("tools/crates/xcy-install")}>xcy-install</a>}>Every screen</Sub>
+      <Sub id="screens" note={<a className="ul" href={tree("tools/crates/oxcy-install")}>oxcy-install</a>}>Every screen</Sub>
       <Card><Html html={table(["screen", "what it asks", "kind"], facts.steps.map((s, i) => [`<span class="no">${String(i + 1).padStart(2, "0")}</span>  ${s.t}`, rich(s.w || SAY[s.k] || ""), s.kind.toLowerCase()]))} /></Card>
 
       <Sub id="disk">The disk, planned before it is touched</Sub>
@@ -56,7 +56,7 @@ export default function Install() {
       </Card>
       <div className="tune" style={{ marginTop: 14 }}>
         <Card sig="BTRFS // THE DEFAULT" k="snapshots, rollback"><Html className="pre" html={"<b>@</b>            /\n<b>@home</b>        /home       <i>your files, never rolled back</i>\n<b>@snapshots</b>   /.snapshots\n<b>@log</b>         /var/log    <i>logs survive a rollback</i>\n<b>@cache</b>       /var/cache"} /></Card>
-        <Card sig="WITHOUT QUESTIONS" k="the same installer"><Html className="pre" html={"<b>$</b> sudo xcy install --guided    <i># the screens</i>\n<b>$</b> sudo xcy install --from-env  <i># answers from variables</i>\n<b>$</b> sudo xcy install --kernel auto\n            <i># or zen, generic</i>"} /><p className="hint">both end in the same code, so what the lab drives is what you use</p></Card>
+        <Card sig="WITHOUT QUESTIONS" k="the same installer"><Html className="pre" html={"<b>$</b> sudo oxcy install --guided    <i># the screens</i>\n<b>$</b> sudo oxcy install --from-env  <i># answers from variables</i>\n<b>$</b> sudo oxcy install --kernel auto\n            <i># or zen, generic</i>"} /><p className="hint">both end in the same code, so what the lab drives is what you use</p></Card>
       </div>
 
       <Sub id="lab" note={<a className="ul" href={blob("docs/xcyos/LAB.md")}>LAB.md</a>}>Installed over and over</Sub>

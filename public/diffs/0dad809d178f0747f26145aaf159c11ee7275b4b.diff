@@ -1,0 +1,220 @@
+left 1 cut 0
+diff --git a/xcywm/compositor/src/layout/cluster.rs b/xcywm/compositor/src/layout/cluster.rs
+index 606c61a..4ba186d 100644
+--- a/xcywm/compositor/src/layout/cluster.rs
++++ b/xcywm/compositor/src/layout/cluster.rs
+@@ -265,6 +265,18 @@ mod tests {
+                 &[(0, (-50, 0)), (1, (-50, 0)), (2, (-50, 0))],
+             ),
+             ("a member out of the way stays", &[docked_right, classify(None, None, rect(0.0, 500.0, 100.0, 100.0))], (20, 0), &[(0, (20, 0))]),
++            (
++                "a member clear of the one moving left stays",
++                &[classify(left, None, rect(-104.0, 0.0, 100.0, 100.0)), classify(None, None, rect(-208.0, 500.0, 100.0, 100.0))],
++                (50, 0),
++                &[(0, (-50, 0))],
++            ),
++            (
++                "a move along x pushes none along y, closer than the gap or not",
++                &[classify(left, None, rect(-104.0, 102.0, 100.0, 100.0)), classify(None, None, rect(-150.0, 0.0, 100.0, 100.0))],
++                (50, 0),
++                &[(0, (-50, 0))],
++            ),
+             ("a corner drag shifts both axes", &[classify(right, bottom, rect(104.0, 104.0, 100.0, 100.0))], (25, 15), &[(0, (25, 15))]),
+             ("no push at snap contact", &two_apart, (50, 0), &[(0, (50, 0))]),
+             ("a push by the encroachment, not the full travel", &two_apart, (51, 0), &[(0, (51, 0)), (1, (1, 0))]),
+diff --git a/xcywm/compositor/src/layout/fill.rs b/xcywm/compositor/src/layout/fill.rs
+index 99d6493..2499746 100644
+--- a/xcywm/compositor/src/layout/fill.rs
++++ b/xcywm/compositor/src/layout/fill.rs
+@@ -144,114 +144,61 @@ mod tests {
+     const WHOLE_ROOM: [f64; 4] = [10.0, 990.0, 10.0, 990.0];
+     /// `want` is `[x_low, x_high, y_low, y_high]`.
+     #[track_caller]
+-    fn assert_edges(out: Option<SnapRect>, want: [f64; 4]) {
++    fn assert_edges(case: &str, out: Option<SnapRect>, want: [f64; 4]) {
+         let out = out.unwrap();
+         let got = [out.x_low, out.x_high, out.y_low, out.y_high];
+-        assert!(got.iter().zip(want).all(|(&g, w)| w.is_nan() || approx(g, w)), "{got:?}, not {want:?}");
+-    }
+-    #[track_caller]
+-    fn fills(current: SnapRect, obstacles: &[SnapRect], want: [f64; 4]) {
+-        assert_edges(fill_rect(current, obstacles, room(), 10.0, 10.0, UNCONSTRAINED, UNCONSTRAINED), want);
+-    }
+-    #[test]
+-    fn no_obstacles_grows_to_inset_bounds() {
+-        fills(rect(400.0, 400.0, 100.0, 100.0), &[], WHOLE_ROOM);
+-    }
+-    #[test]
+-    fn right_obstacle_stops_at_gap() {
+-        fills(rect(100.0, 400.0, 100.0, 100.0), &[rect(600.0, 300.0, 200.0, 300.0)], [10.0, 590.0, 10.0, 990.0]);
+-    }
+-    #[test]
+-    fn neighbor_closer_than_gap_edge_never_pulls_inward() {
+-        fills(rect(100.0, 400.0, 400.0, 100.0), &[rect(505.0, 300.0, 200.0, 300.0)], [ANY, 500.0, ANY, ANY]);
+-    }
+-    #[test]
+-    fn fully_containing_obstacle_is_ignored() {
+-        fills(rect(400.0, 400.0, 200.0, 200.0), &[rect(300.0, 300.0, 400.0, 400.0)], WHOLE_ROOM);
+-    }
+-    #[test]
+-    fn left_partial_overlap_resolves_to_gap() {
+-        fills(rect(400.0, 400.0, 200.0, 200.0), &[rect(250.0, 300.0, 200.0, 400.0)], [460.0, 990.0, 10.0, 990.0]);
+-    }
+-    #[test]
+-    fn minimal_travel_edge_is_chosen() {
+-        fills(rect(400.0, 400.0, 200.0, 200.0), &[rect(580.0, 550.0, 200.0, 200.0)], [ANY, 570.0, ANY, 990.0]);
+-    }
+-    #[test]
+-    fn tie_break_prefers_x_high() {
+-        fills(rect(400.0, 400.0, 200.0, 200.0), &[rect(590.0, 590.0, 200.0, 200.0)], [ANY, 580.0, ANY, 990.0]);
+-    }
+-    #[test]
+-    fn min_size_can_block_every_resolving_pull() {
+-        let (cur, neighbor) = (rect(400.0, 400.0, 200.0, 200.0), [rect(550.0, 300.0, 200.0, 400.0)]);
+-        fills(cur, &neighbor, [ANY, 540.0, ANY, ANY]);
+-        assert_edges(fill_rect(cur, &neighbor, room(), 10.0, 10.0, (200.0, 0.0), UNCONSTRAINED), WHOLE_ROOM);
+-    }
+-    #[test]
+-    fn two_overlaps_resolved_in_one_pass() {
+-        fills(rect(400.0, 400.0, 200.0, 200.0), &[rect(550.0, 300.0, 200.0, 600.0), rect(300.0, 550.0, 600.0, 200.0)], [10.0, 540.0, 10.0, 540.0]);
+-    }
+-    #[test]
+-    fn shrink_rechecks_incidentally_resolved_obstacle() {
+-        fills(rect(400.0, 400.0, 200.0, 200.0), &[rect(500.0, 300.0, 300.0, 400.0), rect(520.0, 550.0, 300.0, 300.0)], [ANY, 490.0, ANY, 990.0]);
+-    }
+-    #[test]
+-    fn neighbor_below_within_gap_does_not_block_horizontal_growth() {
+-        fills(rect(100.0, 100.0, 100.0, 100.0), &[rect(100.0, 205.0, 100.0, 200.0)], [10.0, 990.0, 10.0, 200.0]);
+-    }
+-    #[test]
+-    fn straddler_protruding_right_freezes_only_right_growth() {
+-        fills(rect(100.0, 100.0, 100.0, 100.0), &[rect(150.0, 205.0, 250.0, 200.0)], [10.0, 200.0, ANY, ANY]);
+-    }
+-    #[test]
+-    fn straddler_protruding_left_freezes_only_left_growth() {
+-        fills(rect(100.0, 100.0, 100.0, 100.0), &[rect(50.0, 205.0, 100.0, 200.0)], [100.0, 990.0, ANY, ANY]);
+-    }
+-    #[test]
+-    fn straddler_exactly_gap_away_does_not_freeze() {
+-        fills(rect(100.0, 100.0, 100.0, 100.0), &[rect(150.0, 210.0, 250.0, 200.0)], [10.0, 990.0, ANY, ANY]);
+-    }
+-    #[test]
+-    fn diagonal_within_gap_margin_blocks() {
+-        fills(rect(100.0, 100.0, 100.0, 100.0), &[rect(600.0, 205.0, 200.0, 200.0)], [ANY, 590.0, ANY, ANY]);
++        assert!(got.iter().zip(want).all(|(&g, w)| w.is_nan() || approx(g, w)), "{case}: {got:?}, not {want:?}");
+     }
+     #[test]
+-    fn l_shaped_free_space_picks_larger_area_axis_order() {
+-        fills(rect(100.0, 100.0, 100.0, 100.0), &[rect(400.0, 300.0, 590.0, 690.0)], [ANY, 390.0, 10.0, 990.0]);
+-    }
+-    #[test]
+-    fn partially_out_window_shrinks_back_to_bounds() {
+-        fills(rect(-200.0, -200.0, 400.0, 400.0), &[], WHOLE_ROOM);
+-    }
+-    #[test]
+-    fn fully_outside_returns_none() {
+-        let cur = rect(1200.0, 1200.0, 100.0, 100.0);
+-        assert!(fill_rect(cur, &[], room(), 10.0, 10.0, UNCONSTRAINED, UNCONSTRAINED).is_none());
+-    }
+-    #[test]
+-    fn min_size_floor_anchors_low_edge() {
+-        let out = fill_rect(rect(400.0, 400.0, 100.0, 100.0), &[], room(), 10.0, 10.0, (2000.0, 0.0), UNCONSTRAINED);
+-        assert_edges(out, [10.0, 2010.0, ANY, ANY]);
+-    }
+-    #[test]
+-    fn max_size_cap_keeps_left_edge() {
+-        let out = fill_rect(rect(10.0, 400.0, 100.0, 100.0), &[], room(), 10.0, 10.0, UNCONSTRAINED, (300.0, 0.0));
+-        assert_edges(out, [10.0, 310.0, ANY, ANY]);
+-    }
+-    #[test]
+-    fn zero_bounds_inset_reaches_the_room_edge_but_keeps_the_gap_from_a_neighbor() {
+-        let out = fill_rect(rect(400.0, 400.0, 100.0, 100.0), &[rect(600.0, 300.0, 200.0, 300.0)], room(), 0.0, 10.0, UNCONSTRAINED, UNCONSTRAINED);
+-        assert_edges(out, [0.0, 590.0, 0.0, 1000.0]);
+-    }
+-    #[test]
+-    fn negative_bounds_inset_grows_the_frame_past_the_room() {
+-        let out = fill_rect(rect(400.0, 400.0, 100.0, 100.0), &[], room(), -5.0, 0.0, UNCONSTRAINED, UNCONSTRAINED);
+-        assert_edges(out, [-5.0, 1005.0, -5.0, 1005.0]);
++    fn a_window_fills_the_room_its_neighbours_leave() {
++        for (case, current, obstacles, want) in [
++            ("none", rect(400.0, 400.0, 100.0, 100.0), &[][..], WHOLE_ROOM),
++            ("one on the right", rect(100.0, 400.0, 100.0, 100.0), &[rect(600.0, 300.0, 200.0, 300.0)], [10.0, 590.0, 10.0, 990.0]),
++            ("closer than the gap pulls nothing", rect(100.0, 400.0, 400.0, 100.0), &[rect(505.0, 300.0, 200.0, 300.0)], [ANY, 500.0, ANY, ANY]),
++            ("one all round is ignored", rect(400.0, 400.0, 200.0, 200.0), &[rect(300.0, 300.0, 400.0, 400.0)], WHOLE_ROOM),
++            ("a partial overlap on the left", rect(400.0, 400.0, 200.0, 200.0), &[rect(250.0, 300.0, 200.0, 400.0)], [460.0, 990.0, 10.0, 990.0]),
++            ("the shortest pull", rect(400.0, 400.0, 200.0, 200.0), &[rect(580.0, 550.0, 200.0, 200.0)], [ANY, 570.0, ANY, 990.0]),
++            ("a tie pulls the right edge", rect(400.0, 400.0, 200.0, 200.0), &[rect(590.0, 590.0, 200.0, 200.0)], [ANY, 580.0, ANY, 990.0]),
++            (
++                "two overlaps",
++                rect(400.0, 400.0, 200.0, 200.0),
++                &[rect(550.0, 300.0, 200.0, 600.0), rect(300.0, 550.0, 600.0, 200.0)],
++                [10.0, 540.0, 10.0, 540.0],
++            ),
++            (
++                "one pull resolves both",
++                rect(400.0, 400.0, 200.0, 200.0),
++                &[rect(500.0, 300.0, 300.0, 400.0), rect(520.0, 550.0, 300.0, 300.0)],
++                [ANY, 490.0, ANY, 990.0],
++            ),
++            ("one below within the gap stops no width", rect(100.0, 100.0, 100.0, 100.0), &[rect(100.0, 205.0, 100.0, 200.0)], [10.0, 990.0, 10.0, 200.0]),
++            ("a straddler to the right", rect(100.0, 100.0, 100.0, 100.0), &[rect(150.0, 205.0, 250.0, 200.0)], [10.0, 200.0, ANY, ANY]),
++            ("a straddler to the left", rect(100.0, 100.0, 100.0, 100.0), &[rect(50.0, 205.0, 100.0, 200.0)], [100.0, 990.0, ANY, ANY]),
++            ("a straddler just the gap away", rect(100.0, 100.0, 100.0, 100.0), &[rect(150.0, 210.0, 250.0, 200.0)], [10.0, 990.0, ANY, ANY]),
++            ("a diagonal within the gap", rect(100.0, 100.0, 100.0, 100.0), &[rect(600.0, 205.0, 200.0, 200.0)], [ANY, 590.0, ANY, ANY]),
++            ("an L takes the larger area", rect(100.0, 100.0, 100.0, 100.0), &[rect(400.0, 300.0, 590.0, 690.0)], [ANY, 390.0, 10.0, 990.0]),
++            ("partly outside", rect(-200.0, -200.0, 400.0, 400.0), &[], WHOLE_ROOM),
++        ] {
++            assert_edges(case, fill_rect(current, obstacles, room(), 10.0, 10.0, UNCONSTRAINED, UNCONSTRAINED), want);
++        }
+     }
+     #[test]
+-    fn bounds_inset_larger_than_the_gap_still_yields_to_a_closer_neighbor() {
+-        let out = fill_rect(rect(400.0, 400.0, 100.0, 100.0), &[rect(600.0, 300.0, 200.0, 300.0)], room(), 25.0, 5.0, UNCONSTRAINED, UNCONSTRAINED);
+-        assert_edges(out, [25.0, 595.0, 25.0, 975.0]);
++    fn insets_and_size_limits_bound_the_fill() {
++        let (own, small) = (rect(400.0, 400.0, 200.0, 200.0), rect(400.0, 400.0, 100.0, 100.0));
++        let (over_right, over_bottom, beside) = ([rect(550.0, 300.0, 200.0, 400.0)], [rect(300.0, 550.0, 400.0, 200.0)], [rect(600.0, 300.0, 200.0, 300.0)]);
++        for (case, current, obstacles, insets, min, max, want) in [
++            ("a neighbour over the right pulls it in", own, &over_right[..], (10.0, 10.0), UNCONSTRAINED, UNCONSTRAINED, [ANY, 540.0, ANY, ANY]),
++            ("a min width can block every pull", own, &over_right, (10.0, 10.0), (200.0, 0.0), UNCONSTRAINED, WHOLE_ROOM),
++            ("a min height too", own, &over_bottom, (10.0, 10.0), (0.0, 150.0), UNCONSTRAINED, WHOLE_ROOM),
++            ("a min width past the room keeps the low edge", small, &[], (10.0, 10.0), (2000.0, 0.0), UNCONSTRAINED, [10.0, 2010.0, ANY, ANY]),
++            ("a max width keeps the low edge", rect(10.0, 400.0, 100.0, 100.0), &[], (10.0, 10.0), UNCONSTRAINED, (300.0, 0.0), [10.0, 310.0, ANY, ANY]),
++            ("no inset still leaves the gap", small, &beside, (0.0, 10.0), UNCONSTRAINED, UNCONSTRAINED, [0.0, 590.0, 0.0, 1000.0]),
++            ("a negative inset passes the room", small, &[], (-5.0, 0.0), UNCONSTRAINED, UNCONSTRAINED, [-5.0, 1005.0, -5.0, 1005.0]),
++            ("an inset wider than the gap", small, &beside, (25.0, 5.0), UNCONSTRAINED, UNCONSTRAINED, [25.0, 595.0, 25.0, 975.0]),
++        ] {
++            assert_edges(case, fill_rect(current, obstacles, room(), insets.0, insets.1, min, max), want);
++        }
++        assert!(fill_rect(rect(1200.0, 1200.0, 100.0, 100.0), &[], room(), 10.0, 10.0, UNCONSTRAINED, UNCONSTRAINED).is_none(), "fully outside");
+     }
+     fn any_rect() -> impl Strategy<Value = SnapRect> {
+         (-500.0..500.0f64, -500.0..500.0f64, 20.0..600.0f64, 20.0..600.0f64).prop_map(|(x, y, w, h)| rect(x, y, w, h))
+diff --git a/xcywm/compositor/src/layout/snap.rs b/xcywm/compositor/src/layout/snap.rs
+index 04b2341..ab1934f 100644
+--- a/xcywm/compositor/src/layout/snap.rs
++++ b/xcywm/compositor/src/layout/snap.rs
+@@ -520,6 +520,23 @@ mod tests {
+         assert_eq!(next_grow_line(300.0, 300.0, 2000.0, &others, &query(false)), Some(594.0));
+     }
+     #[test]
++    fn a_dragged_edge_docks_a_gap_before_a_neighbour_across_it() {
++        for (case, edges, (w, h), other, want) in [
++            ("the right edge", 8, (504, 300), rect(620.0, 50.0, 200.0, 500.0), (506, 300)),
++            ("the bottom edge", 2, (400, 404), rect(50.0, 520.0, 500.0, 200.0), (400, 406)),
++            ("the left edge", 4, (484, 300), rect(-200.0, 50.0, 200.0, 500.0), (486, 300)),
++            ("the top edge", 1, (400, 374), rect(50.0, -200.0, 500.0, 200.0), (400, 376)),
++            ("a right corner over what it grew", 10, (502, 404), rect(603.0, 520.0, 200.0, 200.0), (502, 406)),
++            ("a right corner over its still end", 10, (502, 404), rect(-101.0, 520.0, 200.0, 200.0), (502, 406)),
++            ("a left corner over what it grew", 6, (482, 404), rect(-183.0, 520.0, 200.0, 200.0), (482, 406)),
++            ("a left corner over its still end", 6, (482, 404), rect(501.0, 520.0, 200.0, 200.0), (482, 406)),
++        ] {
++            let (mut w, mut h) = (w, h);
++            snap_resize_edges(&mut SnapState::default(), edges, (100.0, 100.0), (400, 300), 10, 2, &mut w, &mut h, &[other], 1.0, 12.0, 16.0, 32.0, false);
++            assert_eq!((w, h), want, "{case}");
++        }
++    }
++    #[test]
+     fn dragging_an_edge_does_not_stop_at_the_middle_of_a_neighbour() {
+         let others = [rect(100.0, 412.0, 1200.0, 300.0)];
+         let (mut w, mut h) = (598, 300);

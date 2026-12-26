@@ -17,7 +17,7 @@ export default function Verify() {
       jump={[["chain", "the chain"], ["check", "check it yourself"], ["byhand", "with plain tools"], ["gates", "the gates"]]}>
       <Sub id="chain">From a commit to your disk</Sub>
       <Card>
-        <Flow label="the chain of trust" steps={[["commit", "The template pins every source by SHA-256.", "distfiles"], ["build", "The inputs become one digest; the same digest is never built twice.", "build ledger"], ["sign", "Each package gets a .sig2 from the one key the keyring ships.", "RSA-4096"], ["index", "The index holds every package's hash and is signed itself.", "x86_64-repodata"], ["install", "xbps checks the signature and the hash before it unpacks.", "xcy-keyring"], ["machine", "Every installed file can be compared with its package.", "xcy audit"]]} />
+        <Flow label="the chain of trust" steps={[["commit", "The template pins every source by SHA-256.", "distfiles"], ["build", "The inputs become one digest; the same digest is never built twice.", "build ledger"], ["sign", "Each package gets a .sig2 from the one key the keyring ships.", "RSA-4096"], ["index", "The index holds every package's hash and is signed itself.", "x86_64-repodata"], ["install", "xbps checks the signature and the hash before it unpacks.", "oxcy-keyring"], ["machine", "Every installed file can be compared with its package.", "oxcy audit"]]} />
       </Card>
 
       <Sub id="check">Check it yourself</Sub>
@@ -33,9 +33,9 @@ export default function Verify() {
         <p className="hint">the hash of every single package is on the <Link className="ul" href="/download">download page</Link>{PUBLISHED ? ", read from the live index" : ""}</p>
       </Card>
 
-      <Sub id="gates" note={<a className="ul" href={blob("tools/crates/xcy-ops/src/selftest.rs")}>selftest.rs</a>}>What has to pass before anything ships</Sub>
+      <Sub id="gates" note={<a className="ul" href={blob("tools/crates/oxcy-ops/src/selftest.rs")}>selftest.rs</a>}>What has to pass before anything ships</Sub>
       <Card>
-        <p className="desc" style={{ marginBottom: 14 }}><code>xcy selftest</code> runs all of these side by side on the machine in front of you. There is no hosted CI to trust, and every bug that was fixed left a gate or a test behind.</p>
+        <p className="desc" style={{ marginBottom: 14 }}><code>oxcy selftest</code> runs all of these side by side on the machine in front of you. There is no hosted CI to trust, and every bug that was fixed left a gate or a test behind.</p>
         <Html html={gateWall()} />
         <Finder label="filter gates, e.g. kernel or signed" unit="gates" count={facts.gates.length} chips={chipsOf(facts.gates, (g) => g.area)} />
         <Html html={gateList()} />

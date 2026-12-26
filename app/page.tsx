@@ -24,7 +24,7 @@ const PROMISES: readonly (readonly [string, string, string, string])[] = [
   ["◇", "A canvas, not workspaces", "Windows keep their size on an endless plane; the screen is a camera over it.", "/desktop"],
   ["↺", "A way back", "Two failed boots and the machine returns to the last good state by itself.", "/rollback"],
   ["⚙", "Two kernels", "One recipe, one portable build, one for Zen 4 and Zen 5, every input pinned.", "/kernel"],
-  ["▣", "One tool", "What builds the system also installs, updates, checks and rolls it back.", "/xcy"],
+  ["▣", "One tool", "What builds the system also installs, updates, checks and rolls it back.", "/oxcy"],
   ["✓", "Signed delivery", "One key, one updater, the same files from testing to stable.", "/repo"],
 ];
 
@@ -83,16 +83,16 @@ export default function Home() {
       <Sub id="system">The system</Sub>
       <div className="hm">
         <Part to="/stack" wide text="What this tree owns, and what it stands on.">
-          <Layers rows={[["xcyde", "compositor, shell, apps and login over one typed protocol", "ours", "ours"], ["xcy", "install, update, verify, roll back, tune", "ours", "ours"], ["kernels", "our recipe over Linux, the CachyOS patch set and BORE", "both", "both"], ["Void", "runit, xbps, glibc, Mesa and the rest, as they come", "Void's", "base"]]} />
+          <Layers rows={[["oxcyde", "compositor, shell, apps and login over one typed protocol", "ours", "ours"], ["oxcy", "install, update, verify, roll back, tune", "ours", "ours"], ["kernels", "our recipe over Linux, the CachyOS patch set and BORE", "both", "both"], ["Void", "runit, xbps, glibc, Mesa and the rest, as they come", "Void's", "base"]]} />
         </Part>
-        <Part to="/xcyde" id="xcyde" text="Compositor and shell from one workspace, one version, one renderer. No toolkit, no second session behind it.">
+        <Part to="/oxcyde" id="oxcyde" text="Compositor and shell from one workspace, one version, one renderer. No toolkit, no second session behind it.">
           <Bars rows={[["xcywm", "compositor", 20.1, "20.1 MB"], ["xcysh", "bar to settings", 15.5, "15.5 MB"], ["xcyfiles", "files", 8.1, "8.1 MB"], ["xcygreet", "login", 3.5, "3.5 MB"]]} />
         </Part>
         <Part to="/kernel" text="Linux 7.3.10 with BORE at 1000 Hz, Clang ThinLTO and -O3. The installer reads the CPU's flags and picks the build.">
           <dl className="tel"><dt>portable</dt><dd>any x86-64 machine · {mb(size(/^linux-xcyos$/))}</dd><dt>zen</dt><dd>-march=znver4 -mtune=znver5 · {mb(size(/^linux-xcyos-zen$/))}</dd><dt>rescue</dt><dd>Void&apos;s own linux6.12 stays in the menu</dd><dt>pinned</dt><dd>every source and patch by SHA-256</dd></dl>
         </Part>
         <Part to="/boot" text="One menu for BIOS and UEFI, three runit stages, and a guard that counts every boot from the initramfs on.">
-          <ol className="line"><li><b>limine</b>8 entries</li><li><b>initramfs</b>the guard counts</li><li><b>runit 1</b>mounts, devices</li><li><b>runit 2</b>services</li><li><b>greetd</b>xcygreet</li><li><b>xcyde</b>your desktop</li></ol>
+          <ol className="line"><li><b>limine</b>8 entries</li><li><b>initramfs</b>the guard counts</li><li><b>runit 1</b>mounts, devices</li><li><b>runit 2</b>services</li><li><b>greetd</b>xcygreet</li><li><b>oxcyde</b>your desktop</li></ol>
         </Part>
         <Part to="/rollback" text="Every update is bracketed by snapshots. When a machine fails twice to reach the desktop, it goes back by itself.">
           <ol className="line"><li><b>lane 1</b>the last good snapshot</li><li><b>lane 2</b>the packages the update replaced</li><li><b>lane 3</b>the rescue kernel</li></ol>
@@ -103,9 +103,9 @@ export default function Home() {
         <Part to="/ships" text="Every package on the disk is on a list, with the reason it is there.">
           <div className="mfx">{facts.image.slice(0, 14).map((g) => <span key={g.g}>{g.g.toLowerCase().replace(/ \(.*\)/, "")} · {g.p.length}</span>)}</div>
         </Part>
-        <Part to="/xcy" text={`${toolCrates.length} crates of Rust that link nothing but the standard library where it is installed. Each command says how far it can reach.`}>
+        <Part to="/oxcy" text={`${toolCrates.length} crates of Rust that link nothing but the standard library where it is installed. Each command says how far it can reach.`}>
           <Split parts={kinds} />
-          <ul className="phases" style={{ marginTop: 12 }}>{COMMANDS.slice(0, 5).map(([c, w]) => <li key={c}><b>xcy {c}</b><span>{w}</span></li>)}</ul>
+          <ul className="phases" style={{ marginTop: 12 }}>{COMMANDS.slice(0, 5).map(([c, w]) => <li key={c}><b>oxcy {c}</b><span>{w}</span></li>)}</ul>
         </Part>
         <Part to="/verify" text={OPEN ? "No hosted CI to trust. Every fixed bug left a gate, and you can run all of them yourself." : "No hosted CI to trust. Every fixed bug left a gate, and all of them run before a release."}>
           <Bars rows={areas.map(([a, b, n]) => [a, b, n, String(n)])} />

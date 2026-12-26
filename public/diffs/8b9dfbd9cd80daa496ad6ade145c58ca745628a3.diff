@@ -1,0 +1,18 @@
+left 0 cut 0
+diff --git a/xcywm/compositor/src/ipc/mod.rs b/xcywm/compositor/src/ipc/mod.rs
+index adbdc68..5a39c6e 100644
+--- a/xcywm/compositor/src/ipc/mod.rs
++++ b/xcywm/compositor/src/ipc/mod.rs
+@@ -390,11 +390,8 @@ fn cmd_camera(arg: Option<(f64, f64)>, state: &mut Wm) -> Reply {
+         Some((x, y)) => {
+             // Before the exit, so a malformed request can't tear down fullscreen. serde_json parses `1e999` as `inf`,
+             // and an infinite target never satisfies the camera's arrival test.
+-            if !x.is_finite() || !y.is_finite() {
+-                return Err("camera coordinates must be finite numbers".to_string());
+-            }
+             if !crate::state::valid_canvas_point(x, y) {
+-                return Err(format!("camera coordinates must be within ±{:e}", crate::state::CAMERA_LIMIT));
++                return Err(format!("camera coordinates must be finite and within ±{:e}", crate::state::CAMERA_LIMIT));
+             }
+             // Exit before deriving the target: fullscreen refuses camera moves and parks zoom at 1.0.
+             if state.is_fullscreen() {

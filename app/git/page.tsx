@@ -29,7 +29,7 @@ export default function Git() {
       <Card><Channels initial={built.testing} /></Card>
       <Sub id="clone">Work on it</Sub>
       <div className="tune">
-        {OPEN ? <Card wide sig="FIRST BUILD" k="Rust and nothing else"><Cmd label="build the tool">cd xcyOS/tools && cargo build -p xcy</Cmd><Cmd label="where things stand">./target/debug/xcy agent brief</Cmd><Cmd label="every gate">./target/debug/xcy selftest</Cmd></Card> : null}
+        {OPEN ? <Card wide sig="FIRST BUILD" k="Rust and nothing else"><Cmd label="build the tool">cd xcyOS/tools && cargo build -p oxcy</Cmd><Cmd label="where things stand">./target/debug/oxcy agent brief</Cmd><Cmd label="every gate">./target/debug/oxcy selftest</Cmd></Card> : null}
         <Card wide sig="THE HOUSE RULES"><p className="desc">Every bug that is fixed leaves a test. Every decision is written down. No hosted CI: the gates run on your machine, the same ones that run before a publish.</p><div className="eco-links"><a className="btn" href={blob("CONTRIBUTING.md")}>contributing</a><a className="btn" href={blob("AGENTS.md")}>for agents</a><a className="btn" href={blob("SECURITY.md")}>security</a></div></Card>
       </div>
     </Page>

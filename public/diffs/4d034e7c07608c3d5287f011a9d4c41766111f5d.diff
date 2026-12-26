@@ -1,0 +1,129 @@
+left 1 cut 0
+diff --git a/tools/crates/oxcy-boot/src/boot.rs b/tools/crates/oxcy-boot/src/boot.rs
+index c4076db..91fe419 100644
+--- a/tools/crates/oxcy-boot/src/boot.rs
++++ b/tools/crates/oxcy-boot/src/boot.rs
+@@ -686,7 +686,6 @@ mod tests {
+         assert!(conf.contains(crate::loader::FIXTURE_KERNEL) && !conf.contains("//linux 6.18.2_1"), "{conf}");
+         let images = crate::boothealth::findings(&root).into_iter().find(|f| f.name == "boot-images").expect("a check");
+         assert_eq!(images.ok, Some(true), "{}", images.detail);
+-        // the newest package was removed: xbps left its kernel and modules, dracut deleted the initramfs
+         root.stubs(&["boot/vmlinuz-9.9.9_1", "usr/lib/modules/9.9.9_1/modules.dep"]);
+         update_limine(&root).expect("menu");
+         assert!(!read(&root, "boot/limine.conf").contains("9.9.9_1"), "it would start first and mount no root");
+diff --git a/tools/crates/oxcy-boot/src/bootdir.rs b/tools/crates/oxcy-boot/src/bootdir.rs
+index d6bcbc4..62a1a36 100644
+--- a/tools/crates/oxcy-boot/src/bootdir.rs
++++ b/tools/crates/oxcy-boot/src/bootdir.rs
+@@ -162,7 +162,6 @@ pub fn purge_superseded(root: &Path) -> Result<Vec<String>> {
+     purge(root, &|_| true)
+ }
+ 
+-/// The same for one series whose package was just removed.
+ pub fn purge_removed(root: &Path, series: &str) -> Result<Vec<String>> {
+     purge(root, &|v| oxcy_distro::kernels::release_is(v, series))
+ }
+diff --git a/tools/crates/oxcy-boot/src/snapmenu.rs b/tools/crates/oxcy-boot/src/snapmenu.rs
+index 7088548..3b43a10 100644
+--- a/tools/crates/oxcy-boot/src/snapmenu.rs
++++ b/tools/crates/oxcy-boot/src/snapmenu.rs
+@@ -79,7 +79,6 @@ pub fn kernel_for(boot: &Path, modules: &[String]) -> Option<BootKernel> {
+                 initramfs: Some(format!("{dir}initramfs-{v}.img")).filter(|i| boot.join(i).is_file()),
+                 version: v.clone(),
+             });
+-        // the first of equals
+         found.rev().max_by_key(|k| k.initramfs.is_some())
+     })
+ }
+@@ -351,7 +350,6 @@ mod tests {
+             .filter(|n| n.starts_with('.'))
+             .collect();
+         assert!(left.is_empty(), "{left:?}");
+-        // xbps keeps the kernel of a removed package, dracut deletes its initramfs
+         std::fs::remove_file(boot.join("initramfs-6.19.1_1.img")).expect("the package goes");
+         prune_history(&root).expect("prune");
+         let snaps = list(&root);
+diff --git a/tools/crates/oxcy-install/src/dryrun/machine.rs b/tools/crates/oxcy-install/src/dryrun/machine.rs
+index c35972e..35526e3 100644
+--- a/tools/crates/oxcy-install/src/dryrun/machine.rs
++++ b/tools/crates/oxcy-install/src/dryrun/machine.rs
+@@ -28,7 +28,6 @@ pub struct Model {
+     pub(super) subvols: BTreeSet<(String, String)>,
+     pub(super) luks: Option<(String, String)>,
+     pub(super) mounts: Vec<Mounted>,
+-    /// never touched
+     pub(super) live_mounts: Vec<(String, String, String)>,
+     /// files under a mount point when something was mounted over it: the installed system never sees them
+     pub hidden: Vec<String>,
+@@ -37,7 +36,6 @@ pub struct Model {
+     /// a new command in the installer needs its line in the model
+     pub unknown: Vec<String>,
+     pub refused: Vec<String>,
+-    /// the layout of the installed system
+     pub was_mounted: Vec<Mounted>,
+     pub disks: super::table::Disks,
+     /// (number, disk, partition, loader); they outlive a failed install, as NVRAM does
+diff --git a/tools/crates/oxcy-install/src/dryrun/tests.rs b/tools/crates/oxcy-install/src/dryrun/tests.rs
+index 966987a..d32c3e9 100644
+--- a/tools/crates/oxcy-install/src/dryrun/tests.rs
++++ b/tools/crates/oxcy-install/src/dryrun/tests.rs
+@@ -409,7 +409,6 @@ fn the_model_refuses_what_a_machine_refuses() {
+         let answer = sh(program, args);
+         assert!(answer.is_err(), "{program} {args:?} was not refused: {answer:?}");
+     };
+-    // no partition yet
+     no("mkfs.ext4", &["-L", "x", "--", "/dev/sda2"]);
+     no("sgdisk", &["--zap-all", "/dev/sdq"]);
+     sh("sgdisk", &["--zap-all", "/dev/sda"]).unwrap();
+diff --git a/tools/crates/oxcy-install/src/install.rs b/tools/crates/oxcy-install/src/install.rs
+index bc15c83..a2a87df 100644
+--- a/tools/crates/oxcy-install/src/install.rs
++++ b/tools/crates/oxcy-install/src/install.rs
+@@ -1026,7 +1026,6 @@ pub fn needs_typed_consent(opts: &Options) -> bool {
+     !opts.yes && !opts.confirmed
+ }
+ 
+-/// None when stdin is no terminal.
+ pub(crate) fn typed_answer(question: &str) -> Result<Option<String>> {
+     use std::io::IsTerminal;
+     if !std::io::stdin().is_terminal() {
+diff --git a/tools/crates/oxcy-install/src/screens/view.rs b/tools/crates/oxcy-install/src/screens/view.rs
+index 821edbf..6f8a331 100644
+--- a/tools/crates/oxcy-install/src/screens/view.rs
++++ b/tools/crates/oxcy-install/src/screens/view.rs
+@@ -135,7 +135,6 @@ fn wizard(m: &mut Model) -> Vec<String> {
+         pane.push(format!("  {}", color::fg(theme::RED, &format!("{} {}", m.g.warn, i18n::tr(&m.error)))));
+     }
+     pane.push(String::new());
+-    // the pane is at least as tall as the rail (Ryoku's two columns)
+     let rail_h = (m.flow.len() + 4).min(m.h.saturating_sub(out.len() + 3));
+     if rail_fits(m) && pane.len() + 2 < rail_h {
+         pane.resize(rail_h - 2, String::new());
+diff --git a/tools/crates/oxcy/src/kernel.rs b/tools/crates/oxcy/src/kernel.rs
+index 9574d85..e27ce27 100644
+--- a/tools/crates/oxcy/src/kernel.rs
++++ b/tools/crates/oxcy/src/kernel.rs
+@@ -36,7 +36,6 @@ pub fn scan_kernels(boot_dir: &Path, modules_dir: &Path) -> KernelScan {
+     }
+     for name in dir_names(modules_dir, &mut problems) {
+         let path = modules_dir.join(&name);
+-        // skip "build"/"source" links and dot-dirs
+         if name.starts_with('.') || path.is_symlink() {
+             continue;
+         }
+diff --git a/tools/crates/oxcy/src/kernelchoice.rs b/tools/crates/oxcy/src/kernelchoice.rs
+index 759d084..f96e771 100644
+--- a/tools/crates/oxcy/src/kernelchoice.rs
++++ b/tools/crates/oxcy/src/kernelchoice.rs
+@@ -123,9 +123,9 @@ pub fn remove(root: &Path, name: &str) -> Result<String> {
+     }
+     // xbps leaves the kernel and its modules, dracut deletes the initramfs: GRUB would start that kernel first
+     let purged = oxcy_boot::bootdir::purge_removed(root, &series);
+-    let menu = bootmenu::remake(root)?;
++    let menu = bootmenu::remake(root);
+     purged.map_err(|e| e.context(format!("removed {}, but its files stay", pkgs.join(" "))))?;
+-    Ok(format!("removed {}\n{menu}", pkgs.join(" ")))
++    Ok(format!("removed {}\n{}", pkgs.join(" "), menu?))
+ }
+ 
+ pub fn default(root: &Path, name: Option<&str>) -> Result<String> {

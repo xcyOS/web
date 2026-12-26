@@ -1,0 +1,52 @@
+left 0 cut 0
+diff --git a/xcywm/compositor/src/config/toml.rs b/xcywm/compositor/src/config/toml.rs
+index 82b0a5b..f39908f 100644
+--- a/xcywm/compositor/src/config/toml.rs
++++ b/xcywm/compositor/src/config/toml.rs
+@@ -335,7 +335,6 @@ pub(super) enum PassListFile {
+     List(Vec<String>),
+ }
+ 
+-/// A window rule's `widget` value: a bool, or the name of a widget kind.
+ #[derive(Serialize, Deserialize)]
+ #[serde(untagged)]
+ pub(super) enum SwitchFile {
+diff --git a/xcywm/compositor/src/config/types.rs b/xcywm/compositor/src/config/types.rs
+index 29940ba..64dc5e5 100644
+--- a/xcywm/compositor/src/config/types.rs
++++ b/xcywm/compositor/src/config/types.rs
+@@ -363,10 +363,8 @@ pub enum ContinuousAction {
+     PanViewport,
+     Zoom,
+     MoveWindow,
+-    /// Opt-in via explicit binding.
+     MoveSnappedWindows,
+     ResizeWindow,
+-    /// Opt-in via explicit binding.
+     ResizeWindowSnapped,
+     AdaptivePan(AdaptivePanAction),
+ }
+diff --git a/xcywm/compositor/src/grabs/move_grab.rs b/xcywm/compositor/src/grabs/move_grab.rs
+index fd9a3c9..a2d81e2 100644
+--- a/xcywm/compositor/src/grabs/move_grab.rs
++++ b/xcywm/compositor/src/grabs/move_grab.rs
+@@ -24,7 +24,6 @@ enum Edge {
+ 
+ pub struct MoveGrab {
+     start_data: GrabStartData<Wm>,
+-    /// Only for touch-initiated moves.
+     touch_start: Option<TouchGrabStartData<Wm>>,
+     /// The finger the window follows. `None` once it lifts: the next finger down takes the freed slot number.
+     finger: Option<TouchSlot>,
+diff --git a/xcywm/compositor/src/grabs/navigate_grab.rs b/xcywm/compositor/src/grabs/navigate_grab.rs
+index 74870df..a320845 100644
+--- a/xcywm/compositor/src/grabs/navigate_grab.rs
++++ b/xcywm/compositor/src/grabs/navigate_grab.rs
+@@ -12,7 +12,6 @@ pub struct NavigateGrab {
+     last_layout_pos: Point<f64, Logical>,
+     cumulative: Point<f64, Logical>,
+     fired: bool,
+-    /// The directional action the drag fires (`CenterNearest` or `FocusNearest`).
+     action: fn(Direction) -> Action,
+ }
+ impl NavigateGrab {

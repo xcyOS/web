@@ -1,4 +1,4 @@
-/** xcy subcommands shown in the rotating list: [command, what it does] */
+/** oxcy subcommands shown in the rotating list: [command, what it does] */
 export const COMMANDS: readonly (readonly [string, string])[] = [
   ["install --guided", "every question first, offline"], ["update", "detached · snapshots · resumable"], ["rollback", "make a snapshot the system"], ["rollback --to TAG", "packages back to a frozen release"],
   ["track testing", "follow a channel"], ["doctor", "post-boot checks"], ["gpu plan", "drivers for this machine"], ["update --stale", "what still runs replaced code"],

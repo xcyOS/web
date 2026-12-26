@@ -1,7 +1,7 @@
 ---
 title: Getting started
 cat: start
-say: From a Void Linux system to the xcyde desktop, and the first things to know on it.
+say: From a Void Linux system to the oxcyde desktop, and the first things to know on it.
 box: Needs = x86-64, a Void Linux (glibc) system
 box: Channel = testing
 box: Image = not public yet
@@ -35,22 +35,22 @@ Everything is an ordinary package, so you can start small. [[packages]] lists al
 
 | You want | Install |
 |---|---|
-| the desktop | `xcyde` |
+| the desktop | `oxcyde` |
 | a kernel for any 64-bit PC | `linux-xcyos` |
 | a kernel for Zen 4 or Zen 5 | `linux-xcyos-zen` |
-| the system tool | `xcy` |
+| the system tool | `oxcy` |
 
-`xcy adopt` goes the whole way: it turns a stock Void installation into xcyOS, and back. Read [its chapter in the manual](/wiki/xcy-manual) first, and run it as root.
+`oxcy adopt` goes the whole way: it turns a stock Void installation into xcyOS, and back. Read [its chapter in the manual](/wiki/oxcy-manual) first, and run it as root.
 
 ## 3. Look around
 
 ```sh
-xcy about      # this machine, and a copy with the private parts removed
-xcy doctor     # checks every layer and says what is wrong
-xcy help       # the command overview
+oxcy about      # this machine, and a copy with the private parts removed
+oxcy doctor     # checks every layer and says what is wrong
+oxcy help       # the command overview
 ```
 
-`xcy` commands that change the machine say so in the [[xcy-commands]]; everything marked **read** is safe to try.
+`oxcy` commands that change the machine say so in the [[oxcy-commands]]; everything marked **read** is safe to try.
 
 ## 4. Learn the canvas
 
@@ -66,8 +66,8 @@ Your own settings go into two files:
 ## 5. Keep it healthy
 
 ```sh
-sudo xcy update     # snapshot, update, snapshot
-xcy rollback --list # the frozen releases you could go back to
+sudo oxcy update     # snapshot, update, snapshot
+oxcy rollback --list # the frozen releases you could go back to
 ```
 
 What happens during an update, and what happens when one goes wrong, is told in [[updates-and-rollback]].

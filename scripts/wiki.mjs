@@ -96,8 +96,8 @@ export function wiki() {
       if (i % 2) { if (/^<(a|h\d|pre|summary)\b/.test(part)) deep++; else if (/^<\/(a|h\d|pre|summary)>/.test(part)) deep--; return part; }
       if (deep || !part.trim()) return part;
       if (all[i - 1] === "<code>") {
-        const t = part.trim(), c = /^xcy ([a-z0-9-]+)/.exec(t)?.[1], once = (k, slug, hash) => { if (used.has(k) || slug === a.slug) return part; used.add(k); go(slug); return `<a href="/wiki/${slug}${hash}">${part}</a>`; };
-        if (c && commands.has(c)) return once(`c:${c}`, "xcy-commands", `#xcy-${c}`);
+        const t = part.trim(), c = /^oxcy ([a-z0-9-]+)/.exec(t)?.[1], once = (k, slug, hash) => { if (used.has(k) || slug === a.slug) return part; used.add(k); go(slug); return `<a href="/wiki/${slug}${hash}">${part}</a>`; };
+        if (c && commands.has(c)) return once(`c:${c}`, "oxcy-commands", `#oxcy-${c}`);
         if (templates.has(t) && !arts.has(t)) return once(`p:${t}`, "packages", `#${t}`);
         if (gates.has(t) && /-/.test(t)) return once(`g:${t}`, "gates", "");
         if (arts.has(t) && !used.has(t)) { used.add(t); return `<a href="${go(t).href}">${part}</a>`; }
@@ -121,7 +121,7 @@ export function wiki() {
   for (const a of arts.values()) a.html = a.html.replace(/href="(?:\/wiki\/([\w-]+))?#([^"]*)"/g, (m, slug, id) => { const to = slug ? arts.get(slug) : a; if (!to || to.ids.has(decodeURIComponent(id))) return m; warn.push(`${a.slug}: no #${id} in ${slug ?? "itself"}`); return slug ? `href="/wiki/${slug}"` : 'href="#top"'; });
 
   const order = [...arts.values()].sort((x, y) => { const c = CATS.findIndex(([k]) => k === x.cat) - CATS.findIndex(([k]) => k === y.cat); return c; });
-  const FIRST = ["xcyos", "getting-started", "architecture", "installer", "updates-and-rollback", "names", "glossary", "help", "about-this-wiki", "", "xcywm", "keys-and-gestures", "xcywm-config", "window-rules", "", "system-tool", "xcy-manual", "xcy-commands", "", "kernels", "kernel-policy", "", "releases", "packages", "", "gates", "known-failures", "playbook"], rank = (a) => (a.kind === "decision" ? 0 : (FIRST.indexOf(a.slug) + 101) % 101);
+  const FIRST = ["xcyos", "getting-started", "architecture", "installer", "updates-and-rollback", "names", "glossary", "help", "about-this-wiki", "", "xcywm", "keys-and-gestures", "xcywm-config", "window-rules", "", "system-tool", "oxcy-manual", "oxcy-commands", "", "kernels", "kernel-policy", "", "releases", "packages", "", "gates", "known-failures", "playbook"], rank = (a) => (a.kind === "decision" ? 0 : (FIRST.indexOf(a.slug) + 101) % 101);
   order.sort((x, y) => (x.cat === y.cat ? rank(x) - rank(y) : 0));
   const to = Map.groupBy(links, (l) => l[1]), from = Map.groupBy(links, (l) => l[0]), date = (a) => a.log[0]?.[1] ?? "";
   const index = order.map((a) => ({ slug: a.slug, title: a.title, say: a.say, cat: a.cat, kind: a.kind, words: a.words, in: to.get(a.slug)?.length ?? 0, out: from.get(a.slug)?.length ?? 0, date: date(a), changes: logOf(a).length, ...(a.lang && { lang: a.lang, of: a.of }), ...(a.id && { id: a.id, made: a.date, status: a.status.split(/[.;,(]/)[0].trim().toLowerCase().slice(0, 40) }) }));

@@ -1,0 +1,43 @@
+left 7 cut 0
+diff --git a/README.md b/README.md
+index 177eed7..b8db713 100644
+--- a/README.md
++++ b/README.md
+@@ -64,8 +64,8 @@ better: [docs/xcyos/COMPARE.md](docs/xcyos/COMPARE.md).
+   [smithay](https://github.com/Smithay/smithay)), with damage-only redraw,
+   one-pass blur, native night light, wallpaper and screencast curtain,
+   output power and VRR.
+-- **`xcysh`**: bar, launcher, notifications, settings, lock and
+-  OSDs as one event-driven process (from
++- **`xcysh`**: bar, dock, launcher, widgets, notifications, settings, lock
++  and OSDs as one event-driven process, in three styles and fifteen themes (from
+   [neri](https://github.com/HamzaAkramv15/neri) and
+   [yami](https://github.com/Trendorin/yami)), speaking the compositor's
+   typed IPC (`xcywm-ipc`).
+@@ -95,6 +95,26 @@ better: [docs/xcyos/COMPARE.md](docs/xcyos/COMPARE.md).
+ 
+ <p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/still/architecture.svg"><img src="docs/assets/architecture.svg" alt="How the parts fit: the oxcyde desktop, the oxcy tool and the kernel on Void Linux, talking through xcywm-ipc, with rollback and signed delivery underneath" width="100%"></picture></p>
+ 
++## Three styles, fifteen themes
++
++`xcysh` draws one desktop in three styles. Every theme works in every style,
++dark or light, and the apps and the login screen follow. A new install starts
++in **modern** with the theme **noir**; settings change both.
++
++<p align="center"><img src="docs/assets/xcysh/modern.png" alt="The modern style in the theme noir: bar, dock, clock, calendar, weather, launcher, control panel and system meters" width="100%"></p>
++
++| | |
++|:--|:--|
++| <img src="docs/assets/xcysh/terminal.png" alt="The terminal style in the theme phosphor"> | <img src="docs/assets/xcysh/pixel.png" alt="The pixel style in the theme violet"> |
++| **Terminal**: frames, sharp lines and a mono font | **Pixel**: a pixel font and whole-pixel shapes |
++| <img src="docs/assets/xcysh/light.png" alt="The modern style in the theme ice, light"> | <img src="docs/assets/xcysh/settings.png" alt="The colour settings with all fifteen themes, in the theme midnight"> |
++| **Light**: every theme has a light side | **Settings**: one click recolours the desktop and its apps |
++
++<p align="center"><img src="docs/assets/xcysh/themes.png" alt="The fifteen themes in the modern style: noir, phosphor, amber, ice, violet, ember, mono, acid, neon, sakura, blood, arctic, moss, midnight and abyss" width="100%"></p>
++
++The panels are drawn by `xcysh` itself and laid out over a plain backdrop with
++sample data. More of the shell: [xcywm/shell/README.md](xcywm/shell/README.md).
++
+ ## A look around
+ 
+ The site, [os.xcy.cx](https://os.xcy.cx), shows the project live: the

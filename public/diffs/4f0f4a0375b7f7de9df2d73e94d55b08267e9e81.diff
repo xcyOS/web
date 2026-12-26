@@ -1,0 +1,31 @@
+left 0 cut 0
+diff --git a/xcywm/compositor/src/shaders/shadow.glsl b/xcywm/compositor/src/shaders/shadow.glsl
+index bffe5c5..c725256 100644
+--- a/xcywm/compositor/src/shaders/shadow.glsl
++++ b/xcywm/compositor/src/shaders/shadow.glsl
+@@ -42,6 +42,12 @@ void main() {
+ 
+     float sigma = u_radius / 3.0;
+     float corner = u_corner_radius;
++    // Nothing under the window, and before the integral: every repaint of a translucent one draws here again. The full
++    // SDF, not just its exterior term, which with a square corner is 0 across the whole interior.
++    if (sd_rounded_box(p, half_size, corner) < 0.0) {
++        gl_FragColor = vec4(0.0);
++        return;
++    }
+ 
+     // Clamp Y integration range to where signal is non-zero
+     float low = p.y - half_size.y;
+@@ -59,11 +65,5 @@ void main() {
+         y += step_size;
+     }
+ 
+-    // Mask interior (shadow is behind the window). The full SDF, not just its
+-    // exterior term: with a square corner that term is 0 across the whole
+-    // interior, so step() would leave the body unmasked.
+-    float dist = sd_rounded_box(p, half_size, corner);
+-    float outside = step(0.0, dist);
+-
+-    gl_FragColor = u_color * shadow * outside * alpha;
++    gl_FragColor = u_color * shadow * alpha;
+ }

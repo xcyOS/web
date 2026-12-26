@@ -25,7 +25,7 @@ function Disc() {
 
 export default function Download() {
   return (
-    <Page path="/download" facts={[["packages", t.packages.length], ["desktop", mb(sum(/^xcy(wm|sh|greet|files|play|view|shot)/))], ["one kernel", mb(by("linux-xcyos").size)], ["system tool", mb(by("xcy").size)], ["architecture", "x86_64"], ["image", "not yet"]]}
+    <Page path="/download" facts={[["packages", t.packages.length], ["desktop", mb(sum(/^oxcy(wm|sh|greet|files|play|view|shot)/))], ["one kernel", mb(by("linux-xcyos").size)], ["system tool", mb(by("oxcy").size)], ["architecture", "x86_64"], ["image", "not yet"]]}
       jump={[["get", PUBLISHED ? "get it now" : "how to get it"], ["channel", "channels"], ["packages", "packages"], ["image", "the image"], ["check", "check a file"], ["source", "source"]]}>
       <Sub id="get" note="for a Void Linux system you are willing to break">{PUBLISHED ? "Get it today" : "How to get it"}</Sub>
       <div className="tune">
@@ -34,12 +34,12 @@ export default function Download() {
           <Waits>Not yet: nothing is published under the name xcyOS so far. These lines work from the first publish on.</Waits>
           <Cmd label="add the repository line">{`echo '${REPOSITORY_LINE}' | sudo tee /etc/xbps.d/00-xcyos-testing.conf`}</Cmd>
           <Cmd label="read the index">sudo xbps-install -S</Cmd>
-          <Cmd label="install the kernel and its settings">sudo xbps-install linux-xcyos xcy-tuning</Cmd>
+          <Cmd label="install the kernel and its settings">sudo xbps-install linux-xcyos oxcy-tuning</Cmd>
           <div className="good"><span className="k">the key to expect</span><br /><span className="ok">✓</span> signed-by xcyOS · RSA-4096 · {KEY_FP}</div>
           <p className="hint">on Zen 4 or Zen 5 take linux-xcyos-zen instead · Void&apos;s own packages come from any <Link className="ul" href="/mirrors">mirror</Link></p>
         </Card>
         <Card sig="WHAT YOU WOULD FETCH" k="MB, by part">
-          <Bars rows={([["a kernel", "with its modules", by("linux-xcyos").size], ["its headers", "for DKMS drivers", by("linux-xcyos-headers").size], ["xcyde", "compositor, shell, apps, login", sum(/^xcy(wm|sh|greet|files|play|view|shot)/)], ["xcy", "the system tool", by("xcy").size], ["everything else", "defaults, keyring, greetd", sum(/^(?!xcy(?:wm|sh|greet|files|play|view|shot)|xcy$|linux-xcyos).*/)]] as const).map(([a, b, v]) => [a, b, v, mb(v)])} />
+          <Bars rows={([["a kernel", "with its modules", by("linux-xcyos").size], ["its headers", "for DKMS drivers", by("linux-xcyos-headers").size], ["oxcyde", "compositor, shell, apps, login", sum(/^oxcy(wm|sh|greet|files|play|view|shot)/)], ["oxcy", "the system tool", by("oxcy").size], ["everything else", "defaults, keyring, greetd", sum(/^(?!oxcy(?:wm|sh|greet|files|play|view|shot)|oxcy$|linux-xcyos).*/)]] as const).map(([a, b, v]) => [a, b, v, mb(v)])} />
         </Card>
         <Card id="channel" sig="CHANNELS" k={PUBLISHED ? "live" : "waiting"}><Channels initial={t} /></Card>
       </div>
@@ -54,10 +54,10 @@ export default function Download() {
           <div>
             <p className="desc"><b>Nothing is published here yet, and this page will not pretend otherwise.</b> The lab builds an image of this tree, boots every entry of its menu on BIOS and UEFI, and installs from it in six layouts. What is missing is the release build of it, and a run on real machines.</p>
             <dl className="tel">
-              <dt>boots</dt><dd>into xcyde, live, in a VM or from a USB stick</dd>
+              <dt>boots</dt><dd>into oxcyde, live, in a VM or from a USB stick</dd>
               <dt>installs</dt><dd>offline, in <Link className="ul" href="/install">{facts.steps.length} screens</Link></dd>
               <dt>carries</dt><dd>both kernels, all packages, their signatures</dd>
-              <dt>checked with</dt><dd><code>xcy iso verify</code>, written with <code>xcy iso flash</code></dd>
+              <dt>checked with</dt><dd><code>oxcy iso verify</code>, written with <code>oxcy iso flash</code></dd>
               <dt>home</dt><dd>{IMAGES}, for frozen release images and their SHA-256 manifests; it does not answer yet</dd>
               <dt>size</dt><dd>unknown until it exists; the lab&apos;s own, with test tools, is 5.8 GB</dd>
             </dl>

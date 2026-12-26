@@ -1,0 +1,58 @@
+left 1 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index e56c379..3c58e3f 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -30,6 +30,52 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   * A bar script that prints without pause no longer fills the memory, and a
+     theme cannot give a widget a size that breaks the shell.
+   * `notify-send --wait` returns when a repeat takes the message's place.
++* Faster and lighter:
++  * Moving the view over blurred windows costs about half the processor time or
++    less in software rendering, and shadows cost less everywhere. The picture is
++    the same.
++  * An idle desktop gives back the graphics memory of its frosted glass after
++    five seconds, and an xcywm that runs inside another desktop sleeps.
++  * Updates keep no second copy of every kernel on the boot partition (200 to
++    250 MiB), and the live image no longer carries tumbler.
++  * The launcher searches several times faster, wallpapers are scaled faster,
++    big folders open faster in the viewer, and services wait for less at login.
++* Fixed in xcywm:
++  * No faint lines stay beside a caret in a zoomed window; a widget with
++    `capture = "only"` stays off the monitor.
++  * A pen, a click after a three-finger tap and a key typed after one reach the
++    right window in the right order. A slider dragged across the edge of a
++    monitor is not thrown back.
++  * An app's pointer shape returns after a launch. A pocketed window comes back
++    when its stand-in is clicked or its app shows it again.
++  * A lock screen that replaces a crashed one is ready at once.
++  * Unplugging a monitor ends a swipe that drags a window; turning one on in the
++    request that places another on its spot no longer stacks the two;
++    `wlr-randr --custom-mode` works without a rate.
++  * `xcywm msg` refuses numbers that are none and escapes window titles.
++* Fixed in the installer, updates and `oxcy`:
++  * A mistyped password is asked for again instead of ending the install, one
++    over 511 bytes is refused instead of cut at 256 characters, and the review
++    says when the chosen space holds an xcyOS that will be erased.
++  * A snapshot still boots after the package of its kernel was removed, and a
++    removed newest kernel is no longer the first entry. `oxcy kernel remove` also
++    removes its modules and headers.
++  * After an update that failed half way, the boot guard can put the previous
++    packages back.
++  * The VPN kill switch also stops connections opened before it was switched on.
++  * `oxcy doctor` no longer fails on DKMS drivers or a late login; `oxcy dns off`
++    can be repeated and `oxcy dns secure` keeps a copy of your unbound.conf;
++    `oxcy pkg group remove` keeps what others need; `oxcy nightlight toggle`
++    returns to the mode it left; `oxcy power status` works without
++    power-profiles-daemon.
++* Fixed in the apps:
++  * Files: what was trashed from /tmp shows in the Trash; Delete stops inside a
++    large folder when cancelled; a move to another disk keeps extended
++    attributes and the owner; a failed copy leaves nothing hidden behind.
++  * Viewer: "save as" over another picture shows the new one, and animations play
++    at their own speed. Player: Next on the last file no longer blanks the window.
++  * Games: a missing umu-launcher is named with where to get it.
++  * The Claude Desktop builder no longer refuses a good download now and then.
+ * New in xcysh, from neri since the fork: `loginctl lock-session` and a lid set to
+   `lock` lock the screen; the lock screen says when the password check itself is
+   broken; a click on a notification without an action of its own goes to the

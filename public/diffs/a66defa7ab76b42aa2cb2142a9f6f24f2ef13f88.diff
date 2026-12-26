@@ -1,0 +1,32 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-live/src/power.rs b/tools/crates/oxcy-live/src/power.rs
+index b3871d9..a74d77b 100644
+--- a/tools/crates/oxcy-live/src/power.rs
++++ b/tools/crates/oxcy-live/src/power.rs
+@@ -95,8 +95,9 @@ fn need_root() -> Result<()> {
+ }
+ 
+ fn status() -> Result<String> {
+-    let profile = run::probe("powerprofilesctl", &["get"]).map_err(|e| Error::from(e).context("powerprofilesctl"))?;
+-    let mut out = format!("profile: {}\n", profile.trim());
++    // the batteries are worth showing on a machine without power-profiles-daemon
++    let profile = run::probe("powerprofilesctl", &["get"]).map_or_else(|e| format!("unknown ({e})"), |p| p.trim().to_owned());
++    let mut out = format!("profile: {profile}\n");
+     let supply = Path::new(SUPPLY);
+     for b in batteries(supply) {
+         let name = b.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+@@ -207,6 +208,14 @@ mod tests {
+         assert!(apply.find("set_aspm").unwrap() < apply.find("write_limit").unwrap());
+     }
+     #[test]
++    fn the_status_shows_the_batteries_without_the_profile_daemon() {
++        use oxcy_common::world::{Reply, Stage};
++        let root = oxcy_common::testutil::scratch("power-status");
++        let _stage = Stage::enter(&root, |_| Reply::fail(1, "no daemon")).expect("a stage");
++        let said = status().expect("status");
++        assert!(said.starts_with("profile: unknown (") && said.contains("saved charge limit: "), "{said}");
++    }
++    #[test]
+     fn limits_and_conf() {
+         assert_eq!(parse_limit("80").expect("80"), Some(80));
+         assert_eq!(parse_limit("80%").expect("80%"), Some(80));

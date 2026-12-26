@@ -1,0 +1,27 @@
+left 7 cut 0
+diff --git a/xcywm/compositor/proptest-regressions/render/shaders.txt b/xcywm/compositor/proptest-regressions/render/shaders.txt
+new file mode 100644
+index 0000000..882fe95
+--- /dev/null
++++ b/xcywm/compositor/proptest-regressions/render/shaders.txt
+@@ -0,0 +1,7 @@
++# Seeds for failure cases proptest has generated in the past. It is
++# automatically read and these particular cases re-run before any
++# novel cases are generated.
++#
++# It is recommended to check this file in to source control so that
++# everyone who runs the test benefits from these saved cases.
++cc 40f504e07c84c3d9f9f43db081f233118892bcfcc8bd8016d4f204442d3f4111 # shrinks to x = 0.0, y = 0.0, size = (1, 1), border_width = 1, corner_radius = 0, scale_120 = 120, zoom = 0.1
+diff --git a/xcywm/compositor/src/xwayland.rs b/xcywm/compositor/src/xwayland.rs
+index 58fe880..93abacb 100644
+--- a/xcywm/compositor/src/xwayland.rs
++++ b/xcywm/compositor/src/xwayland.rs
+@@ -201,6 +201,8 @@ mod tests {
+         let mut child = Command::new("sleep").arg("30").spawn().unwrap();
+         let err = wait_bounded(&mut child, Duration::from_millis(50)).unwrap_err();
+         assert_eq!(err.kind(), std::io::ErrorKind::TimedOut);
++        let mut slow = Command::new("sleep").arg("0.2").spawn().unwrap();
++        assert!(wait_bounded(&mut slow, Duration::from_secs(30)).unwrap().success(), "one that ends in time is waited for");
+     }
+     #[test]
+     fn a_crash_loop_backs_off_then_gives_up_and_a_settled_run_starts_over() {

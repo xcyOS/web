@@ -1,8 +1,8 @@
 {
  "system": "xcyOS",
  "id": "xcyos",
- "tool": "xcy",
- "desktop": "xcyde",
+ "tool": "oxcy",
+ "desktop": "oxcyde",
  "compositor": "xcywm",
  "shell": "xcysh",
  "greeter": "xcygreet",

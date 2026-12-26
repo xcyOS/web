@@ -1,0 +1,250 @@
+left 0 cut 0
+diff --git a/xcywm/apps/files/src/fsx.rs b/xcywm/apps/files/src/fsx.rs
+index c253f0f..5a3ec38 100644
+--- a/xcywm/apps/files/src/fsx.rs
++++ b/xcywm/apps/files/src/fsx.rs
+@@ -324,7 +324,7 @@ pub fn du(p: &Path, stop: &std::sync::atomic::AtomicBool) -> Usage {
+                 continue;
+             }
+         };
+-        for e in rd {
++        for e in rd.take_while(|_| !stop.load(std::sync::atomic::Ordering::Relaxed)) {
+             let m = e.and_then(|e| e.metadata().map(|m| (e.path(), m)));
+             match m {
+                 Ok((path, m)) if m.is_dir() => {
+diff --git a/xcywm/apps/files/src/ops.rs b/xcywm/apps/files/src/ops.rs
+index 56f02fa..0181b3a 100644
+--- a/xcywm/apps/files/src/ops.rs
++++ b/xcywm/apps/files/src/ops.rs
+@@ -319,29 +319,70 @@ fn remove_any(p: &Path) {
+     let _ = if real_dir(p) { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
+ }
+ 
+-fn same(a: &Path, b: &Path) -> bool {
+-    match (std::fs::metadata(a), std::fs::metadata(b)) {
+-        (Ok(x), Ok(y)) => (x.dev(), x.ino()) == (y.dev(), y.ino()),
+-        _ => false,
+-    }
++/// one file under two names, or `src` a link that ends where `dst` does: replacing would destroy it. A link at `dst` alone is only a name.
++fn same(src: &Path, dst: &Path) -> bool {
++    type Stat = fn(&Path) -> std::io::Result<std::fs::Metadata>;
++    let equal = |stat: Stat| matches!((stat(src), stat(dst)), (Ok(a), Ok(b)) if (a.dev(), a.ino()) == (b.dev(), b.ino()));
++    equal(|p| std::fs::symlink_metadata(p)) || src.is_symlink() && equal(|p| std::fs::metadata(p))
+ }
+ 
+ fn real_dir(p: &Path) -> bool {
+     std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir())
+ }
+ 
+-fn size_of(p: &Path) -> u64 {
+-    let Ok(m) = std::fs::symlink_metadata(p) else { return 0 };
+-    if !m.is_dir() {
+-        return m.len();
+-    }
+-    let mut n = 0;
+-    if let Ok(rd) = std::fs::read_dir(p) {
+-        for e in rd.flatten() {
+-            n += size_of(&e.path());
++/// bytes under `p` for the gauge; cancel ends the walk
++fn size_of(p: &Path, stop: &AtomicBool) -> u64 {
++    match std::fs::symlink_metadata(p) {
++        Ok(m) if m.is_dir() => crate::fsx::du(p, stop).bytes,
++        m => m.map_or(0, |m| m.len()),
++    }
++}
++
++/// `rm -r` that heeds cancel and pause. Each folder is held open while it is emptied, so one swapped for a link meanwhile is not followed.
++fn delete_tree(c: &mut Ctx, dir: &Path) -> std::io::Result<()> {
++    use std::os::unix::fs::OpenOptionsExt;
++    let held = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_DIRECTORY).open(dir)?;
++    let inside = std::fs::read_dir(format!("/proc/self/fd/{}", held.as_raw_fd()))?.map(|e| e.and_then(|e| Ok((e.path(), e.file_type()?.is_dir()))));
++    for (p, folder) in inside.collect::<std::io::Result<Vec<_>>>()? {
++        if c.stopped() {
++            return Ok(());
++        }
++        match if folder { delete_tree(c, &p) } else { std::fs::remove_file(&p) } {
++            // gone already: someone else removed it, which is what was asked
++            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
++            _ => c.tick("", false),
++        }
++    }
++    if c.stopped() {
++        return Ok(());
++    }
++    std::fs::remove_dir(dir)
++}
++
++/// The source's mode, and on a move also what `mv` keeps across disks: owner or group, ACLs, tags and other attributes.
++fn keep_mode(from: &File, to: &File, m: &std::fs::Metadata, moving: bool) {
++    use std::os::unix::fs::fchown;
++    if moving {
++        // before the mode: a change of owner clears the set-id bits. Without the right to give the file away, the group alone
++        let _ = fchown(to, Some(m.uid()), Some(m.gid())).or_else(|_| fchown(to, None, Some(m.gid())));
++    }
++    let _ = to.set_permissions(m.permissions());
++    if !moving {
++        return;
++    }
++    // the kernel's limit for one list of names and for one value
++    let (mut names, mut value) = (vec![0u8; 64 << 10], vec![0u8; 64 << 10]);
++    let (a, b) = (from.as_raw_fd(), to.as_raw_fd());
++    // SAFETY: an open descriptor, and the buffer goes with its own length
++    let n = unsafe { libc::flistxattr(a, names.as_mut_ptr().cast(), names.len()) };
++    for name in names[..usize::try_from(n).unwrap_or(0)].split_inclusive(|&c| c == 0) {
++        // SAFETY: the kernel ends every name in the list with a NUL; the buffer goes with its own length
++        let v = unsafe { libc::fgetxattr(a, name.as_ptr().cast(), value.as_mut_ptr().cast(), value.len()) };
++        if let Ok(v) = usize::try_from(v) {
++            // SAFETY: the same name, and the first v bytes of the value just read
++            unsafe { libc::fsetxattr(b, name.as_ptr().cast(), value.as_ptr().cast(), v, 0) };
+         }
+     }
+-    n
+ }
+ 
+ fn copy_file(c: &mut Ctx, src: &Path, dst: &Path) -> std::io::Result<()> {
+@@ -353,25 +394,16 @@ fn copy_file(c: &mut Ctx, src: &Path, dst: &Path) -> std::io::Result<()> {
+         return Err(Error::from(ErrorKind::Unsupported));
+     }
+     let name = file_label(src);
+-    let pid = std::process::id();
+     // a temporary neighbour keeps the old file on error and does not change the contents of its hard links
+-    for _ in 0..32 {
+-        let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+-        let temp = dst.with_file_name(format!(".xcyfiles-{pid}-{seq}.tmp"));
+-        // closed to others until it gets the mode of its source: a private file must not be readable while it is copied
+-        let to = match std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&temp) {
+-            Ok(f) => f,
+-            Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
+-            Err(e) => return Err(e),
+-        };
+-        // a file that took the name during the copy (a download, say) is not overwritten
+-        let result = fill_file(c, &mut from, to, &meta, &name).and_then(|()| if c.stopped() { Ok(()) } else { crate::fsx::rename_unless_taken(&temp, dst) });
+-        if result.is_err() || c.stopped() {
+-            let _ = std::fs::remove_file(&temp);
+-        }
+-        return result;
++    let temp = temp_name(dst.parent().unwrap_or(dst), &name);
++    // closed to others until it gets the mode of its source: a private file must not be readable while it is copied
++    let to = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&temp)?;
++    // a file that took the name during the copy (a download, say) is not overwritten
++    let result = fill_file(c, &mut from, to, &meta, &name).and_then(|()| if c.stopped() { Ok(()) } else { crate::fsx::rename_unless_taken(&temp, dst) });
++    if result.is_err() || c.stopped() {
++        let _ = std::fs::remove_file(&temp);
+     }
+-    Err(Error::from(ErrorKind::AlreadyExists))
++    result
+ }
+ 
+ fn fill_file(c: &mut Ctx, from: &mut File, mut to: File, meta: &std::fs::Metadata, name: &str) -> std::io::Result<()> {
+@@ -379,7 +411,7 @@ fn fill_file(c: &mut Ctx, from: &mut File, mut to: File, meta: &std::fs::Metadat
+     if c.stopped() {
+         return Ok(());
+     }
+-    let _ = to.set_permissions(meta.permissions());
++    keep_mode(from, &to, meta, c.disks.is_some());
+     if let Ok(t) = meta.modified() {
+         let _ = to.set_modified(t);
+     }
+@@ -487,11 +519,11 @@ fn copy_entry(c: &mut Ctx, src: &Path, dst: &Path) -> std::io::Result<()> {
+             settle(c, swap, ok, &to, None);
+         }
+         // permissions and time only for a folder made here: the one merged into has its own
+-        if made {
++        if let (true, Ok(from), Ok(to)) = (made, File::open(src), File::open(dst)) {
++            keep_mode(&from, &to, &m, c.disks.is_some());
+             if let Ok(t) = m.modified() {
+-                let _ = File::open(dst).and_then(|f| f.set_modified(t));
++                let _ = to.set_modified(t);
+             }
+-            let _ = std::fs::set_permissions(dst, m.permissions());
+         }
+         Ok(())
+     } else if m.is_file() {
+@@ -541,7 +573,7 @@ fn run_with(job: Job, send: &dyn Fn(Ev), sys: Sys) {
+             let dev = |p: &Path| std::fs::symlink_metadata(p).ok().map(|m| m.dev());
+             let to = dev(&job.dst);
+             let sized: Vec<bool> = job.srcs.iter().map(|s| job.kind == Kind::Copy || dev(s) != to).collect();
+-            c.total = job.srcs.iter().zip(&sized).filter(|s| *s.1).map(|s| size_of(s.0)).sum();
++            c.total = job.srcs.iter().zip(&sized).filter(|s| *s.1).map(|s| size_of(s.0, &c.stop)).sum();
+             c.tick("", true);
+             for (s, &sized) in job.srcs.iter().zip(&sized) {
+                 if c.stopped() {
+@@ -585,7 +617,7 @@ fn run_with(job: Job, send: &dyn Fn(Ev), sys: Sys) {
+                     }
+                     // a merge, or a bind mount of the same disk, copies after all
+                     if !sized {
+-                        c.total += size_of(s);
++                        c.total += size_of(s, &c.stop);
+                     }
+                 }
+                 let (before, kept) = (c.errors.len(), c.kept);
+@@ -643,7 +675,11 @@ fn run_with(job: Job, send: &dyn Fn(Ev), sys: Sys) {
+                 if c.stopped() {
+                     break;
+                 }
+-                let r = if s.is_dir() && !s.is_symlink() { std::fs::remove_dir_all(s) } else { std::fs::remove_file(s) };
++                let r = if real_dir(s) { delete_tree(&mut c, s) } else { std::fs::remove_file(s) };
++                // cancelled inside: what is left stays, with its trash record
++                if c.stopped() && std::fs::symlink_metadata(s).is_ok() {
++                    break;
++                }
+                 match r {
+                     Ok(()) => {
+                         if crate::trash::is_trashed(s) {
+@@ -1052,6 +1088,17 @@ mod tests {
+             run_with(job, &|_| {}, BINNED);
+         }
+         assert_eq!(names(&dir), vec!["a", "b"]);
++        // and inside one folder, where a link is removed as a link
++        put(&dir, &[("t/in/f", "x")]);
++        std::os::unix::fs::symlink(&*dir, dir.join("t/ln")).unwrap();
++        let mut c = ctx(&quiet);
++        c.stop.store(true, Ordering::Relaxed);
++        assert_eq!(size_of(&dir.join("t"), &c.stop), 0);
++        delete_tree(&mut c, &dir.join("t")).unwrap();
++        assert!(dir.join("t/in/f").exists(), "cancel stops the removal");
++        c.stop.store(false, Ordering::Relaxed);
++        delete_tree(&mut c, &dir.join("t")).unwrap();
++        assert!(!dir.join("t").exists() && dir.join("a").exists());
+     }
+     #[test]
+     fn archives_keep_their_names_both_ways() {
+@@ -1425,6 +1472,9 @@ mod tests {
+         std::fs::hard_link(dir.join("a"), dir.join("b")).unwrap();
+         assert!(same(&dir.join("a"), &dir.join("b")));
+         assert!(!same(&dir.join("a"), &dir.join("none")));
++        std::os::unix::fs::symlink(dir.join("a"), dir.join("ln")).unwrap();
++        assert!(same(&dir.join("ln"), &dir.join("a")), "the link put over its own target would end at itself");
++        assert!(!same(&dir.join("a"), &dir.join("ln")), "a link to the source is only a name: Replace goes on");
+         let (errors, _) = job_answering(Kind::Restore, vec![dir.join("none")], &dir, BINNED, &[]);
+         assert_eq!(errors.len(), 1, "{errors:?}");
+     }
+@@ -1436,6 +1486,28 @@ mod tests {
+         put(&dir, &left.iter().map(|l| (l.as_str(), "the only copy")).collect::<Vec<_>>());
+         assert!(crate::fsx::absent(&temp_name(&dir, "f")));
+     }
++    /// the `user.oxcy` attribute of `p`, set first when given
++    fn tag(p: &Path, set: Option<&str>) -> String {
++        use std::os::unix::ffi::OsStrExt;
++        let (p, key, mut v) = (std::ffi::CString::new(p.as_os_str().as_bytes()).unwrap(), c"user.oxcy", [0u8; 16]);
++        if let Some(t) = set {
++            // SAFETY: NUL-terminated path and name, the value with its length
++            assert_eq!(unsafe { libc::setxattr(p.as_ptr(), key.as_ptr(), t.as_ptr().cast(), t.len(), 0) }, 0);
++        }
++        // SAFETY: as above, the buffer with its length
++        let n = unsafe { libc::getxattr(p.as_ptr(), key.as_ptr(), v.as_mut_ptr().cast(), v.len()) };
++        String::from_utf8_lossy(&v[..usize::try_from(n).unwrap_or(0)]).into_owned()
++    }
++    #[test]
++    fn a_move_across_disks_keeps_the_extended_attributes() {
++        let dir = crate::testdir("ops-xattr");
++        put(&dir, &[("a/d/f", "x"), ("b/other", "")]);
++        tag(&dir.join("a/d"), Some("folder"));
++        tag(&dir.join("a/d/f"), Some("file"));
++        let (errors, _) = move_across(vec![dir.join("a/d")], &dir.join("b"), |_| Ok(()), &[]);
++        assert!(errors.is_empty() && !dir.join("a/d").exists(), "{errors:?}");
++        assert_eq!((tag(&dir.join("b/d"), None), tag(&dir.join("b/d/f"), None)), ("folder".to_string(), "file".to_string()));
++    }
+     #[test]
+     fn a_move_back_across_disks_takes_the_old_name() {
+         let dir = crate::testdir("ops-move-name");

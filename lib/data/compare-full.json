@@ -220,7 +220,7 @@
     ],
     [
      "Settings",
-     "in the shell, and `xcy` in a terminal",
+     "in the shell, and `oxcy` in a terminal",
      "the Omarchy menu",
      "Ryoku Settings, and `ryoku`",
      "an app of 23 pages",
@@ -324,7 +324,7 @@
    "rows": [
     [
      "Update with",
-     "`xcy update`",
+     "`oxcy update`",
      "`omarchy update`, or the menu",
      "`ryoku update`",
      "one button in Settings",
@@ -356,7 +356,7 @@
     ],
     [
      "Go back to a release",
-     "`xcy rollback --to`; none on stable yet",
+     "`oxcy rollback --to`; none on stable yet",
      "not stated",
      "`ryoku rollback`, ten kept",
      "not stated",
@@ -375,7 +375,7 @@
    "sources": [
     [
      "xcyOS",
-     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/XCY.md"
+     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/OXCY.md"
     ],
     [
      "Omarchy",
@@ -483,7 +483,7 @@
    "sources": [
     [
      "xcyOS",
-     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/XCY.md"
+     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/OXCY.md"
     ],
     [
      "Omarchy",

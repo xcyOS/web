@@ -25,8 +25,8 @@ export default function Ships() {
           <ul className="fl"><li>Mesa&apos;s Vulkan and video drivers for the AMD or Intel GPU that is there</li><li>NVIDIA&apos;s open modules for Turing and newer, the 580 series for Maxwell to Volta, nouveau before that</li><li>the Zen kernel on a CPU with every Zen 4 flag</li><li>guest agents under the matching hypervisor only</li><li>Bluetooth and power tools where the hardware exists</li></ul>
         </Card>
         <Card sig="CHOSEN BY YOU" k="software groups in the installer">
-          <p className="desc">Development, drawing, video, chat, games, printing, backup, input methods: each a group you tick in the installer, and add or drop later with <code>xcy pkg group</code>. What you remove is written down, so an update never brings it back.</p>
-          <div className="eco-links"><a className="btn" href={tree("tools/crates/xcy-distro/src")}>the package sets</a></div>
+          <p className="desc">Development, drawing, video, chat, games, printing, backup, input methods: each a group you tick in the installer, and add or drop later with <code>oxcy pkg group</code>. What you remove is written down, so an update never brings it back.</p>
+          <div className="eco-links"><a className="btn" href={tree("tools/crates/oxcy-distro/src")}>the package sets</a></div>
         </Card>
       </div>
       <Sub id="never">What you will not find</Sub>

@@ -9,12 +9,12 @@ import { SPECIAL, article, articles, entry, inCat, wiki } from "@/lib/wiki";
 
 export const metadata = metaOf("/wiki");
 const START = ["xcyos", "getting-started", "architecture", "updates-and-rollback", "keys-and-gestures", "help"];
-const FACES: Record<string, string> = { start: "/manifesto", desktop: "/desktop", system: "/xcy", kernel: "/kernel", packages: "/ships", build: "/verify", decisions: "/git" };
+const FACES: Record<string, string> = { start: "/manifesto", desktop: "/desktop", system: "/oxcy", kernel: "/kernel", packages: "/ships", build: "/verify", decisions: "/git" };
 const TASKS: [string, [string, string][]][] = [
   ["set up", [["Install from Void", "getting-started"], ["See what the installer asks", "installer"], ["Learn the keys and gestures", "keys-and-gestures"], ["Set the bar and the dock", "xcysh-config"], ["Pin a window to the canvas", "window-rules"]]],
   ["change", [["Any option of the compositor", "xcywm-config"], ["The background, in GLSL", "shaders"], ["What happens while a game runs", "xcysh-games"], ["Script the desktop", "xcywm-ipc"], ["A kernel setting", "defaults"]]],
   ["fix", [["An update went wrong", "updates-and-rollback"], ["An error message", "known-failures"], ["Find the right log", "playbook"], ["Several GPUs", "compositor-multi-gpu"], ["Report a problem", "help"]]],
-  ["build", [["A package or a kernel", "xcy-manual"], ["The gates a change must pass", "gates"], ["Test it in the lab", "lab"], ["Publish a release", "releases"], ["Where things are in the tree", "tree-layout"]]],
+  ["build", [["A package or a kernel", "oxcy-manual"], ["The gates a change must pass", "gates"], ["Test it in the lab", "lab"], ["Publish a release", "releases"], ["Where things are in the tree", "tree-layout"]]],
 ];
 const day = (d: string) => new Date(d).toLocaleDateString("en", { day: "numeric", month: "short", timeZone: "UTC" });
 

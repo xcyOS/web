@@ -1,0 +1,58 @@
+left 1 cut 0
+diff --git a/xcywm/compositor/src/desktop_entry.rs b/xcywm/compositor/src/desktop_entry.rs
+index b76f15a..07bd80d 100644
+--- a/xcywm/compositor/src/desktop_entry.rs
++++ b/xcywm/compositor/src/desktop_entry.rs
+@@ -370,33 +370,25 @@ mod tests {
+         assert_eq!(cache.resolve("nameless").unwrap().display_name, "nameless");
+     }
+     #[test]
+-    fn exec_strips_application_field_codes() {
+-        assert_eq!(parse_exec_line("firefox %u"), vec!["firefox"]);
+-        assert_eq!(parse_exec_line("app %f %F %u %U %i %c %k"), vec!["app"]);
+-        assert_eq!(parse_exec_line("app --flag %F --other"), vec!["app", "--flag", "--other"]);
+-    }
+-    #[test]
+-    fn exec_converts_double_percent_to_literal() {
+-        assert_eq!(parse_exec_line("prog 100%%done"), vec!["prog", "100%done"]);
+-        assert_eq!(parse_exec_line("prog %%"), vec!["prog", "%"]);
+-        assert_eq!(parse_exec_line("prog %%f"), vec!["prog", "%f"]);
+-    }
+-    #[test]
+-    fn exec_substitutes_embedded_field_codes_as_empty() {
+-        assert_eq!(parse_exec_line("app --open=%u"), vec!["app", "--open="]);
+-        assert_eq!(parse_exec_line("app pre%Fpost"), vec!["app", "prepost"]);
+-        assert_eq!(parse_exec_line("prog 100%%f%u"), vec!["prog", "100%f"]);
+-        assert_eq!(parse_exec_line("prog 50%off"), vec!["prog", "50%off"]);
+-    }
+-    #[test]
+-    fn exec_honors_double_quoted_arguments() {
+-        assert_eq!(parse_exec_line(r#"prog "hello world" tail"#), vec!["prog", "hello world", "tail"]);
+-        assert_eq!(parse_exec_line(r#"prog "a \"quoted\" b""#), vec!["prog", r#"a "quoted" b"#]);
+-    }
+-    #[test]
+-    fn exec_empty_yields_no_args() {
+-        assert!(parse_exec_line("").is_empty());
+-        assert!(parse_exec_line("   ").is_empty());
++    fn an_exec_line_splits_into_arguments_without_its_field_codes() {
++        for (line, args) in [
++            ("firefox %u", &["firefox"][..]),
++            ("app %f %F %u %U %i %c %k", &["app"]),
++            ("app --flag %F --other", &["app", "--flag", "--other"]),
++            ("prog 100%%done", &["prog", "100%done"]),
++            ("prog %%", &["prog", "%"]),
++            ("prog %%f", &["prog", "%f"]),
++            ("app --open=%u", &["app", "--open="]),
++            ("app pre%Fpost", &["app", "prepost"]),
++            ("prog 100%%f%u", &["prog", "100%f"]),
++            ("prog 50%off", &["prog", "50%off"]),
++            (r#"prog "hello world" tail"#, &["prog", "hello world", "tail"]),
++            (r#"prog "a \"quoted\" b""#, &["prog", r#"a "quoted" b"#]),
++            ("", &[]),
++            ("   ", &[]),
++        ] {
++            assert_eq!(parse_exec_line(line), args, "{line}");
++        }
+     }
+     #[test]
+     fn cache_refreshes_when_directory_changes() {
