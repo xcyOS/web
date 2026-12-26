@@ -49,8 +49,8 @@ export function Install() {
   return (
     <>
       <InstallerSim>
-        <span className="mon-sig">SIG-10</span><span className="mon-t">{facts.steps.length} screens, then one offline install</span>
-        <span className="mon-d">The image boots into oxcyde as a live desktop with the VM guest agents already on, and <code>oxcy install --guided</code> starts there or on a bare console. Its {facts.steps.length} screens follow Ryoku&apos;s flow, written again in Rust: keyboard, locale, hardware, graphics, apps, the disk (whole, alongside another system, or by shrinking a partition), btrfs with snapshots, ext4 or xfs, LUKS2, Limine or GRUB, accounts, review. The medium is hashed on every CPU before the disk is touched, and every package installs offline from the signed repository on the image. Code: <a className="ul" href={tree("tools/crates/oxcy-install")}>oxcy-install</a>.</span>
+        <span className="mon-sig">SIG-10</span><span className="mon-t">{facts.steps.length} screens, then one install</span>
+        <span className="mon-d">The full image boots into oxcyde as a live desktop with the VM guest agents already on, and <code>oxcy install --guided</code> starts there or on a bare console. Its {facts.steps.length} screens follow Ryoku&apos;s flow, written again in Rust: keyboard, locale, hardware, graphics, apps, the disk (whole, alongside another system, or by shrinking a partition), btrfs with snapshots, ext4 or xfs, LUKS2, Limine or GRUB, accounts, review. The medium is hashed on every CPU before the disk is touched, and every package installs offline from the signed repository on the image. The small online image starts the same installer on a text console and downloads the packages, with the same signatures checked. Code: <a className="ul" href={tree("tools/crates/oxcy-install")}>oxcy-install</a>.</span>
       </InstallerSim>
     </>
   );

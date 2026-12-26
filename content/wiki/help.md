@@ -43,11 +43,7 @@ oxcy report
 
 This writes a tar with the logs that matter. Host names, addresses, serial numbers and IDs are removed before anything is written. Read it before you share it all the same.
 
-<!--open-->
-Then open an [issue on GitHub](https://github.com/xcyOS/oxcy/issues) and say what you did, what you expected and what happened. A security problem does not belong there: [[security-policy]] says where to send it.
-<!--closed-->
-There is no public tracker yet, because nothing is published. Keep the report: it says what you did, what you expected and what happened, and the tracker will ask for exactly that.
-<!--end-->
+Then open an [issue at the package repository](https://github.com/xcyOS/pkgs/issues) and say what you did, what you expected and what happened. A security problem does not belong there: [[security-policy]] says where to send it.
 
 > [!TIP]
 > The most useful report says when it last worked. `oxcy pkg history` shows what changed since then.

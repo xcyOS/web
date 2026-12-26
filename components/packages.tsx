@@ -30,7 +30,8 @@ function Row({ p, top, built }: { p: Pkg; top: number; built: boolean }) {
         <div className="pkg-d">
           <div className="eco-links">{PUBLISHED ? <><a className="btn" href={DOWNLOAD("testing", file)}>download .xbps</a><a className="btn" href={DOWNLOAD("testing", `${file}.sig2`)}>signature</a></> : null}{built ? <a className="btn" href={template(p.src)}>template</a> : null}</div>
           <dl className="tel">
-            <dt>sha256</dt><dd>{p.sha256} <button className="cp" data-copy={p.sha256}>copy</button></dd>
+            {/* the hash of a file nobody can fetch says nothing */}
+            {PUBLISHED ? <><dt>sha256</dt><dd>{p.sha256} <button className="cp" data-copy={p.sha256}>copy</button></dd></> : null}
             <dt>licence</dt><dd>{p.license}</dd>
             {p.cmds.length ? <><dt>programs</dt><dd>{p.cmds.join(" · ")}</dd></> : null}
             <dt>needs</dt><dd>{p.deps.length ? p.deps.join(" · ") : "nothing"}</dd>
@@ -60,7 +61,7 @@ export function Packages({ initial, sources }: { initial: Channel; sources: stri
       <ChannelBar packages={ch.packages} lit={(p) => rows.includes(p)} onPick={(p) => { setKind(""); setQ(p.name); }} />
       <div className="pkh"><button aria-pressed={sort === "name"} onClick={() => setSort("name")}>{SORTS[0][1]}</button><span>version</span><span />{SORTS.slice(1).map(([s, label]) => <button key={s} style={{ textAlign: "right" }} aria-pressed={sort === s} onClick={() => setSort(s)}>{label}</button>)}<span /></div>
       {rows.map((p) => <Row key={p.name} p={p} top={top} built={sources.includes(p.src)} />)}
-      <p className="hint">{PUBLISHED ? "index of" : "built"} <Ago at={ch.date} /> · {PUBLISHED ? "built from" : "from"} <a className="ul" href={commit(ch.commit)}>{ch.commit.slice(0, 7)}</a> · {PUBLISHED ? "every file has its .sig2 beside it" : "the downloads and their .sig2 come with the first publish"}</p>
+      <p className="hint">{PUBLISHED ? "index of" : "an earlier build,"} <Ago at={ch.date} /> · {PUBLISHED ? "built from" : "from"} <a className="ul" href={commit(ch.commit)}>{ch.commit.slice(0, 7)}</a> · {PUBLISHED ? "every file has its .sig2 beside it" : "the downloads and their .sig2 come with the first publish"}</p>
     </div>
   );
 }
@@ -70,7 +71,7 @@ export function Channels({ initial }: { initial: Channel }) {
   const live = useLive(), out = PUBLISHED || !!live?.testing, t = live?.testing ?? initial, s = live?.stable ?? null, size = (c: Channel) => mb(c.packages.reduce((a, p) => a + p.size, 0));
   return (
     <div className="chs">
-      <div className={`ch${out ? " on" : ""}`}><span className={`led ${out ? "live" : "plan"}`} /><b>testing</b><span>{out ? "" : "waits for the first publish · "}{t.packages.length} packages{out ? "" : " built"} · {size(t)}</span><em>{out ? "published" : "last build"} <Ago at={t.date} /></em></div>
+      <div className={`ch${out ? " on" : ""}`}><span className={`led ${out ? "live" : "plan"}`} /><b>testing</b><span>{out ? "" : "waits for the first publish · "}{t.packages.length} packages{out ? "" : " so far"} · {size(t)}</span><em>{out ? "published" : "earlier build"} <Ago at={t.date} /></em></div>
       <div className={`ch${s ? " on" : ""}`}><span className={`led ${s ? "live" : "plan"}`} /><b>stable</b><span>{s ? `${s.packages.length} packages · ${size(s)}` : "nothing promoted yet"}</span><em>{s ? <>published <Ago at={s.date} /></> : "what installs will follow"}</em></div>
       <div className={`ch${live?.ledger.releases.length ? " on" : ""}`}><span className={`led ${live?.ledger.releases.length ? "live" : "plan"}`} /><b>ledger</b><span>{live?.ledger.releases.length ? `${live.ledger.releases.length} frozen releases, newest ${live.ledger.releases[0].tag}` : "no frozen release yet"}</span><em>one line per release, forever</em></div>
     </div>

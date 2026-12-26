@@ -53,7 +53,7 @@ export default function Home() {
       <Brief />
       <div className="prom" id="manifesto">{PROMISES.map(([g, title, text, to]) => <Link key={title} href={to}><i aria-hidden="true">{g}</i><b>{title}</b><span>{text}</span></Link>)}</div>
 
-      <Sub id="trace" note={PUBLISHED ? "every figure from the signed index" : "every figure from the last build"}>Follow one package</Sub>
+      <Sub id="trace" note={PUBLISHED ? "every figure from the signed index" : "every figure from an earlier build"}>Follow one package</Sub>
       <Trace initial={t} fingerprint={KEY_FP} repository={ADDRESS} />
 
       <Sub id="desktop" note={<Link className="ul" href="/desktop">gestures, options, bindings</Link>}>Try the desktop</Sub>
@@ -61,7 +61,7 @@ export default function Home() {
 
       <Sub id="get" note={PUBLISHED ? "live from the repository" : "the first publish is still to come"}>Get it</Sub>
       <div className="hm">
-        <Part to="/download" text={PUBLISHED ? "Signed packages are on the testing channel today. The installer image is the next step and is not published yet." : "The packages are built and wait for their first publish as xcyOS. The installer image comes after them."}>
+        <Part to="/download" text={PUBLISHED ? "Signed packages are on the testing channel today. The installer image is the next step and is not published yet." : "The lab builds every package of this tree; their first publish as xcyOS is still to come. The installer images come after them."}>
           <Channels initial={t} />
         </Part>
         <Part to="/repo" text="One line makes a Void system read our packages. xbps shows the key once and checks every file after that.">
@@ -72,7 +72,7 @@ export default function Home() {
         <Part to="/git" wide k={`${num(facts.tree.files)} files, ${num(facts.tree.lines)} lines`} text={OPEN ? "Everything is in one public repository. Read the code, follow the commits and open any diff right here." : "Everything is in one repository. It is not open yet, but you can read a good part of it right here."}>
           <div className="hm-2"><LatestCommits initial={built.commits} count={7} /><Html html={treemap(facts.tree.dirs, 560, 210, () => "/git#shape")} /></div>
         </Part>
-        <Part to="/install" text="Every question first, any of them again, nothing written before you type YES. Then one install without a network.">
+        <Part to="/install" text="Every question first, any of them again, nothing written before you type YES. Then one install, from the medium or over the network.">
           <ol className="chips">{facts.steps.map((s, i) => <li key={s.k}><i>{i + 1}</i>{s.t.toLowerCase()}</li>)}</ol>
         </Part>
         <Part to="/mirrors" text="Void's packages come from Void's mirrors, asked every few minutes whether they are up, fast and fresh.">

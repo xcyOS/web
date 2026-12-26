@@ -9,6 +9,7 @@ cd "$(git rev-parse --show-toplevel)"
 
 # one pattern a line; one that a name of today matches is left out (lib/names.mjs)
 patterns='kyzen
+kyz\b
 kzde(?:os\b|-noir)
 (?:u|µ|μ)11//
 nu11

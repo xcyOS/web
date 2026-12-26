@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Explorer } from "../explorer";
+import { FromTheTree } from "../licences";
 import type { RepoIndex } from "@/lib/explorer";
 import { COMMITS, REPO } from "@/lib/links";
 
@@ -14,6 +15,7 @@ export function Source() {
   return (
     <>
       <Explorer src="/explorer/repo.json" label={label} hint={hint} repo={REPO} branch={COMMITS} />
+      <FromTheTree />
     </>
   );
 }

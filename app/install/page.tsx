@@ -9,7 +9,7 @@ export const metadata = metaOf("/install");
 const yes = (b: boolean) => (b ? `<span class="ok">✓</span>` : `<span class="no">–</span>`);
 /** screens whose own text is drawn by their module, said in a line here */
 const SAY: Record<string, string> = {
-  network: "Wired works by itself; Wi-Fi is picked and joined here. An offline install needs neither.",
+  network: "Wired works by itself; Wi-Fi is picked and joined here. From the full image an install needs neither.",
   hardware: "What was found: CPU, GPU, memory, firmware, a hypervisor. The kernel and the drivers follow from it.",
   partitions: "The plan before it is written: which partitions are kept, shrunk, created or lost.",
   "root-account": "Locked by default, or with a password of its own.",
@@ -34,15 +34,15 @@ function Disks() {
 
 export default function Install() {
   return (
-    <Page path="/install" facts={[["screens", facts.steps.length], ["network needed", "no"], ["disk strategies", 3], ["file systems", 3], ["layouts in the lab", facts.matrix.length], ["installer, lines", num(facts.crates.find((c) => c.name === "oxcy-install")!.n)]]}
+    <Page path="/install" facts={[["screens", facts.steps.length], ["network needed", "full image: no"], ["disk strategies", 3], ["file systems", 3], ["layouts in the lab", facts.matrix.length], ["installer, lines", num(facts.crates.find((c) => c.name === "oxcy-install")!.n)]]}
       jump={[["sim", "watch it"], ["how", "how it runs"], ["screens", "every screen"], ["disk", "the disk"], ["lab", "in the lab"]]}>
-      <Card className="flat"><p className="desc"><b>There is no image to download yet.</b> The lab builds one, boots it and installs from it on BIOS and UEFI; the first release image is the next step on the <a className="ul" href="/roadmap">roadmap</a>. What follows is how that image installs.</p></Card>
+      <Card className="flat"><p className="desc"><b>There is no image to download yet.</b> A release has two: the full one installs without a network and boots into a live desktop; the online one is a text console and the installer, and downloads the system while it installs. The lab builds both and installs from them on BIOS and UEFI; their first release is the next step on the <a className="ul" href="/roadmap">roadmap</a>. What follows is how they install.</p></Card>
       <Sub id="sim">Watch an install</Sub>
       <Sim />
 
       <Sub id="how">Ask first, write last</Sub>
       <Card>
-        <Flow label="an install from start to end" steps={[["ask", "All the questions, any of them again.", "nothing written"], ["check", "Every file of the medium is hashed on all cores.", "SHA256SUMS"], ["agree", "The disk plan as a list. Type YES.", "last safe point"], ["disk", "Partitions, LUKS2, file systems, subvolumes.", "≥ 16 GiB"], ["packages", "Offline, from the signed repository on the image.", "xbps"], ["boot", "Kernels, the menu, a first snapshot.", "v0"]]} />
+        <Flow label="an install from start to end" steps={[["ask", "All the questions, any of them again.", "nothing written"], ["check", "Every file of the medium is hashed on all cores.", "SHA256SUMS"], ["agree", "The disk plan as a list. Type YES.", "last safe point"], ["disk", "Partitions, LUKS2, file systems, subvolumes.", "≥ 16 GiB"], ["packages", "From the signed repository on the full image, or downloaded by the online one.", "xbps"], ["boot", "Kernels, the menu, a first snapshot.", "v0"]]} />
         <p className="hint">a failed install says what to check first for the stage it stopped in, keeps its log, and can simply be started again</p>
       </Card>
 

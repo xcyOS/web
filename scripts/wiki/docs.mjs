@@ -52,11 +52,6 @@ export const DOCS = [
   ["image-builder", "packages", "installation/mklive/FORK.md", "The image builder", "What the image builder changes, and why it is a fork."],
   ["upstreams", "packages", "docs/xcyos/UPSTREAM-MAP.md", "Upstream map", "Upstream versions and where each of them comes from."],
   ["tree-layout", "packages", "docs/structure.md", "Layout of the tree", "Every path of the repository and the one job it has."],
-  ["claude-desktop", "packages", "system/srcpkgs/claude-desktop-xcyos/files/README.md", "Claude Desktop", "The package that builds Claude Desktop on your own machine."],
-  ["claude-desktop-packaging", "packages", "system/srcpkgs/claude-desktop-xcyos/files/docs/packaging.md", "Claude Desktop: packaging", "How the package is put together."],
-  ["claude-desktop-cowork", "packages", "system/srcpkgs/claude-desktop-xcyos/files/docs/cowork.md", "Claude Desktop: Cowork", "What Cowork needs on this system."],
-  ["claude-desktop-updates", "packages", "system/srcpkgs/claude-desktop-xcyos/files/docs/update-script.md", "Claude Desktop: updates", "How a new version is found, checked and built."],
-  ["claude-desktop-help", "packages", "system/srcpkgs/claude-desktop-xcyos/files/docs/troubleshooting.md", "Claude Desktop: troubleshooting", "What goes wrong, and the fix for each."],
 
   ["lab", "build", "docs/xcyos/LAB.md", "The lab", "Virtual machines that install, break and repair the system before anyone else does."],
   ["shell-quality", "build", "xcywm/shell/docs/QUALITY.md", "Shell quality", "The checks and budgets the shell is held to."],

@@ -49,7 +49,8 @@ export function Footer() {
         {GROUPS.map(([group, label]) => (
           <div className="fcol" key={group}><div className="k">{label}</div>{PAGES.filter((p) => p.group === group).map((p) => <Link key={p.path} href={p.path}>{p.name}</Link>)}</div>
         ))}
-        {OPEN ? <div className="fcol"><div className="k">github</div><a href={REPO}>xcyOS</a><a href={COMMITS}>commits</a><a href={tree("docs")}>docs</a>{PUBLISHED ? <><a href={CHANNEL("testing")}>testing</a><a href={LEDGER}>ledger</a></> : <><a href={ISSUES}>issues</a><a href={RELEASES}>releases</a></>}</div> : null}
+        {OPEN ? <div className="fcol"><div className="k">github</div><a href={REPO}>source</a><a href={COMMITS}>commits</a><a href={tree("docs")}>docs</a></div> : null}
+        <div className="fcol"><div className="k">packages</div><a href={RELEASES}>releases</a>{PUBLISHED ? <><a href={CHANNEL("testing")}>testing</a><a href={LEDGER}>ledger</a></> : null}<a href={ISSUES}>issues</a></div>
         <div className="fcol"><div className="k">elsewhere</div><a href="https://github.com/xcyOS">xcyOS</a><a href="https://x.com/_xcycx">x.com/_xcycx</a><a href="https://youtube.com/@xCy_cx">youtube</a></div>
       </div>
       <div className="foot-s"><LiveStamp sha={facts.sha} /></div>

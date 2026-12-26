@@ -23,7 +23,7 @@ export default function Repo() {
       <Cards />
       <Sub id="needs" note="point at a package">What needs what</Sub>
       <Card sig={PUBLISHED ? "INSIDE THE CHANNEL" : "INSIDE THE LAST BUILD"} k="an arc is a dependency"><Arcs initial={t} /></Card>
-      <Sub id="packages" note={PUBLISHED ? "live from the signed index" : "from the last build"}>Every package</Sub>
+      <Sub id="packages" note={PUBLISHED ? "live from the signed index" : "from an earlier build; the sizes will change"}>Every package</Sub>
       <Card><Packages initial={t} sources={facts.templates.map((x) => x.n)} /></Card>
       <Sub id="rules">Rules a client can rely on</Sub>
       <div className="tune">

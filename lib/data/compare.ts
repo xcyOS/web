@@ -1,4 +1,4 @@
-import { UP } from "@/lib/links";
+import { PUBLISHED, UP } from "@/lib/links";
 import { blob, tree } from "@/lib/tree";
 
 // Sources: docs/xcyos/NUMBERS.md (sizes, each with its date) and docs/xcyos/COMPARE.md (the
@@ -46,7 +46,7 @@ export const COMPARE_HEAD = ["xcyOS", "Omarchy", "Ryoku", "Mainstream OS", "Cach
 
 /** [question, one answer per project in COMPARE_HEAD's order] */
 export const COMPARE: readonly (readonly [string, string, string, string, string, string])[] = [
-  ["release", "0.1.0, testing", "4.6.1", "2.0", "4.1.2", "26.11"],
+  ["release", PUBLISHED ? "0.1.0, testing" : "0.1.0, not published yet", "4.6.1", "2.0", "4.1.2", "26.11"],
   ["base", "Void Linux, glibc", "Arch Linux", "Arch, CachyOS or Void", "Arch Linux", "Arch Linux, rebuilt for newer CPUs"],
   ["init", "runit", "systemd", "the base's: systemd or runit", "systemd", "systemd"],
   ["compositor", "its own", "an upstream one", "a choice of three upstream", "an upstream one", "depends on the desktop"],

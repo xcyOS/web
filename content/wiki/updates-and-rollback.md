@@ -5,7 +5,7 @@ say: What happens during an update, and the ways back when one goes wrong.
 box: Command = `sudo oxcy update`
 box: Undo = `oxcy rollback`
 box: Needs = btrfs for snapshots
-box: Guard = [[packages|oxcy-guard]]
+box: Guard = the service `oxcy-guard`, from [[packages|oxcy-defaults]]
 ---
 An update on xcyOS is one command, and it is built so that a closed terminal, a power cut or a bad package does not leave you without a system. The [rollback page](/rollback) shows the same thing as pictures, and lets you break it.
 

@@ -11,10 +11,11 @@ import former from "../lib/data/former.json" with { type: "json" };
 import { KEYS } from "../lib/names.mjs";
 import { readLive } from "../lib/live/read.mjs";
 import { namesOf } from "./git.mjs";
+import { texts } from "./licences.mjs";
 import { collect } from "./wiki/collect.mjs";
 import { newest } from "../lib/shown.mjs";
 
-const URL = `${SOURCE}.git`, DIR = ".cache/xcyos", EXPLORER = "public/explorer", DIFFS = "public/diffs";
+const URL = `${SOURCE}.git`, DIR = ".cache/xcyos", EXPLORER = "public/explorer", DIFFS = "public/diffs", LICENCES = "public/licenses";
 const run = (cmd, args, env) => {
   const r = spawnSync(cmd, args, { stdio: ["ignore", "inherit", "inherit"], env: { ...process.env, GIT_TERMINAL_PROMPT: "0", ...env } });
   if (r.status !== 0) throw new Error(`${cmd} ${args[0]} ended with ${r.status ?? r.signal}`);
@@ -32,7 +33,7 @@ export async function sync() {
   if (process.env.XCYOS_SYNC === "0") { console.log("sync: skipped, the committed snapshot is used"); return false; }
   const node = process.execPath, local = process.env.XCYOS_DIR;
   let ok = true;
-  const before = new Map([...readdirSync(EXPLORER).map((f) => `${EXPLORER}/${f}`), "lib/data/facts.json", "lib/data/compare-full.json", "lib/data/names.json", "content/wiki/repo.json", ...(existsSync(DIFFS) ? readdirSync(DIFFS).map((f) => `${DIFFS}/${f}`) : [])].map((f) => [f, readFileSync(f)]));
+  const before = new Map([...readdirSync(EXPLORER).map((f) => `${EXPLORER}/${f}`), "lib/data/facts.json", "lib/data/compare-full.json", "lib/data/names.json", "content/wiki/repo.json", ...readdirSync(LICENCES).map((f) => `${LICENCES}/${f}`), ...(existsSync(DIFFS) ? readdirSync(DIFFS).map((f) => `${DIFFS}/${f}`) : [])].map((f) => [f, readFileSync(f)]));
   try {
     if (!local) {
       if (existsSync(DIR)) { run("git", ["-C", DIR, "fetch", "--quiet", "origin", "main"]); } else run("git", ["clone", "--quiet", "--single-branch", "--branch", "main", "--no-checkout", URL, DIR]);
@@ -50,6 +51,7 @@ export async function sync() {
     run(node, ["scripts/facts.mjs", dir, ref]);
     run(node, ["scripts/brand.mjs"]);
     run(node, ["scripts/diffs.mjs", dir]);
+    texts(dir, ref);
     collect(dir, ref);
   } catch (e) {
     ok = false;
@@ -61,10 +63,10 @@ export async function sync() {
     Object.assign(names, JSON.parse(readFileSync("lib/data/names.json", "utf8")));
   }
   try {
-    const old = JSON.parse(readFileSync("lib/data/live.json", "utf8")), last = old.testing;
-    // a repository that is not open answers nobody: its commits come from the clone, and it has published nothing
+    const last = JSON.parse(readFileSync("lib/data/live.json", "utf8")).testing;
+    // a tree that is not open answers nobody: its commits come from the clone. The packages are asked for either way
     const all = JSON.parse(readFileSync("lib/data/facts.json", "utf8")).commits;
-    const now = names.open ? await readLive() : { ...old, at: new Date().toISOString(), commits: all.slice(0, Math.min(20, newest(all.length))).map(({ sha, date, subject }) => ({ sha, date, subject })), testing: null, stable: null };
+    const now = await readLive(names.open ? undefined : all.slice(0, Math.min(20, newest(all.length))).map(({ sha, date, subject }) => ({ sha, date, subject })));
     // before the first publish the pages show the last build, whose files carry no address
     const testing = now.testing ?? { ...last, packages: last.packages.map((p) => ({ ...p, file: brand(p.file) })), sources: last.sources.map((s) => ({ ...s, file: s.shown })) };
     names.published = !!now.testing;

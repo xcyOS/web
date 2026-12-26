@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { readTree } from "./git.mjs";
-import { brand, names } from "../lib/brand.mjs";
+import { BRAND, brand, names } from "../lib/brand.mjs";
 import { shownPath } from "../lib/shown.mjs";
 import { FORMER, clean as cleaned, mask } from "../lib/mask.mjs";
 
@@ -56,7 +56,7 @@ for (const [name, dir] of REPOS) {
     }
     files.push([path, size, lines, preview, 0]);
   }
-  repos.push({ name: `${OWNER}/${name}`, root: many ? name : "", sha, date, subject: FORMER.test(subject) ? "(subject not shown)" : mask(subject), commits, files: n });
+  repos.push({ name: many ? `${OWNER}/${name}` : BRAND.repository, root: many ? name : "", sha, date, subject: FORMER.test(subject) ? "(subject not shown)" : mask(subject), commits, files: n });
 }
 files.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 // what the facts count is the whole tree; what a visitor can fetch is only what is shown (lib/shown.mjs)

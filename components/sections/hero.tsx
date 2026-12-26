@@ -26,7 +26,7 @@ export function Hero() {
         <div className="cell"><div className="k">base</div><div className="v">void glibc · runit · xbps</div></div>
         <div className="cell"><div className="k">desktop</div><div className="v">oxcyde · xcywm + xcysh</div></div>
         <div className="cell"><div className="k">kernel</div><div className="v">7.3.10 · bore · portable + zen</div></div>
-        <div className="cell"><div className="k">state</div><div className="v"><span className="led dev" /><Link className="ul" href="/download"><LivePackages built={built.testing.packages.length} /> packages {PUBLISHED ? "on testing" : "built"}</Link> · {PUBLISHED ? "no image yet" : "none published yet"}</div></div>
+        <div className="cell"><div className="k">state</div><div className="v"><span className="led dev" /><Link className="ul" href="/download"><LivePackages built={built.testing.packages.length} /> packages {PUBLISHED ? "on testing" : "in the lab"}</Link> · {PUBLISHED ? "no image yet" : "none published yet"}</div></div>
       </div>
     </section>
   );

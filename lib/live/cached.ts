@@ -11,10 +11,11 @@ import { readCommits, readLive } from "./read.mjs";
     GitHub does not answer */
 export async function live() {
   "use cache";
-  // a repository nobody can open is not asked: the commits are those of the build
-  if (!names.open) { cacheLife("max"); return { ...snapshot, testing: PUBLISHED ? snapshot.testing : null, fresh: false }; }
+  // before the first publish of a tree nobody can open there is nothing to ask for
+  if (!names.open && !PUBLISHED) { cacheLife("max"); return { ...snapshot, testing: null, fresh: false }; }
   try {
-    const now = await readLive();
+    // the channels are open to everybody; the commits of a closed tree are those of the build
+    const now = await readLive(names.open ? undefined : snapshot.commits);
     cacheLife({ stale: 120, revalidate: 300, expire: 86_400 });
     return { ...now, fresh: true };
   } catch {

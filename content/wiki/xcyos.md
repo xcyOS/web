@@ -11,12 +11,12 @@ box: Default filesystem = btrfs with snapshots
 box: Boot loader = Limine (GRUB optional)
 box: Written in = Rust
 box: Licence = GPL-3.0-or-later, MIT and BSD-2-Clause, by part
-box: Status = testing
+box: Status = early, before the first public image
 ---
 **xcyOS** is a Linux distribution built on [Void Linux](https://voidlinux.org). It keeps what Void does well, which is libc, the init system, the toolchains and thousands of packages, and it owns the parts you see, boot and update with: the desktop, the login screen, the installer, the updater, the boot guard and two kernels. All of them are built from one repository and ship as one product.
 
 > [!WARNING]
-> The packages are published to the **testing** channel first; the [repository page](/repo) says what is out. Nothing is on **stable** yet and there is no public image. Do not install it on a machine you depend on.
+> Packages go to the **testing** channel first; the [repository page](/repo) says what is out. Nothing is on **stable** yet and there is no public image. Do not install it on a machine you depend on.
 
 ## The parts
 
@@ -28,7 +28,7 @@ box: Status = testing
 | System tool | [[oxcy-manual\|oxcy]] | one command that installs, updates, checks and repairs the machine |
 | Kernels | [[kernels\|linux-xcyos, linux-xcyos-zen]] | one portable build, one for Zen 4 and Zen 5 |
 | Packages | [[releases\|the repository]] | a signed repository with two channels and a ledger |
-| Installer | [[installer\|oxcy install]] | asks first, then installs without a network |
+| Installer | [[installer\|oxcy install]] | asks first, then installs, without a network from the full image |
 
 ## What is different
 

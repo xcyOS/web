@@ -12,6 +12,8 @@ lib/data/names.json
 # the explorer mirrors the public repository, whose own docs name its editions and the desktops its
 # early decisions weighed; scripts/snapshot.mjs fails on the first distribution's names
 public/explorer/*
+# the licence texts name whom they name
+public/licenses/*
 # the detailed comparison names what the other distributions really ship, and links to the repository
 # where it is; it is generated from its COMPARE.md by scripts/compare.mjs
 lib/data/compare-full.json

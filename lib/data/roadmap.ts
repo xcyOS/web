@@ -16,7 +16,7 @@ export const PHASE_LABEL: Record<PhaseState, string> = { done: "complete", now: 
 export const ROADMAP: readonly Phase[] = [
   ["PHASE 0", "One tree", "done", "Everything in one repository with one history, one version and one owner per concern, before anything ships from it.", [
     [1, "One repository", "The desktop, the system tool, the templates, the image builder and the release pipeline in xcyOS/oxcy; the public copies are written from it.", "ADR-X69 · X70"],
-    [1, "One name, spelled by place", "xcyOS in prose, xcyos for paths, kernels and the domain, oxcy for the CLI and the base packages.", "ADR-X71"],
+    [1, "One name, spelled by place", "xcyOS in prose, xcyos for paths, kernels and the system id, oxcy for the CLI and the base packages.", "ADR-X94"],
     [1, "One version, one NOTICE", "0.1.0 for every crate of the desktop, one NOTICE that names every part and its origin, one fresh history.", "ADR-X72"],
     [1, "One desktop", "oxcyde only: xcywm, xcysh and xcygreet, drawn in software where 3D does not work. labwc and the classic tools are retired.", "ADR-X78"],
     [1, "Void only, slim", "Every path has one job; foreign-distro leftovers and unused parts are gone, and the owners gate keeps it so.", "docs/structure.md"],
@@ -27,7 +27,7 @@ export const ROADMAP: readonly Phase[] = [
     [1, "The keyring owns the repository", "oxcy-keyring ships the key, the repository line and the ledger's address.", "ADR-X73"],
     [1, "Channels and promotion", "testing and stable, release.json per channel, and repo promote: testing's packages onto stable, unchanged.", "ADR-X73"],
     [1, "Every package once", "oxcy repo build reuses what the build ledger recorded and refuses changed inputs under an unchanged revision.", "release/README.md"],
-    [PUBLISHED ? 1 : 0, PUBLISHED ? "testing is live" : "The first publish as xcyOS", PUBLISHED ? `${built.testing.packages.length} signed packages of this tree, the index and release.json, both kernels included; last packages ${built.testing.date.slice(0, 10)}.` : `${built.testing.packages.length} packages are built, both kernels included; publishing them puts them, the index and release.json on testing.`, "release testing"],
+    [PUBLISHED ? 1 : 0, PUBLISHED ? "testing is live" : "The first publish as xcyOS", PUBLISHED ? `${built.testing.packages.length} signed packages of this tree, the index and release.json, both kernels included; last packages ${built.testing.date.slice(0, 10)}.` : `The lab builds all ${built.testing.packages.length} packages, both kernels included; publishing puts them, the index and release.json on testing.`, "release testing"],
     [0, "v0.1.0 on stable", "Once testing has run long enough, repo promote --release v0.1.0 moves them onto stable and freezes them.", "release/README.md"],
   ]],
   ["PHASE 2", "The kernel", "done", "Two kernels from one recipe, every input locked by its SHA-256, the right one picked by the CPU's own flags.", [
@@ -55,7 +55,7 @@ export const ROADMAP: readonly Phase[] = [
     [0, "Budgets on a real GPU", "GPU submissions per frame, idle redraws, wakeups, PSS and resident processes, measured on real machines.", "docs/structure.md"],
   ]],
   ["PHASE 5", "The first image, then hardware", "now", "The release image of this tree, booted, installed and measured on real machines, then stable for everyone.", [
-    [0, "The release image", "oxcy iso build: pinned mklive, the Limine pass, a signed offline repository on the image.", "installation/mklive"],
+    [0, "Two release images", "oxcy iso build: pinned mklive, the Limine pass, a signed offline repository on the full image; the online one downloads instead.", "installation/mklive"],
     [1, "Boot QA on BIOS and UEFI", "The lab image boots on both, all eight entries of its menu in turn, the verdicts read from the serial console.", "docs/xcyos/LAB.md"],
     [0, "Installed on real machines", "AMD, Intel and NVIDIA, the Zen kernel on Zen 4 and Zen 5, the portable one everywhere else.", "docs/xcyos/KERNEL.md"],
     [1, "Hardening, as trials", "Firewall, encrypted DNS, USB guard, AppArmor, hardened malloc: each risky change reverts unless kept.", "tools/crates/oxcy-secure"],

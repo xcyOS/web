@@ -1,0 +1,9 @@
+[
+ ["NOTICE.txt", "NOTICE", "NOTICE"],
+ ["GPL-3.0.txt", "GPL-3.0", "LICENSE"],
+ ["MIT-shell.txt", "MIT, the shell", "xcywm/shell/LICENSE"],
+ ["MIT-apps.txt", "MIT, the apps", "xcywm/apps/LICENSE"],
+ ["MIT-login.txt", "MIT, the login screen", "xcywm/login/LICENSE"],
+ ["BSD-2-Clause-void-packages.txt", "BSD-2-Clause, the templates", "system/COPYING.void-packages"],
+ ["BSD-2-Clause-mklive.txt", "BSD-2-Clause, the image builder", "installation/mklive/COPYING"]
+]

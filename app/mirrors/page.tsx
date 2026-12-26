@@ -5,7 +5,7 @@ import { LivePackages } from "@/components/live";
 import { MIRRORS } from "@/lib/data/mirrors";
 import { built } from "@/lib/facts";
 import { Waits } from "@/components/file";
-import { OPEN, PUBLISHED, REPOSITORY_LINE } from "@/lib/links";
+import { PUBLISHED, RELEASES, REPOSITORY_LINE } from "@/lib/links";
 import { metaOf } from "@/lib/meta";
 
 export const metadata = metaOf("/mirrors");
@@ -16,7 +16,7 @@ export default function Mirrors() {
       jump={[["two", "two sources"], ["map", "map and list"], ["how", "how it is measured"], ["own", "run your own"]]}>
       <Sub id="two">Two sources, two kinds of trust</Sub>
       <div className="tune">
-        <Card sig="OUR PACKAGES" k="one place"><p className="desc">The <LivePackages built={built.testing.packages.length} /> packages of xcyOS {PUBLISHED ? "live" : "will live"} {OPEN ? <>on this project&apos;s GitHub releases, on GitHub&apos;s own delivery network, and nowhere else</> : "in one place, which is not open yet"}. A mirror of them would need no trust either: the index and every file are signed.</p><p className="pre">{REPOSITORY_LINE}</p><Waits>the first publish is still to come</Waits><div className="eco-links"><Link className="btn" href="/download">all files</Link><Link className="btn" href="/repo">how they get there</Link></div></Card>
+        <Card sig="OUR PACKAGES" k="one place"><p className="desc">The <LivePackages built={built.testing.packages.length} /> packages of xcyOS {PUBLISHED ? "live" : "will live"} on the GitHub releases of <a className="ul" href={RELEASES}>xcyOS/pkgs</a>, on GitHub&apos;s own delivery network, and nowhere else. A mirror of them would need no trust either: the index and every file are signed.</p><p className="pre">{REPOSITORY_LINE}</p><Waits>the first publish is still to come</Waits><div className="eco-links"><Link className="btn" href="/download">all files</Link><Link className="btn" href="/repo">how they get there</Link></div></Card>
         <Card sig="THE BASE" k="Void's mirrors"><p className="desc">Everything under our packages is stock Void Linux and comes from the mirrors below. A mirror cannot change a package: xbps checks Void&apos;s signature on it. What a mirror can be is slow, gone, or behind, which is what this page watches.</p><p className="hint">tier 1 is run by the Void project · tier 2 is run by others, with no promise of freshness</p></Card>
       </div>
       <Sub id="map" note="pick one to get its commands">The map</Sub>

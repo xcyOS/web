@@ -10,6 +10,7 @@ import { newest, shownDecision, shownDoc, shownPath } from "../lib/shown.mjs";
 import { DOCS } from "./wiki/docs.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:3000", OWN = new RegExp(`^https://github\\.com/${BRAND.repository.split("/")[0]}/([^/#?]+)(/[^#?]*)?`);
+const PACKAGES = BRAND.packages.split("/")[4], ALWAYS_OPEN = ["apps", "infra", "kernel"];
 const git = (...a) => execFileSync("git", ["-C", process.env.XCYOS_DIR || ".cache/xcyos", ...a], { encoding: "utf8", maxBuffer: 1 << 30 }).split("\n");
 const tree = new Set(git("ls-tree", "-r", "-t", "--name-only", "origin/main")), commits = new Set(git("rev-list", "origin/main"));
 const short = new Set([...commits].map((c) => c.slice(0, 12)));
@@ -22,14 +23,15 @@ const ids = new Map([...html].map(([p, t]) => [p, new Set([...t.matchAll(/ id="(
 
 /** what is wrong with a link into our own repositories @param {string} repo @param {string} rest */
 function own(repo, rest) {
+  if (repo === PACKAGES) return !/^\/releases\/./.test(rest) || names.published ? "" : "nothing is published yet";
+  if (ALWAYS_OPEN.includes(repo)) return "";
   if (!names.open) return "the repository is not open, so this is a dead end for a visitor";
   if (repo === BRAND.site_repository.split("/")[1]) return "";
   if (repo !== BRAND.repository.split("/")[1]) return "another repository";
   const [, kind = "", ...more] = decodeURIComponent(rest).split("/"), at = more.join("/").replace(/\/$/, "");
   if (["blob", "tree", "edit"].includes(kind)) { const [ref, ...path] = more, p = path.join("/").replace(/\/$/, ""); return (ref === "main" || commits.has(ref)) && (!p || tree.has(p)) ? "" : "no such path"; }
   if (kind === "commit") return commits.has(at) || short.has(at) ? "" : "no such commit";
-  if (kind === "releases") return !at || names.published ? "" : "nothing is published yet";
-  return ["", "commits", "issues", "security"].includes(kind) ? "" : "unknown kind of link";
+  return ["", "commits"].includes(kind) ? "" : "unknown kind of link";
 }
 
 const bad = new Set(), outside = new Set();

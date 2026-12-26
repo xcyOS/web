@@ -1,5 +1,6 @@
 import { Commits } from "@/components/commits";
 import { Card, Cmd, Html, Page, Split, Sub, esc, link, table, treemap } from "@/components/kit";
+import { FromTheTree } from "@/components/licences";
 import { Channels } from "@/components/packages";
 import { Source } from "@/components/sections/source";
 import { built, facts, kilo, num } from "@/lib/facts";
@@ -18,7 +19,7 @@ export default function Git() {
       <Sub id="code" note={OPEN ? `every file, as of ${facts.sha.slice(0, 7)}` : `a part of it, as of ${facts.sha.slice(0, 7)}`}>Read the code</Sub>
       <Source />
       <Sub id="commits" note={OPEN ? <a className="ul" href={COMMITS}>all on GitHub</a> : `the newest ${facts.commits.length} of ${facts.history}`}>Commits, newest first</Sub>
-      <Card><Commits initial={facts.commits} /></Card>
+      <Card><Commits initial={facts.commits} /><FromTheTree /></Card>
       <Sub id="shape">What the tree is made of</Sub>
       <Card sig="BY AREA // LINES" k="the size of a box is its lines"><Html html={treemap(t.dirs, 1100, 360, (p) => tree(p))} /></Card>
       <div className="tune">
@@ -29,7 +30,7 @@ export default function Git() {
       <Card><Channels initial={built.testing} /></Card>
       <Sub id="clone">Work on it</Sub>
       <div className="tune">
-        {OPEN ? <Card wide sig="FIRST BUILD" k="Rust and nothing else"><Cmd label="build the tool">cd xcyOS/tools && cargo build -p oxcy</Cmd><Cmd label="where things stand">./target/debug/oxcy agent brief</Cmd><Cmd label="every gate">./target/debug/oxcy selftest</Cmd></Card> : null}
+        {OPEN ? <Card wide sig="FIRST BUILD" k="Rust and nothing else"><Cmd label="build the tool">cd oxcy/tools && cargo build -p oxcy</Cmd><Cmd label="where things stand">./target/debug/oxcy agent brief</Cmd><Cmd label="every gate">./target/debug/oxcy selftest</Cmd></Card> : null}
         <Card wide sig="THE HOUSE RULES"><p className="desc">Every bug that is fixed leaves a test. Every decision is written down. No hosted CI: the gates run on your machine, the same ones that run before a publish.</p><div className="eco-links"><a className="btn" href={blob("CONTRIBUTING.md")}>contributing</a><a className="btn" href={blob("AGENTS.md")}>for agents</a><a className="btn" href={blob("SECURITY.md")}>security</a></div></Card>
       </div>
     </Page>

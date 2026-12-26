@@ -102,7 +102,7 @@ function kernelFrame(t: number): Frame {
     const [x, y, s] = K_PINS[(t + k) % K_PINS.length];
     g.put(x, y, s, true);
   }
-  g.put(5, 2, "LINUX-XCYOS 7.3.10_4", true);
+  g.put(5, 2, "LINUX-XCYOS 7.3.10", true);
   g.put(60 - 17, 2, "x86_64 · 2 flavors");
 
   // layers: one more is done every 8 frames, then the finished stack rests

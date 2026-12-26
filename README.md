@@ -23,8 +23,9 @@ Everything the site says about xcyOS comes from its repository,
 [xcyOS/oxcy](https://github.com/xcyOS/oxcy): the files, the package templates, the kernel lock,
 the release channels and every package on them. While that repository is private the site links nowhere into it and
 shows about half of its files, documents, decisions and commits; see [Open or not](#open-or-not). The packages
-are built and wait for their first publish; `lib/data/names.json` says whether the channel answers, the sync sets it,
-and until then no page links to a channel or a package.
+are published at [xcyOS/pkgs](https://github.com/xcyOS/pkgs), which is open either way. Nothing is there before the first
+publish: `lib/data/names.json` says whether the channel answers, the sync sets it, and until then no page links to a
+channel or a package.
 
 It is served at [os.xcy.cx](https://os.xcy.cx/), where its other addresses lead too, and asks search engines
 to leave it out until the first packages are published. The address the images will have is written
@@ -199,6 +200,7 @@ references, the decision log, and lists made from the source (commands, keys, pa
 | `scripts/themes.mjs` | `npm run themes`: checks the contrast of every theme and writes `app/themes.css` |
 | `scripts/stills.mjs` | `npm run stills`: takes the first frame of both engines from a running build; run it after a change to their picture |
 | `scripts/board.mjs` | `npm run board`: paints that frame for every theme into `public/board/` (part of the build, not committed) |
+| `scripts/licences.mjs`, `public/licenses/` | The licence texts of what the site shows of xcyOS (part of the sync) and of the packages in its own code (part of the build) |
 | `scripts/snapshot.mjs` | Writes the explorer data from a local checkout of xcyOS |
 | `scripts/rename.mjs`, `lib/names.mjs` | `npm run rename`: gives the site another name |
 | `scripts/check-old-names` | `npm run check-names`: fails on a name from before today's |
@@ -229,6 +231,7 @@ Checks:
 ```sh
 npm run typecheck
 npm run lint
+npm test
 npm run check-names
 ```
 
@@ -264,23 +267,30 @@ git push https://github.com/xcycx/xcyOS-site main      # this one deploys
 
 Nothing here uses GitHub Actions.
 
-Every link to source, history, issues and packages starts at `SOURCE` in [`lib/brand.mjs`](lib/brand.mjs),
-which is xcyOS/oxcy. After the first publish there, the next build turns the package links on by itself.
+Every link to source and history starts at `SOURCE` in [`lib/brand.mjs`](lib/brand.mjs), which is xcyOS/oxcy. Packages,
+bug reports and requests for source go to xcyOS/pkgs, the `packages` address of `lib/data/brand.json`. After the first
+publish there, the next build finds the channel, whether xcyOS/oxcy is open or not, and turns the package links and the
+texts about them on by itself.
 
 ## License
 
 The code of the site is released under the [MIT License](LICENSE).
 
-Three things in this repository come from elsewhere and keep their own terms:
+These parts come from elsewhere and keep their own terms:
 
 - **Fonts.** Geist and Geist Mono in `app/fonts/` are under the SIL Open Font License 1.1
   (`app/fonts/OFL.txt`). They are subsets of the original files, made with `scripts/subset-fonts.py`.
   Doto, the dot-matrix face of the large figures, is under the same license (`app/fonts/OFL-Doto.txt`).
-- **Explorer data.** `public/explorer/` holds the file tree and excerpts of
-  [xcyOS/oxcy](https://github.com/xcyOS/oxcy). That content belongs to that
-  repository and stays under its licenses (GPL-3.0-or-later, with MIT and BSD-2-Clause parts; see its NOTICE).
+- **What is read from xcyOS.** `public/explorer/`, `public/diffs/`, `content/wiki/repo.json` and the generated
+  `lib/data/facts.json`, `live.json` and `compare-full.json` hold files, changes, documents and figures of
+  [xcyOS/oxcy](https://github.com/xcyOS/oxcy). They stay under its licenses: GPL-3.0-or-later, with MIT and
+  BSD-2-Clause parts. Its NOTICE and the full texts are in [`public/licenses/`](public/licenses/).
+- **Pictures of the desktop.** The films and looks in `public/shell/` and the imp mark (`app/icon.svg`) are
+  GPL-3.0-or-later, like the tree they were drawn in.
+- **The map.** The outline in `lib/data/land.ts` is made from Natural Earth, which is in the public domain.
 - **Dependencies.** Next.js, React and the build tools are installed from npm under their own licenses;
-  none of their code is copied into this repository.
+  none of their code is copied into this repository. What a build sends to a browser is named, with its licence texts, in
+  `public/licenses/THIRD-PARTY-NOTICES.txt`.
 
 The instrument look of the front page (figures in dots, a strip of stages with their real numbers, one bar for
 one whole, distances that are measurements) was inspired by [suiron](https://aarondudar.dev/suiron-lab), and so were the
@@ -290,4 +300,4 @@ brackets inside the corners of a panel (MIT, Copyright (c) 2026 Aaron Dudar). Th
 
 - Live site: [os.xcy.cx](https://os.xcy.cx/)
 - xcyOS: [github.com/xcyOS/oxcy](https://github.com/xcyOS/oxcy)
-- Releases: [github.com/xcyOS/oxcy/releases](https://github.com/xcyOS/oxcy/releases), empty until the first publish
+- Packages: [github.com/xcyOS/pkgs/releases](https://github.com/xcyOS/pkgs/releases), empty until the first publish

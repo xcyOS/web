@@ -14,6 +14,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { boards } from "./board.mjs";
+import { notices } from "./licences.mjs";
 import { sync } from "./sync.mjs";
 import { SPECIAL, wiki } from "./wiki.mjs";
 
@@ -57,6 +58,7 @@ function build() {
 }
 
 if (process.env.SYNC !== "0") await sync();
+notices();
 if (existsSync("scripts/board.still.gz")) boards();
 // no article is named like a page of the site (scripts/wiki.mjs sees to it), so the last part of a path is enough
 const inWiki = new Set([...SPECIAL, ...wiki().map((a) => a.slug)]);

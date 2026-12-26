@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import type { Pkg } from "@/lib/live/types";
-import { mb } from "@/lib/size";
+import { DESKTOP, mb } from "@/lib/size";
 
-export const kindOf = (p: Pkg) => (/^linux-xcyos/.test(p.name) ? "kernel" : /^oxcy(wm|sh|de|greet|files|play|view|shot)/.test(p.name) ? "desktop" : "system");
+export const kindOf = (p: Pkg) => (/^linux-xcyos/.test(p.name) ? "kernel" : DESKTOP.test(p.name) ? "desktop" : "system");
 export const share = (part: number, whole: number) => { const v = (part / whole) * 100; return v < 0.01 ? "under 0.01%" : `${v.toFixed(v < 1 ? 2 : 1)}%`; };
 
 /** The whole channel as one bar: every slice is a package, as wide as its bytes. The names and

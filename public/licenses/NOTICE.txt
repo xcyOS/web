@@ -1,0 +1,202 @@
+xcyOS
+Copyright (C) 2026 xCy and the xcyOS contributors
+https://os.xcy.cx
+
+xcyOS is one product in one tree. This file says which terms cover
+which part, and whose work it is built on. It is the only NOTICE of the
+tree; the licence texts sit beside the parts they cover.
+
+Terms by part
+-------------
+
+* xcywm/compositor/, xcywm/ipc/, tools/, installation/ (but for
+  installation/mklive/), release/, docs/ and the root files:
+  GPL-3.0-or-later (LICENSE).
+* xcywm/shell/ (xcysh, xcywm-px, xcywm-agents, xcywm-gpu,
+  xcywm-game, xcywm-updates): MIT (xcywm/shell/LICENSE).
+* xcywm/apps/ (xcyfiles, xcyview, xcyplay, xcyshot): MIT
+  (xcywm/apps/LICENSE).
+* xcywm/login/ (xcygreet): MIT (xcywm/login/LICENSE).
+* The binaries xcysh, xcywm-agents, xcywm-game and xcyshot
+  link xcywm-ipc (GPL-3.0-or-later, from driftwm), so as built and
+  shipped they are GPL-3.0-or-later combined works; their MIT sources stay
+  MIT. The packages say so and carry both texts.
+* xcyplay (MIT) loads libmpv at run time from Void's mpv package
+  (GPL-2.0-or-later); the xcyplay package does not contain it.
+* xcywm/THIRD-PARTY-LICENSES lists every crate the oxcyde binaries link,
+  with its licence and notice texts; every xcywm package installs it.
+* system/srcpkgs/: xbps-src templates, BSD-2-Clause like Void's own. Each
+  template fetches its software at build time; that software keeps the
+  licence its `license=` line names. The linux-xcyos and greetd
+  templates and greetd's PAM file are adapted from void-packages
+  (BSD-2-Clause, Juan Romero Pardines and the Void Linux team:
+  system/COPYING.void-packages).
+* installation/mklive/: patches against void-mklive and the live image's
+  overlay files, BSD-2-Clause like void-mklive itself (Juan Romero
+  Pardines and contributors: installation/mklive/COPYING).
+* Fonts keep the SIL Open Font License 1.1 (the OFL-*.txt beside them);
+  Unicode CLDR data keeps its licence (xcywm/shell/shell/data/); the
+  compositor's fallback cursor keeps its own
+  (xcywm/compositor/resources/fallback_cursor.LICENSE.md).
+
+Built on
+--------
+
+- driftwm, https://github.com/malbiruk/driftwm
+  Copyright (C) 2026 Klim Kostiuk and the driftwm contributors.
+  GPL-3.0-or-later. The xcywm compositor (xcywm/compositor/) starts from
+  driftwm 0dab951 (December 2026), with later work of driftwm up to
+  f933654 (December 2026) ported in, and xcywm/ipc/ from its src/ipc/.
+  Both have been modified by the xcyOS contributors since December
+  2026 (GPL-3.0 section 5a); the changes are this tree's history. driftwm credits smithay (MIT) and takes
+  ideas from vxwm and niri (GPL-3.0-or-later).
+
+- neri, https://github.com/HamzaAkramv15/neri
+  Copyright (c) 2026 Trendorin and the yami contributors (https://github.com/Trendorin/yami)
+  Copyright (c) 2026 the Neri contributors (https://github.com/HamzaAkramv15/neri), for the changes made in this fork
+  MIT.
+  xcysh starts from neri main 3cbce82, with fixes up to 1f60040; xcywm/apps from neri-files,
+  -view, -play and -shot; xcygreet from neri-greet.
+
+- yami, https://github.com/Trendorin/yami
+  Copyright (c) 2026 Trendorin and the yami contributors. MIT.
+  neri's upstream: its security fixes up to d220812 are in xcywm/shell/,
+  and yami-files, -view, -play, -shot and yami-greet are the roots of
+  xcywm/apps/ and xcywm/login/.
+
+- smithay, https://github.com/Smithay/smithay (MIT), the compositor library.
+
+- Void Linux, https://voidlinux.org: XBPS, void-packages and void-mklive
+  (BSD-2-Clause), runit-void (CC0-1.0). The images are Void packages.
+  Some XBPS files carry BSD-3-Clause and ISC notices
+  (THIRD_PARTY_LICENSES.md).
+
+- greetd, https://git.sr.ht/~kennylevinsen/greetd (Kenny Levinsen,
+  GPL-3.0-only), rebuilt from its 0.10.3 release.
+
+- hardened_malloc, https://github.com/GrapheneOS/hardened_malloc
+  (GrapheneOS, MIT).
+
+- The Claude Desktop builder (https://github.com/xcyOS/apps,
+  packaged by system/srcpkgs/claude-desktop-xcyos) began as https://github.com/soubarnak/Claude-Desktop-Void-Linux
+  (Bongbetic, MIT) at 628e684. Claude Desktop itself is Anthropic's
+  proprietary software: no repository or image of ours carries it, the
+  builder downloads it from Anthropic on the machine that installs it.
+
+- Fonts: Noto Sans, Noto Sans Arabic and Noto Emoji (Google), DotGothic16,
+  Geist and Geist Mono (Vercel with basement.studio), Doto (the Doto
+  project authors), Tiny5 and Terminess (Terminus Font by Dimitar Zhekov,
+  in the Nerd Fonts build by Ryan L McIntyre and contributors): SIL OFL
+  1.1, texts in
+  xcywm/shell/fonts/ (Nerd Fonts: LICENSE-nerd-fonts.txt). The icons in Terminess
+  are Font Awesome (Fonticons, Inc.) and Codicons (Microsoft), both CC BY 4.0,
+  Material Design Icons (Pictogrammers, Apache-2.0) and smaller sets under MIT,
+  OFL 1.1 and the Unlicense: LICENSE-nerd-glyphs.txt names each. Some are packed
+  smaller by xcywm/shell/tools/fonts.py: tables no program here reads are
+  gone, and the two Terminess weights are one file. No character changed.
+
+- Pictures: docs/assets/CREDITS.md names the source and terms of every
+  picture the packages ship.
+
+- The compositor's fallback cursor is from elementary's cursor theme
+  (GPL-3.0; xcywm/compositor/resources/fallback_cursor.LICENSE.md).
+
+- Neko Void's nvidia-support (BSD-2-Clause): one function of tools/ follows
+  it; the notice is beside it.
+
+- The kernel (linux-xcyos and its flavors) is Linux (GPL-2.0) built
+  from the CachyOS kernel tree, https://github.com/CachyOS/linux, with
+  patches from https://github.com/CachyOS/kernel-patches (GPL-2.0): the
+  BORE scheduler (Masahito Suzuki, https://github.com/firelzrd/bore-scheduler)
+  and the clang DKMS fix. The CachyOS team's work, under our package names.
+  Further reviewed patches come from Omarchy's linux-omarchy
+  (https://github.com/omacom/omarchy-pkgs, Copyright (c) David Heinemeier
+  Hansson, MIT, the text below); system/srcpkgs/linux-xcyos/files/patchsets.list
+  names each one.
+
+Where ideas came from
+---------------------
+
+The pillar layout (desktop / system / installation / release), the window
+manager seam and the materialize/doctor delivery contract follow Ryoku
+(https://github.com/Ryoku-dev/ryoku, GPL-3.0) as read at d3d9485. The
+installer, the boot guard and several defaults follow what Odyssey Linux
+and Ryoku Linux (GPL-3.0) do. The installer screens follow the design of
+Ryoku's installer (the Ryoku authors) and reuse its step order and some of
+its titles, sentences and translations; no Ryoku program code or branding is
+here. Other behaviour was studied and written again.
+docs/DECISIONS.md names the inspiration of each decision.
+
+What an image contains
+----------------------
+
+An ISO built from this tree is Void Linux packages and the packages built
+from the templates here. Most are free software; a few come from Void's
+nonfree repository, are redistributable but not free, and are shipped under
+their own licences with their binaries unmodified (the live system leaves
+out files it never opens): the NVIDIA drivers (nvidia, nvidia580
+and their 32-bit libraries) in the live system and the offline repository,
+and Steam and intel-ucode in the offline repository. The image lists them
+in /usr/share/xcyos/NONFREE.txt. No package Void marks `restricted` (not
+redistributable) is ever in an image. Each package's licence is in its
+metadata (`xbps-query -p license PACKAGE`) and its texts under
+/usr/share/licenses.
+
+The medium boots with Limine (BSD-2-Clause, Mintsuki and contributors); its
+licence texts are in /boot/limine.
+
+Source code
+-----------
+
+Every package we build is built from this tree at the commit its
+template's distfiles name, or from the upstream release its template
+names; the package releases (https://github.com/xcyOS/pkgs/releases)
+carry a source bundle beside every GPL package we build, this tree's own
+oxcy and xcywm too:
+<pkg>-<version>_<revision>-source.tar, with the distfiles, the template
+and its patches, the vendored crates and build notes, written by
+`oxcy repo sources` and refused-without by `oxcy repo publish`. The Void
+packages in an image are Void's own binaries, unmodified. The release that
+carries an image also carries their source, in <image>-source.tar.NN volumes
+written by `oxcy iso sources`: for every free package, the template at the
+void-packages commit Void built it from, the distfiles that template names,
+checked against its checksums, and the crates or modules a Rust or Go program
+links. An image says this in /usr/share/doc/xcyos/SOURCE_OFFER.txt and lists
+each package with its commit in /usr/share/xcyos/SOURCES.tsv. For three years
+after we distribute an image or a package we will also give the complete
+corresponding source of any GPL or LGPL component in it to anyone who asks,
+for no more than the cost of providing it: open an issue at
+https://github.com/xcyOS/pkgs/issues.
+
+Names
+-----
+
+xcyOS is an independent distribution based on Void Linux. It is not
+affiliated with, sponsored by or endorsed by the Void Linux project, whose
+name belongs to it; no image carries Void's logo or artwork. Linux(R) is the
+registered trademark of Linus Torvalds in the U.S. and other countries.
+TRADEMARKS.md says how the xcyOS name and mark may be used, and
+THIRD_PARTY_LICENSES.md has the texts of Void's tools.
+
+The MIT License of omarchy-pkgs
+-------------------------------
+
+Copyright (c) David Heinemeier Hansson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

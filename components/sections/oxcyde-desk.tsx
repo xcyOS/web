@@ -22,9 +22,9 @@ export function OxcydeDesk() {
               <p className="desc">One compositor and one shell, grown together and shipped together. <b>xcywm</b> puts windows on a canvas without edges and makes the display a camera over it. <b>xcysh</b> draws the bar, launcher, dock, notifications, lock screen, widgets and settings in whole pixels, in Rust, with no toolkit, in one 15.5 MB program. They speak one typed IPC, <code>xcywm-ipc</code>, and update with the system, never on their own.</p>
               <dl className="tel">
                 <dt>compositor</dt><dd><a className="ul" href={tree("xcywm/compositor")}>xcywm</a> · from driftwm, on smithay · <span className="nb">GPL-3.0-or-later</span></dd>
-                <dt>shell</dt><dd><a className="ul" href={tree("xcywm/shell")}>xcysh</a> · from neri and yami · MIT</dd>
+                <dt>shell</dt><dd><a className="ul" href={tree("xcywm/shell")}>xcysh</a> · from neri and yami · MIT sources, ships as GPL-3.0-or-later</dd>
                 <dt>login</dt><dd><a className="ul" href={tree("xcywm/login")}>xcygreet</a> · a greetd greeter with the shell&apos;s face · MIT</dd>
-                <dt>apps</dt><dd><a className="ul" href={tree("xcywm/apps")}>files · view · play · shot</a> · MIT</dd>
+                <dt>apps</dt><dd><a className="ul" href={tree("xcywm/apps")}>files · view · play · shot</a> · MIT sources; xcyshot ships as GPL-3.0-or-later</dd>
                 <dt>ipc</dt><dd><a className="ul" href={tree("xcywm/ipc")}>xcywm-ipc</a> · requests, replies and events, one crate</dd>
                 <dt>size</dt><dd>{wmCrates.length} crates · {num(wmCrates.reduce((a, c) => a + c.n, 0))} lines of Rust · {num(facts.testsAll - facts.tests)} tests</dd>
                 <dt>packages</dt><dd><Link className="ul" href="/download">xcywm {built.testing.packages.find((p) => p.name === "xcywm")!.ver}</Link> and its shell, greeter and apps, {PUBLISHED ? "signed, on testing" : "built, not published yet"}</dd>
@@ -71,7 +71,7 @@ export function OxcydeDesk() {
             <li>a launcher that also calculates, finds settings, runs commands and finds files</li>
             <li>every key rebindable · eight interface languages</li>
           </ul>
-          <div className="cfg dim"><span>RUST</span><span>LAYER-SHELL</span><span>NO TOOLKIT</span><span>MIT</span></div>
+          <div className="cfg dim"><span>RUST</span><span>LAYER-SHELL</span><span>NO TOOLKIT</span><span>MIT SOURCES</span><span>GPL BINARY</span></div>
           <div className="eco-links"><a className="btn" href={blob("xcywm/shell/README.md")}>the shell&apos;s README</a></div>
         </div>
 

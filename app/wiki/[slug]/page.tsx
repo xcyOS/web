@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Html, rich } from "@/components/kit";
+import { FromTheTree } from "@/components/licences";
 import { List, URLS, WikiFrame, to } from "@/components/wiki/frame";
 import { WikiLook, WikiViews } from "@/components/wiki/parts";
 import { SPECIALS } from "@/components/wiki/special";
@@ -49,6 +50,7 @@ export default async function Wiki({ params }: PageProps<"/wiki/[slug]">) {
         <Html className="wk-b" html={a.html} />
         {a.near.length ? <section className="wk-see"><h2 id="see-also">See also</h2><List of={a.near} cls="wk-l" /></section> : null}
       </WikiViews>
+      {a.path ? <FromTheTree /> : null}
       <nav className="pn" aria-label="other articles">
         {a.prev ? <a className="pn-a" href={to(a.prev[0])}><span className="k">← before</span><b>{a.prev[1]}</b></a> : <Link className="pn-a" href="/wiki"><span className="k">← back</span><b>the wiki</b></Link>}
         {a.next ? <a className="pn-a pn-n" href={to(a.next[0])}><span className="k">next →</span><b>{a.next[1]}</b></a> : <a className="pn-a pn-n" href={to("all")}><span className="k">next →</span><b>all articles</b></a>}
