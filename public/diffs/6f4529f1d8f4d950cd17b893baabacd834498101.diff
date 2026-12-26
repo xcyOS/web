@@ -1,0 +1,241 @@
+left 2 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index cfb4252..1d6e061 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -12,12 +12,86 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   tools use in tokens and what that costs. It is off unless you pick it. The
+   package comes from the packages repository; its source is
+   xcyOS/tokengraph.
++* endlessvoid, the wall engine and ASCII generator, is a package: `xbps-install
++  endlessvoid` puts it on the launcher ("endless wall: …").
++* Fixed in xcysh:
++  * A lyric or a message that begins with an invisible sign before a long word no
++    longer ends the shell.
++  * A notification inside the bar's notch no longer covers the end of the clock.
++  * The mark on the lock screen comes to rest with its eyes open, scan lines lie
++    on the dock, and a drag whose panel closed does not move something else later.
++  * The shell and the lock screen no longer end on some screens at a scale such as
++    115%, a Full HD one among them.
++  * In Arabic, Persian and Hebrew a dock or a bar at the side of the screen is drawn
++    on its edge and takes clicks, and the bar's notch takes them where it stands.
++  * Persian words and joined emoji no longer have holes in them.
++  * A tip grows with its text, and the menu of a dock beside a bar opens at its icon.
++  * A projector plugged in while Super+P or the screens page is open appears there.
++  * Apply in settings no longer empties values nobody typed, and a text field shows the new
++    value after an undo, a preset or an edit by hand.
++  * Recording a shortcut works on German, French, Dvorak, Greek, Hebrew and Arabic
++    keyboards, and ends when you click into a text field.
++  * The screen locks before sleep, passwords are asked for and Bluetooth is seen again
++    after the system bus or polkit restarts.
++  * The power profile goes back after a game even when the shell was restarted in it.
++  * `xcysh recolor --restore` never loses a file of your own.
++  * Two monitors of different size no longer read the wallpaper again at each change of
++    focus, and a photo is sharp on a monitor at 200 %.
++  * Clipboard pins, notes, weather after sleep, the quick sums of the launcher and a second
++    player shown twice are right.
++* Faster and lighter:
++  * The lock screen redraws only the mark and the password box: in its first
++    seconds the shell takes a 25th of the processor time on a 4K monitor.
++  * The lock screen redraws only what moves: in ten seconds on a 4K monitor it takes 0.1 s
++    of processor time instead of 2.4 s.
++  * The shell and the apps no longer wait for a slow font lookup at start; settings open with
++    a third of the memory requests.
++  * Changing a wallpaper takes a fraction of the memory, and the viewer needs 6 MB instead of
++    75 to fit a 12-megapixel photo into its window.
++  * A tiled wallpaper redraws the screen three to seven times while it loads, not
++    seventeen to nineteen.
++* Fixed in xcywm:
++  * The keyboard goes to the next window when one closes, hides or dies, also behind a
++    launcher or the lock screen, and never to one that is not on screen.
++  * A window hidden to the tray comes back where it was, with one title bar.
++  * A hidden fullscreen window gives the screen back, and the lock screen does not wait for a
++    monitor that was unplugged.
++  * A window shown on two monitors is redrawn only for the one that changed.
++* Fixed in the installer, updates and `oxcy`:
++  * `oxcy` refuses a flag its command does not read, a flag without its value, and an empty
++    `--root`; it ignored them, and `--dry-run=1` changed the system.
++  * An update or a rollback that leaves no kernel to boot says so and fails, and a `/boot`
++    that is read-only is noticed.
++  * A shrink beside a hibernated system is refused in every form of hibernation.
++  * `oxcy iso flash` stops when the disk was swapped while it asked.
++  * `oxcy settings import` fails when a step failed, and `oxcy nightlight` keeps a settings
++    file it cannot read.
++  * A default kernel no longer removes the administrator's own GRUB line.
++* Fixed in the apps and the login screen:
++  * Files no longer loses data when a folder is moved into its own parent, does not eject a
++    drive a copy is using, and undoing a trash never brings back the wrong file.
++  * The viewer does not save over a picture that changed on disk, and unsaved edits stay
++    reachable.
++  * xcyshot says when a recording stopped by itself, records the microphone and system sound
++    as chosen, and its keys follow your keyboard layout; so do those of the player and the
++    login screen.
++  * The login screen starts sessions whose command holds quotes.
++  * One wrong byte in an app's settings file no longer resets its other settings.
++* Names are found with or without their accents in the launcher's clipboard list
++  and in the file manager. The picture viewer's shortcuts follow the letter
++  printed on the key.
++* `oxcy net powersave` says which Wi-Fi card took the setting at once and which
++  takes it at its next connection. `oxcy theme set --system` refuses a theme
++  without a usable accent colour. A copied clock file is named UTC, not UCT.
++
++## 0.1.0, the first packages (2026-12-26)
++
++Revision 58, on `testing`, on `stable` and frozen as `v0.1.0`.
++
+ * Walls from endlessvoid show up in settings → wallpaper beside your pictures. Picking
+   one gives the desktop the endless wall itself (a pattern without seams, moving
+   ones too) instead of a still picture, and the shell no longer paints over a wall
+   endlessvoid set.
+-* endlessvoid, the wall engine and ASCII generator, is a package: `xbps-install
+-  endlessvoid` puts it on the launcher ("endless wall: …").
+ * A new logo: the imp, a grinning head whose horns and tusks make an X, takes the
+   place of the jellyfish on the lock and login screens, in settings, in the first-run
+   wizard and in fastfetch.
+@@ -94,33 +168,7 @@ version for all of its parts (`xcywm/Cargo.toml`).
+     the shell, and a widget can be as wide as a 5120 pixel monitor.
+   * `notify-send --wait` returns when a repeat takes the message's place.
+   * The dock shows the icons of Files and the viewer from the first login on.
+-  * A lyric or a message that begins with an invisible sign before a long word no
+-    longer ends the shell.
+-  * A notification inside the bar's notch no longer covers the end of the clock.
+-  * The mark on the lock screen comes to rest with its eyes open, scan lines lie
+-    on the dock, and a drag whose panel closed does not move something else later.
+-  * The shell and the lock screen no longer end on some screens at a scale such as
+-    115%, a Full HD one among them.
+-  * In Arabic, Persian and Hebrew a dock or a bar at the side of the screen is drawn
+-    on its edge and takes clicks, and the bar's notch takes them where it stands.
+-  * Persian words and joined emoji no longer have holes in them.
+-  * A tip grows with its text, and the menu of a dock beside a bar opens at its icon.
+-  * A projector plugged in while Super+P or the screens page is open appears there.
+-  * Apply in settings no longer empties values nobody typed, and a text field shows the new
+-    value after an undo, a preset or an edit by hand.
+-  * Recording a shortcut works on German, French, Dvorak, Greek, Hebrew and Arabic
+-    keyboards, and ends when you click into a text field.
+-  * The screen locks before sleep, passwords are asked for and Bluetooth is seen again
+-    after the system bus or polkit restarts.
+-  * The power profile goes back after a game even when the shell was restarted in it.
+-  * `xcysh recolor --restore` never loses a file of your own.
+-  * Two monitors of different size no longer read the wallpaper again at each change of
+-    focus, and a photo is sharp on a monitor at 200 %.
+-  * Clipboard pins, notes, weather after sleep, the quick sums of the launcher and a second
+-    player shown twice are right.
+ * Faster and lighter:
+-  * The lock screen redraws only the mark and the password box: in its first
+-    seconds the shell takes a 25th of the processor time on a 4K monitor.
+   * The fonts take 7.9 MB instead of 10.6. Every character looks as it did.
+   * Moving the view over blurred windows costs about half the processor time or
+     less in software rendering, and shadows cost less everywhere. The picture is
+@@ -133,14 +181,6 @@ version for all of its parts (`xcywm/Cargo.toml`).
+     big folders open faster in the viewer, and services wait for less at login.
+   * An idle viewer or player sleeps instead of waking every second to look for
+     changed settings; files wakes once in four seconds.
+-  * The lock screen redraws only what moves: in ten seconds on a 4K monitor it takes 0.1 s
+-    of processor time instead of 2.4 s.
+-  * The shell and the apps no longer wait for a slow font lookup at start; settings open with
+-    a third of the memory requests.
+-  * Changing a wallpaper takes a fraction of the memory, and the viewer needs 6 MB instead of
+-    75 to fit a 12-megapixel photo into its window.
+-  * A tiled wallpaper redraws the screen three to seven times while it loads, not
+-    seventeen to nineteen.
+ * Fixed in xcywm:
+   * No faint lines stay beside a caret in a zoomed window; a widget with
+     `capture = "only"` stays off the monitor.
+@@ -154,22 +194,7 @@ version for all of its parts (`xcywm/Cargo.toml`).
+     request that places another on its spot no longer stacks the two;
+     `wlr-randr --custom-mode` works without a rate.
+   * `xcywm msg` refuses numbers that are none and escapes window titles.
+-  * The keyboard goes to the next window when one closes, hides or dies, also behind a
+-    launcher or the lock screen, and never to one that is not on screen.
+-  * A window hidden to the tray comes back where it was, with one title bar.
+-  * A hidden fullscreen window gives the screen back, and the lock screen does not wait for a
+-    monitor that was unplugged.
+-  * A window shown on two monitors is redrawn only for the one that changed.
+ * Fixed in the installer, updates and `oxcy`:
+-  * `oxcy` refuses a flag its command does not read, a flag without its value, and an empty
+-    `--root`; it ignored them, and `--dry-run=1` changed the system.
+-  * An update or a rollback that leaves no kernel to boot says so and fails, and a `/boot`
+-    that is read-only is noticed.
+-  * A shrink beside a hibernated system is refused in every form of hibernation.
+-  * `oxcy iso flash` stops when the disk was swapped while it asked.
+-  * `oxcy settings import` fails when a step failed, and `oxcy nightlight` keeps a settings
+-    file it cannot read.
+-  * A default kernel no longer removes the administrator's own GRUB line.
+   * The installer's progress spinner no longer shows letters on the text console.
+   * A mistyped password is asked for again instead of ending the install, one
+     over 511 bytes is refused instead of cut at 256 characters, and the review
+@@ -186,15 +211,6 @@ version for all of its parts (`xcywm/Cargo.toml`).
+     returns to the mode it left; `oxcy power status` works without
+     power-profiles-daemon.
+ * Fixed in the apps and the login screen:
+-  * Files no longer loses data when a folder is moved into its own parent, does not eject a
+-    drive a copy is using, and undoing a trash never brings back the wrong file.
+-  * The viewer does not save over a picture that changed on disk, and unsaved edits stay
+-    reachable.
+-  * xcyshot says when a recording stopped by itself, records the microphone and system sound
+-    as chosen, and its keys follow your keyboard layout; so do those of the player and the
+-    login screen.
+-  * The login screen starts sessions whose command holds quotes.
+-  * One wrong byte in an app's settings file no longer resets its other settings.
+   * Files: what was trashed from /tmp shows in the Trash; Delete stops inside a
+     large folder when cancelled; a move to another disk keeps extended
+     attributes and the owner; a failed copy leaves nothing hidden behind.
+@@ -208,7 +224,6 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   sender's window; Alt+1 to Alt+9 pick in the clipboard; tray icons are taken
+   only from the real tray service, and come back when a foreign one leaves; the
+   music bars wake the computer half as often.
+-
+ * New in xcywm, from driftwm since the fork (ADR-X101):
+   * `capture = false` in a rule keeps a window, its menus and its frost out of
+     every screenshot, recording and cast.
+@@ -316,9 +331,7 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   refuse restricted packages; the kernels and greetd are published with source
+   bundles (`oxcy repo sources`). The live system is `oxcy-live` with the password
+   `oxcy`.
+-
+ ### Kernel
+-
+ * Two kernels from one recipe: `linux-xcyos` (portable) and `linux-xcyos-zen`
+   (Zen 4 + Zen 5); the installer picks by the CPU's flags
+   (`--kernel auto|zen|generic`). 7.3.10 with BORE, locked in `upstream.env`
+@@ -334,9 +347,7 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   RANDOM_KMALLOC_CACHES stays off (the seed has it off; it costs memory).
+ * oxcy-tuning ships lazy KVM and 1024 inotify instances. `oxcy doctor` names the
+   scheduler in charge and flags unsigned modules.
+-
+ ### Building, publishing and the lab
+-
+ * The signed package repository (ADR-X73): `oxcy repo build` (every changed
+   package once, unchanged ones reused, kernels beside the rest), `oxcy repo key
+   check|show|new`, `oxcy repo promote`, `oxcy lab release --channel C`. A publish
+@@ -352,12 +363,6 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   reads its packages from the ISO, not Void's mirror. The lab image alone uses
+   a cheap LUKS key.
+ * `lab sync` sends subpackage links as links from a Windows checkout.
+-* Names are found with or without their accents in the launcher's clipboard list
+-  and in the file manager. The picture viewer's shortcuts follow the letter
+-  printed on the key.
+-* `oxcy net powersave` says which Wi-Fi card took the setting at once and which
+-  takes it at its next connection. `oxcy theme set --system` refuses a theme
+-  without a usable accent colour. A copied clock file is named UTC, not UCT.
+ 
+ ## 0.1.0 (first public tree)
+ 
+diff --git a/release/README.md b/release/README.md
+index af2a2ee..20eb1e1 100644
+--- a/release/README.md
++++ b/release/README.md
+@@ -88,10 +88,9 @@ machine: an agent runs them only after a person's yes.
+ 
+ ## Today
+ 
+-Nothing is published from this repository yet: `testing` fills with the first
+-publish, `stable` with the first promote (`v0.1.0`, after a green lab round on
+-testing). The packages from before ADR-X90 carry the old names
+-([RENAMES.md](../docs/xcyos/RENAMES.md)); a machine that installed those is
++`v0.1.0` is out since 2026-12-26: 23 packages and 6 source bundles, the same
++files on `testing` and `stable`. The packages from before ADR-X90 carry the old
++names ([RENAMES.md](../docs/xcyos/RENAMES.md)); a machine that installed those is
+ reinstalled, not updated.
+ 
+ ## On an installed system

@@ -1,0 +1,12 @@
+left 0 cut 0
+diff --git a/xcywm/shell/LICENSE b/xcywm/shell/LICENSE
+index 3323709..fbf9011 100644
+--- a/xcywm/shell/LICENSE
++++ b/xcywm/shell/LICENSE
+@@ -1,5 +1,6 @@
+ MIT License
+ 
++Copyright (c) 2026 xCy and the xcyOS contributors (https://os.xcy.cx)
+ Copyright (c) 2026 Trendorin and the yami contributors (https://github.com/Trendorin/yami)
+ Copyright (c) 2026 the Neri contributors (https://github.com/HamzaAkramv15/neri), for the changes made in this fork
+ 

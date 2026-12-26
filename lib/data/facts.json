@@ -1,32 +1,32 @@
 {
- "sha": "2e0853a29a23520641f0892b2d9f8483d712c97b",
+ "sha": "ff1b09d4146f81b852ab67bbb51b7427c8d1179e",
  "date": "2026-12-26",
- "history": 665,
+ "history": 681,
  "tree": {
   "files": 1707,
-  "lines": 423750,
-  "rust": 348278,
+  "lines": 423992,
+  "rust": 348457,
   "rustFiles": 1006,
-  "bytes": 33284386,
+  "bytes": 33295649,
   "dirs": [
    {
     "k": "xcywm",
-    "n": 293273,
+    "n": 293388,
     "f": 972,
     "kids": [
      {
       "k": "compositor",
-      "n": 143521,
+      "n": 143522,
       "f": 446
      },
      {
       "k": "shell",
-      "n": 104610,
+      "n": 104702,
       "f": 393
      },
      {
       "k": "apps",
-      "n": 25106,
+      "n": 25128,
       "f": 101
      },
      {
@@ -43,12 +43,12 @@
    },
    {
     "k": "tools",
-    "n": 113870,
+    "n": 113935,
     "f": 529,
     "kids": [
      {
       "k": "crates",
-      "n": 113312,
+      "n": 113377,
       "f": 523
      },
      {
@@ -60,12 +60,12 @@
    },
    {
     "k": "docs",
-    "n": 7205,
+    "n": 7228,
     "f": 49,
     "kids": [
      {
       "k": "xcyos",
-      "n": 2675,
+      "n": 2686,
       "f": 13
      },
      {
@@ -77,12 +77,12 @@
    },
    {
     "k": "system",
-    "n": 5604,
+    "n": 5627,
     "f": 115,
     "kids": [
      {
       "k": "srcpkgs",
-      "n": 5557,
+      "n": 5580,
       "f": 112
      },
      {
@@ -94,7 +94,7 @@
    },
    {
     "k": "installation",
-    "n": 1028,
+    "n": 1025,
     "f": 26,
     "kids": [
      {
@@ -154,12 +154,12 @@
     "n": 1806
    },
    {
-    "path": "xcywm/shell/shell/src/shot.rs",
-    "n": 1677
+    "path": "tools/crates/oxcy-qa/src/lab.rs",
+    "n": 1701
    },
    {
-    "path": "tools/crates/oxcy-qa/src/lab.rs",
-    "n": 1670
+    "path": "xcywm/shell/shell/src/shot.rs",
+    "n": 1678
    },
    {
     "path": "xcywm/shell/shell/src/widgets.rs",
@@ -175,10 +175,209 @@
    }
   ]
  },
- "tests": 2175,
- "testsAll": 6818,
+ "tests": 2177,
+ "testsAll": 6823,
  "rustVersion": "1.99.0",
  "commits": [
+  {
+   "sha": "ff1b09d4146f81b852ab67bbb51b7427c8d1179e",
+   "date": "2026-12-26T18:41:00+00:00",
+   "subject": "The small install image is out as a test, and the documents say where",
+   "body": "",
+   "files": 4,
+   "add": 8,
+   "del": 3,
+   "areas": [
+    "docs",
+    "CHANGELOG.md",
+    "release"
+   ]
+  },
+  {
+   "sha": "c48d61d23bc06cf74d6368b96e230b95cd602fba",
+   "date": "2026-12-26T18:28:29+00:00",
+   "subject": "Merge remote-tracking branch 'origin/main' into claude/project-thread-s68vui",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "e7808a0a6f706287556681d0bd1f7d6d1d4a0eb0",
+   "date": "2026-12-26T18:28:14+00:00",
+   "subject": "Pin oxcy and xcywm to 6102f7b, revision 61",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "676425d98a36ad6e8f0eb057c526024ba8cca4aa",
+   "date": "2026-12-26T18:25:36+00:00",
+   "subject": "Sizes are those of the first release, and the two images have theirs",
+   "body": "",
+   "files": 5,
+   "add": 140,
+   "del": 131,
+   "areas": [
+    "docs",
+    "README.md"
+   ]
+  },
+  {
+   "sha": "6102f7bded91409a540c05f74663ba6735f0463b",
+   "date": "2026-12-26T18:23:36+00:00",
+   "subject": "The zoom limit test uses a large step, since one below 1 is refused",
+   "body": "",
+   "files": 1,
+   "add": 3,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "6f4529f1d8f4d950cd17b893baabacd834498101",
+   "date": "2026-12-26T18:23:26+00:00",
+   "subject": "The first release is written down: v0.1.0 in the changelog, and no document says nothing is published",
+   "body": "",
+   "files": 4,
+   "add": 82,
+   "del": 81,
+   "areas": [
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "installation",
+    "release"
+   ]
+  },
+  {
+   "sha": "6cac86424b935140d594f2db6d128f15f4bae694",
+   "date": "2026-12-26T18:19:31+00:00",
+   "subject": "The reference pictures of the mouse page show its reset button",
+   "body": "",
+   "files": 1,
+   "add": 3,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "b97eaba8b0c3ad6796ac5f7ce2b5858e27b6a79c",
+   "date": "2026-12-26T18:14:38+00:00",
+   "subject": "The changelog and ADR-X110 say what the audit changed and what it left",
+   "body": "",
+   "files": 2,
+   "add": 24,
+   "del": 0,
+   "areas": [
+    "CHANGELOG.md",
+    "docs"
+   ]
+  },
+  {
+   "sha": "d48ed2e90323110e511c118d609ede9892863003",
+   "date": "2026-12-26T18:14:38+00:00",
+   "subject": "Transient notices leave no history, transparency sliders end where text stays readable, the open launcher tab stays, and the mouse page can be reset",
+   "body": "",
+   "files": 8,
+   "add": 128,
+   "del": 37,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "a5217c440c4eaa8f02adbf1ded6cf13454832bef",
+   "date": "2026-12-26T18:14:38+00:00",
+   "subject": "The shell's licence names the xcyOS holder like the apps' does",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 0,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e83b496e4adb8cf0e24b6b7111e90c68b221a386",
+   "date": "2026-12-26T18:14:38+00:00",
+   "subject": "The viewer asks before a delete throws away unsaved edits",
+   "body": "",
+   "files": 1,
+   "add": 26,
+   "del": 4,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e36b37f14a0da2f75d86080eecc82ef3ed290421",
+   "date": "2026-12-26T18:14:38+00:00",
+   "subject": "xcywm refuses a zoom step that does not zoom in, and sizes have an upper limit",
+   "body": "",
+   "files": 5,
+   "add": 15,
+   "del": 14,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "169947df666db51c30b5f6d9551119d0b5047d39",
+   "date": "2026-12-26T18:14:37+00:00",
+   "subject": "The oxcy package brings curl, which an adopted Void lacks",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 1,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "8953ca61090961a0de6f3dcfd9b5ab6c28b3a597",
+   "date": "2026-12-26T18:14:37+00:00",
+   "subject": "The boot menu keeps its recovery entry when the note that armed it cannot be read",
+   "body": "",
+   "files": 2,
+   "add": 27,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "8d63680d395f917d9673aaa811d13fd14a36c80d",
+   "date": "2026-12-26T18:14:37+00:00",
+   "subject": "oxcy challenge verify passes only a signature by the key you name",
+   "body": "",
+   "files": 4,
+   "add": 34,
+   "del": 26,
+   "areas": [
+    "tools",
+    "docs"
+   ]
+  },
+  {
+   "sha": "fae735c335d9514c141d9bcd0fca3e59aa9e62ae",
+   "date": "2026-12-26T18:01:58+00:00",
+   "subject": "An xcywm package never holds the code of the build before it: source files are dated by their content",
+   "body": "",
+   "files": 2,
+   "add": 54,
+   "del": 0,
+   "areas": [
+    "system",
+    "tools"
+   ]
+  },
   {
    "sha": "2e0853a29a23520641f0892b2d9f8483d712c97b",
    "date": "2026-12-26T18:00:59+00:00",
@@ -9362,7 +9561,7 @@
   {
    "name": "oxcy-boot",
    "at": "tools/crates/oxcy-boot",
-   "n": 6488,
+   "n": 6514,
    "deps": [
     "oxcy-common",
     "oxcy-distro",
@@ -9433,7 +9632,7 @@
   {
    "name": "oxcy-iso",
    "at": "tools/crates/oxcy-iso",
-   "n": 8130,
+   "n": 8133,
    "deps": [
     "oxcy-common",
     "oxcy-distro",
@@ -9492,7 +9691,7 @@
   {
    "name": "oxcy-qa",
    "at": "tools/crates/oxcy-qa",
-   "n": 9906,
+   "n": 9937,
    "deps": [
     "oxcy-common",
     "oxcy-iso",
@@ -9537,7 +9736,7 @@
   {
    "name": "oxcy",
    "at": "tools/crates/oxcy",
-   "n": 10145,
+   "n": 10150,
    "deps": [
     "oxcy-common",
     "oxcy-ops",
@@ -9587,7 +9786,7 @@
   {
    "name": "xcyview",
    "at": "xcywm/apps/view",
-   "n": 2351,
+   "n": 2373,
    "deps": [
     "xcywm-px"
    ],
@@ -9596,7 +9795,7 @@
   {
    "name": "xcywm",
    "at": "xcywm/compositor",
-   "n": 133479,
+   "n": 133480,
    "deps": [
     "xcywm-ipc"
    ],
@@ -9621,7 +9820,7 @@
   {
    "name": "xcysh",
    "at": "xcywm/shell/shell",
-   "n": 58416,
+   "n": 58507,
    "deps": [
     "xcywm-px",
     "xcywm-ipc",
@@ -10632,9 +10831,15 @@
    "t": "shipped text names public addresses only",
    "d": "2026-12-26",
    "l": 2338
+  },
+  {
+   "id": "ADR-X110",
+   "t": "what the audit of 2026-12-26 left as it is",
+   "d": "2026-12-26",
+   "l": 2348
   }
  ],
- "adrCount": 166,
+ "adrCount": 167,
  "policy": [
   {
    "g": "CPU & platform (portable baseline; reference-rig extras)",
@@ -13183,7 +13388,7 @@
     {
      "k": "step",
      "d": "1.1",
-     "w": "multiplier per keypress (1.1 = 10% per press)"
+     "w": "multiplier per keypress, above 1 (1.1 = 10% per press)"
     },
     {
      "k": "trackpad_speed",
@@ -15162,10 +15367,10 @@
   {
    "n": "oxcy",
    "v": "0.1.0",
-   "r": 60,
+   "r": 61,
    "l": "GPL-3.0-or-later",
    "w": "xcyOS toolchain - the Rust operating plane (std-only, multi-call)",
-   "pin": "666a8cc",
+   "pin": "6102f7b",
    "p": "system/srcpkgs/oxcy/template"
   },
   {
@@ -15180,10 +15385,10 @@
   {
    "n": "xcywm",
    "v": "0.1.0",
-   "r": 60,
+   "r": 61,
    "l": "GPL-3.0-or-later, MIT",
    "w": "Trackpad-first infinite canvas Wayland compositor (the oxcyde desktop)",
-   "pin": "666a8cc",
+   "pin": "6102f7b",
    "p": "system/srcpkgs/xcywm/template"
   }
  ],
@@ -15199,17 +15404,17 @@
     [
      "`xcywm`",
      "the compositor",
-     "20.1 MB"
+     "20.2 MB"
     ],
     [
      "`xcysh`",
      "bar, launcher, dock, notifications, lock, settings",
-     "15.5 MB"
+     "15.6 MB"
     ],
     [
      "`xcyfiles`",
      "file manager and file dialog",
-     "8.1 MB"
+     "8.2 MB"
     ],
     [
      "`oxcy`",
@@ -15224,7 +15429,7 @@
     [
      "`xcyview`",
      "image viewer",
-     "5.1 MB"
+     "5.2 MB"
     ],
     [
      "`xcywm-agents`",
@@ -15244,12 +15449,12 @@
     [
      "`xcywm-game`, `xcywm-updates`",
      "two helpers of the shell",
-     "1.7 MB"
+     "1.8 MB"
     ],
     [
      "together",
      "",
-     "74.4 MB"
+     "75.0 MB"
     ]
    ]
   },
@@ -15348,6 +15553,26 @@
      "release build at `041ec49`, nested in a headless test desktop, software rendering"
     ]
    ]
+  },
+  {
+   "h": "The images",
+   "head": [
+    "Image",
+    "Size",
+    "An install in VirtualBox, UEFI"
+   ],
+   "rows": [
+    [
+     "full, installs without a network",
+     "6.73 GB (6,725,369,856 bytes)",
+     "not timed on this image"
+    ],
+    [
+     "online, downloads the system",
+     "239 MB (238,682,112 bytes)",
+     "121 s, 2.08 GB received, 661 packages, on a busy host"
+    ]
+   ]
   }
  ],
  "release": [
@@ -15369,6 +15594,10 @@
     [
      "`vX.Y.Z`",
      "a frozen release: never changed after it is made"
+    ],
+    [
+     "`image-DATE`",
+     "an install image, its checksums and its source volumes (ADR-X93); a pre-release until it has run on real hardware"
     ],
     [
      "`ledger`",

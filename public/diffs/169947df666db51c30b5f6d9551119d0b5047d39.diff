@@ -1,0 +1,14 @@
+left 0 cut 0
+diff --git a/system/srcpkgs/oxcy/template b/system/srcpkgs/oxcy/template
+index eebc6ab..f07b9e1 100644
+--- a/system/srcpkgs/oxcy/template
++++ b/system/srcpkgs/oxcy/template
+@@ -18,7 +18,7 @@ build_wrksrc=tools
+ # the repository factory): they need a source checkout
+ configure_args="--no-default-features"
+ make_install_args="--path crates/oxcy"
+-depends=""
++depends="curl"
+ short_desc="xcyOS toolchain - the Rust operating plane (std-only, multi-call)"
+ maintainer="xcyOS Project <https://os.xcy.cx>"
+ license="GPL-3.0-or-later"

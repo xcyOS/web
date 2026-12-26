@@ -1,0 +1,60 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-boot/src/boot.rs b/tools/crates/oxcy-boot/src/boot.rs
+index e2d1bb6..5c9d58a 100644
+--- a/tools/crates/oxcy-boot/src/boot.rs
++++ b/tools/crates/oxcy-boot/src/boot.rs
+@@ -337,7 +337,15 @@ fn update_limine_locked(root: &Path, may_arm: bool) -> Result<String> {
+     }
+     let cmdline = installed_cmdline(root)?;
+     let conf_path = boot.join("limine.conf");
+-    let armed = if may_arm { optional("the armed recovery entry", crate::snapmenu::armed(root, &cmdline)) } else { None };
++    let armed = if may_arm {
++        crate::snapmenu::armed(root, &cmdline).unwrap_or_else(|e| {
++            let kept = crate::snapmenu::armed_in_menu(root);
++            eprintln!("oxcy boot: the menu {} its recovery entry: {e}", if kept.is_some() { "keeps" } else { "is written without" });
++            kept
++        })
++    } else {
++        None
++    };
+     let mut new = menu_text(root, &conf_path, &ks, &cmdline, &choices);
+     // kernels reach the disk before a menu names them, or a power cut leaves a durable menu pointing at page cache
+     sync_boot(&boot)?;
+@@ -687,8 +695,16 @@ mod tests {
+         std::fs::remove_file(boot.join("vmlinuz-6.19.1_1")).expect("old kernel");
+         put(&boot, "vmlinuz-6.19.2_1", "k");
+         put(&root, crate::snapmenu::ARMED, "half a wri");
++        put(&boot, "vmlinuz-6.12.1_1", "k");
++        let recovery = |kernel: &str| format!("/xcyOS recovery: rescue\n    protocol: linux\n    path: boot():/{kernel}\n    cmdline: ro\n");
++        put(&boot, "limine.conf", crate::snapmenu::arm(&read(&boot, "limine.conf"), &recovery("vmlinuz-6.12.1_1")));
++        assert!(update_limine(&root).expect("the menu").contains("recovery armed"));
++        let conf = read(&boot, "limine.conf");
++        assert!(conf.contains(&recovery("vmlinuz-6.12.1_1")) && conf.contains("default_entry: 1\n"), "the entry it had stays the default: {conf}");
++        put(&boot, "limine.conf", conf.replace(&recovery("vmlinuz-6.12.1_1"), &recovery("vmlinuz-gone")));
+         update_limine(&root).expect("the menu is written all the same");
+         let conf = read(&boot, "limine.conf");
++        assert!(!conf.contains("vmlinuz-gone"), "an entry whose kernel is gone boots nothing: {conf}");
+         assert!(conf.contains("vmlinuz-6.19.2_1"), "the new kernel is listed: {conf}");
+         assert!(!conf.contains("vmlinuz-6.19.1_1"), "the removed one is not: {conf}");
+     }
+diff --git a/tools/crates/oxcy-boot/src/snapmenu.rs b/tools/crates/oxcy-boot/src/snapmenu.rs
+index 21f93ce..98b5cb7 100644
+--- a/tools/crates/oxcy-boot/src/snapmenu.rs
++++ b/tools/crates/oxcy-boot/src/snapmenu.rs
+@@ -194,6 +194,16 @@ pub fn armed(root: &Path, cmdline: &str) -> Result<Option<String>> {
+     Ok(snapshot_recovery(root, &list(root), n, cmdline))
+ }
+ 
++/// The recovery entry the present menu has, while its files are there.
++pub fn armed_in_menu(root: &Path) -> Option<String> {
++    let boot = root.join("boot");
++    let conf = oxcy_common::sys::read_to_string_optional(boot.join("limine.conf"))?;
++    let mut lines = conf.lines().skip_while(|l| !l.starts_with("/xcyOS recovery"));
++    let entry: Vec<&str> = lines.next().into_iter().chain(lines.take_while(|l| !l.starts_with('/'))).collect();
++    let files = || entry.iter().filter_map(|l| l.split_once("boot():/"));
++    (files().next().is_some() && files().all(|(_, f)| boot.join(f).is_file())).then(|| entry.join("\n") + "\n")
++}
++
+ /// Whole or absent: a copy straight onto FAT cut by a power loss was a short kernel under the right name.
+ fn copy(from: &Path, to: &Path) -> Result<()> {
+     let tmp = crate::bootdir::aside(to);

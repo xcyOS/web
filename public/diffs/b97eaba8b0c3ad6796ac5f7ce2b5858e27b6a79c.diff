@@ -1,0 +1,24 @@
+left 1 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index cfb4252..3b442aa 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,18 @@ version for all of its parts (`xcywm/Cargo.toml`).
+ 
+ ## Unreleased
+ 
++* A program's short-lived notification (one it marks as transient, such as a volume
++  step) shows and leaves no entry in the history.
++* The transparency sliders of popups and windows end where text stays readable, so
++  they no longer jump back at the next start.
++* The viewer asks before `Del` throws away edits you have not saved.
++* A click on the launcher tab that is already open no longer closes the launcher, and
++  the mouse page of the settings has a reset button.
++* xcywm refuses a `zoom.step` of 1 or less with a warning; it turned zoom-in into
++  zoom-out. Borders, corners and title bars have an upper limit too.
++* The boot menu keeps its recovery entry when the note that armed it cannot be read.
++* `oxcy challenge verify` fails unless the signature is by the key you name; it
++  passed any key of your keyring.
+ * New screenshots are saved as `xcyshot-…`; a prefix you set yourself stays.
+   `xcysh cursor oxcyde` now picks the built-in cursor instead of refusing it, and
+   the login screen lists the session as oxcyde.

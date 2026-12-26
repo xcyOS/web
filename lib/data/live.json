@@ -1,6 +1,86 @@
 {
- "at": "2026-12-26T18:23:09.506Z",
+ "at": "2026-12-26T19:04:15.292Z",
  "commits": [
+  {
+   "sha": "ff1b09d4146f81b852ab67bbb51b7427c8d1179e",
+   "date": "2026-12-26T18:41:00+00:00",
+   "subject": "The small install image is out as a test, and the documents say where"
+  },
+  {
+   "sha": "c48d61d23bc06cf74d6368b96e230b95cd602fba",
+   "date": "2026-12-26T18:28:29+00:00",
+   "subject": "Merge remote-tracking branch 'origin/main' into claude/project-thread-s68vui"
+  },
+  {
+   "sha": "e7808a0a6f706287556681d0bd1f7d6d1d4a0eb0",
+   "date": "2026-12-26T18:28:14+00:00",
+   "subject": "Pin oxcy and xcywm to 6102f7b, revision 61"
+  },
+  {
+   "sha": "676425d98a36ad6e8f0eb057c526024ba8cca4aa",
+   "date": "2026-12-26T18:25:36+00:00",
+   "subject": "Sizes are those of the first release, and the two images have theirs"
+  },
+  {
+   "sha": "6102f7bded91409a540c05f74663ba6735f0463b",
+   "date": "2026-12-26T18:23:36+00:00",
+   "subject": "The zoom limit test uses a large step, since one below 1 is refused"
+  },
+  {
+   "sha": "6f4529f1d8f4d950cd17b893baabacd834498101",
+   "date": "2026-12-26T18:23:26+00:00",
+   "subject": "The first release is written down: v0.1.0 in the changelog, and no document says nothing is published"
+  },
+  {
+   "sha": "6cac86424b935140d594f2db6d128f15f4bae694",
+   "date": "2026-12-26T18:19:31+00:00",
+   "subject": "The reference pictures of the mouse page show its reset button"
+  },
+  {
+   "sha": "b97eaba8b0c3ad6796ac5f7ce2b5858e27b6a79c",
+   "date": "2026-12-26T18:14:38+00:00",
+   "subject": "The changelog and ADR-X110 say what the audit changed and what it left"
+  },
+  {
+   "sha": "d48ed2e90323110e511c118d609ede9892863003",
+   "date": "2026-12-26T18:14:38+00:00",
+   "subject": "Transient notices leave no history, transparency sliders end where text stays readable, the open launcher tab stays, and the mouse page can be reset"
+  },
+  {
+   "sha": "a5217c440c4eaa8f02adbf1ded6cf13454832bef",
+   "date": "2026-12-26T18:14:38+00:00",
+   "subject": "The shell's licence names the xcyOS holder like the apps' does"
+  },
+  {
+   "sha": "e83b496e4adb8cf0e24b6b7111e90c68b221a386",
+   "date": "2026-12-26T18:14:38+00:00",
+   "subject": "The viewer asks before a delete throws away unsaved edits"
+  },
+  {
+   "sha": "e36b37f14a0da2f75d86080eecc82ef3ed290421",
+   "date": "2026-12-26T18:14:38+00:00",
+   "subject": "xcywm refuses a zoom step that does not zoom in, and sizes have an upper limit"
+  },
+  {
+   "sha": "169947df666db51c30b5f6d9551119d0b5047d39",
+   "date": "2026-12-26T18:14:37+00:00",
+   "subject": "The oxcy package brings curl, which an adopted Void lacks"
+  },
+  {
+   "sha": "8953ca61090961a0de6f3dcfd9b5ab6c28b3a597",
+   "date": "2026-12-26T18:14:37+00:00",
+   "subject": "The boot menu keeps its recovery entry when the note that armed it cannot be read"
+  },
+  {
+   "sha": "8d63680d395f917d9673aaa811d13fd14a36c80d",
+   "date": "2026-12-26T18:14:37+00:00",
+   "subject": "oxcy challenge verify passes only a signature by the key you name"
+  },
+  {
+   "sha": "fae735c335d9514c141d9bcd0fca3e59aa9e62ae",
+   "date": "2026-12-26T18:01:58+00:00",
+   "subject": "An xcywm package never holds the code of the build before it: source files are dated by their content"
+  },
   {
    "sha": "2e0853a29a23520641f0892b2d9f8483d712c97b",
    "date": "2026-12-26T18:00:59+00:00",
@@ -20,86 +100,6 @@
    "sha": "0824bb2dffa30eeb45b03bc3b5070a672c2efbf3",
    "date": "2026-12-26T17:51:18+00:00",
    "subject": "Fourteen small tool fixes: a purge that failed at the boot menu is finished by the next, and messages say what really happened"
-  },
-  {
-   "sha": "ff746e2d1716466978875852905d4de50ceaa647",
-   "date": "2026-12-26T17:44:21+00:00",
-   "subject": "The polkit agent, disk notices and screenshot notices no longer wait for ever for a hung service; the file index tests build on Windows"
-  },
-  {
-   "sha": "ffe8946fbf0d1e82e9dfd4f6ed010c6d52647aeb",
-   "date": "2026-12-26T17:43:18+00:00",
-   "subject": "Merge remote-tracking branch 'origin/main' into claude/project-thread-8qzj8k"
-  },
-  {
-   "sha": "2e51f520be19530cbbdfb5fbe038f7fcd8715815",
-   "date": "2026-12-26T17:39:16+00:00",
-   "subject": "The apps repository has a banner, and the image builder's pictures count six patches"
-  },
-  {
-   "sha": "31e3f634b00c9a28d737f12752221acaeac9bd69",
-   "date": "2026-12-26T17:37:51+00:00",
-   "subject": "The public image builder names its licence, its drawings' and where limine comes from"
-  },
-  {
-   "sha": "53bef8ba31f2bc8ebe3bb56b431faadbe1731644",
-   "date": "2026-12-26T17:29:33+00:00",
-   "subject": "Messages say \"an xcywm\", and the fallen spectra and comment counts are recorded"
-  },
-  {
-   "sha": "1da3460167e7aa9f4785018be7de4b69e17aab9f",
-   "date": "2026-12-26T19:19:54+02:00",
-   "subject": "Merge tokengraph-installer: the installer offers tokengraph"
-  },
-  {
-   "sha": "e835b7603158725498229cb149c72fa7b1380aa5",
-   "date": "2026-12-26T17:17:44+00:00",
-   "subject": "A plus sign is no longer read as a hex or octal digit in colours, lab messages, archives and notifications"
-  },
-  {
-   "sha": "dfbd9896d250d173e93a22875a6095622164b54b",
-   "date": "2026-12-26T17:12:18+00:00",
-   "subject": "Names are found without their accents, pipes in the design folders no longer hang the shell, and the viewer's shortcuts follow the printed letter"
-  },
-  {
-   "sha": "b2d12565ad0d9b7b66ab6b4cd0a7408828ebe4b3",
-   "date": "2026-12-26T17:05:32+00:00",
-   "subject": "The reference pictures follow the joined emoji and the media widget's times"
-  },
-  {
-   "sha": "c44c1ba1b613fe3e1ebb7e3cbfa38d9f4ce57613",
-   "date": "2026-12-26T16:51:22+00:00",
-   "subject": "One changelog section for the apps and the login screen"
-  },
-  {
-   "sha": "eb68ae891f50fd97054591326576a4a8306360ee",
-   "date": "2026-12-26T18:48:12+02:00",
-   "subject": "The installer offers tokengraph, off unless picked"
-  },
-  {
-   "sha": "1bd02fdf502efcf077f649bb1f818cea187f1e7b",
-   "date": "2026-12-26T16:47:15+00:00",
-   "subject": "The changelog names what the quality pass changed for a user"
-  },
-  {
-   "sha": "02da7c4d50a2a7ff8e93777c38f911d349348c8e",
-   "date": "2026-12-26T16:46:59+00:00",
-   "subject": "`oxcy nightlight` no longer writes defaults over a settings file it could not read"
-  },
-  {
-   "sha": "1393d4ceb5ea6e03f5ebd0cae7635ae1487ce5d5",
-   "date": "2026-12-26T16:45:00+00:00",
-   "subject": "A new lab base no longer deletes the machines of a lab run that is still going, or of another checkout"
-  },
-  {
-   "sha": "07355e0828e3684e5faa955086545df21bfdea36",
-   "date": "2026-12-26T16:38:33+00:00",
-   "subject": "Merge main"
-  },
-  {
-   "sha": "026e803ea740ca63bcd48e747188ef17cf88450b",
-   "date": "2026-12-26T16:38:25+00:00",
-   "subject": "A stand-in on two monitors of different scale is no longer redrawn by the other one's frames"
   }
  ],
  "ledger": {
