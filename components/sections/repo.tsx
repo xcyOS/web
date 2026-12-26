@@ -22,7 +22,7 @@ export function Repo() {
             <dt>key</dt><dd>RSA-4096 · signed-by xcyOS · <span className="nb">{KEY_FP}</span></dd>
             <dt>keyring</dt><dd><a className="ul" href={tree("system/srcpkgs/oxcy-keyring")}>oxcy-keyring</a> ships the key&apos;s plist and the repository line · publish refuses any other key</dd>
             <dt>publish</dt><dd>packages first, the index last, read back and checked · a cut-off publish resumes from its own signed index</dd>
-            <dt>source</dt><dd>the GPL packages we build, oxcy, xcywm, the kernels and greetd, have their source bundle beside them (<code>-source.tar</code>)</dd>
+            <dt>source</dt><dd>the GPL packages we build, oxcy, xcywm, the kernels, greetd and appbench, have their source bundle beside them (<code>-source.tar</code>)</dd>
             <dt>revisions</dt><dd>changed inputs under the same revision are refused: a client never updates a package whose revision did not move</dd>
           </dl>
           <div className="eco-links">{PUBLISHED ? <><a className="btn" href={CHANNEL("testing")}>testing release</a><a className="btn" href={LEDGER}>ledger</a></> : null}<a className="btn" href={RELEASES}>{PUBLISHED ? "all releases" : "where releases will appear"}</a>{PUBLISHED ? <File name="x86_64-repodata" className="btn">x86_64-repodata</File> : null}</div>

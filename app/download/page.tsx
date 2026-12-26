@@ -81,7 +81,7 @@ export default function Download() {
       <Sub id="source">The source, beside the binaries</Sub>
       <div className="tune">
         <Card sig="GPL SOURCE BUNDLES" k="tarballs, patches, template"><Sources initial={t} /></Card>
-        <Card sig="WHAT HAS ONE" k="every GPL package we build"><p className="desc">oxcy, xcywm, both kernels and greetd each have their source beside them on the release, in a file named like <code>NAME-VERSION-source.tar</code>: the sources, the patches, the recipe and the crates they use. A publish without them is refused. Every other package of ours names the commit it was built from, and <File name="release.json">release.json</File> names the one behind the whole channel.</p>{OPEN ? <Cmd label="clone the tree">{`git clone https://${ADDRESS}`}</Cmd> : null}<p className="hint">something missing? <a className="ul" href={ISSUES}>ask for it</a> · <Link className="ul" href="/legal#source">the written offer</Link></p></Card>
+        <Card sig="WHAT HAS ONE" k="every GPL package we build"><p className="desc">oxcy, xcywm, both kernels, greetd and appbench each have their source beside them on the release, in a file named like <code>NAME-VERSION-source.tar</code>: the sources, the patches, the recipe and the crates they use. A publish without them is refused. Every other package of ours names the commit it was built from, and <File name="release.json">release.json</File> names the one behind the whole channel.</p>{OPEN ? <Cmd label="clone the tree">{`git clone https://${ADDRESS}`}</Cmd> : null}<p className="hint">something missing? <a className="ul" href={ISSUES}>ask for it</a> · <Link className="ul" href="/legal#source">the written offer</Link></p></Card>
       </div>
     </Page>
   );
