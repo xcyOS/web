@@ -61,7 +61,7 @@ export default function Home() {
 
       <Sub id="get" note={PUBLISHED ? "live from the repository" : "the first publish is still to come"}>Get it</Sub>
       <div className="hm">
-        <Part to="/download" text={PUBLISHED ? "Signed packages are on the testing channel today. So is a first small install image, tested in virtual machines only." : "The lab builds every package of this tree; their first publish as xcyOS is still to come. The installer images come after them."}>
+        <Part to="/download" text={PUBLISHED ? "Signed packages are on the testing channel today. So is a first small install image, tested in virtual machines only." : "The lab builds every package of this tree; their first publish is still to come. The installer images come after them."}>
           <Channels initial={t} later={later} />
         </Part>
         <Part to="/repo" text="One line makes a Void system read our packages. xbps shows the key once and checks every file after that.">
@@ -121,8 +121,8 @@ export default function Home() {
         <Part to="/roadmap" text="Six phases of six steps, each with the document or release that proves it.">
           <ol className="phases">{ROADMAP.map(([n, title, state, , steps]) => { const done = steps.filter((s) => s[0]).length; return <li key={n} className={state}><b>{title}</b><span>{done}/{steps.length}</span><div className="meter"><i data-w={Math.round((done / steps.length) * 100)} /></div></li>; })}</ol>
         </Part>
-        <Part to="/lineage" text="Built on other people's work, and says so. What came from where, and what became of it.">
-          <dl className="tel"><dt>Void Linux</dt><dd>the base, runit, xbps, the build tools</dd><dt>driftwm</dt><dd>where xcywm started</dd><dt>neri, yami</dt><dd>where the shell started</dd><dt>Ryoku</dt><dd>the layout, the installer&apos;s flow, the boot guard&apos;s idea</dd><dt>CachyOS</dt><dd>the kernel tree and patches</dd></dl>
+        <Part to="/lineage" text="Built on other people's work, and says so. What comes from where, and what it does here.">
+          <dl className="tel"><dt>Void Linux</dt><dd>the base, runit, xbps, the build tools</dd><dt>driftwm</dt><dd>the canvas compositor xcywm is built on</dd><dt>neri, yami</dt><dd>the pixel shell xcysh is built on</dd><dt>Ryoku</dt><dd>the layout, the installer&apos;s flow, the boot guard&apos;s idea</dd><dt>CachyOS</dt><dd>the kernel tree and patches</dd></dl>
         </Part>
       </div>
 

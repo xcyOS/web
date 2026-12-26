@@ -103,11 +103,11 @@ export function OxcydeDesk() {
           <div className="tn-h"><span className="mon-sig">CREDITS {"//"} UPSTREAMS</span><span className="k">in <a className="ul" href={blob("NOTICE")}>NOTICE</a></span></div>
           <div className="tn-cols">
             <dl className="tel">
-              <dt>driftwm</dt><dd><a className="ul" href={UP.driftwm}>malbiruk/driftwm</a> by Klim Kostiuk and contributors · where the compositor starts · GPL-3.0-or-later</dd>
+              <dt>driftwm</dt><dd><a className="ul" href={UP.driftwm}>malbiruk/driftwm</a> by Klim Kostiuk and contributors · the base of the compositor · GPL-3.0-or-later</dd>
               <dt>smithay</dt><dd><a className="ul" href={UP.smithay}>Smithay/smithay</a> · the compositor library · MIT</dd>
             </dl>
             <dl className="tel">
-              <dt>neri</dt><dd><a className="ul" href={UP.neri}>HamzaAkramv15/neri</a> by Hamza Akram · where the shell, apps and greeter start · MIT</dd>
+              <dt>neri</dt><dd><a className="ul" href={UP.neri}>HamzaAkramv15/neri</a> by Hamza Akram · the base of the shell, apps and greeter · MIT</dd>
               <dt>yami</dt><dd><a className="ul" href={UP.yami}>Trendorin/yami</a> by Trendorin and contributors · neri&apos;s upstream, its security fixes ported · MIT</dd>
             </dl>
           </div>

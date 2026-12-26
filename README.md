@@ -23,13 +23,7 @@ Everything the site says about xcyOS comes from its repository,
 [xcyOS/oxcy](https://github.com/xcyOS/oxcy): the files, the package templates, the kernel lock,
 the release channels and every package on them. While that repository is private the site links nowhere into it and
 shows about half of its files, documents, decisions and commits; see [Open or not](#open-or-not). The packages
-are published at [xcyOS/pkgs](https://github.com/xcyOS/pkgs), which is open either way. Nothing is there before the first
-publish: `lib/data/names.json` says whether the channel answers, the sync sets it, and until then no page links to a
-channel or a package.
-
-It is served at [os.xcy.cx](https://os.xcy.cx/), where its other addresses lead too, and asks search engines
-to leave it out until the first packages are published. The address the images will have is written
-on the pages and does not answer yet.
+are published at [xcyOS/pkgs](https://github.com/xcyOS/pkgs), which is open either way.
 
 ## A look around
 
@@ -101,10 +95,10 @@ The sync asks GitHub, without a login, whether a visitor can open the repository
 `npm run links -- URL` fails when a page of a closed repository links into it or tells of something left out.
 `XCYOS_OPEN=1 npm run build` shows the site as it will be once the repository is open.
 
-## Another name
+## Names
 
 Every name, address and the tagline is in [`lib/data/brand.json`](lib/data/brand.json), with the same keys as the
-`brand.json` of the system's repository. To give the site another set, on a clean checkout:
+`brand.json` of the system's repository. `npm run rename` writes the site with another set, on a clean checkout:
 
 ```sh
 npm run rename -- /path/to/brand.json --dry    # says what would change
@@ -116,12 +110,10 @@ stops with the checkout as it was when a new name already means something here o
 commits nothing, and ends with what a script cannot do: pictures to take again, the drawn icon, the domain. An agent
 runs `node scripts/rename.mjs FILE --json` and reads one object: `ok`, `error`, `files`, `moved`, `todo`.
 
-- **The old names** go to `lib/data/former.json`. From it come the redirects of the old addresses, the names in old
-  commits and diffs, and what `npm run check-names` refuses. Renaming back is the same command.
-- **The order does not matter.** The sync looks which names `main` of the system carries. While they are not the
-  site's, it says so, keeps them as `was` in `lib/data/names.json`, and [`lib/brand.mjs`](lib/brand.mjs) shows
-  everything under the site's names. [`scripts/brand.mjs`](scripts/brand.mjs) proves at each build that every shown
-  path leads back to its file.
+The sync looks which names `main` of the system carries. While they are not the
+site's, it says so, keeps them as `was` in `lib/data/names.json`, and [`lib/brand.mjs`](lib/brand.mjs) shows
+everything under the site's names. [`scripts/brand.mjs`](scripts/brand.mjs) proves at each build that every shown
+path leads back to its file.
 
 ## The wiki
 
@@ -131,8 +123,7 @@ references, the decision log, and lists made from the source (commands, keys, pa
 - **Search** (`/` or `Ctrl K`) runs in the browser over the full text and jumps to the heading that matches.
 - **Every article** has its contents, an information box, its source, its history with diffs, and a list of what links
   to it. Links show a preview on hover, tables sort and filter, code copies.
-- **Around them**: all articles, categories, recent changes, statistics, a random article, Russian versions where the
-  repository has one, and a print style. The other pages of the site point at the articles that go deeper.
+- **Around them**: all articles, categories, recent changes, statistics, a random article and a print style. The other pages of the site point at the articles that go deeper.
 
 `scripts/wiki/collect.mjs` reads the repository into `content/wiki/repo.json` (part of the sync, committed), and
 `scripts/wiki.mjs` renders it and checks that every link and anchor exists; a dead one stops the build. To add an article:
@@ -203,7 +194,7 @@ references, the decision log, and lists made from the source (commands, keys, pa
 | `scripts/licences.mjs`, `public/licenses/` | The licence texts of what the site shows of xcyOS (part of the sync) and of the packages in its own code (part of the build) |
 | `scripts/snapshot.mjs` | Writes the explorer data from a local checkout of xcyOS |
 | `scripts/rename.mjs`, `lib/names.mjs` | `npm run rename`: gives the site another name |
-| `scripts/check-old-names` | `npm run check-names`: fails on a name from before today's |
+| `scripts/check-names.mjs` | `npm run check-names`: fails on a name that the system's own `brand.json` refuses |
 | `scripts/subset-fonts.py` | Rebuilds the two font subsets from the upstream Geist variable fonts (needs fontTools) |
 | `public/explorer/` | Explorer data: an index, and preview chunks fetched when a file is opened |
 | `next.config.ts` | Build options and response headers |
@@ -250,27 +241,21 @@ XCYOS_DIR=../xcyos npm run sync
 
 The snapshot records the tree, sizes, line counts and the first 60 lines of each text file. Local machine
 paths are redacted, and email addresses, IP addresses, tokens and key material are masked. A file whose
-preview would name the project that came before xcyOS keeps its entry but not its text, and the run
+preview carries a name that the `brand.json` of the system refuses keeps its entry but not its text, and the run
 fails if such a name is left anywhere in the output. While the repository is private, only the files that
 `lib/shown.mjs` shows are recorded.
 
 ## Deployment
 
-`main` of this repository is what [os.xcy.cx](https://os.xcy.cx/) serves, through the Vercel project `xcyos`.
-While the repositories are private, Vercel builds from a private copy of it on the owner's account, xcycx/xcyOS-site,
-because its free plan does not build a private repository of an organization. So every commit is pushed to both:
-
-```sh
-git push https://github.com/xcyOS/web main
-git push https://github.com/xcycx/xcyOS-site main      # this one deploys
-```
+`main` of this repository is what [os.xcy.cx](https://os.xcy.cx/) serves. A push does not deploy: after it, a production
+deployment of the pushed commit is started by hand in the Vercel project. While xcyOS/oxcy is private, Vercel builds from
+the committed copies, so run `npm run sync` and commit it first.
 
 Nothing here uses GitHub Actions.
 
 Every link to source and history starts at `SOURCE` in [`lib/brand.mjs`](lib/brand.mjs), which is xcyOS/oxcy. Packages,
-bug reports and requests for source go to xcyOS/pkgs, the `packages` address of `lib/data/brand.json`. After the first
-publish there, the next build finds the channel, whether xcyOS/oxcy is open or not, and turns the package links and the
-texts about them on by itself.
+bug reports and requests for source go to xcyOS/pkgs, the `packages` address of `lib/data/brand.json`. `lib/data/names.json` says whether the channel
+answers; the sync sets it, whether xcyOS/oxcy is open or not, and the package links and the texts about them follow it.
 
 ## License
 
@@ -300,4 +285,4 @@ brackets inside the corners of a panel (MIT, Copyright (c) 2026 Aaron Dudar). Th
 
 - Live site: [os.xcy.cx](https://os.xcy.cx/)
 - xcyOS: [github.com/xcyOS/oxcy](https://github.com/xcyOS/oxcy)
-- Packages: [github.com/xcyOS/pkgs/releases](https://github.com/xcyOS/pkgs/releases), empty until the first publish
+- Packages: [github.com/xcyOS/pkgs/releases](https://github.com/xcyOS/pkgs/releases)

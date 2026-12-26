@@ -7,7 +7,6 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { BRAND, SOURCE, brand, names } from "../lib/brand.mjs";
-import former from "../lib/data/former.json" with { type: "json" };
 import { KEYS } from "../lib/names.mjs";
 import { readLive } from "../lib/live/read.mjs";
 import { namesOf } from "./git.mjs";
@@ -40,16 +39,15 @@ export async function sync() {
     }
     const dir = local || DIR, ref = local ? "HEAD" : "origin/main";
     // the scripts below read it, and so does the rest of this build
-    const has = namesOf(dir, ref), other = has ? KEYS.filter((k) => k !== "packages" && has[k] !== BRAND[k]) : [];
-    // before brand.json was there the tree had the first set of names, which is the site's until its first rename
-    names.was = has ? (other.length ? Object.fromEntries(KEYS.map((k) => [k, has[k]])) : null) : former[0] ?? null;
+    const has = namesOf(dir, ref), other = KEYS.some((k) => k !== "packages" && has[k] !== BRAND[k]);
+    names.was = other ? Object.fromEntries(KEYS.map((k) => [k, has[k]])) : null;
     if (names.was) console.warn(`sync: the repository goes by other names (${names.was.system} there, ${BRAND.system} here): the site shows its own. Run npm run rename with that brand.json to follow it`);
     names.open = await isOpen();
     writeFileSync("lib/data/names.json", JSON.stringify(names, null, 1) + "\n");
     run(node, ["scripts/snapshot.mjs", ref], { XCYOS_REPOS: `xcyOS=${dir}` });
     run(node, ["scripts/compare.mjs", ref], { XCYOS_REPOS: `xcyOS=${dir}` });
     run(node, ["scripts/facts.mjs", dir, ref]);
-    run(node, ["scripts/brand.mjs"]);
+    run(node, ["scripts/brand.mjs", dir, ref]);
     run(node, ["scripts/diffs.mjs", dir]);
     texts(dir, ref);
     collect(dir, ref);

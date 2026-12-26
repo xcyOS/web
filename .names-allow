@@ -1,0 +1,5 @@
+# Files in which a refused name is somebody else's word; see scripts/check-names.mjs.
+# licence texts name whom they name
+public/licenses/*
+# checksums spell anything
+package-lock.json

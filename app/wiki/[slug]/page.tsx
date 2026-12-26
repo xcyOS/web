@@ -45,7 +45,7 @@ export default async function Wiki({ params }: PageProps<"/wiki/[slug]">) {
       {e.id ? null : <Html className="wk-say" html={rich(e.say)} />}
       <WikiViews source={`${URLS.cards.replace(/[^/]*$/, "")}src/${slug}.md`} log={a.log} first={a.first} path={a.path} file={(OPEN && a.path && blob(a.path)) || ""} back={a.back.length ? <><p className="wk-m">{a.back.length} {a.back.length === 1 ? "article links" : "articles link"} here</p><List of={a.back} cls="wk-l" /></> : <p className="desc">No article links here yet.</p>}>
         {toc ? <details className="wk-fold wk-toc2"><summary>on this page</summary>{contents}</details> : null}
-        {a.cut ? <p className="wk-m">{a.cut === 1 ? "One passage" : `${a.cut} passages`} about parts that no longer exist {a.cut === 1 ? "is" : "are"} left out.{src ? <> <a href={src}>The whole text</a> is in the repository.</> : null}</p> : null}
+        {a.cut ? <p className="wk-m">{a.cut === 1 ? "One passage" : `${a.cut} passages`} about other desktops {a.cut === 1 ? "is" : "are"} left out.{src ? <> <a href={src}>The whole text</a> is in the repository.</> : null}</p> : null}
         <Html className="wk-b" html={a.html} />
         {a.near.length ? <section className="wk-see"><h2 id="see-also">See also</h2><List of={a.near} cls="wk-l" /></section> : null}
       </WikiViews>

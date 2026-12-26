@@ -16,7 +16,7 @@ This wiki is made from the repository. When a document changes there, the articl
 
 The box beside an article says which kind it is, where the source is, and when it last changed.
 
-A document that talks about a part that no longer exists is shown without that passage. A mark shows the place, and the link to the source leads to the whole text.
+A document that talks about another desktop is shown without that passage. A mark shows the place, and the link to the source leads to the whole text.
 
 ## Finding things
 

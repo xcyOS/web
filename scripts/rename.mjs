@@ -2,9 +2,7 @@
 //   --dry   changes nothing, and says what would be done
 //   --json  one JSON object on stdout: ok, error, files, moved, todo (call the script with node: npm prints lines of its own)
 // The file has the keys of brand.json in the system's repository; keys this site does not know are ignored. Every tracked
-// text and every path that carries a name of today is rewritten in one pass (lib/names.mjs), the names of today go to
-// lib/data/former.json, which keeps the history readable, the old addresses alive (next.config.ts) and the old names out
-// (scripts/check-old-names). Nothing is fetched and nothing is committed. It exits with 1, and has changed nothing, when
+// text and every path that carries a name of today is rewritten in one pass (lib/names.mjs). Nothing is fetched and nothing is committed. It exits with 1, and has changed nothing, when
 // the checkout is not clean, the set is not complete, or a new name already means something here.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, writeFileSync } from "node:fs";
@@ -21,9 +19,9 @@ const say = (/** @type {{ ok: boolean, error: string, files: number, moved: numb
 };
 const stop = (/** @type {string} */ error) => say({ ok: false, error, files: 0, moved: 0, todo: [] });
 
-const OWN = "lib/data/brand.json", FORMER = "lib/data/former.json", NAMES = "lib/data/names.json";
-/** files that keep what they say: the two sets themselves, the rules for the time before them, and what is only true of one name */
-const KEEP = new Set([OWN, FORMER, NAMES, "lib/brand.mjs", "lib/data/namesakes.json", "scripts/check-old-names", ".old-names-allow"]);
+const OWN = "lib/data/brand.json", NAMES = "lib/data/names.json";
+/** files that keep what they say: the set itself, the names of main, and what is only true of one name */
+const KEEP = new Set([OWN, NAMES, "lib/data/namesakes.json"]);
 /** made from the repository by the sync; they are renamed so that a build without it is right too, but whatever word they hold is nobody's here */
 const MADE = /^(public\/(explorer|diffs)\/|content\/wiki\/repo\.json$|lib\/data\/(facts|live|compare-full)\.json$)/;
 
@@ -86,8 +84,6 @@ if (!dry) {
       if (text !== null) writeFileSync(path, text);
       if (to !== path) { mkdirSync(dirname(to), { recursive: true }); renameSync(path, to); for (let d = dirname(path); d !== "." && existsSync(d) && !readdirSync(d).length; d = dirname(d)) rmdirSync(d); }
     }
-    const former = JSON.parse(readFileSync(FORMER, "utf8")).filter((/** @type {any} */ f) => KEYS.some((k) => f[k] !== next[k]));
-    writeFileSync(FORMER, JSON.stringify([...former, now], null, 1) + "\n");
     writeFileSync(OWN, JSON.stringify(next, null, 1) + "\n");
     // the preview files of the explorer are named after what is in them
     execFileSync(process.execPath, ["scripts/brand.mjs"], { stdio: ["ignore", "ignore", "pipe"] });
@@ -96,4 +92,4 @@ if (!dry) {
     stop(`stopped and put everything back: ${e.stderr?.toString().trim() || e.message}`);
   }
 }
-say({ ok: true, error: "", files: plan.filter(([, , t]) => t !== null).length + 2, moved: plan.filter(([a, b]) => a !== b).length, todo });
+say({ ok: true, error: "", files: plan.filter(([, , t]) => t !== null).length + 1, moved: plan.filter(([a, b]) => a !== b).length, todo });

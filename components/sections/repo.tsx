@@ -30,7 +30,7 @@ export function Repo() {
 
         <div className="card vf tn-w fx rv"><Fx />
           <div className="vf-h"><span className="mon-sig">TRY IT {"//"} ON A VOID YOU CAN BREAK</span><span className="mt">The testing channel, from stock Void</span></div>
-          <Waits>These lines work from the first publish on; nothing is out under the name xcyOS yet.</Waits>
+          <Waits>These lines work from the first publish on; nothing is out yet.</Waits>
           <p className="desc">On a Void Linux system (glibc, runit) you are willing to break. xbps asks you to trust the key once; compare its fingerprint with the one above. Nothing here is meant for a machine you depend on.</p>
           <div className="cmd fx"><Fx /><span className="ps">$</span><span className="cx" tabIndex={0} aria-label="the repository line, scrolls sideways"> echo &apos;{REPOSITORY_LINE}&apos; | sudo tee /etc/xbps.d/00-xcyos-testing.conf</span><button className="cp">copy</button></div>
           <div className="cmd fx"><Fx /><span className="ps">$</span> sudo xbps-install -S oxcy-base oxcyde<button className="cp">copy</button></div>

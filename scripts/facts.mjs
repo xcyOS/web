@@ -2,23 +2,23 @@
 // a list someone typed by hand: lib/data/facts.json.
 //   node scripts/facts.mjs [checkout] [ref]      (default ../xcyos origin/main)
 // Every list is parsed from the file that owns it in the tree. A parser that finds nothing stops the
-// run: the format moved, and an empty page would be the only other sign. Rows that name a part the
-// project retired are left out (lib/mask.mjs).
+// run: the format moved, and an empty page would be the only other sign. Rows about the desktops
+// of others are left out (lib/mask.mjs), and the history starts at SINCE (lib/shown.mjs).
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { readTree } from "./git.mjs";
 import { brand } from "../lib/brand.mjs";
-import { RETIRED, clean } from "../lib/mask.mjs";
-import { told } from "../lib/shown.mjs";
+import { ELSEWHERE, clean } from "../lib/mask.mjs";
+import { since, told } from "../lib/shown.mjs";
 
 const DIR = process.argv[2] || "../xcyos", REF = process.argv[3] || "origin/main";
 const git = (...a) => execFileSync("git", ["-C", DIR, ...a], { maxBuffer: 1 << 28, encoding: "utf8" });
 // everything below asks for the names the site shows, whichever ones the tree has
 const TREE = new Map(readTree(DIR, REF).map((f) => [brand(f.path), f.body]));
-const read = (p) => { const b = TREE.get(p); if (!b) throw new Error(`facts: ${p} is not in the tree any more`); return brand(b.toString("utf8"), !/\.(c|h|patch|diff|glsl|frag)$/.test(p)); };
+const read = (p) => { const b = TREE.get(p); if (!b) throw new Error(`facts: ${p} is not in the tree any more`); return brand(b.toString("utf8")); };
 const lines = (p) => read(p).split("\n");
 const PATHS = [...TREE.keys()];
-const ok = (row) => { const text = typeof row === "string" ? row : JSON.stringify(row); return !RETIRED.test(text) && told(text); };
+const ok = (row) => { const text = typeof row === "string" ? row : JSON.stringify(row); return !ELSEWHERE.test(text) && told(text); };
 let dropped = 0;
 /** the rows that may be shown; fails when a parser came back empty */
 function rows(what, list) {
@@ -50,7 +50,7 @@ const largest = [...rust].sort((a, b) => b.n - a.n).slice(0, 14).map((f) => ({ p
 
 // ---- history ----
 const commits = [];
-for (const rec of git("log", "--format=%x01%H%x00%aI%x00%s%x00%b%x02", "--numstat", REF).split("\x01").slice(1)) {
+for (const rec of git("log", "--format=%x01%H%x00%aI%x00%s%x00%b%x02", "--numstat", since(REF)).split("\x01").slice(1)) {
   const [head, stat] = rec.split("\x02"), [sha, date, subject, body] = head.split("\0");
   const st = stat.trim().split("\n").filter(Boolean).map((l) => l.split("\t"));
   const areas = {};
@@ -196,4 +196,4 @@ const facts = {
   image: rows("image packages", image.filter((g) => g.p.length)), templates: rows("templates", templates), numbers: rows("numbers", numbers), release: rows("release tables", changelog),
 };
 writeFileSync("lib/data/facts.json", JSON.stringify(facts, null, 1) + "\n");
-console.log(`facts.json: ${JSON.stringify(facts).length} B at ${facts.sha.slice(0, 7)}: ` + Object.entries(facts).filter(([, v]) => Array.isArray(v)).map(([k, v]) => `${v.length} ${k}`).join(", ") + `; ${dropped} rows of retired parts left out`);
+console.log(`facts.json: ${JSON.stringify(facts).length} B at ${facts.sha.slice(0, 7)}: ` + Object.entries(facts).filter(([, v]) => Array.isArray(v)).map(([k, v]) => `${v.length} ${k}`).join(", ") + `; ${dropped} rows left out`);
