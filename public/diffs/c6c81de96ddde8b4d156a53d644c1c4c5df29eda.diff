@@ -1,0 +1,14 @@
+left 1 cut 0
+diff --git a/system/srcpkgs/oxcy-defaults/template b/system/srcpkgs/oxcy-defaults/template
+index fc88c3e..8dc6054 100644
+--- a/system/srcpkgs/oxcy-defaults/template
++++ b/system/srcpkgs/oxcy-defaults/template
+@@ -1,7 +1,7 @@
+ # Template file for 'oxcy-defaults'
+ pkgname=oxcy-defaults
+ version=0.1.0
+-revision=18
++revision=19
+ # oxcy (>=0.1.0, the version it is built at): the session launcher, kernel hooks and runit services are
+ # oxcy APPLET SYMLINKS (v6 multi-call binary, ADR-036) -- the binary must
+ # be present for the symlinks to resolve. runit-void ships vlogger, the

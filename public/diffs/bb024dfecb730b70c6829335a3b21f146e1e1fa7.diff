@@ -1,0 +1,1439 @@
+left 69 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 5ceb6b2..1b3f4d3 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -20,6 +20,10 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   when it rests on installed machines too: the kernel ignored the old request
+   for files that belong to root. The apps and the login screen gain the same.
+ * Quiet and coloured texts are easier to read over a bright or busy wallpaper.
++* Measuring what one application costs is a program of its own, `appbench NAME`
++  and `appbench compare A.json B.json`; it replaces `oxcy bench app` and
++  `app-compare`. It and the Claude Desktop builder live in the public
++  [xcyOS/apps](https://github.com/xcyOS/apps) and install as packages, as before.
+ * Fixed in xcysh:
+   * Unplugging a monitor no longer leaves a second bar on the one that stays,
+     and the lock screen's password field moves to a monitor that is there.
+@@ -37,6 +41,7 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   * `notify-send --wait` returns when a repeat takes the message's place.
+   * The dock shows the icons of Files and the viewer from the first login on.
+ * Faster and lighter:
++  * The fonts take 7.9 MB instead of 10.6. Every character looks as it did.
+   * Moving the view over blurred windows costs about half the processor time or
+     less in software rendering, and shadows cost less everywhere. The picture is
+     the same.
+diff --git a/NOTICE b/NOTICE
+index c9a786f..63cba7c 100644
+--- a/NOTICE
++++ b/NOTICE
+@@ -71,8 +71,8 @@ Built on
+ - hardened_malloc, https://github.com/GrapheneOS/hardened_malloc
+   (GrapheneOS, MIT).
+ 
+-- The Claude Desktop builder (system/srcpkgs/claude-desktop-xcyos/files)
+-  is a copy of https://github.com/soubarnak/Claude-Desktop-Void-Linux
++- The Claude Desktop builder (https://github.com/xcyOS/apps,
++  packaged by system/srcpkgs/claude-desktop-xcyos) began as https://github.com/soubarnak/Claude-Desktop-Void-Linux
+   (Bongbetic, MIT) at 628e684. Claude Desktop itself is Anthropic's
+   proprietary software: no repository or image of ours carries it, the
+   builder downloads it from Anthropic on the machine that installs it.
+@@ -82,7 +82,9 @@ Built on
+   project authors), Tiny5 and Terminess (Terminus Font by Dimitar Zhekov,
+   in the Nerd Fonts build by Ryan L McIntyre and contributors): SIL OFL
+   1.1, texts in
+-  xcywm/shell/fonts/ (Nerd Fonts: LICENSE-nerd-fonts.txt).
++  xcywm/shell/fonts/ (Nerd Fonts: LICENSE-nerd-fonts.txt). Some are packed
++  smaller by xcywm/shell/tools/fonts.py: tables no program here reads are
++  gone, and the two Terminess weights are one file. No character changed.
+ 
+ - Pictures: docs/assets/CREDITS.md names the source and terms of every
+   picture the packages ship.
+diff --git a/system/srcpkgs/appbench/template b/system/srcpkgs/appbench/template
+new file mode 100644
+index 0000000..8c9c80e
+--- /dev/null
++++ b/system/srcpkgs/appbench/template
+@@ -0,0 +1,24 @@
++# Template file for 'appbench'
++# What one application costs, by process role, and the verdict on a before/after
++# pair. The source and its tests live in the public xcyOS/apps (ADR-X104); the
++# commit is the one claude-desktop-xcyos pins, and the side-apps gate holds that.
++pkgname=appbench
++version=0.1.0
++revision=1
++_commit=60829e1d061f40d8522f7b133eaa68953978b6c4
++archs="x86_64"
++build_wrksrc=appbench
++build_style=cargo
++short_desc="Measures what one application costs: CPU, wakeups, memory, GPU"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++license="GPL-3.0-or-later"
++homepage="https://github.com/xcyOS/apps"
++wrksrc="apps-${_commit}"
++distfiles="https://github.com/xcyOS/apps/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
++checksum=0013aa5a4dcceba84248384198321a13dfc0bc7d0c44c3f3409652967287f898
++
++do_install() {
++	vbin target/${RUST_TARGET}/release/appbench
++	vdoc README.md
++	vlicense LICENSE
++}
+diff --git a/system/srcpkgs/oxcy/files/oxcy.1 b/system/srcpkgs/oxcy/files/oxcy.1
+index 081a1aa..31bceb0 100644
+--- a/system/srcpkgs/oxcy/files/oxcy.1
++++ b/system/srcpkgs/oxcy/files/oxcy.1
+@@ -226,11 +226,7 @@ Exit 1 on HIGH/MEDIUM.
+ MangoHud frame-time analysis: percentiles (nearest-rank), interpolated
+ median, 1%-low (mean of the worst 1% of frames), stddev; compare returns
+ exit 1 when the candidate regresses beyond the threshold on median/avg/
+-p99/1%-low.
+-.TP
+-.BI "bench app <NAME|pid:N> [--seconds N] [--out F] | app-compare <before.json> <after.json> [--threshold %]"
+-What one app costs (CPU, wakeups, PSS/USS, GPU, leak slope), and the verdict
+-on a before/after pair.
++p99/1%-low. What one application costs is measured by the program appbench.
+ .TP
+ .BI "challenge manifest <repo_dir> [--srcpkgs DIR] [--iso FILE] [--release TAG] [--key ID] [--epoch N]"
+ Reproducibility attestation (ADR-047): build and GPG-sign a SHA-256
+diff --git a/tools/crates/oxcy/src/appbench.rs b/tools/crates/oxcy/src/appbench.rs
+deleted file mode 100644
+index 6c3a008..0000000
+--- a/tools/crates/oxcy/src/appbench.rs
++++ /dev/null
+@@ -1,1278 +0,0 @@
+-//! `oxcy bench app`: one application's cost from /proc and a before/after verdict, without itself or `--exclude-tree`s.
+-
+-use oxcy_common::args::{Parsed, Spec};
+-use oxcy_common::json::esc;
+-use oxcy_common::jsonv::{self, Value};
+-use std::collections::{BTreeMap, BTreeSet};
+-use std::fmt::Write as _;
+-use std::io::ErrorKind;
+-use std::process::ExitCode;
+-use std::time::{Duration, Instant};
+-/// Fixed at 100 on x86_64 whatever CONFIG_HZ is.
+-const USER_HZ: f64 = 100.0;
+-#[derive(Debug, Default, Clone, PartialEq)]
+-pub struct Stat {
+-    pub comm: String,
+-    pub ppid: u32,
+-    pub minflt: u64,
+-    pub majflt: u64,
+-    pub ticks: u64,
+-    pub threads: u64,
+-    pub start: u64,
+-}
+-
+-/// comm runs from the first '(' to the LAST ')': it may hold both.
+-pub fn parse_stat(s: &str) -> Option<Stat> {
+-    let l = s.find('(')?;
+-    let r = s.rfind(')')?;
+-    let comm = s.get(l + 1..r)?.to_owned();
+-    let f: Vec<&str> = s.get(r + 2..)?.split_whitespace().collect();
+-    // after "comm) ": state(0) ppid(1) minflt(7) majflt(9) utime(11) stime(12) threads(17) starttime(19)
+-    let num = |i: usize| f.get(i).and_then(|v| v.parse::<u64>().ok());
+-    Some(Stat { comm, ppid: u32::try_from(num(1)?).ok()?, minflt: num(7)?, majflt: num(9)?, ticks: num(11)? + num(12)?, threads: num(17)?, start: num(19)? })
+-}
+-
+-pub fn parse_ctxt(s: &str) -> (u64, u64) {
+-    let mut v = 0;
+-    let mut n = 0;
+-    for line in s.lines() {
+-        let mut it = line.split_whitespace();
+-        match (it.next(), it.next().and_then(|x| x.parse().ok())) {
+-            (Some("voluntary_ctxt_switches:"), Some(x)) => v = x,
+-            (Some("nonvoluntary_ctxt_switches:"), Some(x)) => n = x,
+-            _ => {}
+-        }
+-    }
+-    (v, n)
+-}
+-
+-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+-pub struct Mem {
+-    pub rss: u64,
+-    pub pss: u64,
+-    /// what killing the process gives back
+-    pub uss: u64,
+-    pub swap_pss: u64,
+-    pub pss_anon: u64,
+-    pub pss_shmem: u64,
+-}
+-impl std::ops::AddAssign for Mem {
+-    fn add_assign(&mut self, m: Mem) {
+-        self.rss += m.rss;
+-        self.pss += m.pss;
+-        self.uss += m.uss;
+-        self.swap_pss += m.swap_pss;
+-        self.pss_anon += m.pss_anon;
+-        self.pss_shmem += m.pss_shmem;
+-    }
+-}
+-
+-pub fn parse_smaps_rollup(s: &str) -> Mem {
+-    let mut m = Mem::default();
+-    for line in s.lines() {
+-        let mut it = line.split_whitespace();
+-        let (Some(k), Some(v)) = (it.next(), it.next().and_then(|x| x.parse::<u64>().ok())) else { continue };
+-        match k {
+-            "Rss:" => m.rss = v,
+-            "Pss:" => m.pss = v,
+-            "Private_Clean:" | "Private_Dirty:" => m.uss += v,
+-            "SwapPss:" => m.swap_pss = v,
+-            "Pss_Anon:" => m.pss_anon = v,
+-            "Pss_Shmem:" => m.pss_shmem = v,
+-            _ => {}
+-        }
+-    }
+-    m
+-}
+-
+-#[derive(Debug, Default, Clone, PartialEq, Eq)]
+-pub struct DrmClient {
+-    pub id: String,
+-    pub engines: BTreeMap<String, u64>,
+-    pub vram_kib: u64,
+-    pub gtt_kib: u64,
+-}
+-
+-pub fn parse_drm_fdinfo(s: &str) -> Option<DrmClient> {
+-    let mut c = DrmClient::default();
+-    for line in s.lines() {
+-        let Some((k, v)) = line.split_once(':') else { continue };
+-        let v = v.trim();
+-        let first = v.split_whitespace().next().unwrap_or("");
+-        if k == "drm-client-id" {
+-            first.clone_into(&mut c.id);
+-        } else if let Some(engine) = k.strip_prefix("drm-engine-") {
+-            if let Ok(ns) = first.parse::<u64>() {
+-                c.engines.insert(engine.to_owned(), ns);
+-            }
+-        } else if let Some(region) = k.strip_prefix("drm-memory-")
+-            && let Ok(n) = first.parse::<u64>()
+-        {
+-            let kib = match v.split_whitespace().nth(1) {
+-                Some("MiB") => n * 1024,
+-                Some("KiB") => n,
+-                _ => n / 1024,
+-            };
+-            match region {
+-                "vram" => c.vram_kib = kib,
+-                "gtt" => c.gtt_kib = kib,
+-                _ => {}
+-            }
+-        }
+-    }
+-    (!c.id.is_empty()).then_some(c)
+-}
+-
+-fn flag_value<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+-    args.iter().find_map(|a| a.strip_prefix(name).and_then(|rest| rest.strip_prefix('=')))
+-}
+-
+-/// `root`: matched the target itself, not only as a child.
+-pub fn role_of(comm: &str, exe: &str, args: &[String], root: bool) -> String {
+-    if let Some(t) = flag_value(args, "--type") {
+-        return match t {
+-            "gpu-process" => "gpu".to_owned(),
+-            "utility" => {
+-                let sub = flag_value(args, "--utility-sub-type").unwrap_or("other");
+-                format!("utility:{}", sub.split('.').next().unwrap_or(sub))
+-            }
+-            other => other.to_owned(),
+-        };
+-    }
+-    let base = exe.rsplit('/').next().unwrap_or(exe);
+-    if comm.starts_with("chrome_crashpad") || base.contains("crashpad") {
+-        "crashpad".to_owned()
+-    } else if comm.starts_with("qemu-system") || base.starts_with("qemu-system") {
+-        "cowork-vm".to_owned()
+-    } else if comm == "virtiofsd" || base == "virtiofsd" {
+-        "virtiofsd".to_owned()
+-    } else if base.contains("cowork") {
+-        "cowork-helper".to_owned()
+-    } else if comm == "claude" || base == "claude" {
+-        "claude-code".to_owned()
+-    } else if root {
+-        "main".to_owned()
+-    } else {
+-        comm.to_owned()
+-    }
+-}
+-
+-#[derive(Debug, Clone, PartialEq, Eq)]
+-pub enum Target {
+-    Pid(u32),
+-    Comm(String),
+-    ExePrefix(String),
+-    Name(String),
+-    Any(Vec<Target>),
+-}
+-
+-pub fn parse_target(t: &str) -> Result<Target, String> {
+-    if let Some(p) = t.strip_prefix("pid:") {
+-        return p.parse().map(Target::Pid).map_err(|_| format!("bad pid in {t:?}"));
+-    }
+-    if let Some(c) = t.strip_prefix("comm:") {
+-        return Ok(Target::Comm(c.to_owned()));
+-    }
+-    if let Some(e) = t.strip_prefix("exe:") {
+-        // every path starts with "", so an empty prefix would measure the whole machine
+-        return if e.is_empty() { Err("empty exe: prefix".to_owned()) } else { Ok(Target::ExePrefix(e.to_owned())) };
+-    }
+-    if t.is_empty() {
+-        return Err("empty target".to_owned());
+-    }
+-    Ok(match t {
+-        "claude-desktop" | "claude" => Target::Any(vec![Target::ExePrefix("/usr/lib/claude-desktop/".to_owned()), Target::Comm("claude-desktop".to_owned())]),
+-        "steam" => Target::Any(vec![Target::Comm("steam".to_owned()), Target::Comm("steamwebhelper".to_owned())]),
+-        name => Target::Name(name.to_owned()),
+-    })
+-}
+-
+-pub fn matches(t: &Target, pid: u32, comm: &str, exe: &str) -> bool {
+-    match t {
+-        Target::Pid(p) => *p == pid,
+-        Target::Comm(c) => comm == c,
+-        Target::ExePrefix(p) => exe.starts_with(p.as_str()),
+-        Target::Name(n) => comm == n || exe.rsplit('/').next() == Some(n.as_str()),
+-        Target::Any(all) => all.iter().any(|t| matches(t, pid, comm, exe)),
+-    }
+-}
+-
+-pub fn select(parents: &BTreeMap<u32, u32>, is_root: &BTreeSet<u32>) -> BTreeSet<u32> {
+-    let mut out = BTreeSet::new();
+-    for &pid in parents.keys() {
+-        let mut p = pid;
+-        for _ in 0..64 {
+-            if is_root.contains(&p) {
+-                out.insert(pid);
+-                break;
+-            }
+-            match parents.get(&p) {
+-                Some(&pp) if pp != 0 && pp != p => p = pp,
+-                _ => break,
+-            }
+-        }
+-    }
+-    out
+-}
+-
+-/// A high R² with a positive slope is leak-like; a low one is churn.
+-pub fn fit(points: &[(f64, f64)]) -> (f64, f64) {
+-    let n = points.len() as f64;
+-    if points.len() < 3 {
+-        return (0.0, 0.0);
+-    }
+-    let mx = points.iter().map(|p| p.0).sum::<f64>() / n;
+-    let my = points.iter().map(|p| p.1).sum::<f64>() / n;
+-    let sxx: f64 = points.iter().map(|p| (p.0 - mx).powi(2)).sum();
+-    let sxy: f64 = points.iter().map(|p| (p.0 - mx) * (p.1 - my)).sum();
+-    let syy: f64 = points.iter().map(|p| (p.1 - my).powi(2)).sum();
+-    if sxx == 0.0 {
+-        return (0.0, 0.0);
+-    }
+-    let slope = sxy / sxx;
+-    let r2 = if syy == 0.0 { 0.0 } else { (sxy * sxy) / (sxx * syy) };
+-    (slope, r2)
+-}
+-
+-pub fn mean_sd(v: &[f64]) -> (f64, f64) {
+-    if v.is_empty() {
+-        return (0.0, 0.0);
+-    }
+-    let n = v.len() as f64;
+-    let m = v.iter().sum::<f64>() / n;
+-    if v.len() < 2 {
+-        return (m, 0.0);
+-    }
+-    let var = v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (n - 1.0);
+-    (m, var.sqrt())
+-}
+-
+-fn p95(v: &[f64]) -> f64 {
+-    if v.is_empty() {
+-        return 0.0;
+-    }
+-    let mut s = v.to_vec();
+-    s.sort_by(f64::total_cmp);
+-    crate::bench::percentile(&s, 0.95)
+-}
+-
+-struct ProcInfo {
+-    stat: Stat,
+-    exe: String,
+-    args: Vec<String>,
+-}
+-
+-fn read_proc(pid: u32) -> Option<ProcInfo> {
+-    let stat = parse_stat(&std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?)?;
+-    let exe = std::fs::read_link(format!("/proc/{pid}/exe")).map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+-    let args = std::fs::read(format!("/proc/{pid}/cmdline"))
+-        .map(|b| b.split(|&c| c == 0).filter(|a| !a.is_empty()).map(|a| String::from_utf8_lossy(a).into_owned()).collect())
+-        .unwrap_or_default();
+-    Some(ProcInfo { stat, exe, args: split_retitled(args) })
+-}
+-
+-/// Chromium's setproctitle joins a child's argv into one string, which hid `--type=`.
+-pub fn split_retitled(args: Vec<String>) -> Vec<String> {
+-    match args.as_slice() {
+-        [one] if one.contains(" --") => one.split_whitespace().map(str::to_owned).collect(),
+-        _ => args,
+-    }
+-}
+-
+-fn all_pids() -> Result<Vec<u32>, String> {
+-    let dir = std::fs::read_dir("/proc").map_err(|e| format!("cannot list /proc: {e}"))?;
+-    Ok(dir.filter_map(|e| e.ok()?.file_name().to_str()?.parse().ok()).collect())
+-}
+-
+-#[derive(Clone, Default)]
+-struct Sample {
+-    stat: Stat,
+-    vcsw: u64,
+-    nvcsw: u64,
+-    mem: Mem,
+-}
+-
+-/// `None`: the process exited. Any other failure is an error, never a zero.
+-fn proc_dir(pid: u32, sub: &str) -> Result<Option<std::fs::ReadDir>, String> {
+-    let path = format!("/proc/{pid}/{sub}");
+-    match std::fs::read_dir(&path) {
+-        Ok(d) => Ok(Some(d)),
+-        Err(e) if matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory) => Ok(None),
+-        Err(e) if e.raw_os_error() == Some(3) => Ok(None),
+-        Err(e) => Err(format!("cannot read {path}: {e}")),
+-    }
+-}
+-
+-/// A client opened twice shows in two fds.
+-fn drm_clients(pid: u32) -> Result<Vec<DrmClient>, String> {
+-    let Some(dir) = proc_dir(pid, "fdinfo")? else { return Ok(Vec::new()) };
+-    let mut seen = BTreeMap::new();
+-    for e in dir.flatten() {
+-        let name = e.file_name();
+-        let target = std::fs::read_link(format!("/proc/{pid}/fd/{}", name.to_string_lossy())).map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+-        if !target.starts_with("/dev/dri/") {
+-            continue;
+-        }
+-        if let Some(c) = std::fs::read_to_string(e.path()).ok().as_deref().and_then(parse_drm_fdinfo) {
+-            seen.insert(c.id.clone(), c);
+-        }
+-    }
+-    Ok(seen.into_values().collect())
+-}
+-
+-fn meminfo_kib(key: &str) -> Result<u64, String> {
+-    let text = std::fs::read_to_string("/proc/meminfo").map_err(|e| format!("cannot read /proc/meminfo: {e}"))?;
+-    oxcy_common::hw::meminfo_kib(&text, key).ok_or_else(|| format!("/proc/meminfo has no {key} line"))
+-}
+-
+-fn self_ticks() -> Result<u64, String> {
+-    let text = std::fs::read_to_string("/proc/self/stat").map_err(|e| format!("cannot read /proc/self/stat: {e}"))?;
+-    parse_stat(&text).map(|s| s.ticks).ok_or_else(|| "cannot parse /proc/self/stat".to_owned())
+-}
+-
+-fn uptime_ticks() -> Result<u64, String> {
+-    let text = std::fs::read_to_string("/proc/uptime").map_err(|e| format!("cannot read /proc/uptime: {e}"))?;
+-    let secs: Option<f64> = text.split_whitespace().next().and_then(|v| v.parse().ok());
+-    secs.map(|s| (s * USER_HZ) as u64).ok_or_else(|| "cannot parse /proc/uptime".to_owned())
+-}
+-
+-/// A client absent from the first sample was opened later, its counters starting at 0.
+-fn gpu_delta(at_start: Option<u64>, at_end: u64) -> u64 {
+-    at_end.saturating_sub(at_start.unwrap_or(0))
+-}
+-
+-/// A process born in the window has no previous sample; its counters started at zero.
+-fn rate_base(prev: Option<&Sample>, stat: &Stat, window_start: u64) -> Option<Sample> {
+-    prev.cloned().or_else(|| (stat.start >= window_start).then(Sample::default))
+-}
+-
+-#[derive(Default)]
+-struct RoleAgg {
+-    procs: BTreeSet<u32>,
+-    /// alive at the last sample: the count to compare
+-    live: usize,
+-    live_step: usize,
+-    cpu: Vec<f64>,
+-    wake: Vec<f64>,
+-    preempt: Vec<f64>,
+-    minflt: Vec<f64>,
+-    majflt: u64,
+-    pss: Vec<(f64, f64)>,
+-    last: Mem,
+-    threads: u64,
+-    fds: u64,
+-    gpu_ns: BTreeMap<String, u64>,
+-    vram_kib: u64,
+-    gtt_kib: u64,
+-}
+-impl RoleAgg {
+-    fn push_rates(&mut self, [cpu, wake, preempt, minflt]: [f64; 4]) {
+-        self.cpu.push(cpu);
+-        self.wake.push(wake);
+-        self.preempt.push(preempt);
+-        self.minflt.push(minflt);
+-    }
+-    fn push_step(&mut self, sums: &RoleSums, step: usize, now: f64) {
+-        if step > 0
+-            && let Some(rates) = sums.rates
+-        {
+-            self.push_rates(rates);
+-        }
+-        self.pss.push((now, sums.pss));
+-    }
+-}
+-
+-pub struct Options {
+-    pub target: String,
+-    pub seconds: f64,
+-    pub interval: f64,
+-    pub label: String,
+-    /// trees that belong to the measurement, not the app
+-    pub exclude: Vec<u32>,
+-}
+-
+-fn measure(opt: &Options) -> Result<String, String> {
+-    let target = parse_target(&opt.target)?;
+-    let start_wall = oxcy_common::utc::iso8601_now();
+-    let self_t0 = self_ticks()?;
+-    let mem_avail0 = meminfo_kib("MemAvailable")?;
+-    let window_start = uptime_ticks()?;
+-    let t0 = Instant::now();
+-    let steps = ((opt.seconds / opt.interval).round() as usize).max(1);
+-    let mut roles: BTreeMap<String, RoleAgg> = BTreeMap::new();
+-    let mut prev: BTreeMap<u32, (Sample, String)> = BTreeMap::new();
+-    let mut gpu0: BTreeMap<(u32, String), DrmClient> = BTreeMap::new();
+-    let mut total = RoleAgg::default();
+-    let mut main_flags: Vec<String> = Vec::new();
+-    let mut main_env = String::new();
+-    let mut prev_t = 0.0f64;
+-    for step in 0..=steps {
+-        if step > 0 {
+-            let due = Duration::from_secs_f64(opt.interval * step as f64);
+-            if let Some(wait) = due.checked_sub(t0.elapsed()) {
+-                std::thread::sleep(wait);
+-            }
+-        }
+-        let now = t0.elapsed().as_secs_f64();
+-        let mut infos = BTreeMap::new();
+-        let mut parents = BTreeMap::new();
+-        let mut roots = BTreeSet::new();
+-        let me = std::process::id();
+-        for pid in all_pids()? {
+-            // its cost is reported as overhead, not as the app's
+-            if pid == me {
+-                continue;
+-            }
+-            let Some(info) = read_proc(pid) else { continue };
+-            parents.insert(pid, info.stat.ppid);
+-            if matches(&target, pid, &info.stat.comm, &info.exe) {
+-                roots.insert(pid);
+-            }
+-            infos.insert(pid, info);
+-        }
+-        if step == 0 && roots.is_empty() {
+-            return Err(format!("no running process matches {:?}", opt.target));
+-        }
+-        // an excluded tree's children may be the target (`bench app pid:N` from a test)
+-        let mut ours = select(&parents, &opt.exclude.iter().copied().collect());
+-        ours.insert(me);
+-        let chosen: BTreeSet<u32> = select(&parents, &roots).difference(&ours).copied().collect();
+-        if step == 0 && chosen.is_empty() {
+-            return Err(format!("every process matching {:?} belongs to the measurement", opt.target));
+-        }
+-        let dt = now - prev_t;
+-        let mut per_role: BTreeMap<String, RoleSums> = BTreeMap::new();
+-        let mut next = BTreeMap::new();
+-        for &pid in &chosen {
+-            let info = &infos[&pid];
+-            // a child whose parent also matched is not a second main
+-            let root = roots.contains(&pid) && !chosen.contains(&info.stat.ppid);
+-            let role = role_of(&info.stat.comm, &info.exe, &info.args, root);
+-            if role == "main" && main_flags.is_empty() {
+-                main_flags = info.args.iter().skip(1).filter(|a| a.starts_with("--")).cloned().collect();
+-            }
+-            // setproctitle wipes the main process's environ; a helper inherits the session
+-            if main_env.is_empty() {
+-                main_env = session_env(pid);
+-            }
+-            let (vcsw, nvcsw) = parse_ctxt(&std::fs::read_to_string(format!("/proc/{pid}/status")).unwrap_or_default());
+-            let mem = parse_smaps_rollup(&std::fs::read_to_string(format!("/proc/{pid}/smaps_rollup")).unwrap_or_default());
+-            let s = Sample { stat: info.stat.clone(), vcsw, nvcsw, mem };
+-            let agg = roles.entry(role.clone()).or_default();
+-            agg.procs.insert(pid);
+-            if agg.live_step != step {
+-                agg.live_step = step;
+-                agg.live = 0;
+-            }
+-            agg.live += 1;
+-            let e = per_role.entry(role.clone()).or_default();
+-            e.pss += mem.pss as f64;
+-            if step > 0
+-                && dt > 0.0
+-                && let Some(p) = rate_base(prev.get(&pid).map(|(p, _)| p), &s.stat, window_start)
+-            {
+-                let r = e.rates.get_or_insert_default();
+-                r[0] += s.stat.ticks.saturating_sub(p.stat.ticks) as f64 / USER_HZ / dt * 100.0;
+-                r[1] += s.vcsw.saturating_sub(p.vcsw) as f64 / dt;
+-                r[2] += s.nvcsw.saturating_sub(p.nvcsw) as f64 / dt;
+-                r[3] += s.stat.minflt.saturating_sub(p.stat.minflt) as f64 / dt;
+-                agg.majflt += s.stat.majflt.saturating_sub(p.stat.majflt);
+-            }
+-            if step == 0 {
+-                for c in warn(drm_clients(pid)) {
+-                    gpu0.insert((pid, c.id.clone()), c);
+-                }
+-            }
+-            next.insert(pid, (s, role));
+-        }
+-        let sum = sum_roles(&per_role);
+-        if step > 0 {
+-            total.push_rates(sum.rates.unwrap_or_default());
+-        }
+-        total.pss.push((now, sum.pss));
+-        for (role, sums) in per_role {
+-            roles.entry(role).or_default().push_step(&sums, step, now);
+-        }
+-        if step == steps {
+-            for (pid, (s, role)) in &next {
+-                let agg = roles.entry(role.clone()).or_default();
+-                agg.last += s.mem;
+-                agg.threads += s.stat.threads;
+-                agg.fds += warn(proc_dir(*pid, "fd")).map_or(0, |d| d.count() as u64);
+-                for c in warn(drm_clients(*pid)) {
+-                    agg.vram_kib += c.vram_kib;
+-                    agg.gtt_kib += c.gtt_kib;
+-                    let before = gpu0.get(&(*pid, c.id.clone()));
+-                    for (eng, ns) in &c.engines {
+-                        let at_start = before.and_then(|b| b.engines.get(eng)).copied();
+-                        *agg.gpu_ns.entry(eng.clone()).or_default() += gpu_delta(at_start, *ns);
+-                    }
+-                }
+-            }
+-        }
+-        prev = next;
+-        prev_t = now;
+-    }
+-    let elapsed = t0.elapsed().as_secs_f64();
+-    let self_ticks = self_ticks()?.saturating_sub(self_t0);
+-    let mem_avail1 = meminfo_kib("MemAvailable")?;
+-    for agg in roles.values_mut() {
+-        if agg.live_step != steps {
+-            agg.live = 0;
+-        }
+-    }
+-    for agg in roles.values() {
+-        total.procs.extend(agg.procs.iter().copied());
+-        total.live += agg.live;
+-        total.majflt += agg.majflt;
+-        total.last += agg.last;
+-        total.threads += agg.threads;
+-        total.fds += agg.fds;
+-        total.vram_kib += agg.vram_kib;
+-        total.gtt_kib += agg.gtt_kib;
+-        for (e, ns) in &agg.gpu_ns {
+-            *total.gpu_ns.entry(e.clone()).or_default() += ns;
+-        }
+-    }
+-    let mut j = String::from("{\n");
+-    let _ = writeln!(j, "  \"schema\": \"oxcy-bench-app/1\",");
+-    let _ = writeln!(j, "  \"label\": {},", esc(&opt.label));
+-    let _ = writeln!(j, "  \"target\": {},", esc(&opt.target));
+-    let _ = writeln!(j, "  \"started\": {},", esc(&start_wall));
+-    let _ = writeln!(j, "  \"host\": {},", esc(&hostname()));
+-    let _ = writeln!(j, "  \"kernel\": {},", esc(&oxcy_common::sys::kernel_release()));
+-    let _ = writeln!(j, "  \"seconds\": {elapsed:.1},");
+-    let _ = writeln!(j, "  \"interval\": {},", opt.interval);
+-    let _ = writeln!(j, "  \"platform\": {},", esc(&platform(&main_flags, &main_env)));
+-    let _ = writeln!(j, "  \"session\": {},", esc(&main_env));
+-    let flags: Vec<String> = main_flags.iter().map(|f| esc(f)).collect();
+-    let _ = writeln!(j, "  \"flags\": [{}],", flags.join(", "));
+-    let _ = writeln!(j, "  \"mem_available_mb\": [{:.0}, {:.0}],", mem_avail0 as f64 / 1024.0, mem_avail1 as f64 / 1024.0);
+-    let _ = writeln!(j, "  \"overhead_cpu_pct\": {:.2},", self_ticks as f64 / USER_HZ / elapsed.max(0.001) * 100.0);
+-    j.push_str("  \"roles\": {\n");
+-    let mut first = true;
+-    for (name, agg) in std::iter::once(("total".to_owned(), &total)).chain(roles.iter().map(|(k, v)| (k.clone(), v))) {
+-        if !first {
+-            j.push_str(",\n");
+-        }
+-        first = false;
+-        role_json(&mut j, &name, agg, elapsed);
+-    }
+-    j.push_str("\n  }\n}\n");
+-    Ok(j)
+-}
+-
+-/// A failed read counts as nothing seen, but is told on stderr.
+-fn warn<T: Default>(r: Result<T, String>) -> T {
+-    r.unwrap_or_else(|e| {
+-        eprintln!("oxcy bench app: {e}");
+-        T::default()
+-    })
+-}
+-
+-fn hostname() -> String {
+-    std::fs::read_to_string("/proc/sys/kernel/hostname").map_or_else(|_| "?".to_owned(), |h| h.trim().to_owned())
+-}
+-
+-#[derive(Default, Clone, Copy)]
+-struct RoleSums {
+-    /// None when no process had an earlier sample, so the role adds no idle point to its series
+-    rates: Option<[f64; 4]>,
+-    pss: f64,
+-}
+-
+-fn sum_roles(per_role: &BTreeMap<String, RoleSums>) -> RoleSums {
+-    per_role.values().fold(RoleSums::default(), |a, r| {
+-        let (a_rates, rates) = (a.rates.unwrap_or_default(), r.rates.unwrap_or_default());
+-        RoleSums { rates: Some(std::array::from_fn(|i| a_rates[i] + rates[i])), pss: a.pss + r.pss }
+-    })
+-}
+-
+-fn session_env(pid: u32) -> String {
+-    let env = std::fs::read(format!("/proc/{pid}/environ")).unwrap_or_default();
+-    let mut out = Vec::new();
+-    for kv in env.split(|&c| c == 0) {
+-        let kv = String::from_utf8_lossy(kv);
+-        for k in ["XDG_SESSION_TYPE=", "WAYLAND_DISPLAY=", "DISPLAY=", "ELECTRON_OZONE_PLATFORM_HINT="] {
+-            if kv.starts_with(k) {
+-                out.push(kv.to_string());
+-            }
+-        }
+-    }
+-    out.sort();
+-    out.join(" ")
+-}
+-
+-pub fn platform(flags: &[String], env: &str) -> String {
+-    let get = |name: &str| flag_value(flags, name).map(str::to_owned);
+-    if let Some(p) = get("--ozone-platform") {
+-        return p;
+-    }
+-    let hint =
+-        get("--ozone-platform-hint").or_else(|| env.split_whitespace().find_map(|kv| kv.strip_prefix("ELECTRON_OZONE_PLATFORM_HINT=").map(str::to_owned)));
+-    let wayland = env.split_whitespace().any(|kv| kv.starts_with("WAYLAND_DISPLAY="));
+-    match hint.as_deref() {
+-        Some("wayland") => "wayland".to_owned(),
+-        Some("x11") => "x11".to_owned(),
+-        // Electron >= 38 picks Wayland itself when WAYLAND_DISPLAY is set
+-        _ if wayland => "auto (wayland session)".to_owned(),
+-        _ => "auto (x11)".to_owned(),
+-    }
+-}
+-
+-fn series_json(v: &[f64]) -> String {
+-    let s: Vec<String> = v.iter().map(|x| format!("{x:.2}")).collect();
+-    format!("[{}]", s.join(", "))
+-}
+-
+-fn role_json(j: &mut String, name: &str, a: &RoleAgg, elapsed: f64) {
+-    let (cpu, cpu_sd) = mean_sd(&a.cpu);
+-    let (wake, wake_sd) = mean_sd(&a.wake);
+-    let (pre, _) = mean_sd(&a.preempt);
+-    let (flt, _) = mean_sd(&a.minflt);
+-    let pts: Vec<(f64, f64)> = a.pss.iter().map(|p| (p.0, p.1 / 1024.0)).collect();
+-    let (slope, r2) = fit(&pts);
+-    let gpu_total: u64 = a.gpu_ns.values().sum();
+-    let engines: Vec<String> = a.gpu_ns.iter().map(|(e, ns)| format!("{}: {:.3}", esc(e), *ns as f64 / 1e6 / elapsed.max(0.001))).collect();
+-    let mb = |k: u64| k as f64 / 1024.0;
+-    let _ = write!(
+-        j,
+-        "    {}: {{\"procs\": {}, \"procs_seen\": {}, \"cpu_pct\": {cpu:.2}, \"cpu_pct_sd\": {cpu_sd:.2}, \"cpu_pct_p95\": {:.2}, \
+-\"wakeups_s\": {wake:.1}, \"wakeups_s_sd\": {wake_sd:.1}, \"preempt_s\": {pre:.1}, \"minflt_s\": {flt:.1}, \"majflt\": {}, \
+-\"pss_mb\": {:.1}, \"uss_mb\": {:.1}, \"rss_mb\": {:.1}, \"swap_mb\": {:.1}, \"anon_mb\": {:.1}, \"shmem_mb\": {:.1}, \
+-\"threads\": {}, \"fds\": {}, \"gpu_ms_s\": {:.3}, \"gpu_engines_ms_s\": {{{}}}, \"vram_mb\": {:.1}, \"gtt_mb\": {:.1}, \
+-\"pss_slope_mb_h\": {:.1}, \"pss_r2\": {r2:.2}, \"cpu_series\": {}, \"wakeups_series\": {}}}",
+-        esc(name),
+-        a.live,
+-        a.procs.len(),
+-        p95(&a.cpu),
+-        a.majflt,
+-        mb(a.last.pss),
+-        mb(a.last.uss),
+-        mb(a.last.rss),
+-        mb(a.last.swap_pss),
+-        mb(a.last.pss_anon),
+-        mb(a.last.pss_shmem),
+-        a.threads,
+-        a.fds,
+-        gpu_total as f64 / 1e6 / elapsed.max(0.001),
+-        engines.join(", "),
+-        mb(a.vram_kib),
+-        mb(a.gtt_kib),
+-        slope * 3600.0,
+-        series_json(&a.cpu),
+-        series_json(&a.wake),
+-    );
+-}
+-pub const METRICS: &[(&str, &str)] = &[
+-    ("cpu_pct", "CPU % of a core"),
+-    ("cpu_pct_p95", "CPU % p95"),
+-    ("wakeups_s", "wakeups/s"),
+-    ("preempt_s", "preemptions/s"),
+-    ("minflt_s", "page faults/s"),
+-    ("pss_mb", "PSS MB"),
+-    ("uss_mb", "USS MB"),
+-    ("swap_mb", "swap MB"),
+-    ("shmem_mb", "shmem MB"),
+-    ("threads", "threads"),
+-    ("fds", "fds"),
+-    ("gpu_ms_s", "GPU ms/s"),
+-    ("vram_mb", "VRAM MB"),
+-    ("gtt_mb", "GTT MB"),
+-];
+-
+-fn num(v: Option<&Value>) -> Option<f64> {
+-    match v? {
+-        Value::Int(i) => Some(*i as f64),
+-        Value::Float(f) => Some(*f),
+-        _ => None,
+-    }
+-}
+-
+-fn series(v: Option<&Value>) -> Vec<f64> {
+-    v.and_then(Value::as_arr).map(|a| a.iter().filter_map(|x| num(Some(x))).collect()).unwrap_or_default()
+-}
+-
+-#[derive(Debug, PartialEq)]
+-pub struct Row {
+-    pub role: String,
+-    pub metric: &'static str,
+-    pub before: f64,
+-    pub after: f64,
+-    pub verdict: &'static str,
+-}
+-
+-/// A change needs `threshold` percent, `min_abs`, and (with a series) twice the standard error of the difference.
+-pub fn judge(before: f64, after: f64, sb: &[f64], sa: &[f64], threshold: f64, min_abs: f64) -> &'static str {
+-    let delta = after - before;
+-    let base = before.abs().max(1e-9);
+-    if (delta.abs() / base * 100.0) < threshold {
+-        return "same";
+-    }
+-    if delta.abs() < min_abs {
+-        return "same";
+-    }
+-    if sb.len() >= 2 && sa.len() >= 2 {
+-        let (_, db) = mean_sd(sb);
+-        let (_, da) = mean_sd(sa);
+-        let se = (db * db / sb.len() as f64 + da * da / sa.len() as f64).sqrt();
+-        if delta.abs() <= 2.0 * se {
+-            return "same";
+-        }
+-    }
+-    if delta < 0.0 { "better" } else { "worse" }
+-}
+-
+-/// Above what two runs of one unchanged state moved; series means are guarded by standard error instead.
+-pub fn noise_floor(metric: &str) -> (f64, f64) {
+-    match metric {
+-        "cpu_pct_p95" | "preempt_s" => (20.0, 0.0),
+-        "gpu_ms_s" => (50.0, 1.0),
+-        "vram_mb" | "gtt_mb" => (25.0, 8.0),
+-        "shmem_mb" => (0.0, 32.0),
+-        m if m.ends_with("_mb") => (0.0, 1.0),
+-        _ => (0.0, 0.0),
+-    }
+-}
+-
+-pub fn compare_docs(a: &Value, b: &Value, threshold: f64, noise: Option<&Value>) -> Vec<Row> {
+-    let empty = BTreeMap::new();
+-    let roles_of = |d: &Value| match d.get("roles") {
+-        Some(Value::Obj(m)) => m.clone(),
+-        _ => empty.clone(),
+-    };
+-    let (ra, rb) = (roles_of(a), roles_of(b));
+-    let mut names: Vec<String> = ra.keys().chain(rb.keys()).cloned().collect::<BTreeSet<_>>().into_iter().collect();
+-    names.sort_by_key(|n| (n != "total", n.clone()));
+-    let mut rows = Vec::new();
+-    for role in names {
+-        let (x, y) = (ra.get(&role), rb.get(&role));
+-        for (metric, _) in METRICS {
+-            let before = x.and_then(|r| num(r.get(metric))).unwrap_or(0.0);
+-            let after = y.and_then(|r| num(r.get(metric))).unwrap_or(0.0);
+-            if before == 0.0 && after == 0.0 {
+-                continue;
+-            }
+-            let (sb, sa) = match *metric {
+-                "cpu_pct" => (series(x.and_then(|r| r.get("cpu_series"))), series(y.and_then(|r| r.get("cpu_series")))),
+-                "wakeups_s" => (series(x.and_then(|r| r.get("wakeups_series"))), series(y.and_then(|r| r.get("wakeups_series")))),
+-                _ => (Vec::new(), Vec::new()),
+-            };
+-            rows.push(Row {
+-                role: role.clone(),
+-                metric,
+-                before,
+-                after,
+-                verdict: {
+-                    let (floor_pct, floor_abs) = noise_floor(metric);
+-                    // twice what a repeat of the before state moved
+-                    let again = noise.and_then(|n| num(n.get("roles")?.get(&role)?.get(metric)));
+-                    let moved = again.map_or(0.0, |n| 2.0 * (n - before).abs());
+-                    let moved_pct = moved / before.abs().max(1e-9) * 100.0;
+-                    judge(before, after, &sb, &sa, threshold.max(floor_pct).max(moved_pct), floor_abs.max(moved))
+-                },
+-            });
+-        }
+-    }
+-    rows
+-}
+-
+-fn label_of(metric: &str) -> &'static str {
+-    METRICS.iter().find(|m| m.0 == metric).map_or("", |m| m.1)
+-}
+-
+-fn print_human(doc: &str) {
+-    let Ok(v) = jsonv::parse(doc) else {
+-        print!("{doc}");
+-        return;
+-    };
+-    let s = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
+-    println!(
+-        "{} on {} ({}), {:.0} s, platform {}, measurement overhead {:.2}% CPU",
+-        s("target"),
+-        s("host"),
+-        s("label"),
+-        num(v.get("seconds")).unwrap_or(0.0),
+-        s("platform"),
+-        num(v.get("overhead_cpu_pct")).unwrap_or(0.0)
+-    );
+-    println!(
+-        "{:<22} {:>5} {:>7} {:>7} {:>8} {:>8} {:>8} {:>7} {:>7} {:>8} {:>9}",
+-        "role", "procs", "cpu%", "p95%", "wake/s", "PSS MB", "USS MB", "thr", "fds", "GPU ms/s", "MB/h (R²)"
+-    );
+-    if let Some(Value::Obj(roles)) = v.get("roles") {
+-        let mut names: Vec<&String> = roles.keys().collect();
+-        names.sort_by(|a, b| {
+-            let pa = num(roles[*a].get("pss_mb")).unwrap_or(0.0);
+-            let pb = num(roles[*b].get("pss_mb")).unwrap_or(0.0);
+-            (*b != "total").cmp(&(*a != "total")).reverse().then(pb.total_cmp(&pa))
+-        });
+-        for name in names {
+-            let r = &roles[name];
+-            let g = |k: &str| num(r.get(k)).unwrap_or(0.0);
+-            println!(
+-                "{:<22} {:>5.0} {:>7.1} {:>7.1} {:>8.0} {:>8.1} {:>8.1} {:>7.0} {:>7.0} {:>8.2} {:>5.0} ({:.2})",
+-                name,
+-                g("procs"),
+-                g("cpu_pct"),
+-                g("cpu_pct_p95"),
+-                g("wakeups_s"),
+-                g("pss_mb"),
+-                g("uss_mb"),
+-                g("threads"),
+-                g("fds"),
+-                g("gpu_ms_s"),
+-                g("pss_slope_mb_h"),
+-                g("pss_r2")
+-            );
+-        }
+-    }
+-}
+-
+-fn flags_of(v: &Value) -> BTreeSet<String> {
+-    v.get("flags").and_then(Value::as_arr).map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect()).unwrap_or_default()
+-}
+-
+-pub fn run_compare(args: &[String]) -> ExitCode {
+-    const CMD: &str = "bench app-compare";
+-    let spec = Spec { flags: &["--json"], values: &["--noise", "--threshold"], words: 2, ..Spec::NONE };
+-    let args = match oxcy_common::args::command(CMD, args, &spec) {
+-        Ok(a) => a,
+-        Err(code) => return code,
+-    };
+-    let threshold = match crate::bench::threshold_arg(&args, 5.0) {
+-        Ok(t) => t,
+-        Err(e) => return oxcy_common::term::fail(CMD, &e),
+-    };
+-    let (Some(pa), Some(pb)) = (args.word(0), args.word(1)) else {
+-        eprintln!("usage: oxcy bench app-compare <before.json> <after.json> [--noise before2.json] [--threshold %] [--json]");
+-        return ExitCode::from(2);
+-    };
+-    let (noise_path, as_json) = (args.value("--noise"), args.has("--json"));
+-    let load = |p: &str| -> Result<Value, String> {
+-        let t = std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?;
+-        let v = jsonv::parse(&t).map_err(|e| format!("{p}: {e}"))?;
+-        // without it every metric reads as gone, which would pass as "better"
+-        if v.get("roles").and_then(|r| r.get("total")).is_none() {
+-            return Err(format!("{p}: not a `oxcy bench app` record"));
+-        }
+-        Ok(v)
+-    };
+-    let docs = load(pa).and_then(|a| Ok((a, load(pb)?, noise_path.map(load).transpose()?)));
+-    let (a, b, noise) = match docs {
+-        Ok(d) => d,
+-        Err(e) => {
+-            eprintln!("oxcy {CMD}: {e}");
+-            return ExitCode::from(2);
+-        }
+-    };
+-    let rows = compare_docs(&a, &b, threshold, noise.as_ref());
+-    let (fa, fb) = (flags_of(&a), flags_of(&b));
+-    let removed: Vec<&String> = fa.difference(&fb).collect();
+-    let added: Vec<&String> = fb.difference(&fa).collect();
+-    let worse_total = rows.iter().any(|r| r.role == "total" && r.verdict == "worse");
+-    if as_json {
+-        let items: Vec<String> = rows
+-            .iter()
+-            .map(|r| {
+-                format!(
+-                    "{{\"role\": {}, \"metric\": {}, \"before\": {:.3}, \"after\": {:.3}, \"verdict\": {}}}",
+-                    esc(&r.role),
+-                    esc(r.metric),
+-                    r.before,
+-                    r.after,
+-                    esc(r.verdict)
+-                )
+-            })
+-            .collect();
+-        let fl = |v: &[&String]| v.iter().map(|s| esc(s)).collect::<Vec<_>>().join(", ");
+-        println!(
+-            "{{\"before\": {}, \"after\": {}, \"threshold\": {threshold}, \"flags_added\": [{}], \"flags_removed\": [{}], \"regressed\": {worse_total}, \"rows\": [{}]}}",
+-            esc(pa),
+-            esc(pb),
+-            fl(&added),
+-            fl(&removed),
+-            items.join(", ")
+-        );
+-    } else {
+-        let lab = |v: &Value| v.get("label").and_then(Value::as_str).unwrap_or("").to_owned();
+-        println!(
+-            "before: {pa} ({})   after: {pb} ({})   threshold {threshold}%{}",
+-            lab(&a),
+-            lab(&b),
+-            noise_path.map(|n| format!(" + noise from {n}")).unwrap_or_default()
+-        );
+-        for (k, w) in [("platform", "platform"), ("session", "session")] {
+-            let x = a.get(k).and_then(Value::as_str).unwrap_or("");
+-            let y = b.get(k).and_then(Value::as_str).unwrap_or("");
+-            if x != y {
+-                println!("{w}: {x:?} -> {y:?}");
+-            }
+-        }
+-        for f in &added {
+-            println!("flag added:   {f}");
+-        }
+-        for f in &removed {
+-            println!("flag removed: {f}");
+-        }
+-        println!("{:<22} {:<16} {:>10} {:>10} {:>9}  verdict", "role", "metric", "before", "after", "change");
+-        for r in &rows {
+-            let pct = if r.before.abs() > 1e-9 { format!("{:+.1}%", (r.after - r.before) / r.before * 100.0) } else { "new".to_owned() };
+-            println!("{:<22} {:<16} {:>10.2} {:>10.2} {:>9}  {}", r.role, label_of(r.metric), r.before, r.after, pct, r.verdict);
+-        }
+-    }
+-    if worse_total { ExitCode::from(1) } else { ExitCode::SUCCESS }
+-}
+-
+-fn app_options(args: &Parsed) -> oxcy_common::Result<Options> {
+-    use oxcy_common::Error;
+-    let positive = |name: &str| {
+-        let parse = |v: &str| v.parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0);
+-        args.value(name).map(|v| parse(v).ok_or_else(|| Error::invalid(format!("{name} needs a positive number")))).transpose()
+-    };
+-    let minutes = positive("--minutes")?.map(|m| m * 60.0);
+-    let exclude = args.all("--exclude-tree").map(|v| v.parse().map_err(|_| Error::invalid("--exclude-tree needs a pid")));
+-    Ok(Options {
+-        target: args.word(0).unwrap_or_default().to_owned(),
+-        seconds: minutes.or(positive("--seconds")?).unwrap_or(60.0),
+-        interval: positive("--interval")?.unwrap_or(2.0),
+-        label: args.value("--label").unwrap_or_default().to_owned(),
+-        exclude: exclude.collect::<oxcy_common::Result<_>>()?,
+-    })
+-}
+-
+-pub fn run_app(args: &[String]) -> ExitCode {
+-    let spec = Spec { flags: &["--json"], values: &["--seconds", "--minutes", "--interval", "--label", "--out", "--exclude-tree"], words: 1, ..Spec::NONE };
+-    let args = match oxcy_common::args::command("bench app", args, &spec) {
+-        Ok(a) => a,
+-        Err(code) => return code,
+-    };
+-    let mut opt = match app_options(&args) {
+-        Ok(o) => o,
+-        Err(e) => return oxcy_common::term::fail("bench app", &e),
+-    };
+-    let (out, as_json) = (args.value("--out"), args.has("--json"));
+-    if opt.target.is_empty() {
+-        eprintln!(
+-            "usage: oxcy bench app <claude-desktop|steam|NAME|pid:N|comm:C|exe:PREFIX> [--seconds N|--minutes N] [--interval S] [--label L] [--exclude-tree PID] [--out F.json] [--json]"
+-        );
+-        return ExitCode::from(2);
+-    }
+-    if opt.interval > opt.seconds {
+-        opt.interval = opt.seconds;
+-    }
+-    if opt.label.is_empty() {
+-        opt.label = oxcy_common::utc::iso8601_now();
+-    }
+-    let doc = match measure(&opt) {
+-        Ok(d) => d,
+-        Err(e) => {
+-            eprintln!("oxcy bench app: {e}");
+-            return ExitCode::from(1);
+-        }
+-    };
+-    if let Some(path) = out {
+-        if let Err(e) = write_record(path, &doc) {
+-            eprintln!("oxcy bench app: {path}: {e}");
+-            return ExitCode::from(1);
+-        }
+-        eprintln!("oxcy bench app: wrote {path}");
+-    }
+-    if as_json {
+-        print!("{doc}");
+-    } else {
+-        print_human(&doc);
+-    }
+-    ExitCode::SUCCESS
+-}
+-
+-/// Replaced whole or not at all, except a device or pipe, which takes a plain write.
+-fn write_record(path: &str, doc: &str) -> Result<(), String> {
+-    let plain = std::fs::metadata(path).is_ok_and(|m| !m.is_file());
+-    if plain {
+-        // spectra:ignore SPEC-000133 until:2027-12-01 reason: a device or pipe takes the bytes in place; there is nothing to rename over
+-        return std::fs::write(path, doc).map_err(|e| e.to_string());
+-    }
+-    oxcy_common::fsx::write_atomic(path, doc).map_err(|e| e.to_string())
+-}
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-    fn s(v: &[&str]) -> Vec<String> {
+-        v.iter().map(|x| (*x).to_owned()).collect()
+-    }
+-    fn doc(json: &str) -> Value {
+-        jsonv::parse(json).unwrap()
+-    }
+-    fn options(pid: u32, exclude: Vec<u32>) -> Options {
+-        Options { target: format!("pid:{pid}"), seconds: 0.2, interval: 0.1, label: "child".to_owned(), exclude }
+-    }
+-    #[test]
+-    fn stat_keeps_spaces_and_parens_in_comm_and_garbage_is_none() {
+-        let line = "20701 (Web Content (x)) S 20344 20344 1 0 -1 4194560 12345 0 6 0 700 150 0 0 20 0 17 0 9999 1 2";
+-        let st = parse_stat(line).unwrap();
+-        assert_eq!(st.comm, "Web Content (x)");
+-        assert_eq!(st.ppid, 20344);
+-        assert_eq!(st.minflt, 12345);
+-        assert_eq!(st.majflt, 6);
+-        assert_eq!(st.ticks, 850);
+-        assert_eq!(st.threads, 17);
+-        assert_eq!(st.start, 9999);
+-        assert_eq!(parse_stat("nonsense"), None);
+-        assert_eq!(parse_stat("1 (x) S"), None);
+-    }
+-    #[test]
+-    fn a_process_born_in_the_window_is_counted_from_zero() {
+-        let born = Stat { start: 500, ticks: 150, ..Stat::default() };
+-        assert_eq!(rate_base(None, &born, 400).unwrap().stat.ticks, 0);
+-        assert!(rate_base(None, &born, 600).is_none(), "an older process has no baseline yet");
+-        let seen = Sample { vcsw: 7, ..Sample::default() };
+-        assert_eq!(rate_base(Some(&seen), &born, 600).unwrap().vcsw, 7);
+-    }
+-    #[test]
+-    fn ctxt_switches() {
+-        let st = "Name:\tx\nvoluntary_ctxt_switches:\t393\nnonvoluntary_ctxt_switches:\t422\n";
+-        assert_eq!(parse_ctxt(st), (393, 422));
+-        assert_eq!(parse_ctxt(""), (0, 0));
+-    }
+-    #[test]
+-    fn smaps_rollup_uss_is_private_clean_plus_dirty() {
+-        let t = "55d0-7ffd ---p 00000000 00:00 0 [rollup]\nRss: 831300 kB\nPss: 775300 kB\nPss_Anon: 705500 kB\n\
+-Pss_File: 65200 kB\nPss_Shmem: 4600 kB\nShared_Clean: 1000 kB\nPrivate_Clean: 6600 kB\nPrivate_Dirty: 740000 kB\nSwapPss: 12 kB\n";
+-        let m = parse_smaps_rollup(t);
+-        assert_eq!(m.rss, 831_300);
+-        assert_eq!(m.pss, 775_300);
+-        assert_eq!(m.uss, 746_600);
+-        assert_eq!(m.pss_anon, 705_500);
+-        assert_eq!(m.pss_shmem, 4600);
+-        assert_eq!(m.swap_pss, 12);
+-    }
+-    #[test]
+-    fn drm_fdinfo_amdgpu() {
+-        let t = "pos:\t0\nflags:\t02100002\ndrm-driver:\tamdgpu\ndrm-client-id:\t42\n\
+-drm-memory-vram:\t20480 KiB\ndrm-memory-gtt:\t2 MiB\ndrm-engine-gfx:\t123456789 ns\ndrm-engine-dec:\t0 ns\n";
+-        let c = parse_drm_fdinfo(t).unwrap();
+-        assert_eq!(c.id, "42");
+-        assert_eq!(c.vram_kib, 20480);
+-        assert_eq!(c.gtt_kib, 2048);
+-        assert_eq!(c.engines["gfx"], 123_456_789);
+-        assert_eq!(c.engines["dec"], 0);
+-        assert_eq!(parse_drm_fdinfo("pos:\t0\nflags:\t0\n"), None, "not a DRM fd");
+-    }
+-    #[test]
+-    fn roles_of_an_electron_tree() {
+-        let exe = "/usr/lib/claude-desktop/claude-desktop";
+-        assert_eq!(role_of("claude-desktop", exe, &s(&["x"]), true), "main");
+-        assert_eq!(role_of("claude-desktop", exe, &s(&["x", "--type=renderer"]), false), "renderer");
+-        assert_eq!(role_of("claude-desktop", exe, &s(&["x", "--type=gpu-process"]), false), "gpu");
+-        assert_eq!(role_of("claude-desktop", exe, &s(&["x", "--type=utility", "--utility-sub-type=network.mojom.NetworkService"]), false), "utility:network");
+-        assert_eq!(role_of("claude-desktop", exe, &s(&["x", "--type=zygote"]), false), "zygote");
+-        assert_eq!(role_of("chrome_crashpad", "/usr/lib/claude-desktop/chrome_crashpad_handler", &[], false), "crashpad");
+[redacted: local machine path]
+-        assert_eq!(role_of("qemu-system-x86", "/usr/bin/qemu-system-x86_64", &[], false), "cowork-vm");
+-        assert_eq!(role_of("virtiofsd", "/usr/libexec/virtiofsd", &[], false), "virtiofsd");
+-        assert_eq!(role_of("bash", "/usr/bin/bash", &[], false), "bash", "an unknown child keeps its name");
+-    }
+-    #[test]
+-    fn targets() {
+-        assert_eq!(parse_target("pid:7"), Ok(Target::Pid(7)));
+-        assert!(parse_target("pid:x").is_err());
+-        assert!(parse_target("").is_err());
+-        assert!(parse_target("exe:").is_err(), "an empty exe prefix");
+-        assert_eq!(parse_target("exe:/usr/"), Ok(Target::ExePrefix("/usr/".to_owned())));
+-        let cd = parse_target("claude-desktop").unwrap();
+-        assert!(matches(&cd, 1, "claude-desktop", "/usr/lib/claude-desktop/claude-desktop"));
+-        assert!(matches(&cd, 1, "CrBrowserMain", "/usr/lib/claude-desktop/claude-desktop"));
+-        assert!(!matches(&cd, 1, "kitty", "/usr/bin/kitty"));
+-        let k = parse_target("kitty").unwrap();
+-        assert!(matches(&k, 1, "kitty", "/usr/bin/kitty"));
+-        assert!(matches(&k, 1, "other", "/usr/bin/kitty"), "exe basename");
+-        assert!(matches(&parse_target("exe:/opt/").unwrap(), 1, "x", "/opt/a"));
+-    }
+-    #[test]
+-    fn select_takes_descendants_only_and_survives_a_parent_cycle() {
+-        let parents: BTreeMap<u32, u32> = [(1, 0), (10, 1), (11, 10), (12, 11), (20, 1)].into_iter().collect();
+-        let roots: BTreeSet<u32> = std::iter::once(10).collect();
+-        let got: Vec<u32> = select(&parents, &roots).into_iter().collect();
+-        assert_eq!(got, vec![10, 11, 12]);
+-        let parents: BTreeMap<u32, u32> = [(5, 6), (6, 5)].into_iter().collect();
+-        assert!(select(&parents, &BTreeSet::new()).is_empty());
+-    }
+-    #[test]
+-    fn fit_a_steady_climb_and_churn() {
+-        let climb: Vec<(f64, f64)> = (0..10).map(|i| (f64::from(i), 100.0 + 2.0 * f64::from(i))).collect();
+-        let (slope, r2) = fit(&climb);
+-        assert!((slope - 2.0).abs() < 1e-9);
+-        assert!((r2 - 1.0).abs() < 1e-9);
+-        let flat: Vec<(f64, f64)> = (0..10).map(|i| (f64::from(i), 50.0)).collect();
+-        assert_eq!(fit(&flat), (0.0, 0.0));
+-        assert_eq!(fit(&[(0.0, 1.0), (1.0, 2.0)]), (0.0, 0.0), "too few points");
+-    }
+-    #[test]
+-    fn judge_needs_size_and_signal() {
+-        let noisy_b = [5.0, 35.0, 10.0, 30.0];
+-        let noisy_a = [3.0, 32.0, 9.0, 28.0];
+-        assert_eq!(judge(20.0, 18.0, &noisy_b, &noisy_a, 5.0, 0.0), "same");
+-        assert_eq!(judge(20.0, 18.0, &[20.0, 20.1, 19.9], &[18.0, 18.1, 17.9], 5.0, 0.0), "better");
+-        assert_eq!(judge(20.0, 26.0, &[], &[], 5.0, 0.0), "worse");
+-        assert_eq!(judge(100.0, 102.0, &[], &[], 5.0, 1.0), "same", "under the threshold");
+-        assert_eq!(judge(10.0, 10.8, &[], &[], 5.0, 1.0), "same", "under 1 MB");
+-        assert_eq!(judge(1340.0, 900.0, &[], &[], 5.0, 1.0), "better");
+-    }
+-    #[test]
+-    fn platform_detection() {
+-        assert_eq!(platform(&s(&["--ozone-platform=wayland"]), ""), "wayland");
+-        assert_eq!(platform(&s(&["--ozone-platform-hint=x11"]), "WAYLAND_DISPLAY=wayland-1"), "x11");
+-        assert_eq!(platform(&[], "ELECTRON_OZONE_PLATFORM_HINT=wayland"), "wayland");
+-        assert_eq!(platform(&[], "WAYLAND_DISPLAY=wayland-1"), "auto (wayland session)");
+-        assert_eq!(platform(&[], "DISPLAY=:0"), "auto (x11)");
+-    }
+-    #[test]
+-    fn compare_two_records() {
+-        let a = doc(r#"{"label":"before","flags":["--a"],"roles":{"total":{"cpu_pct":30.0,"pss_mb":1340.0,"cpu_series":[30,30.2,29.8]},
+-               "renderer":{"cpu_pct":22.0,"pss_mb":775.0}}}"#);
+-        let b = doc(r#"{"label":"after","flags":["--b"],"roles":{"total":{"cpu_pct":12.0,"pss_mb":1000.0,"cpu_series":[12,12.1,11.9]},
+-               "renderer":{"cpu_pct":9.0,"pss_mb":500.0},"gpu":{"cpu_pct":1.0}}}"#);
+-        let rows = compare_docs(&a, &b, 5.0, None);
+-        assert_eq!(rows[0].role, "total", "total comes first");
+-        let find = |role: &str, m: &str| rows.iter().find(|r| r.role == role && r.metric == m).unwrap();
+-        assert_eq!(find("total", "cpu_pct").verdict, "better");
+-        assert_eq!(find("total", "pss_mb").verdict, "better");
+-        assert_eq!(find("gpu", "cpu_pct").verdict, "worse", "a new role costs");
+-        assert!(rows.iter().all(|r| !(r.before == 0.0 && r.after == 0.0)));
+-        assert_eq!(flags_of(&a).into_iter().collect::<Vec<_>>(), vec!["--a"]);
+-    }
+-    #[test]
+-    fn a_file_that_is_no_record_is_refused_not_judged_better() {
+-        let dir = oxcy_common::testutil::scratch("appbench-compare");
+-        dir.dir("");
+-        let record = dir.join("a.json").to_string_lossy().into_owned();
+-        let other = dir.join("b.json").to_string_lossy().into_owned();
+-        write_record(&record, r#"{"roles":{"total":{"pss_mb":900.0}}}"#).unwrap();
+-        write_record(&other, r#"{"verdict":"ok","metrics":[]}"#).unwrap();
+-        let exit = |a: &str, b: &str| format!("{:?}", run_compare(&s(&[a, b])));
+-        assert_eq!(exit(&record, &record), format!("{:?}", ExitCode::SUCCESS));
+-        assert_eq!(exit(&record, &other), format!("{:?}", ExitCode::from(2)));
+-    }
+-    #[test]
+-    fn a_role_that_exits_does_not_shift_the_total() {
+-        let role = |cpu: f64, pss: f64| RoleSums { rates: Some([cpu, 0.0, 0.0, 0.0]), pss };
+-        let step = |renderer: Option<f64>| {
+-            let mut m = BTreeMap::new();
+-            m.insert("main".to_owned(), role(1.0, 100.0));
+-            if let Some(p) = renderer {
+-                m.insert("renderer".to_owned(), role(2.0, p));
+-            }
+-            sum_roles(&m)
+-        };
+-        let pss: Vec<f64> = (0..11).map(|i| step((i < 5).then_some(10.0)).pss).collect();
+-        assert_eq!(&pss[..5], &[110.0; 5]);
+-        assert_eq!(&pss[5..], &[100.0; 6]);
+-        assert_eq!(step(None).rates.unwrap()[0], 1.0);
+-        assert_eq!(step(Some(1.0)).rates.unwrap()[0], 3.0);
+-    }
+-    #[test]
+-    fn a_role_first_seen_mid_window_adds_no_idle_sample() {
+-        let mut agg = RoleAgg::default();
+-        agg.push_step(&RoleSums { rates: None, pss: 10.0 }, 1, 1.0);
+-        agg.push_step(&RoleSums { rates: Some([80.0, 1.0, 1.0, 1.0]), pss: 10.0 }, 2, 2.0);
+-        assert_eq!(agg.cpu, [80.0]);
+-        assert_eq!(agg.wake, [1.0]);
+-        assert_eq!(agg.pss.len(), 2);
+-    }
+-    #[test]
+-    fn the_baseline_is_replaced_whole() {
+-        let dir = oxcy_common::testutil::scratch("appbench-out");
+-        dir.dir("");
+-        let path = dir.join("base.json").to_string_lossy().into_owned();
+-        write_record(&path, "{\"a\":1}").unwrap();
+-        write_record(&path, "{\"a\":2}").unwrap();
+-        assert_eq!(std::fs::read_to_string(&path).unwrap(), "{\"a\":2}");
+-        let left: Vec<_> = std::fs::read_dir(dir.path()).unwrap().collect();
+-        assert_eq!(left.len(), 1, "no temp file stays beside it");
+-    }
+-    #[test]
+-    fn a_client_opened_after_the_first_sample_counts_from_zero() {
+-        assert_eq!(gpu_delta(None, 500), 500);
+-        assert_eq!(gpu_delta(Some(200), 500), 300);
+-        assert_eq!(gpu_delta(Some(900), 500), 0);
+-    }
+-    #[test]
+-    fn a_retitled_chromium_child_keeps_its_role() {
+-        let args = split_retitled(vec!["/usr/lib/claude-desktop/claude-desktop --type=renderer --enable-sandbox --lang=en-US".to_owned()]);
+-        assert_eq!(role_of("claude-desktop", "/usr/lib/claude-desktop/claude-desktop", &args, false), "renderer");
+-        let gpu = split_retitled(vec!["/usr/lib/claude-desktop/claude-desktop --type=gpu-process --ozone-platform=wayland".to_owned()]);
+-        assert_eq!(role_of("claude-desktop", "", &gpu, false), "gpu");
+-        let normal = vec!["/usr/bin/foo".to_owned(), "--type=renderer".to_owned()];
+-        assert_eq!(split_retitled(normal.clone()), normal);
+-        let spaced = vec!["/opt/My App/app".to_owned()];
+-        assert_eq!(split_retitled(spaced.clone()), spaced);
+-    }
+-    #[test]
+-    fn same_state_twice_is_same() {
+-        // one state measured twice must be the same: a plain 5% rule calls noise a change
+-        let a = doc(r#"{"roles":{"total":{"cpu_pct_p95":98.5,"preempt_s":100.0,"gpu_ms_s":8.3,"vram_mb":239.0,"shmem_mb":11.0,"pss_mb":1888.0}}}"#);
+-        let b = doc(r#"{"roles":{"total":{"cpu_pct_p95":109.0,"preempt_s":111.0,"gpu_ms_s":11.0,"vram_mb":272.0,"shmem_mb":20.0,"pss_mb":1952.0}}}"#);
+-        let rows = compare_docs(&a, &b, 5.0, None);
+-        for r in &rows {
+-            assert_eq!(r.verdict, "same", "{} {}", r.role, r.metric);
+-        }
+-        let c = doc(r#"{"roles":{"total":{"cpu_pct_p95":40.0,"gpu_ms_s":3.0,"vram_mb":120.0,"pss_mb":1200.0}}}"#);
+-        let rows = compare_docs(&a, &c, 5.0, None);
+-        assert!(rows.iter().all(|r| r.metric == "preempt_s" || r.metric == "shmem_mb" || r.verdict == "better"));
+-    }
+-    #[test]
+-    fn a_noise_run_widens_the_bar() {
+-        let a = doc(r#"{"roles":{"renderer":{"pss_mb":800.0}}}"#);
+-        let again = doc(r#"{"roles":{"renderer":{"pss_mb":850.0}}}"#);
+-        let after = doc(r#"{"roles":{"renderer":{"pss_mb":720.0}}}"#);
+-        assert_eq!(compare_docs(&a, &after, 5.0, None)[0].verdict, "better");
+-        assert_eq!(compare_docs(&a, &after, 5.0, Some(&again))[0].verdict, "same", "80 MB is within 2x repeat drift");
+-        let far = doc(r#"{"roles":{"renderer":{"pss_mb":600.0}}}"#);
+-        assert_eq!(compare_docs(&a, &far, 5.0, Some(&again))[0].verdict, "better");
+-    }
+-    #[cfg(target_os = "linux")]
+-    #[test]
+-    fn an_excluded_tree_is_not_the_app() {
+-        let mut sh = std::process::Command::new("sh").args(["-c", "sleep 5 & wait"]).spawn().unwrap();
+-        let shp = sh.id();
+-        let mut kid = None;
+-        for _ in 0..50 {
+-            kid = all_pids().unwrap().into_iter().find(|&p| read_proc(p).is_some_and(|i| i.stat.ppid == shp && i.stat.comm == "sleep"));
+-            if kid.is_some() {
+-                break;
+-            }
+-            std::thread::sleep(Duration::from_millis(20));
+-        }
+-        let kid = kid.expect("the shell started its sleep");
+-        let opt = |exclude: Vec<u32>| options(shp, exclude);
+-        let procs = |o: &Options| {
+-            let v = jsonv::parse(&measure(o).unwrap()).unwrap();
+-            num(v.get("roles").and_then(|r| r.get("total")).and_then(|t| t.get("procs")))
+-        };
+-        let all = procs(&opt(Vec::new()));
+-        let without = procs(&opt(vec![kid]));
+-        let whole = measure(&opt(vec![shp]));
+-        let _ = sh.kill();
+-        let _ = sh.wait();
+-        assert_eq!(all, Some(2.0));
+-        assert_eq!(without, Some(1.0), "the excluded child is left out");
+-        assert!(whole.is_err(), "excluding the whole tree leaves nothing");
+-    }
+-    #[cfg(target_os = "linux")]
+-    #[test]
+-    fn measures_a_child_and_never_itself() {
+-        let mut child = std::process::Command::new("sleep").arg("5").spawn().unwrap();
+-        let opt = options(child.id(), Vec::new());
+-        let measured = measure(&opt);
+-        let _ = child.kill();
+-        let _ = child.wait();
+-        let v = doc(&measured.unwrap());
+-        assert_eq!(v.get("schema").and_then(Value::as_str), Some("oxcy-bench-app/1"));
+-        let total = v.get("roles").and_then(|r| r.get("total")).unwrap();
+-        assert!(num(total.get("pss_mb")).unwrap() > 0.0);
+-        assert_eq!(num(total.get("procs")), Some(1.0));
+-        let me = Options { target: format!("pid:{}", std::process::id()), ..opt };
+-        assert!(measure(&me).is_err(), "the measurement is not its own target");
+-    }
+-}
+diff --git a/tools/crates/oxcy/src/bench.rs b/tools/crates/oxcy/src/bench.rs
+index 212c63e..28e38ee 100644
+--- a/tools/crates/oxcy/src/bench.rs
++++ b/tools/crates/oxcy/src/bench.rs
+@@ -132,7 +132,7 @@ pub fn compare(a: &Stats, b: &Stats, threshold: f64) -> (Vec<Delta>, Vec<&'stati
+     (deltas, regressions)
+ }
+ 
+-pub(crate) fn threshold_arg(args: &Parsed, default: f64) -> oxcy_common::Result<f64> {
++fn threshold_arg(args: &Parsed, default: f64) -> oxcy_common::Result<f64> {
+     let number = |t: &str| t.parse::<f64>().ok().filter(|v| v.is_finite() && *v >= 0.0);
+     args.value("--threshold").map_or(Ok(default), |t| number(t).ok_or_else(|| oxcy_common::Error::invalid(format!("--threshold needs a number, not {t:?}"))))
+ }
+@@ -141,8 +141,10 @@ pub fn run(args: &[String]) -> ExitCode {
+     let args = &oxcy_common::cli::verb_first(args, &["--threshold"]);
+     let as_json = args.iter().any(|a| a == "--json");
+     match args.first().map(String::as_str) {
+-        Some("app") => crate::appbench::run_app(&args[1..]),
+-        Some("app-compare") => crate::appbench::run_compare(&args[1..]),
++        Some("app" | "app-compare") => {
++            eprintln!("oxcy bench: measuring an application is its own program now: `appbench NAME`, `appbench compare A.json B.json` (oxcy pkg add appbench)");
++            ExitCode::from(2)
++        }
+         Some("summary") => {
+             let Some(path) = args.get(1) else {
+                 eprintln!("usage: oxcy bench summary <mangohud.csv> [--json]");
+@@ -167,9 +169,7 @@ pub fn run(args: &[String]) -> ExitCode {
+             cmd_compare(base, candidate, threshold, as_json)
+         }
+         _ => {
+-            eprintln!(
+-                "usage: oxcy bench summary <csv> | compare <a.csv> <b.csv> [--threshold %] [--json]\n       oxcy bench app <claude-desktop|NAME|pid:N> [--seconds N] [--out F.json] | app-compare <before.json> <after.json>"
+-            );
++            eprintln!("usage: oxcy bench summary <csv> | compare <a.csv> <b.csv> [--threshold %] [--json]\n       one application: appbench NAME");
+             ExitCode::from(2)
+         }
+     }
+@@ -232,7 +232,7 @@ fn cmd_summary(path: &str, as_json: bool) -> ExitCode {
+ fn cmd_compare(a_path: &str, b_path: &str, threshold: f64, as_json: bool) -> ExitCode {
+     let (fa, fb) = match (load(a_path), load(b_path)) {
+         (Ok(a), Ok(b)) => (a, b),
+-        // exit 2, as app-compare: exit 1 means B regressed
++        // exit 2, as appbench compare: exit 1 means B regressed
+         (Err(e), _) | (_, Err(e)) => {
+             return oxcy_common::term::fail("bench compare", &oxcy_common::Error::invalid(e));
+         }
+diff --git a/tools/crates/oxcy/src/main.rs b/tools/crates/oxcy/src/main.rs
+index f79f074..2ceac6b 100644
+--- a/tools/crates/oxcy/src/main.rs
++++ b/tools/crates/oxcy/src/main.rs
+@@ -2,7 +2,6 @@
+ 
+ use oxcy_common::PushFmt;
+ use oxcy_common::commands::{self, Command};
+-mod appbench;
+ mod applets;
+ mod audit;
+ mod bench;

@@ -9,7 +9,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { KEYS, WORDS, halves, renamer, wrong } from "../lib/names.mjs";
+import { KEYS, WORDS, renamer, wrong } from "../lib/names.mjs";
 
 const args = process.argv.slice(2), dry = args.includes("--dry"), json = args.includes("--json"), file = args.find((a) => !a.startsWith("--"));
 const from = resolve(import.meta.dirname, "..");
@@ -72,7 +72,6 @@ const todo = [
   ...(changed.includes("system") ? ["lib/ascii.ts holds the hand-drawn letters of the sign in the footer: draw the new name"] : []),
   `npm run build, and look at the front page, /desktop, /install, /boot and /kernel: a longer name can break a drawing made of characters`,
   ...(words ? ["take the pictures that carry the name again: public/og.jpg and .github/readme/*.webp, and with a running build npm run stills -- URL"] : []),
-  ...(halves(now.system)[0] !== halves(next.system)[0] || now.tool !== next.tool ? ["app/icon.svg is the drawn letter of the old name: draw the new one"] : []),
   ...(changed.includes("system") ? [`look up who else is called ${next.system} and write it to lib/data/namesakes.json, which /legal shows`] : []),
   ...(changed.includes("domain") ? [`add ${next.domain} to the Vercel project and let ${now.domain} redirect to it`] : []),
   ...(changed.includes("repository") || changed.includes("site_repository") ? [`rename the repositories on GitHub (${next.repository}, ${next.site_repository}), then reconnect the site's in Vercel and git remote set-url here`] : []),

@@ -1,0 +1,57 @@
+left 1 cut 0
+diff --git a/system/srcpkgs/xcywm/template b/system/srcpkgs/xcywm/template
+index 958a327..fb14a0d 100644
+--- a/system/srcpkgs/xcywm/template
++++ b/system/srcpkgs/xcywm/template
+@@ -154,7 +154,7 @@ do_install() {
+ 		vbin ${t}/${_prog_profile}/$b
+ 	done
+ 	touch ${DESTDIR}/usr/share/xcywm/package-managed
+-	for f in shell/fonts/*.ttf; do
++	for f in shell/fonts/*.tt[fc]; do
+ 		vinstall "$f" 644 usr/share/fonts/xcywm
+ 	done
+ 	vinstall shell/config/fontconfig/50-xcywm-pixel.conf 644 usr/share/xcywm
+diff --git a/xcywm/shell/fonts/DotGothic16-Regular.ttf b/xcywm/shell/fonts/DotGothic16-Regular.ttf
+index 844fc63..0f50f94 100644
+Binary files a/xcywm/shell/fonts/DotGothic16-Regular.ttf and b/xcywm/shell/fonts/DotGothic16-Regular.ttf differ
+diff --git a/xcywm/shell/fonts/NotoEmoji.ttf b/xcywm/shell/fonts/NotoEmoji.ttf
+index 39b1e72..25932cf 100644
+Binary files a/xcywm/shell/fonts/NotoEmoji.ttf and b/xcywm/shell/fonts/NotoEmoji.ttf differ
+diff --git a/xcywm/shell/fonts/NotoSans-Bold.ttf b/xcywm/shell/fonts/NotoSans-Bold.ttf
+index aae7546..99a3dd7 100644
+Binary files a/xcywm/shell/fonts/NotoSans-Bold.ttf and b/xcywm/shell/fonts/NotoSans-Bold.ttf differ
+diff --git a/xcywm/shell/fonts/NotoSans-Regular.ttf b/xcywm/shell/fonts/NotoSans-Regular.ttf
+index f27f4ff..832d33f 100644
+Binary files a/xcywm/shell/fonts/NotoSans-Regular.ttf and b/xcywm/shell/fonts/NotoSans-Regular.ttf differ
+diff --git a/xcywm/shell/fonts/NotoSansArabic.ttf b/xcywm/shell/fonts/NotoSansArabic.ttf
+index 6064e44..7bb323c 100644
+Binary files a/xcywm/shell/fonts/NotoSansArabic.ttf and b/xcywm/shell/fonts/NotoSansArabic.ttf differ
+diff --git a/xcywm/shell/fonts/TerminessNerdFontMono-Bold.ttf b/xcywm/shell/fonts/TerminessNerdFontMono-Bold.ttf
+deleted file mode 100644
+index 407c802..0000000
+Binary files a/xcywm/shell/fonts/TerminessNerdFontMono-Bold.ttf and /dev/null differ
+diff --git a/xcywm/shell/fonts/TerminessNerdFontMono-Regular.ttf b/xcywm/shell/fonts/TerminessNerdFontMono-Regular.ttf
+deleted file mode 100644
+index 5337b7f..0000000
+Binary files a/xcywm/shell/fonts/TerminessNerdFontMono-Regular.ttf and /dev/null differ
+diff --git a/xcywm/shell/fonts/TerminessNerdFontMono.ttc b/xcywm/shell/fonts/TerminessNerdFontMono.ttc
+new file mode 100644
+index 0000000..92095a3
+Binary files /dev/null and b/xcywm/shell/fonts/TerminessNerdFontMono.ttc differ
+diff --git a/xcywm/shell/fonts/Tiny5.ttf b/xcywm/shell/fonts/Tiny5.ttf
+index 2778c1d..08eb098 100644
+Binary files a/xcywm/shell/fonts/Tiny5.ttf and b/xcywm/shell/fonts/Tiny5.ttf differ
+diff --git a/xcywm/shell/shell/px/src/font.rs b/xcywm/shell/shell/px/src/font.rs
+index 94d7eef..d47da0b 100644
+--- a/xcywm/shell/shell/px/src/font.rs
++++ b/xcywm/shell/shell/px/src/font.rs
+@@ -273,7 +273,7 @@ impl Fonts {
+         }
+         let dot = own("DotGothic16-Regular.ttf", true, &mut srcs).or_else(|| add("DotGothic16", Some("dotgothic"), true, &mut srcs));
+         let mono = add("Monocraft", Some("monocraft"), true, &mut srcs)
+-            .or_else(|| own("TerminessNerdFontMono-Regular.ttf", true, &mut srcs))
++            .or_else(|| own("TerminessNerdFontMono.ttc", true, &mut srcs))
+             .or_else(|| add("Terminess Nerd Font Mono", Some("terminess"), true, &mut srcs));
+         // the set's Noto Sans, else fontconfig's sans-serif
+         let arabic = own("NotoSansArabic.ttf", false, &mut srcs);

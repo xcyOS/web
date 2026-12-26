@@ -1,0 +1,118 @@
+left 46 cut 0
+diff --git a/README.md b/README.md
+index aa87e9f..f679edc 100644
+--- a/README.md
++++ b/README.md
+@@ -101,18 +101,18 @@ better: [docs/xcyos/COMPARE.md](docs/xcyos/COMPARE.md).
+ dark or light, and the apps and the login screen follow. A new install starts
+ in **modern** with the theme **noir**; settings change both.
+ 
+-<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/xcysh/modern.png"><img src="docs/assets/xcysh/tour.webp" alt="The desktop in use: the canvas moves under the dot grid, the launcher finds a setting, the control panel opens, and the look changes from modern to terminal, pixel and light" width="100%"></picture></p>
++<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/xcysh/modern.webp"><img src="docs/assets/xcysh/tour.webp" alt="The desktop in use: the canvas moves under the dot grid, the launcher finds a setting, the control panel opens, and the look changes from modern to terminal, pixel and light" width="100%"></picture></p>
+ 
+ | | |
+ |:--|:--|
+-| <img src="docs/assets/xcysh/terminal.png" alt="The terminal style in the theme phosphor"> | <img src="docs/assets/xcysh/pixel.png" alt="The pixel style in the theme violet"> |
++| <img src="docs/assets/xcysh/terminal.webp" alt="The terminal style in the theme phosphor"> | <img src="docs/assets/xcysh/pixel.webp" alt="The pixel style in the theme violet"> |
+ | **Terminal**: frames, sharp lines and a mono font | **Pixel**: a pixel font and whole-pixel shapes |
+-| <img src="docs/assets/xcysh/light.png" alt="The modern style in the theme ice, light"> | <img src="docs/assets/xcysh/settings.png" alt="The colour settings with all fifteen themes, in the theme midnight"> |
++| <img src="docs/assets/xcysh/light.webp" alt="The modern style in the theme ice, light"> | <img src="docs/assets/xcysh/settings.webp" alt="The colour settings with all fifteen themes, in the theme midnight"> |
+ | **Light**: every theme has a light side | **Settings**: one click recolours the desktop and its apps |
+ 
+-<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/xcysh/themes.png"><img src="docs/assets/xcysh/themes.webp" alt="The fifteen themes in the modern style, one after the other: noir, phosphor, amber, ice, violet, ember, mono, acid, neon, sakura, blood, arctic, moss, midnight and abyss" width="100%"></picture></p>
++<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/xcysh/themes-all.webp"><img src="docs/assets/xcysh/themes.webp" alt="The fifteen themes in the modern style, one after the other: noir, phosphor, amber, ice, violet, ember, mono, acid, neon, sakura, blood, arctic, moss, midnight and abyss" width="100%"></picture></p>
+ 
+-[All fifteen side by side](docs/assets/xcysh/themes.png)
++[All fifteen side by side](docs/assets/xcysh/themes-all.webp)
+ 
+ The panels are drawn by `xcysh` itself and laid out over a plain backdrop with
+ sample data (`docs/assets/shell.py`). More of the shell: [xcywm/shell/README.md](xcywm/shell/README.md).
+diff --git a/xcywm/shell/README.md b/xcywm/shell/README.md
+index d208174..5fbe65a 100644
+--- a/xcywm/shell/README.md
++++ b/xcywm/shell/README.md
+@@ -6,7 +6,7 @@ The shell of **oxcyde**, the desktop of [xcyOS](../../README.md): bar, launcher,
+ screen, widgets and settings, drawn in Rust with no toolkit, in whole pixels, one accent colour, about 10-12 MB of
+ RAM at idle. It runs on the xcywm compositor (`../compositor`) and talks to it over xcywm's IPC.
+ 
+-<img src="docs/assets/clean.png" width="100%" alt="The oxcyde desktop: the bar, the clock, CPU and music widgets on the pixel wallpaper">
++<img src="docs/assets/clean.webp" width="100%" alt="The oxcyde desktop: the bar, the clock, CPU and music widgets on the pixel wallpaper">
+ 
+ It ships as the `xcysh` package and updates with the system (`sudo oxcy update`); the apps
+ (`xcyfiles`, `xcyview`, `xcyplay`, `xcyshot`) and the login screen (`xcygreet`) are packages of their own, built
+@@ -116,54 +116,54 @@ Drawn by the shell and the apps themselves, with made-up data (`tools/readme-sho
+ 
+ **Widgets** · Japanese and newspaper designs, a daily quote, moon, countdown, year progress, notes; any size, your own designs
+ 
+-<img src="docs/assets/widgets-en.png" width="100%" alt="Widget designs and new widgets on the pixel wallpaper">
++<img src="docs/assets/widgets-en.webp" width="100%" alt="Widget designs and new widgets on the pixel wallpaper">
+ 
+ **Bar shapes and the notch** · hugging, notch or pills; hover the notch for time, music, calendar, system and notifications
+ 
+-<img src="docs/assets/bar-notch-en.png" width="100%" alt="The hugging bar with the notch card open">
++<img src="docs/assets/bar-notch-en.webp" width="100%" alt="The hugging bar with the notch card open">
+ 
+ **Settings → bar** · your bar designs: built in and your own, named, copied, never overwritten
+ 
+-<img src="docs/assets/settings-bar-en.png" width="100%" alt="Settings → bar: the list of bar designs">
++<img src="docs/assets/settings-bar-en.webp" width="100%" alt="Settings → bar: the list of bar designs">
+ 
+ **Login screen** · our own greeter: the lock screen's face, greetd checks the password
+ 
+-<img src="docs/assets/login-en.png" width="100%" alt="The login screen: the big clock, the user, the password field and the jellyfish">
++<img src="docs/assets/login-en.webp" width="100%" alt="The login screen: the big clock, the user, the password field and the jellyfish">
+ 
+ **xcyfiles** · thumbnails, places, tabs and split view; the file dialog of every app
+ 
+-<img src="docs/assets/files-en.png" width="100%" alt="xcyfiles: thumbnails, places, tabs and split view; the file dialog of every app">
++<img src="docs/assets/files-en.webp" width="100%" alt="xcyfiles: thumbnails, places, tabs and split view; the file dialog of every app">
+ 
+ **Screenshots** · area, window or screen, then arrows, frames, marker, mosaic and badges
+ 
+-<img src="docs/assets/screenshot-en.png" width="100%" alt="Screenshots: area, window or screen, then arrows, frames, marker, mosaic and badges">
++<img src="docs/assets/screenshot-en.webp" width="100%" alt="Screenshots: area, window or screen, then arrows, frames, marker, mosaic and badges">
+ 
+ **Settings → colour** · fifteen themes or your own accent, the whole desktop follows
+ 
+-<img src="docs/assets/settings-color-en.png" width="100%" alt="Settings → colour: fifteen themes or your own accent, the whole desktop follows">
++<img src="docs/assets/settings-color-en.webp" width="100%" alt="Settings → colour: fifteen themes or your own accent, the whole desktop follows">
+ 
+ **Settings → keys** · every binding by category, recorded live
+ 
+-<img src="docs/assets/settings-keys-en.png" width="100%" alt="Settings → keys: every binding by category, recorded live">
++<img src="docs/assets/settings-keys-en.webp" width="100%" alt="Settings → keys: every binding by category, recorded live">
+ 
+ **xcyview** · real pixels when zoomed, quick edits, set as wallpaper
+ 
+-<img src="docs/assets/view-en.png" width="100%" alt="xcyview: real pixels when zoomed, quick edits, set as wallpaper">
++<img src="docs/assets/view-en.webp" width="100%" alt="xcyview: real pixels when zoomed, quick edits, set as wallpaper">
+ 
+ <details>
+ <summary><b>More screenshots</b></summary>
+ 
+ **Settings → services** · hand any of them to another program
+ 
+-<img src="docs/assets/settings-agents-en.png" width="100%" alt="Settings → services: hand any of them to another program">
++<img src="docs/assets/settings-agents-en.webp" width="100%" alt="Settings → services: hand any of them to another program">
+ 
+ **Sound popup** · outputs, volume, microphone
+ 
+-<img src="docs/assets/popup-sound-en.png" width="560" alt="Sound popup: outputs, volume, microphone">
++<img src="docs/assets/popup-sound-en.webp" width="560" alt="Sound popup: outputs, volume, microphone">
+ 
+ **The desktop** · bar, widgets and the launcher on the pixel wallpaper
+ 
+-<img src="docs/assets/desktop-en.png" width="100%" alt="The desktop: bar, widgets and the launcher on the pixel wallpaper">
++<img src="docs/assets/desktop-en.webp" width="100%" alt="The desktop: bar, widgets and the launcher on the pixel wallpaper">
+ 
+ </details>
+ 
+@@ -279,7 +279,7 @@ reference is [docs/CONFIG.md](docs/CONFIG.md); from the terminal it is `xcysh co
+ | `shell/` | xcysh, the Rust Wayland shell (cargo workspace) |
+ | `config/kitty/`, `config/fontconfig/` | terminal and pixel font rendering |
+ | `shell/px`, `shell/agents` | xcywm-px, the drawing library every module uses; xcywm-agents, the shell's services |
+-| `fonts/` | bundled pixel fonts (SIL OFL) |
++| `fonts/` | bundled pixel fonts (SIL OFL), packed by `tools/fonts.py` |
+ | `docs/` | configuration reference, defaults and security notes (each also in Russian: `*.ru.md`); `docs/assets/` the pictures |
+ 
+ ## Development
