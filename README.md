@@ -36,7 +36,7 @@ on the pages and does not answer yet.
 | :---: | :---: |
 | [![Source explorer](.github/readme/explorer.webp)](https://os.xcy.cx/git) | [![Boot simulation](.github/readme/boot.webp)](https://os.xcy.cx/boot) |
 | **Source explorer.** The tree of xcyOS, line counts and file previews, filtered by name or language. | **Boot.** Limine with both kernels, then runit stage 1 and 2, down to the greeter. |
-| [![Desktop simulation](.github/readme/desktop.webp)](https://os.xcy.cx/desktop) | [![Installer simulation](.github/readme/installer.webp)](https://os.xcy.cx/install) |
+| [![The desktop, live](.github/readme/desktop.webp)](https://os.xcy.cx/desktop) | [![Installer simulation](.github/readme/installer.webp)](https://os.xcy.cx/install) |
 | **Desktop.** oxcyde's canvas, cluster and overview, laying out the same windows. | **Installer.** The steps of `oxcy install --guided`, replayed. |
 
 [![One package followed through five stages](.github/readme/trace.webp)](https://os.xcy.cx/#trace)
@@ -45,7 +45,7 @@ on the pages and does not answer yet.
 
 ## The pages
 
-The [front page](https://os.xcy.cx/) holds every section in short: the cube, one package followed from its template to the disk, the desktop simulation and one card a section.
+The [front page](https://os.xcy.cx/) holds every section in short: the cube, one package followed from its template to the disk, the desktop as films and as a canvas to move, and one card a section.
 
 | Page | What it shows |
 | --- | --- |
@@ -188,7 +188,8 @@ references, the decision log, and lists made from the source (commands, keys, pa
 | `lib/links.ts` | Every link into xcyOS (files, channels, downloads) and to the upstream projects |
 | `lib/engines/` | The two WebGL2 render engines and the 2D fallback, with typed entry points |
 | `lib/workers/` | Worker entry points for the engines |
-| `lib/sims/` | The boot, installer and desktop simulations |
+| `lib/sims/` | The boot and installer simulations, and the camera over the desktop's canvas |
+| `public/shell/`, `lib/data/looks.json`, `plane.json` | Films, looks and windows of the real shell, made in xcyOS by `docs/assets/shell.py --site` |
 | `lib/ascii.ts` | The ASCII art as frames of a character grid: the kernel and oxcyde drawings, the sign in the footer and the emblem of each page (drawn from its menu icon) |
 | `lib/effects.ts` | Pointer and scroll effects: card lights, reveal, counters, meters |
 | `scripts/build.mjs` | `npm run build`: syncs, builds, hashes the inline scripts into one policy a page, verifies |

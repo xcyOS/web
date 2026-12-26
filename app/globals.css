@@ -172,29 +172,36 @@ body{text-shadow:.55px 0 var(--ca1),-.55px 0 var(--ca2)}
 .term .hd{color:var(--fg-bright)}
 .term .dm{color:var(--faint)}
 .term .sel{background:rgba(var(--mint-rgb),.18);color:var(--fg-bright)}
-.term .gp,.wm-win .gp{display:inline-block;width:calc(var(--n)*1ch)}
+.term .gp{display:inline-block;width:calc(var(--n)*1ch)}
 .term .c{color:var(--mint);animation:blink-hard 1s infinite}
 
-/* window manager sim */
 #wm{background:radial-gradient(120% 90% at 70% 10%,rgba(var(--mint-rgb),.10),transparent 55%),radial-gradient(80% 80% at 10% 100%,rgba(var(--amber-rgb),.08),transparent 60%),var(--inset)}
-.wm-bar{position:absolute;z-index:2;top:30px;left:14px;right:14px;height:22px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:10px;letter-spacing:.12em;color:var(--mute);border:1px solid var(--line);background:rgba(var(--bg-rgb),.66)}
-.wm-ws b{color:var(--mint);font-weight:400}
-.wm-strip{position:absolute;top:62px;bottom:40px;left:0;right:0;overflow:hidden;contain:strict}
-/* a window slides by transform only; its frame is two rings (resting, focused) that cross-fade by opacity,
-   so a focus change never repaints the window */
-.wm-win{position:absolute;top:0;left:0;padding:1px;background:var(--pop);transition:transform .7s cubic-bezier(.6,.05,.2,1);overflow:hidden;contain:layout paint;will-change:transform}
-.wm-win:before{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid var(--line-hi)}
-/* the focus glow (and the minimap's lit dot) are elements on their own layers, so the fade runs on the compositor */
-.wm-win>.wg{position:absolute;inset:0;pointer-events:none;border:1px solid rgba(var(--mint-rgb),.75);box-shadow:inset 0 0 calc(26px*var(--glow)) rgba(var(--mint-rgb),.07);opacity:0;transition:opacity .3s;will-change:opacity}
-.wm-win.f>.wg{opacity:1}
-.wm-win .wt{font-size:9px;letter-spacing:.16em;color:var(--faint);padding:6px 8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
-.wm-win.f .wt{color:var(--mint)}
-.wm-win pre{font-size:9.5px;line-height:1.45;color:var(--mute);padding:8px;white-space:pre;overflow:hidden}
-.wm-mini{position:absolute;z-index:2;bottom:12px;left:50%;transform:translate(-50%);display:flex;gap:3px}
-.wm-mini i{display:block;position:relative;width:16px;height:8px;border:1px solid var(--line-hi)}
-.wm-mini i>b{position:absolute;inset:-1px;background:rgba(var(--mint-rgb),.6);border:1px solid var(--mint);opacity:0;transition:opacity .5s;will-change:opacity}
-.wm-mini i.f>b{opacity:1}
-.wm-mini i.v{border-color:rgba(var(--mint-rgb),.6)}
+/* the desktop: films, a canvas to move and the looks. The colours inside a screen are the shell's own, not the theme's */
+.mon-frame.wm{aspect-ratio:auto}
+.wm-top{display:flex;justify-content:space-between;align-items:center;gap:12px;height:34px;padding:0 12px;border-bottom:1px solid var(--line)}
+.wm-top .mon-tag{position:static;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wm-top button,.wm-pick button{background:0 0;border:0;padding:5px 6px;font-size:10px;letter-spacing:.1em;color:var(--mute);cursor:pointer}
+.wm-top button:hover,.wm-pick button:hover{color:var(--fg-bright)}
+.wm-screen{position:relative;aspect-ratio:16/9;overflow:hidden;contain:paint;background:#08090c}
+.wm-film{display:block;width:100%;height:100%}
+.wm-live{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.wm-live:active{cursor:grabbing}
+.wm-desk{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:0 0}
+.wm-desk>img{position:absolute;top:0;left:0;max-width:none}
+.wm-desk>.wm-dock{top:auto;bottom:4px;left:50%;transform:translate(-50%)}
+.wm-dots{position:absolute;inset:0;background-image:conic-gradient(from 90deg at calc(100% - 2px) calc(100% - 2px),rgba(237,240,246,.45) 25%,transparent 0)}
+.wm-plane{position:absolute;top:0;left:0;transform-origin:0 0}
+.wm-part{position:absolute}
+.wm-part>img{display:block;max-width:none}
+.wm-win{outline:1px solid #2b2e36}
+.wm-win.f{outline:2px solid #ff2a4b}
+.wm-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:44px;padding:8px 12px;border-top:1px solid var(--line);font-family:var(--sans);font-size:13px;color:var(--mute)}
+.wm-pick{display:flex;flex-wrap:wrap;gap:2px 4px}
+.wm-pick button[aria-pressed=true]{color:var(--mint)}
+.wm-sw{display:flex;flex-wrap:wrap;gap:6px}
+.wm-sw button{width:24px;height:24px;padding:0;border:1px solid var(--line-hi);cursor:pointer}
+.wm-sw button[aria-pressed=true]{outline:2px solid var(--fg-bright);outline-offset:1px}
+.wm-name{font-size:12px;color:var(--fg-bright)}
 
 /* rollback */
 .rb-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}

@@ -1,14 +1,12 @@
 "use client";
 
-// The four live simulations. React renders their frames once; everything that moves afterwards is
+// The live terminal simulations. React renders their frames once; everything that moves afterwards is
 // written straight to the DOM by the modules in lib/sims, so playing a sim never re-renders React.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Fx } from "./fx";
-import { RM, esc, gap, sleep } from "@/lib/dom";
+import { RM, gap, sleep } from "@/lib/dom";
 import { startBoot } from "@/lib/sims/boot";
 import { startInstaller } from "@/lib/sims/installer";
-import { startDesktop } from "@/lib/sims/desktop";
-import { APPS, WM_MODES, type WmMode } from "@/lib/sims/desktop-data";
 import { SNAPS } from "@/lib/sims/rollback-data";
 
 type Sim = { play(): void | Promise<void>; dispose(): void };
@@ -47,45 +45,6 @@ export function BootSim({ children }: { children: ReactNode }) {
 /** 09 / install */
 export function InstallerSim({ children }: { children: ReactNode }) {
   return <Replayable start={startInstaller} frame="tall inst" tag="SIM · OXCY INSTALL --GUIDED" screen="tui">{children}</Replayable>;
-}
-
-/** 02 / desktop: the same six windows on xcywm's canvas, three ways */
-export function DesktopSim({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<WmMode>("canvas");
-  const frame = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null), mini = useRef<HTMLDivElement>(null);
-  const tag = useRef<HTMLSpanElement>(null), ws = useRef<HTMLSpanElement>(null), title = useRef<HTMLSpanElement>(null), clock = useRef<HTMLSpanElement>(null);
-  const sim = useRef<ReturnType<typeof startDesktop> | null>(null);
-  useEffect(() => {
-    const s = startDesktop({ frame: frame.current!, strip: strip.current!, mini: mini.current!, tag: tag.current!, ws: ws.current!, title: title.current!, clock: clock.current! });
-    sim.current = s;
-    return () => s.dispose();
-  }, []);
-  const pick = (m: WmMode) => { setMode(m); sim.current?.setMode(m); };
-  return (
-    <figure className="monitor rv">
-      <div className="mon-frame fx" id="wm" ref={frame}>
-        <Fx />
-        <span className="mon-tag" id="wm-tag" ref={tag}>LIVE · XCYWM · CAMERA OVER THE CANVAS</span>
-        <div className="wm-bar"><span className="wm-ws" id="wm-ws" ref={ws}><b>◆1</b> 2 3 4</span><span id="wm-title" ref={title}>xcyOS</span><span id="wm-clock" ref={clock}>00:00</span></div>
-        <div className="wm-strip" id="wm-strip" ref={strip}>
-          {APPS.map((a, i) => (
-            <div className="wm-win" key={a.t}>
-              <div className="wt"><span>{a.t}</span><span>{i + 1}</span></div>
-              <pre dangerouslySetInnerHTML={{ __html: gap(esc(a.body)) }} />
-              <i className="wg" aria-hidden="true" />
-            </div>
-          ))}
-        </div>
-        <div className="wm-mini" id="wm-mini" ref={mini}>{APPS.map((a) => <i key={a.t}><b /></i>)}</div>
-      </div>
-      <figcaption className="mon-cap">
-        <div className="mon-id">{children}</div>
-        <div className="mon-ctl">
-          {WM_MODES.map(([m, label]) => <button key={m} data-wm={m} className={m === mode ? "on" : undefined} onClick={() => pick(m)}>{label}</button>)}
-        </div>
-      </figcaption>
-    </figure>
-  );
 }
 
 /** 04 / rollback: click a snapshot, watch `oxcy rollback` make it the system */

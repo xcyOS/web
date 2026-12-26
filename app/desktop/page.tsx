@@ -31,7 +31,7 @@ export default function Desktop() {
   return (
     <Page path="/desktop" facts={[["workspaces", 0], ["gestures and keys", bound], ["options", options], ["IPC commands", facts.cli.length], ["Wayland protocols", "40+"], ["cameras", <>1 <small>per screen</small></>]]}
       jump={[["sim", "try it"], ["camera", "the camera"], ["bindings", "bindings"], ["options", "options"], ["ipc", "scripting"]]}>
-      <Sub id="sim">Three views of one canvas</Sub>
+      <Sub id="sim">Watch it, move it, dress it</Sub>
       <Sim />
 
       <Sub id="camera">Windows stay, the camera moves</Sub>

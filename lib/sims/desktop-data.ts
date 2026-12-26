@@ -1,20 +1,20 @@
-import BRAND from "../data/brand.json" with { type: "json" };
-import { sentences } from "../names.mjs";
+import looks from "../data/looks.json" with { type: "json" };
+import plane from "../data/plane.json" with { type: "json" };
 
-const LINES = [BRAND.system, "", ...sentences(BRAND.tagline)], WIDE = Math.max(16, ...LINES.map((l) => l.length));
-/** the front page of this site, as a terminal would draw it */
-const PAGE = [`┌${"─".repeat(WIDE + 1)}┐`, ...LINES.map((l) => `│ ${l.padEnd(WIDE)}│`), `└${"─".repeat(WIDE + 1)}┘`].join("\n");
+// The pictures and films in public/shell, these two lists included, come from xcyOS: docs/assets/shell.py --site.
 
-/** the windows of the desktop sim: title and body. Canvas positions are in lib/sims/desktop.ts. */
-export const APPS: readonly { t: string; body: string }[] = [
-  { t: "kitty · ~", body: "$ oxcy session status\nsession   oxcyde (xcywm)\nshell     xcysh\nlogin     xcygreet\n\n$ oxcy doctor\n✓ kernel     7.3.10-xcyos-zen\n✓ scheduler  bore (1000 hz)\n✓ i/o        adios\n✓ zram       zstd (50%)\n$ █" },
-  { t: "launcher · xcysh", body: "> 2+2*3\n  = 8\n> vrr\n  settings › screens › vrr\n> /notes\n  ~/notes/plan.md\n  ─────────────\n  apps · windows · files" },
-  { t: "nvim · plan.md", body: "## Done\n- one tree, one version\n- packages built and signed\n- two 7.3.10 kernels\n\n## Next\n- the first publish\n- the first image\n- v0.1.0 on stable\n- real hardware" },
-  { t: "btop", body: "cpu ▁▁▂▁▁▁▁▁▂▁▁▁\nmem ███░░░░░░░ 2.1G\nnet ▁▁▁▂▁▁▁▁▁▁\n\nxcywm          0.4%\nxcysh          0.1%\npipewire      0.3%\nkitty         0.1%" },
-  { t: "firefox · os.xcy.cx", body: PAGE },
-  { t: "xcyplay · neo", body: "▶ 01:12:44 / 02:01:09\nvaapi · hdr10 · pq\n\n████████████░░░░░░" },
+/** the parts of the desktop on its plane: a window has a title, a widget has none */
+export const PARTS: readonly { file: string; title: string | null; x: number; y: number; w: number; h: number }[] = plane;
+/** name, background, accent, second accent */
+export const THEMES = looks as unknown as readonly (readonly [string, string, string, string])[];
+export const STYLES = ["modern", "terminal", "pixel"] as const;
+
+export type Tab = "tour" | "canvas" | "launcher" | "panels" | "looks";
+/** button, the line over the screen, the line under it, what a screen reader hears */
+export const TABS: readonly (readonly [Tab, string, string, string])[] = [
+  ["tour", "FILM · OXCYDE · THIRTEEN SECONDS", "The camera moves, the launcher finds a file, the controls open, and the whole desktop changes its style three times.", "The oxcyde desktop: a bar, a dock and widgets over a dotted wallpaper, the launcher, the control panel, then the same desktop in other styles and themes."],
+  ["canvas", "LIVE · XCYWM · CAMERA OVER THE CANVAS", "Drag to move the camera, or pick a window.", "Windows of the file manager, the viewer, the player and the settings on one endless plane."],
+  ["launcher", "FILM · XCYSH · LAUNCHER", "One field for apps, sums, settings, files, commands, emoji and the clipboard.", "The launcher answering one question after another: an app, a sum, a setting, a command, an emoji, the clipboard."],
+  ["panels", "FILM · XCYSH · PANELS OF THE BAR", "What the bar opens: controls, music, network, the calendar and the machine.", "The panels of the bar opening one after another."],
+  ["looks", "LIVE · XCYSH · THREE STYLES, FIFTEEN THEMES", "", "The desktop in the chosen style and theme."],
 ];
-
-export type WmMode = "canvas" | "cluster" | "overview";
-export const WM_MODES: readonly (readonly [WmMode, string])[] = [["canvas", "canvas"], ["cluster", "cluster"], ["overview", "overview"]];
-export const WM_TAG: Record<WmMode, string> = { canvas: "LIVE · XCYWM · CAMERA OVER THE CANVAS", cluster: "LIVE · XCYWM · SNAPPED CLUSTER · MOD+M", overview: "LIVE · XCYWM · ZOOM TO FIT · MOD+W" };

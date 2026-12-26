@@ -1,17 +1,17 @@
 {
- "sha": "b565a182597a2e84cea73591d2cf299001eff791",
+ "sha": "a3b30b386ad3c41a671e924126c40807e576f56a",
  "date": "2026-12-26",
- "history": 206,
+ "history": 213,
  "tree": {
   "files": 1744,
-  "lines": 425494,
-  "rust": 348718,
+  "lines": 425536,
+  "rust": 348758,
   "rustFiles": 1003,
-  "bytes": 37499044,
+  "bytes": 37277474,
   "dirs": [
    {
     "k": "xcywm",
-    "n": 293279,
+    "n": 293304,
     "f": 976,
     "kids": [
      {
@@ -21,7 +21,7 @@
      },
      {
       "k": "shell",
-      "n": 104319,
+      "n": 104344,
       "f": 395
      },
      {
@@ -43,12 +43,12 @@
    },
    {
     "k": "tools",
-    "n": 113155,
+    "n": 113170,
     "f": 522,
     "kids": [
      {
       "k": "crates",
-      "n": 112601,
+      "n": 112616,
       "f": 516
      },
      {
@@ -118,7 +118,7 @@
    },
    {
     "path": "tools/crates/oxcy-ops/src/selftest.rs",
-    "n": 2813
+    "n": 2817
    },
    {
     "path": "xcywm/compositor/src/tests/window_animation.rs",
@@ -170,10 +170,96 @@
    }
   ]
  },
- "tests": 2120,
- "testsAll": 6695,
+ "tests": 2121,
+ "testsAll": 6697,
  "rustVersion": "1.99.0",
  "commits": [
+  {
+   "sha": "a3b30b386ad3c41a671e924126c40807e576f56a",
+   "date": "2026-12-26T07:45:43+00:00",
+   "subject": "Pin the lab fixes in both templates (revision 49)",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "b2b846f4cb08121735097ef9ecdd50f67a7c54c1",
+   "date": "2026-12-26T07:40:56+00:00",
+   "subject": "LAB.md: how long kernel-rollback takes, and its 21 checks",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 1,
+   "areas": [
+    "docs"
+   ]
+  },
+  {
+   "sha": "9d0ca4c0d41c34294db6479c1edb8c9174e5beed",
+   "date": "2026-12-26T07:40:55+00:00",
+   "subject": "The lab's picture of an installed desktop is taken once it has drawn, not on a black screen",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "496c05e739fdb88f4a43e1503b3813311d7ae700",
+   "date": "2026-12-26T07:40:55+00:00",
+   "subject": "The lab's staged kernel keeps the old one in /boot as a real package does, and a gate holds the kernels to preserve=yes",
+   "body": "",
+   "files": 2,
+   "add": 10,
+   "del": 2,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "8dddf245b90dc0d67beca20ad01bda25a8a5e5db",
+   "date": "2026-12-26T07:40:55+00:00",
+   "subject": "The installer's spinner shows no letters on the text console, whose font has no braille",
+   "body": "",
+   "files": 2,
+   "add": 9,
+   "del": 1,
+   "areas": [
+    "CHANGELOG.md",
+    "tools"
+   ]
+  },
+  {
+   "sha": "e0a18deb11e2710ab43516c4a85862a60fe4a0c2",
+   "date": "2026-12-26T07:40:54+00:00",
+   "subject": "The dock shows the icons of Files and the viewer from the first login on: an icon folder made after the first look-up is searched too",
+   "body": "",
+   "files": 3,
+   "add": 37,
+   "del": 11,
+   "areas": [
+    "xcywm",
+    "CHANGELOG.md"
+   ]
+  },
+  {
+   "sha": "d669d1066f5bc141ffc9cae76bf7fc93aed4e1f9",
+   "date": "2026-12-26T07:25:11+00:00",
+   "subject": "The site pictures of the README show the new names",
+   "body": "",
+   "files": 6,
+   "add": 0,
+   "del": 0,
+   "areas": [
+    "docs"
+   ]
+  },
   {
    "sha": "b565a182597a2e84cea73591d2cf299001eff791",
    "date": "2026-12-26T07:19:29+00:00",
@@ -3854,7 +3940,7 @@
   {
    "name": "oxcy-install",
    "at": "tools/crates/oxcy-install",
-   "n": 13180,
+   "n": 13187,
    "deps": [
     "oxcy-common",
     "oxcy-live",
@@ -3906,7 +3992,7 @@
   {
    "name": "oxcy-ops",
    "at": "tools/crates/oxcy-ops",
-   "n": 16686,
+   "n": 16690,
    "deps": [
     "oxcy-common",
     "oxcy-iso",
@@ -3928,7 +4014,7 @@
   {
    "name": "oxcy-qa",
    "at": "tools/crates/oxcy-qa",
-   "n": 9783,
+   "n": 9787,
    "deps": [
     "oxcy-common",
     "oxcy-iso",
@@ -4094,7 +4180,7 @@
   {
    "name": "xcywm-px",
    "at": "xcywm/shell/shell/px",
-   "n": 11100,
+   "n": 11125,
    "deps": [],
    "w": "Canvas, styles, fonts, theme and immediate-mode UI shared by the oxcyde shell and its modules"
   },
@@ -8504,7 +8590,7 @@
      "`oxcy lab kernel-rollback`",
      "clone",
      "the running kernel, repackaged as a newer revision, arrives by `oxcy update`; the old one stays in `/boot`; `oxcy rollback` of the snapshot before it; `update`, `track`, `rollback --to`, `kernel add` and `kernel remove` answer \"reboot first\"; the old kernel after the reboot",
-     "not yet run"
+     "1 min, 21 checks"
     ],
     [
      "`oxcy lab fault update-poweroff`",
@@ -9521,10 +9607,10 @@
   {
    "n": "oxcy",
    "v": "0.1.0",
-   "r": 48,
+   "r": 49,
    "l": "GPL-3.0-or-later",
    "w": "xcyOS toolchain - the Rust operating plane (std-only, multi-call)",
-   "pin": "f2229e7",
+   "pin": "b2b846f",
    "p": "system/srcpkgs/oxcy/template"
   },
   {
@@ -9539,10 +9625,10 @@
   {
    "n": "xcywm",
    "v": "0.1.0",
-   "r": 48,
+   "r": 49,
    "l": "GPL-3.0-or-later, MIT",
    "w": "Trackpad-first infinite canvas Wayland compositor (the xcyOS desktop)",
-   "pin": "f2229e7",
+   "pin": "b2b846f",
    "p": "system/srcpkgs/xcywm/template"
   }
  ],

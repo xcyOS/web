@@ -61,7 +61,7 @@ const nextConfig: NextConfig = {
         ],
       },
       // a path that is no page answers with the not-found document, so its hashes are the default
-      { source: "/((?!_next/|explorer/|wikidata/|api/).*)", headers: [{ key: "Content-Security-Policy", value: csp(hashes["404"]) }] },
+      { source: "/((?!_next/|shell/|explorer/|wikidata/|api/).*)", headers: [{ key: "Content-Security-Policy", value: csp(hashes["404"]) }] },
       ...Object.entries(hashes).filter(([path]) => path !== "404").map(([source, h]) => ({ source, headers: [{ key: "Content-Security-Policy", value: csp(h) }] })),
       { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: assets }] },
       // assets need none of that: a short policy, which is also the policy the two workers run under
@@ -74,6 +74,7 @@ const nextConfig: NextConfig = {
       { source: "/explorer/repo-:chunk.json", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/board/:theme.png", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       { source: "/board/cells-:size.gz", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      { source: "/shell/:file", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       { source: "/og.jpg", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
     ];
   },

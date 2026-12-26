@@ -1,6 +1,41 @@
 {
- "at": "2026-12-26T07:21:34.746Z",
+ "at": "2026-12-26T07:58:38.945Z",
  "commits": [
+  {
+   "sha": "a3b30b386ad3c41a671e924126c40807e576f56a",
+   "date": "2026-12-26T07:45:43+00:00",
+   "subject": "Pin the lab fixes in both templates (revision 49)"
+  },
+  {
+   "sha": "b2b846f4cb08121735097ef9ecdd50f67a7c54c1",
+   "date": "2026-12-26T07:40:56+00:00",
+   "subject": "LAB.md: how long kernel-rollback takes, and its 21 checks"
+  },
+  {
+   "sha": "9d0ca4c0d41c34294db6479c1edb8c9174e5beed",
+   "date": "2026-12-26T07:40:55+00:00",
+   "subject": "The lab's picture of an installed desktop is taken once it has drawn, not on a black screen"
+  },
+  {
+   "sha": "496c05e739fdb88f4a43e1503b3813311d7ae700",
+   "date": "2026-12-26T07:40:55+00:00",
+   "subject": "The lab's staged kernel keeps the old one in /boot as a real package does, and a gate holds the kernels to preserve=yes"
+  },
+  {
+   "sha": "8dddf245b90dc0d67beca20ad01bda25a8a5e5db",
+   "date": "2026-12-26T07:40:55+00:00",
+   "subject": "The installer's spinner shows no letters on the text console, whose font has no braille"
+  },
+  {
+   "sha": "e0a18deb11e2710ab43516c4a85862a60fe4a0c2",
+   "date": "2026-12-26T07:40:54+00:00",
+   "subject": "The dock shows the icons of Files and the viewer from the first login on: an icon folder made after the first look-up is searched too"
+  },
+  {
+   "sha": "d669d1066f5bc141ffc9cae76bf7fc93aed4e1f9",
+   "date": "2026-12-26T07:25:11+00:00",
+   "subject": "The site pictures of the README show the new names"
+  },
   {
    "sha": "b565a182597a2e84cea73591d2cf299001eff791",
    "date": "2026-12-26T07:19:29+00:00",
@@ -65,41 +100,6 @@
    "sha": "983a1031b2462129ac78f75133497dfe1a0d96f9",
    "date": "2026-12-26T00:08:35+00:00",
    "subject": "Merge remote-tracking branch 'origin/claude/project-thread-hq1lve' into claude/project-thread-z1ue54"
-  },
-  {
-   "sha": "6b9d0dc9446ab324810fe93ddbb982c4924ccfa4",
-   "date": "2026-12-26T00:08:35+00:00",
-   "subject": "Merge branch 'lane/q3' into claude/project-thread-z1ue54"
-  },
-  {
-   "sha": "c9f5bbd909962c2fc334dfd401c19eb519c3998d",
-   "date": "2026-12-26T00:08:35+00:00",
-   "subject": "Merge branch 'lane/q4'"
-  },
-  {
-   "sha": "5a561aa2f6557365fa6baceee38f13bea8d6487f",
-   "date": "2026-12-26T00:08:23+00:00",
-   "subject": "Merge branch 'lane/p5' into claude/project-thread-z1ue54"
-  },
-  {
-   "sha": "23fab30fa65865ed22aa74648dfa554a690e9782",
-   "date": "2026-12-26T00:08:23+00:00",
-   "subject": "Merge branch 'lane/q5' into claude/project-thread-z1ue54"
-  },
-  {
-   "sha": "4ded2274f2eb7cbd12c9611f23985c4d40aade9b",
-   "date": "2026-12-26T00:08:22+00:00",
-   "subject": "Merge branch 'lane/p2'"
-  },
-  {
-   "sha": "b54fc46c697f512c7745de89e66d2f93203bfec8",
-   "date": "2026-12-26T00:08:16+00:00",
-   "subject": "Merge branch 'lane/p4' into claude/project-thread-z1ue54"
-  },
-  {
-   "sha": "c1b852bc2a9650a9f65bb511c618df8e3a7122af",
-   "date": "2026-12-26T00:08:16+00:00",
-   "subject": "Merge branch 'lane/p3' into claude/project-thread-z1ue54"
   }
  ],
  "ledger": {

@@ -1,4 +1,5 @@
-import { BootSim, DesktopSim, InstallerSim, RollbackSim } from "../sims";
+import { DesktopShow } from "../desktop-show";
+import { BootSim, InstallerSim, RollbackSim } from "../sims";
 import { facts } from "@/lib/facts";
 import { blob, tree } from "@/lib/tree";
 
@@ -18,10 +19,10 @@ export function Boot() {
 export function Desktop() {
   return (
     <>
-      <DesktopSim>
-        <span className="mon-sig">SIG-02</span><span className="mon-t">One canvas, three views</span>
-        <span className="mon-d">xcywm has no workspaces and no tiling. Windows keep the size they were given on an infinite plane, and the screen is a camera over it: a flick pans until friction stops it, <code>Mod</code>+arrow jumps to the nearest window, windows that touch snap into a cluster that resizes as one, <code>Mod+M</code> maximizes with the neighbours still attached, and <code>Mod+W</code> zooms out to fit everything. Every trackpad gesture has a mouse, keyboard and touch twin. Without working 3D the same desktop is drawn in software. Bindings: <a className="ul" href={blob("xcywm/compositor/README.md")}>xcywm/compositor/README.md</a>.</span>
-      </DesktopSim>
+      <DesktopShow>
+        <span className="mon-sig">SIG-02</span><span className="mon-t">The real shell, on one canvas</span>
+        <span className="mon-d">xcywm has no workspaces and no tiling. Windows keep the size they were given on an infinite plane, and the screen is a camera over it: a flick pans until friction stops it, <code>Mod</code>+arrow jumps to the nearest window, windows that touch snap into a cluster that resizes as one, <code>Mod+M</code> maximizes with the neighbours still attached, and <code>Mod+W</code> zooms out to fit everything. Every trackpad gesture has a mouse, keyboard and touch twin. Every bar, panel and window here was drawn by xcysh and the apps themselves, with made-up data; only the wallpaper and the camera belong to this page. Bindings: <a className="ul" href={blob("xcywm/compositor/README.md")}>xcywm/compositor/README.md</a>.</span>
+      </DesktopShow>
     </>
   );
 }
