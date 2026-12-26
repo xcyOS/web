@@ -1,0 +1,62 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-distro/src/gpumode.rs b/tools/crates/oxcy-distro/src/gpumode.rs
+index b376987..cc97e1a 100644
+--- a/tools/crates/oxcy-distro/src/gpumode.rs
++++ b/tools/crates/oxcy-distro/src/gpumode.rs
+@@ -70,7 +70,6 @@ pub fn apply_mode(root: &Path, mode: Mode, devs: &[PciDevice]) -> oxcy_common::R
+         Mode::Passthrough => Some(vfio_conf(devs, &detect(devs)).ok_or_else(|| oxcy_common::Error::missing("passthrough needs an NVIDIA GPU"))?),
+         _ => None,
+     };
+-    oxcy_common::fsx::write_atomic_mkdir(root.join(MODE_FILE), format!("{}\n", mode.id()))?;
+     if let Some(conf) = conf {
+         oxcy_common::fsx::write_atomic_mkdir(&vfio, conf)?;
+         oxcy_common::fsx::write_atomic_mkdir(&dracut, "force_drivers+=\" vfio_pci vfio vfio_iommu_type1 \"\n")?;
+@@ -79,6 +78,8 @@ pub fn apply_mode(root: &Path, mode: Mode, devs: &[PciDevice]) -> oxcy_common::R
+             oxcy_common::fsx::remove_file_if_present(f)?;
+         }
+     }
++    // last: a switch that stops halfway keeps saying the old mode
++    oxcy_common::fsx::write_atomic_mkdir(root.join(MODE_FILE), format!("{}\n", mode.id()))?;
+     Ok(())
+ }
+ 
+@@ -92,6 +93,13 @@ pub fn read_mode(root: &Path) -> oxcy_common::Result<Mode> {
+ mod tests {
+     use super::*;
+     #[test]
++    fn a_switch_that_fails_keeps_the_old_mode() {
++        let root = oxcy_common::testutil::scratch("gpumode-halfway");
++        root.dir(&format!("{VFIO_DRACUT}/x"));
++        assert!(apply_mode(&root, Mode::Performance, &[]).is_err());
++        assert_eq!(read_mode(&root).expect("read"), Mode::Hybrid);
++    }
++    #[test]
+     fn passthrough_without_a_gpu_writes_no_mode() {
+         let root = oxcy_common::testutil::scratch("gpumode-none");
+         apply_mode(&root, Mode::Passthrough, &[]).expect_err("an error");
+diff --git a/tools/crates/oxcy-live/src/gpu.rs b/tools/crates/oxcy-live/src/gpu.rs
+index f994afe..a45418a 100644
+--- a/tools/crates/oxcy-live/src/gpu.rs
++++ b/tools/crates/oxcy-live/src/gpu.rs
+@@ -122,7 +122,8 @@ fn apply_mode_here(m: oxcy_distro::gpumode::Mode, devs: &[hw::PciDevice]) -> oxc
+     // every kernel's initramfs carries the mode (a znver flavor and the rescue kernel too, not only linux-xcyos)
+     let kernels = run::probe("xbps-query", &["-l"]).map(|l| kernels_in(&l)).ok().filter(|k| !k.is_empty()).unwrap_or_else(installed_kernel_packages);
+     run::Cmd::new("xbps-reconfigure").arg("-f").args(&kernels).deadline(run::LONG).run_checked()?;
+-    run::Cmd::new("oxcy").args(["boot", "update"]).deadline(run::PROBE).run_checked()?;
++    // grub-mkconfig on a GRUB install takes minutes
++    run::Cmd::new("oxcy").args(["boot", "update"]).deadline(run::LONG).run_checked()?;
+     Ok(())
+ }
+ 
+@@ -407,6 +408,11 @@ fn policy(dry_run: bool) -> ExitCode {
+ mod tests {
+     use super::*;
+     #[test]
++    fn a_mode_switch_waits_for_the_boot_menu_as_long_as_grub_takes() {
++        let src = include_str!("gpu.rs");
++        assert!(src.contains(concat!(r#"args(["boot", "update"])"#, ".deadline(run::LONG)")));
++    }
++    #[test]
+     fn a_dry_run_that_would_change_the_drivers_is_refused() {
+         use oxcy_common::world::{Reply, Stage};
+         let root = oxcy_common::testutil::scratch("gpu-dry");

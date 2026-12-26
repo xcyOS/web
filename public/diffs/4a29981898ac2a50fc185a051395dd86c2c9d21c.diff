@@ -1,0 +1,14 @@
+left 0 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 2b46fb6..a6ced4d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -29,6 +29,8 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   system shows a wrong hour after the other ran.
+ * An online install sets a clock that is more than a day wrong before it
+   downloads, so an empty clock battery does not stop it.
++* The online image fetches Void's packages from its CDN, sixteen at a time, and
++  slows down when a server asks it to.
+ * A disk installed in BIOS mode also starts on a PC, or with a firmware setting,
+   that knows only UEFI.
+ * When an install fails, `l` saves its log to a USB stick, with every password

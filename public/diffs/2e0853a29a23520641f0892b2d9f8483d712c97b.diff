@@ -1,0 +1,88 @@
+left 0 cut 0
+diff --git a/system/srcpkgs/oxcy-defaults/template b/system/srcpkgs/oxcy-defaults/template
+index be76e23..79ae82a 100644
+--- a/system/srcpkgs/oxcy-defaults/template
++++ b/system/srcpkgs/oxcy-defaults/template
+@@ -1,7 +1,7 @@
+ # Template file for 'oxcy-defaults'
+ pkgname=oxcy-defaults
+ version=0.1.0
+-revision=21
++revision=22
+ # oxcy (>=0.1.0, the version it is built at): the session launcher, kernel hooks and runit services are
+ # oxcy APPLET SYMLINKS (v6 multi-call binary, ADR-036) -- the binary must
+ # be present for the symlinks to resolve. runit-void ships vlogger, the
+diff --git a/system/srcpkgs/oxcy-greetd/template b/system/srcpkgs/oxcy-greetd/template
+index ad0a009..b4af3f1 100644
+--- a/system/srcpkgs/oxcy-greetd/template
++++ b/system/srcpkgs/oxcy-greetd/template
+@@ -8,7 +8,7 @@
+ # oxcy-session, ADR-013), so the config carries no autologin.
+ pkgname=oxcy-greetd
+ version=0.1.0
+-revision=5
++revision=6
+ depends="greetd tuigreet oxcy>=0.1.0"
+ # the unprivileged account greetd runs tuigreet as ([default_session] user)
+ system_accounts="_greeter"
+diff --git a/system/srcpkgs/oxcy/template b/system/srcpkgs/oxcy/template
+index 15539d2..eebc6ab 100644
+--- a/system/srcpkgs/oxcy/template
++++ b/system/srcpkgs/oxcy/template
+@@ -9,8 +9,8 @@
+ # xcyOS tags releases; `oxcy build oxcy` packs the checkout instead.
+ pkgname=oxcy
+ version=0.1.0
+-revision=59
+-_commit=34bd4f4b3cd765fd72aba20d2457cd576ace1e4f
++revision=60
++_commit=666a8cc1848e38de6b3d1af6724b5e670a251342
+ build_style=cargo
+ # the Cargo workspace lives in tools/ of the repository tarball
+ build_wrksrc=tools
+@@ -25,7 +25,7 @@ license="GPL-3.0-or-later"
+ homepage="https://os.xcy.cx"
+ wrksrc="oxcy-${_commit}"
+ distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+-checksum=d1b4c4f7a352ffc5e0ccce4c9808b02ba1db28ec87df7a770d51ab254a62d70d
++checksum=414d9b95349edacb0727653ef21509b4dfffc140c6a17199d4e29f5073967da2
+ # ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/oxcy/template
+ 
+ post_install() {
+diff --git a/system/srcpkgs/oxcyde/template b/system/srcpkgs/oxcyde/template
+index 40e2e4a..c24acc4 100644
+--- a/system/srcpkgs/oxcyde/template
++++ b/system/srcpkgs/oxcyde/template
+@@ -7,7 +7,7 @@
+ # (/etc/xdg/xcywm/config.toml) and the login entry (oxcyde.desktop).
+ pkgname=oxcyde
+ version=0.1.0
+-revision=4
++revision=5
+ metapackage=yes
+ # xcysh is the bar, launcher, lock, notifications, OSD and polkit agent;
+ # xcywm draws the wallpaper and the night light. Around them: kitty, the
+diff --git a/system/srcpkgs/xcywm/template b/system/srcpkgs/xcywm/template
+index 213358d..dad730c 100644
+--- a/system/srcpkgs/xcywm/template
++++ b/system/srcpkgs/xcywm/template
+@@ -31,8 +31,8 @@
+ #     checks both.
+ pkgname=xcywm
+ version=0.1.0
+-revision=59
+-_commit=34bd4f4b3cd765fd72aba20d2457cd576ace1e4f
++revision=60
++_commit=666a8cc1848e38de6b3d1af6724b5e670a251342
+ build_style=cargo
+ build_wrksrc=xcywm
+ build_helper="qemu"
+@@ -49,7 +49,7 @@ license="GPL-3.0-or-later, MIT"
+ homepage="https://os.xcy.cx"
+ wrksrc="oxcy-${_commit}"
+ distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+-checksum=d1b4c4f7a352ffc5e0ccce4c9808b02ba1db28ec87df7a770d51ab254a62d70d
++checksum=414d9b95349edacb0727653ef21509b4dfffc140c6a17199d4e29f5073967da2
+ # ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/xcywm/template
+ 
+ _programs="xcysh xcywm-agents xcywm-updates xcywm-game

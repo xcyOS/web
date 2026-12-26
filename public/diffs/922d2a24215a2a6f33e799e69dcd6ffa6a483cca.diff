@@ -1,0 +1,57 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/notif.rs b/xcywm/shell/shell/src/notif.rs
+index 61858dd..98788e3 100644
+--- a/xcywm/shell/shell/src/notif.rs
++++ b/xcywm/shell/shell/src/notif.rs
+@@ -196,14 +196,14 @@ impl Notifs {
+     pub fn resume(&mut self) {
+         self.last = Some(Instant::now());
+     }
+-    /// what no list can show any more is let go: pictures past the undo, ids of notes that are gone
+-    fn forget(&mut self) {
+-        self.undo.take_if(|u| u.0.elapsed().as_secs() > UNDO_S);
+-        if self.closed.is_empty() {
+-            return;
++    /// true with no card up; while nothing moves what no list can show any more is let go: pictures past the undo, ids of notes that are gone
++    fn idle(&mut self) -> bool {
++        if self.wait_ms().is_none() {
++            self.undo.take_if(|u| u.0.elapsed().as_secs() > UNDO_S);
++            let kept: std::collections::HashSet<u32> = self.history.iter().chain(self.undo.iter().flat_map(|u| &u.1)).map(|n| n.id).collect();
++            self.closed.retain(|id| kept.contains(id));
+         }
+-        let kept: std::collections::HashSet<u32> = self.history.iter().chain(self.undo.iter().flat_map(|u| &u.1)).map(|n| n.id).collect();
+-        self.closed.retain(|id| kept.contains(id));
++        self.popups.is_empty()
+     }
+ }
+ 
+@@ -637,8 +637,7 @@ impl App {
+     }
+     pub fn notif_tick(&mut self) -> bool {
+         let ns = &mut self.st.notifs;
+-        if ns.popups.is_empty() {
+-            ns.forget();
++        if ns.idle() {
+             ns.last = None;
+             return false;
+         }
+@@ -1104,15 +1103,16 @@ pub(crate) mod tests {
+         assert_eq!(ns.restore(50), 0, "nothing left to undo");
+         assert_eq!(ns.take_for_undo(|n| n.id == 4), 1);
+         ns.remove(1, true);
+-        ns.forget();
++        ns.idle();
+         assert_eq!(
+             ns.closed.iter().copied().collect::<std::collections::BTreeSet<_>>(),
+             [2, 3, 4].into(),
+             "a note that can come back stays closed, note 1 is gone for good"
+         );
+         ns.undo.as_mut().unwrap().0 -= Duration::from_secs(UNDO_S + 1);
+-        ns.forget();
+-        assert!(ns.undo.is_none() && !ns.closed.contains(&4), "past the undo nothing keeps its pictures");
++        ns.history.push(Note { critical: true, born: Instant::now() - Duration::from_secs(9), ..brief(5, "app") });
++        ns.popups.push(5);
++        assert!(!ns.idle() && ns.undo.is_none() && !ns.closed.contains(&4), "past the undo nothing keeps its pictures, a card that waits for you neither");
+     }
+     #[test]
+     fn history_groups_by_app_in_order_of_the_newest_member() {

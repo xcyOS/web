@@ -1,0 +1,49 @@
+left 3 cut 0
+diff --git a/tools/crates/oxcy-sysmaint/src/crash.rs b/tools/crates/oxcy-sysmaint/src/crash.rs
+index 733b7a3..235b1ef 100644
+--- a/tools/crates/oxcy-sysmaint/src/crash.rs
++++ b/tools/crates/oxcy-sysmaint/src/crash.rs
+@@ -435,6 +435,11 @@ fn cmd_collect(args: &[String]) -> Result<String> {
+     Ok(format!("crash {} recorded", r.id))
+ }
+ 
++/// A crashed program names itself: its bytes must not drive the reader's terminal.
++fn printable(s: &str) -> String {
++    s.chars().map(|c| if c.is_control() { '?' } else { c }).collect()
++}
++
+ pub fn list_text(records: &[Record]) -> String {
+     if records.is_empty() {
+         return "no crashes recorded\n".into();
+@@ -447,7 +452,7 @@ pub fn list_text(records: &[Record]) -> String {
+             r.id,
+             oxcy_common::utc::iso8601_from_unix(r.time),
+             signal_name(r.signal),
+-            if r.exe.is_empty() { &r.comm } else { &r.exe },
++            printable(if r.exe.is_empty() { &r.comm } else { &r.exe }),
+             if r.package.is_empty() { "-" } else { &r.package },
+             core
+         ));
+@@ -466,7 +471,7 @@ pub fn show_text(r: &Record, dir: &Path) -> String {
+         ("signal", format!("{} ({})", signal_name(r.signal), r.signal)),
+         ("pid / uid", format!("{} / {}", r.pid, r.uid)),
+     ] {
+-        s.push_fmt(format_args!("{k:<10} {v}\n"));
++        s.push_fmt(format_args!("{k:<10} {}\n", printable(&v)));
+     }
+     if r.core.is_empty() {
+         s.push_fmt(format_args!("{:<10} none: {}\n", "core", r.note));
+@@ -681,6 +686,13 @@ mod tests {
+         }
+     }
+     #[test]
++    fn a_program_name_cannot_send_terminal_codes() {
++        let r = Record { comm: "x\x1b]0;t\x07".into(), ..Record::default() };
++        for text in [list_text(std::slice::from_ref(&r)), show_text(&r, std::path::Path::new("/c"))] {
++            assert!(!text.contains(['\x1b', '\x07']), "{text:?}");
++        }
++    }
++    #[test]
+     fn the_kernel_fields_parse() {
+         let c = parse_args(&args(&["4242", "1000", "1000", "11", "1765000000", "18446744073709551615", "Web", "Content"])).expect("fields");
+         assert_eq!((c.pid, c.uid, c.signal, c.time), (4242, 1000, 11, 1_765_000_000));

@@ -1,0 +1,55 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/wall.rs b/xcywm/shell/shell/src/wall.rs
+index af1bf81..b1dfcd9 100644
+--- a/xcywm/shell/shell/src/wall.rs
++++ b/xcywm/shell/shell/src/wall.rs
+@@ -199,16 +199,26 @@ fn whole_png(p: &Path) -> bool {
+         && end == *b"IEND\xaeB`\x82"
+ }
+ 
++/// a small picture is blown up in whole cells, as image's Nearest does through 16 bytes a pixel; a larger one keeps its size
++fn cells(img: &Img, w: u32, h: u32) -> Option<image::RgbImage> {
++    let (iw, ih) = (img.w as u32, img.h as u32);
++    let (w, h) = if iw <= w { (w, h) } else { (iw, ih) };
++    let from = |i: u32, old: u32, new: u32| ((i as f32 + 0.5) * (old as f32 / new as f32)) as usize;
++    let columns: Vec<usize> = (0..w).map(|x| from(x, iw, w)).collect();
++    let mut rgb = Vec::with_capacity((w * h * 3) as usize);
++    for y in 0..h {
++        let row = &img.px[from(y, ih, h) * iw as usize..][..iw as usize];
++        rgb.extend(columns.iter().flat_map(|x| [(row[*x] >> 16) as u8, (row[*x] >> 8) as u8, row[*x] as u8]));
++    }
++    image::RgbImage::from_raw(w, h, rgb)
++}
++
+ /// a whole file is of this very picture: logins and locks do not encode 4K again
+ fn bake(dst: PathBuf, img: &Img, w: u32, h: u32, mark: Option<(Theme, String)>) -> Option<PathBuf> {
+     if whole_png(&dst) {
+         return Some(dst);
+     }
+-    let rgb: Vec<u8> = img.px.iter().flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8]).collect();
+-    let mut buf = image::RgbImage::from_raw(img.w as u32, img.h as u32, rgb)?;
+-    if (img.w as u32, img.h as u32) != (w, h) && img.w as u32 <= w {
+-        buf = image::imageops::resize(&buf, w, h, image::imageops::FilterType::Nearest);
+-    }
++    let mut buf = cells(img, w, h)?;
+     if let Some((t, family)) = &mark {
+         stamp_mark(&mut buf, *t, family);
+     }
+@@ -1184,6 +1194,17 @@ mod tests {
+         assert_eq!(super::saved_background_path("path = \"/top\"\n"), None);
+     }
+     #[test]
++    fn a_small_picture_is_blown_up_to_the_same_cells_as_the_image_crate_makes() {
++        let px: Vec<u32> = (0..9 * 7u32).map(|i| 0xff00_0000 | i.wrapping_mul(0x0123_4567) >> 8).collect();
++        let small = image::RgbImage::from_fn(9, 7, |x, y| image::Rgb([16, 8, 0].map(|s| (px[(y * 9 + x) as usize] >> s) as u8)));
++        let img = crate::gfx::Img { w: 9, h: 7, px };
++        for (w, h) in [(9, 7), (36, 28), (40, 25), (9, 30), (1366, 768)] {
++            let want = image::imageops::resize(&small, w, h, image::imageops::FilterType::Nearest);
++            assert!(super::cells(&img, w, h).unwrap() == want, "{w}x{h}");
++        }
++        assert!(super::cells(&img, 8, 6).unwrap() == small, "a larger one stays");
++    }
++    #[test]
+     fn the_mark_is_baked_into_the_corner_of_the_xcywm_picture() {
+         let mut buf = image::RgbImage::from_pixel(640, 360, image::Rgb([0, 0, 0]));
+         super::stamp_mark(&mut buf, crate::config::Settings::default().theme_in(false), "");

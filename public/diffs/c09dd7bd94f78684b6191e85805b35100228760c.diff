@@ -1,0 +1,79 @@
+left 2 cut 0
+diff --git a/xcywm/shell/shell/i18n/pairs.tsv b/xcywm/shell/shell/i18n/pairs.tsv
+index 5b28c58..8e693ca 100644
+--- a/xcywm/shell/shell/i18n/pairs.tsv
++++ b/xcywm/shell/shell/i18n/pairs.tsv
+@@ -994,7 +994,7 @@ Esc — закрыть · стрелки — прокрутка · перена
+ bluetooth: устройства, сопряжение, заряд	bluetooth: devices, pairing, charge
+ службы: окна паролей, трей, порталы, диски, погода	services: password windows, tray, portals, drives, weather
+ обновления oxcyde и системы, проверка подписей, откат	updates of oxcyde and the system, signature checks, rollback
+-здоровье рабочего стола: память, версии, нехватка программ, журнал решений	desktop health: memory, versions, missing programs, the decision log
++здоровье: память, версии, нехватка программ, журнал решений	desktop health: memory, versions, missing programs, the decision log
+ о oxcyde: версия, авторы, модули	about oxcyde: version, authors, modules
+ зум значка, px	icon zoom, px
+ письма, загрузки	mail, downloads
+@@ -1061,7 +1061,7 @@ bluetooth: устройства, сопряжение, заряд	bluetooth: dev
+ предел заряда	charge limit
+ железо	hardware
+ защита читаемости	readability guard
+-панели не прозрачнее 86 %; выкл — любая прозрачность	panels no more see-through than 86 %; off: any opacity
++панели непрозрачны хотя бы на 86 %; выкл — любая прозрачность	panels stay at least 86% opaque; off: any opacity
+ обои не изменены	the wallpaper was not changed
+ обои не открылись: показаны обычные	the wallpaper did not open: the default one is shown
+ неизвестно	not known
+@@ -1138,7 +1138,7 @@ enter · пробел	enter · space
+ у этого нет своих действий	this has no actions of its own
+ Enter — выполнить · Esc — назад	Enter — run · Esc — back
+ Enter — запуск · Alt+Enter — действия · = > / ? : — режимы · Tab — буфер	Enter — launch · Alt+Enter — actions · = > / ? : — modes · Tab — clipboard
+-когда притушить, блокировать, гасить экран и засыпать, кофе, профили питания, подсветка клавиатуры	when to dim, lock, turn off the screen and sleep, caffeine, power profiles, keyboard backlight
++притушить, замок, экран, сон, кофе, профили питания, подсветка клавиш	when to dim, lock, turn off the screen and sleep, caffeine, power profiles, keyboard backlight
+ ночной свет: тёплые цвета вечером, по солнцу или по часам	night light: warm colours in the evening, by the sun or by the clock
+ питание и сон	power & sleep
+ эффекты	effects
+diff --git a/xcywm/shell/shell/i18n/pt_br.tsv b/xcywm/shell/shell/i18n/pt_br.tsv
+index 854ac4c..37b1ec3 100644
+--- a/xcywm/shell/shell/i18n/pt_br.tsv
++++ b/xcywm/shell/shell/i18n/pt_br.tsv
+@@ -1,6 +1,6 @@
+ # Brazilian Portuguese. Keys are the English reference labels.
+ readability guard	proteção de legibilidade
+-panels no more see-through than 86 %; off: any opacity	painéis até 86 % de transparência; desligado: qualquer opacidade
++panels stay at least 86% opaque; off: any opacity	painéis com pelo menos 86% de opacidade; desligado: qualquer opacidade
+ the wallpaper was not changed	o papel de parede não foi alterado
+ the wallpaper did not open: the default one is shown	o papel de parede não abriu: o padrão é exibido
+ not known	desconhecido
+diff --git a/xcywm/shell/shell/src/schema.rs b/xcywm/shell/shell/src/schema.rs
+index 9cda4c0..af40a6f 100644
+--- a/xcywm/shell/shell/src/schema.rs
++++ b/xcywm/shell/shell/src/schema.rs
+@@ -161,7 +161,7 @@ pub const ROWS: &[Row] = &[
+         "readability_guard",
+         "color",
+         "защита читаемости",
+-        "панели не прозрачнее 86 %; выкл — любая прозрачность",
++        "панели непрозрачны хотя бы на 86 %; выкл — любая прозрачность",
+         "readability guard contrast opacity transparency glass see-through minimum floor panel density low opacity lower",
+     ),
+     flag("night", "comfort", "ночной свет", "", "night light blue light filter warm colours redshift eye strain"),
+diff --git a/xcywm/shell/shell/src/settings.rs b/xcywm/shell/shell/src/settings.rs
+index a579c0c..868f8c0 100644
+--- a/xcywm/shell/shell/src/settings.rs
++++ b/xcywm/shell/shell/src/settings.rs
+@@ -94,7 +94,7 @@ pub fn desc(id: &str) -> &'static str {
+         "fonts" => "шрифты шелла, терминала и браузера",
+         "look" => "вид деталей: пиксельность, углы, размытие, значки, лёгкий режим",
+         "anim" => "как окна и панели появляются и исчезают",
+-        "power" => "когда притушить, блокировать, гасить экран и засыпать, кофе, профили питания, подсветка клавиатуры",
++        "power" => "притушить, замок, экран, сон, кофе, профили питания, подсветка клавиш",
+         "access" => "контраст, меньше движения, работа с клавиатуры и экранным диктором",
+         "bar" => "что показывает полоса сверху: модули, форма, часы",
+         "dock" => "док с программами: край, размер, прятать, числа на значках",
+@@ -115,7 +115,7 @@ pub fn desc(id: &str) -> &'static str {
+         "bt" => "bluetooth: устройства, сопряжение, заряд",
+         "agents" => "службы: окна паролей, трей, порталы, диски, погода",
+         "updates" => "обновления oxcyde и системы, проверка подписей, откат",
+-        "diag" => "здоровье рабочего стола: память, версии, нехватка программ, журнал решений",
++        "diag" => "здоровье: память, версии, нехватка программ, журнал решений",
+         "about" => "о oxcyde: версия, авторы, модули",
+         _ => "",
+     }
