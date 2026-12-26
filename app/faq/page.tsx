@@ -7,7 +7,7 @@ export const metadata = metaOf("/faq");
 
 export default function Faq() {
   return (
-    <Page path="/faq" facts={[["can I install it today?", PUBLISHED ? "on Void, to test" : "not yet"], ["is there an image?", "not yet"], ["does it cost anything?", "no"], ["does it phone home?", "no"]]}>
+    <Page path="/faq" facts={[["can I install it today?", PUBLISHED ? "to test" : "not yet"], ["is there an image?", "a small one, to test"], ["does it cost anything?", "no"], ["does it phone home?", "no"]]}>
       <Sub id="answers" note={<a className="ul" href={ISSUES}>ask another</a>}>Answers</Sub>
       <Answers />
     </Page>

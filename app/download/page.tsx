@@ -3,7 +3,7 @@ import { Bars, Card, Cmd, Page, Sub } from "@/components/kit";
 import { Channels, Packages, Sources } from "@/components/packages";
 import { built, facts, mb, later } from "@/lib/facts";
 import { File, Waits } from "@/components/file";
-import { ADDRESS, IMAGES, ISSUES, KEY_FP, OPEN, PUBLISHED, REPOSITORY_LINE } from "@/lib/links";
+import { ADDRESS, IMAGE, ISSUES, KEY_FP, OPEN, PUBLISHED, REPOSITORY_LINE } from "@/lib/links";
 import { DESKTOP } from "@/lib/size";
 import { blob } from "@/lib/tree";
 import { metaOf } from "@/lib/meta";
@@ -15,11 +15,11 @@ const desktop = sum((n) => DESKTOP.test(n));
 // a rename once left every package out of this sum
 if (!desktop) throw new Error("no package of the channel is one of the desktop: see DESKTOP in lib/size.ts");
 
-/** the disc that is not there yet, drawn from what the image builder already does */
+/** the full image, drawn dashed while it is not published */
 function Disc() {
   const rings = [["boot menu", 122, "var(--mint)"], ["live desktop", 98, "rgb(var(--ice-rgb))"], ["package repository", 74, "rgb(var(--amber-rgb))"], ["checksums", 50, "rgb(var(--vio-rgb))"]] as const;
   return (
-    <svg className="dia disc" viewBox="0 0 300 290" role="img" aria-label="An image disc with four tracks: the boot menu, the live desktop, the package repository and the checksums. It is drawn dashed because no image is published yet.">
+    <svg className="dia disc" viewBox="0 0 300 290" role="img" aria-label="The full image as a disc with four tracks: the boot menu, the live desktop, the package repository and the checksums. It is drawn dashed because the full image is not published yet.">
       {rings.map(([name, r, c], i) => <g key={name}><circle cx="150" cy="140" r={r} fill="none" stroke={c} strokeOpacity=".22" strokeWidth="20" /><circle cx="150" cy="140" r={r} fill="none" stroke={c} strokeWidth="1.5" strokeDasharray="5 6" pathLength={360} transform={`rotate(${i * 40} 150 140)`} /><text x="150" y={140 - r + 4} textAnchor="middle" className="hi">{name}</text></g>)}
       <circle cx="150" cy="140" r="26" fill="var(--bg)" stroke="var(--line-hi)" /><text x="150" y="145" textAnchor="middle" className="mi">0.1.0</text>
       <text x="150" y="284" textAnchor="middle">not pressed yet</text>
@@ -29,12 +29,12 @@ function Disc() {
 
 export default function Download() {
   return (
-    <Page path="/download" facts={[["packages", t.packages.length], ["desktop", mb(desktop)], ["one kernel", mb(by("linux-xcyos").size)], ["system tool", mb(by("oxcy").size)], ["architecture", "x86_64"], ["image", "not yet"]]}
-      jump={[["get", PUBLISHED ? "get it now" : "how to get it"], ["channel", "channels"], ["packages", "packages"], ["image", "the image"], ["check", "check a file"], ["source", "source"]]}>
+    <Page path="/download" facts={[["packages", t.packages.length], ["desktop", mb(desktop)], ["one kernel", mb(by("linux-xcyos").size)], ["system tool", mb(by("oxcy").size)], ["architecture", "x86_64"], ["small image", IMAGE.size]]}
+      jump={[["get", PUBLISHED ? "get it now" : "how to get it"], ["channel", "channels"], ["packages", "packages"], ["image", "the images"], ["check", "check a file"], ["source", "source"]]}>
       <Sub id="get" note="for a Void Linux system you are willing to break">{PUBLISHED ? "Get it today" : "How to get it"}</Sub>
       <div className="tune">
         <Card wide sig="FROM STOCK VOID // THREE LINES" k="glibc, x86_64">
-          <p className="desc">There is no installer image to download yet. {PUBLISHED ? "The packages are real, signed and complete, so a stock Void install can try them from the testing channel." : "The lab builds every package of this tree, and the first publish puts them on the testing channel, where a stock Void install can try them."} xbps shows the key once and asks; compare it with the fingerprint below.</p>
+          <p className="desc">These lines are for a Void Linux system that is already installed; for an empty disk there is <a className="ul" href="#image">a small install image</a>. {PUBLISHED ? "The packages are real, signed and complete, so a stock Void install can try them from the testing channel." : "The lab builds every package of this tree, and the first publish puts them on the testing channel, where a stock Void install can try them."} xbps shows the key once and asks; compare it with the fingerprint below.</p>
           <Waits>Not yet: nothing is published under the name xcyOS so far. These lines work from the first publish on.</Waits>
           <Cmd label="add the repository line">{`echo '${REPOSITORY_LINE}' | sudo tee /etc/xbps.d/00-xcyos-testing.conf`}</Cmd>
           <Cmd label="read the index">sudo xbps-install -S</Cmd>
@@ -51,20 +51,26 @@ export default function Download() {
       <Sub id="packages" note={PUBLISHED ? "live from the signed index" : "from an earlier build; the sizes will change"}>{PUBLISHED ? "Every file, with its hash" : "Every package"}</Sub>
       <Card><Packages initial={t} sources={facts.templates.map((x) => x.n)} /></Card>
 
-      <Sub id="image">The two images that are coming</Sub>
+      <Sub id="image" note="tested in virtual machines only">The install images</Sub>
+      <Card wide sig="THE ONLINE IMAGE // A FIRST TEST" k={IMAGE.size}>
+        <p className="desc">A text console and the installer. It downloads the system while it installs, about 2.1 GB, so it needs a network. In a virtual machine that took two minutes. <b>Nobody has started it on a real computer yet</b>, and the installer erases the disk you choose: try it in a virtual machine, or on a disk with nothing on it.</p>
+        <div className="good"><span className="k">sha256</span><br />{IMAGE.sha}</div>
+        <Cmd label="check it">{`sha256sum ${IMAGE.file}`}</Cmd>
+        <Cmd label="write it to a USB stick; this erases the stick">{`sudo dd if=${IMAGE.file} of=/dev/sdX bs=4M conv=fsync status=progress`}</Cmd>
+        <p className="hint">the second line erases the USB stick; put its own name, from <code>lsblk</code>, in place of <code>sdX</code></p>
+        <div className="eco-links"><a className="btn" href={IMAGE.url}>download the image</a><a className="btn" href={IMAGE.page}>its release, with the source</a><Link className="btn" href="/install">how it installs</Link></div>
+      </Card>
       <Card>
         <div className="disc-row">
           <Disc />
           <div>
-            <p className="desc"><b>Nothing is published here yet, and this page will not pretend otherwise.</b> A release has two images. The full one carries everything and installs without a network. The online one is as small as it can be: a text console and the installer, which downloads the system while it installs. The lab builds both and installs from them on BIOS and UEFI. What is missing is the release build, and a run on real machines.</p>
+            <p className="desc"><b>The full image is not published yet.</b> It carries everything and installs without a network. It is built, and the lab installs from it on BIOS and UEFI; it comes out after a run on real machines.</p>
             <dl className="tel">
-              <dt>full</dt><dd>boots into oxcyde, live, in a VM or from a USB stick, and installs offline</dd>
-              <dt>online</dt><dd>boots to the installer on a text console, and needs a network</dd>
+              <dt>starts</dt><dd>into oxcyde, live, in a VM or from a USB stick</dd>
               <dt>installer</dt><dd>the same on both, in <Link className="ul" href="/install">{facts.steps.length} screens</Link></dd>
-              <dt>on the full one</dt><dd>both kernels, all packages, their signatures</dd>
+              <dt>on it</dt><dd>both kernels, all packages, their signatures</dd>
               <dt>checked with</dt><dd><code>oxcy iso verify</code>, written with <code>oxcy iso flash</code></dd>
-              <dt>home</dt><dd>{IMAGES}, for frozen release images and their SHA-256 manifests; it does not answer yet</dd>
-              <dt>size</dt><dd>known when they exist; the lab&apos;s last ones were 6.5 GB and 239 MB</dd>
+              <dt>size</dt><dd>6.7 GB</dd>
             </dl>
             <div className="eco-links"><Link className="btn" href="/roadmap">what is left</Link><a className="btn" href={blob("installation/mklive/packages.xcywm.txt")}>what will be on it</a></div>
           </div>

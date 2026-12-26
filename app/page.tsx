@@ -61,7 +61,7 @@ export default function Home() {
 
       <Sub id="get" note={PUBLISHED ? "live from the repository" : "the first publish is still to come"}>Get it</Sub>
       <div className="hm">
-        <Part to="/download" text={PUBLISHED ? "Signed packages are on the testing channel today. The installer image is the next step and is not published yet." : "The lab builds every package of this tree; their first publish as xcyOS is still to come. The installer images come after them."}>
+        <Part to="/download" text={PUBLISHED ? "Signed packages are on the testing channel today. So is a first small install image, tested in virtual machines only." : "The lab builds every package of this tree; their first publish as xcyOS is still to come. The installer images come after them."}>
           <Channels initial={t} later={later} />
         </Part>
         <Part to="/repo" text="One line makes a Void system read our packages. xbps shows the key once and checks every file after that.">

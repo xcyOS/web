@@ -20,13 +20,13 @@ export function Hero() {
       <HeroStage />
       <div className="hero-copy">
         <h1 className="h1">{sentences(BRAND.tagline).slice(0, 2).map((s, i) => <span key={s} className={`hl${i + 1}`}>{s}</span>)}</h1>
-        <p className="sub" id="sub">xcyOS · ONE DESKTOP (oxcyde) · {PUBLISHED ? "SIGNED PACKAGES · ISO NEXT" : "SIGNED PACKAGES NEXT · THEN THE ISO"} <span className="cur">█</span></p>
+        <p className="sub" id="sub">xcyOS · ONE DESKTOP (oxcyde) · {PUBLISHED ? "SIGNED PACKAGES · FIRST TEST ISO" : "SIGNED PACKAGES NEXT · THEN THE ISO"} <span className="cur">█</span></p>
       </div>
       <div className="hero-cells">
         <div className="cell"><div className="k">base</div><div className="v">void glibc · runit · xbps</div></div>
         <div className="cell"><div className="k">desktop</div><div className="v">oxcyde · xcywm + xcysh</div></div>
         <div className="cell"><div className="k">kernel</div><div className="v">7.3.10 · bore · portable + zen</div></div>
-        <div className="cell"><div className="k">state</div><div className="v"><span className="led dev" /><Link className="ul" href="/download"><LivePackages built={built.testing.packages.length} /> packages {PUBLISHED ? "on testing" : "in the lab"}</Link> · {PUBLISHED ? "no image yet" : "none published yet"}</div></div>
+        <div className="cell"><div className="k">state</div><div className="v"><span className="led dev" /><Link className="ul" href="/download"><LivePackages built={built.testing.packages.length} /> packages {PUBLISHED ? "on testing" : "in the lab"}</Link> · {PUBLISHED ? "first test image" : "none published yet"}</div></div>
       </div>
     </section>
   );

@@ -4,9 +4,9 @@ cat: start
 say: From a Void Linux system to the oxcyde desktop, and the first things to know on it.
 box: Needs = x86-64, a Void Linux (glibc) system
 box: Channel = testing
-box: Image = not public yet
+box: Image = a small one, to test
 ---
-There is no public image yet, so today xcyOS starts from a Void Linux system you are willing to break. A virtual machine is a good place for that.
+There are two ways to start. On an empty disk, the small [install image](/download#image) downloads the system while it installs; it is a first test and has run in virtual machines only. The way below starts from a Void Linux system you are willing to break. A virtual machine is a good place for either.
 
 > [!WARNING]
 > This is the testing channel. Keep a backup of anything you care about.
@@ -27,7 +27,7 @@ xbps asks whether you trust the key. The fingerprint has to be exactly this one:
 If it is anything else, answer no. What the key signs and how to check it by hand is on the [verify page](/verify).
 
 > [!NOTE]
-> The address answers from the first publish on. The [repository page](/repo) says whether the packages are out.
+> What the channel holds now is on the [repository page](/repo).
 
 ## 2. Take what you want
 
