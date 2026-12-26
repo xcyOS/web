@@ -63,7 +63,7 @@
    "sources": [
     [
      "xcyOS",
-     "https://github.com/xcyOS/xcyOS/blob/main/README.md"
+     "https://github.com/xcyOS/oxcy/blob/main/README.md"
     ],
     [
      "Omarchy",
@@ -147,7 +147,7 @@
    "sources": [
     [
      "xcyOS",
-     "https://github.com/xcyOS/xcyOS/blob/main/release/README.md"
+     "https://github.com/xcyOS/oxcy/blob/main/release/README.md"
     ],
     [
      "Omarchy",
@@ -231,7 +231,7 @@
    "sources": [
     [
      "xcyOS",
-     "https://github.com/xcyOS/xcyOS/blob/main/xcywm/README.md"
+     "https://github.com/xcyOS/oxcy/blob/main/xcywm/README.md"
     ],
     [
      "Omarchy",
@@ -299,7 +299,7 @@
    "sources": [
     [
      "xcyOS",
-     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/KERNEL.md"
+     "https://github.com/xcyOS/oxcy/blob/main/docs/xcyos/KERNEL.md"
     ],
     [
      "Omarchy",
@@ -375,7 +375,7 @@
    "sources": [
     [
      "xcyOS",
-     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/OXCY.md"
+     "https://github.com/xcyOS/oxcy/blob/main/docs/xcyos/OXCY.md"
     ],
     [
      "Omarchy",
@@ -483,7 +483,7 @@
    "sources": [
     [
      "xcyOS",
-     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/OXCY.md"
+     "https://github.com/xcyOS/oxcy/blob/main/docs/xcyos/OXCY.md"
     ],
     [
      "Omarchy",
@@ -543,7 +543,7 @@
    "sources": [
     [
      "xcyOS",
-     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/LAB.md"
+     "https://github.com/xcyOS/oxcy/blob/main/docs/xcyos/LAB.md"
     ],
     [
      "Omarchy",
@@ -603,7 +603,7 @@
    "sources": [
     [
      "xcyOS",
-     "https://github.com/xcyOS/xcyOS/blob/main/docs/xcyos/NUMBERS.md"
+     "https://github.com/xcyOS/oxcy/blob/main/docs/xcyos/NUMBERS.md"
     ],
     [
      "Omarchy",

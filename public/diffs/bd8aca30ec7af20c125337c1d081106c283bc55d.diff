@@ -39,7 +39,7 @@ index 15da35f..d18ef40 100644
 +* The project is xcyOS (ADR-X100, ADR-X102): the tool is `oxcy`, the desktop `oxcyde` with
 +  `xcywm`, `xcysh`, `xcygreet` and the `oxcy` apps, the kernels `linux-xcyos` and
    `linux-xcyos-zen`. Machines with the old names are reinstalled, not upgraded.
- * The project lives at github.com/xcyOS/xcyOS: links, package channels
+ * The project lives at github.com/xcyOS/oxcy: links, package channels
    and the installer's QR codes point there (ADR-X100).
  * Every image build lists the source package and the void-packages commit of
 -  everything on it, and `oxcy iso sources` archives that source to release beside
@@ -551,7 +551,7 @@ index 1c94c4f..307e511 100644
  #   it fetches exactly the locked inputs and refuses any other bytes.
  #   Scheduler alternatives: BORE (default) or PRJC via XCYOS_SCHED=prjc --
  #   a PRJC build must also swap the SCHED_BORE assertion in do_configure
-@@ -60,8 +60,8 @@ maintainer="xcyOS Project <https://github.com/xcyOS/xcyOS>"
+@@ -60,8 +60,8 @@ maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
  license="GPL-2.0-only"
  homepage="https://www.kernel.org"
  
@@ -959,7 +959,7 @@ index 0adb9dd..4ae0fe4 100644
 +_flavor=""                              # OXCY: empty = portable; the zen copy sets "zen"
  _kernver="${version}-xcyos${_flavor:+-${_flavor}}_${revision}"
  short_desc="xcyOS Linux kernel and modules (${version}, BORE + Clang ThinLTO)"
- maintainer="xcyOS Project <https://github.com/xcyOS/xcyOS>"
+ maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
  license="GPL-2.0-only"
  homepage="https://www.kernel.org"
  
@@ -2027,7 +2027,7 @@ index 8b8fcdf..6eac718 100644
       command at all. -->
  <policyconfig>
    <vendor>xcyOS</vendor>
-   <vendor_url>https://github.com/xcyOS/xcyOS</vendor_url>
+   <vendor_url>https://github.com/xcyOS/oxcy</vendor_url>
 -  <action id="io.github.xcyOS.oxcy.run">
 -    <description>Change the system with oxcy</description>
 -    <message>Authentication is required to change the system with oxcy.</message>
@@ -2061,7 +2061,7 @@ index 850f49f..587ed49 100644
 +     can decide them like any other action (`oxcy gate test ACTION`). -->
  <policyconfig>
    <vendor>xcyOS</vendor>
-   <vendor_url>https://github.com/xcyOS/xcyOS</vendor_url>
+   <vendor_url>https://github.com/xcyOS/oxcy</vendor_url>
 diff --git a/system/srcpkgs/oxcy-defaults/files/polkit/49-xcyos-gate.rules b/system/srcpkgs/oxcy-defaults/files/polkit/49-xcyos-gate.rules
 similarity index 91%
 rename from system/srcpkgs/oxcy-defaults/files/polkit/49-xcyos-gate.rules
@@ -2431,7 +2431,7 @@ index 273916d..20dd837 100644
  system_accounts="_greeter"
  _greeter_homedir="/var/lib/greeter"
 @@ -22,10 +22,10 @@ license="BSD-2-Clause"
- homepage="https://github.com/xcyOS/xcyOS"
+ homepage="https://github.com/xcyOS/oxcy"
  
  do_install() {
 -	# greetd's run script = the oxcy applet symlink (busybox pattern,
@@ -2473,7 +2473,7 @@ index 03335e5..6b15238 100644
 +++ b/system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf
 @@ -1,6 +1,6 @@
  # 00-00-xcyos-repository.conf -- the xcyOS package repository (ADR-X66).
- # The stable release of xcyOS/xcyOS, signed by the key this package
+ # The stable release of xcyOS/oxcy, signed by the key this package
 -# (oxcy-keyring) ships beside it; `oxcy track` moves a system to testing
 +# (oxcy-keyring) ships beside it; `oxcy track` moves a system to testing
  # or a frozen release with a drop-in that sorts before this file.
@@ -2494,7 +2494,7 @@ index 6d300d0..deeafee 100644
  version=0.1.0
  revision=3
  short_desc="xcyOS repository signing key, repository and release ledger"
-@@ -12,7 +12,7 @@ homepage="https://github.com/xcyOS/xcyOS"
+@@ -12,7 +12,7 @@ homepage="https://github.com/xcyOS/oxcy"
  # keys from /var/db/xbps/keys/<fingerprint>.plist. Shipping them as a
  # package (Ryoku's ryoku-keyring) means a key rotation reaches installed
  # systems as an ordinary update, signed by the old key, instead of a manual
@@ -2577,7 +2577,7 @@ index ea12742..e9bbfc8 100644
 -conflicts="oxcy-defaults>=0"
 +conflicts="oxcy-defaults>=0"
  short_desc="Runtime settings for the xcyOS kernel on Void Linux (sysctl, KVM, I/O schedulers)"
- maintainer="xcyOS Project <https://github.com/xcyOS/xcyOS>"
+ maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
  license="BSD-2-Clause"
 diff --git a/system/srcpkgs/oxcy/template b/system/srcpkgs/oxcy/template
 similarity index 84%
@@ -2611,10 +2611,10 @@ index 594f904..2b72deb 100644
 +make_install_args="--path crates/oxcy"
  depends=""
  short_desc="xcyOS toolchain - the Rust operating plane (std-only, multi-call)"
- maintainer="xcyOS Project <https://github.com/xcyOS/xcyOS>"
-@@ -26,10 +26,10 @@ homepage="https://github.com/xcyOS/xcyOS"
+ maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+@@ -26,10 +26,10 @@ homepage="https://github.com/xcyOS/oxcy"
  wrksrc="xcyOS-${_commit}"
- distfiles="https://github.com/xcyOS/xcyOS/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+ distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
  checksum=33749050f702acdfa25a6fc43357b647ee000d22b5cb73e06cffa645b2d79959
 -# ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/oxcy/template
 +# ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/oxcy/template

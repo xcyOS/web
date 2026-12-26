@@ -1,0 +1,53 @@
+left 1 cut 0
+diff --git a/system/srcpkgs/greetd/template b/system/srcpkgs/greetd/template
+index 044a5de..77f5ae7 100644
+--- a/system/srcpkgs/greetd/template
++++ b/system/srcpkgs/greetd/template
+@@ -16,7 +16,7 @@
+ # build).
+ pkgname=greetd
+ version=0.10.3
+-revision=4
++revision=5
+ build_style=cargo
+ hostmakedepends="pkg-config scdoc"
+ makedepends="pam-devel"
+diff --git a/system/srcpkgs/hardened_malloc/template b/system/srcpkgs/hardened_malloc/template
+index 6f7ef2e..422ba2a 100644
+--- a/system/srcpkgs/hardened_malloc/template
++++ b/system/srcpkgs/hardened_malloc/template
+@@ -15,7 +15,7 @@
+ # run `xgensum -i hardened_malloc` if it does.
+ pkgname=hardened_malloc
+ version=14
+-revision=2
++revision=3
+ archs="x86_64"
+ short_desc="Hardened memory allocator from GrapheneOS (light and default builds)"
+ maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+diff --git a/system/srcpkgs/linux-xcyos-zen/template b/system/srcpkgs/linux-xcyos-zen/template
+index 307e511..aba1d47 100644
+--- a/system/srcpkgs/linux-xcyos-zen/template
++++ b/system/srcpkgs/linux-xcyos-zen/template
+@@ -52,7 +52,7 @@
+ # =============================================================================
+ pkgname=linux-xcyos-zen
+ version=7.3.10
+-revision=5
++revision=6
+ _flavor="zen"
+ _kernver="${version}-xcyos${_flavor:+-${_flavor}}_${revision}"
+ short_desc="xcyOS Linux kernel and modules (${version}, zen-locked, BORE + Clang ThinLTO)"
+diff --git a/system/srcpkgs/linux-xcyos/template b/system/srcpkgs/linux-xcyos/template
+index 4ae0fe4..6f990d9 100644
+--- a/system/srcpkgs/linux-xcyos/template
++++ b/system/srcpkgs/linux-xcyos/template
+@@ -45,7 +45,7 @@
+ # =============================================================================
+ pkgname=linux-xcyos
+ version=7.3.10
+-revision=5
++revision=6
+ _flavor=""                              # OXCY: empty = portable; the zen copy sets "zen"
+ _kernver="${version}-xcyos${_flavor:+-${_flavor}}_${revision}"
+ short_desc="xcyOS Linux kernel and modules (${version}, BORE + Clang ThinLTO)"

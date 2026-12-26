@@ -1,6 +1,46 @@
 {
- "at": "2026-12-26T07:58:38.945Z",
+ "at": "2026-12-26T08:26:27.328Z",
  "commits": [
+  {
+   "sha": "49d4ae0af981684d1509426ec10b97aa3a93415f",
+   "date": "2026-12-26T08:23:36+00:00",
+   "subject": "Pin the new address in both templates (revision 50)"
+  },
+  {
+   "sha": "646beb0117ea1b465c079ffe317cb4907f9abee5",
+   "date": "2026-12-26T08:23:32+00:00",
+   "subject": "The repository is xcyOS/oxcy: every link, source address and picture says so, and the changed packages build again"
+  },
+  {
+   "sha": "f480980ea744b126bb84f74cedef101cc6df101c",
+   "date": "2026-12-26T08:09:40+00:00",
+   "subject": "The public repositories get a banner and diagrams, drawn by the script that draws this README's"
+  },
+  {
+   "sha": "954645b68cc0be397bb95db97600918cf4a4ee02",
+   "date": "2026-12-26T08:04:05+00:00",
+   "subject": "The public copy of the image builder says that the packages are not out yet"
+  },
+  {
+   "sha": "045bf688f64c8212ac3351093b09a44fc2594f08",
+   "date": "2026-12-26T08:03:15+00:00",
+   "subject": "The picture script films the settings, the shortcuts, the apps and the widgets for the site"
+  },
+  {
+   "sha": "ab117d756d3716bc5710fc620b9ec758ae26203f",
+   "date": "2026-12-26T08:00:09+00:00",
+   "subject": "The site picture of the desktop shows the real shell"
+  },
+  {
+   "sha": "2bd7b9bb2e919648a678b799ffffc7af7b83fa95",
+   "date": "2026-12-26T07:57:40+00:00",
+   "subject": "The picture script makes the films and looks of the site too, and the sample folder of the file manager has English names"
+  },
+  {
+   "sha": "d848d0b25d4c6bafd4bf020116677d80cdace030",
+   "date": "2026-12-26T08:00:55+00:00",
+   "subject": "Kernels, greetd, hardened_malloc and Claude Desktop build again after the rename: their inputs changed, so their revisions do"
+  },
   {
    "sha": "a3b30b386ad3c41a671e924126c40807e576f56a",
    "date": "2026-12-26T07:45:43+00:00",
@@ -60,46 +100,6 @@
    "sha": "f9e5fedda4c0f1a85c478135c4a2d10b269d606b",
    "date": "2026-12-26T06:48:26+00:00",
    "subject": "The dot grid over the wallpaper is visible in every theme, with spacing and strength settings"
-  },
-  {
-   "sha": "c4001aebb9886a0f8b2a11eed4d945f5c8524818",
-   "date": "2026-12-26T06:22:31+00:00",
-   "subject": "The README's drawings look like the shell's modern panels"
-  },
-  {
-   "sha": "1eba4a3a5e05907ba100dd28db05187419592b2a",
-   "date": "2026-12-26T06:18:35+00:00",
-   "subject": "The README shows the shell's three styles and fifteen themes"
-  },
-  {
-   "sha": "814492ac8a4265c5071195a67cc67b815723d2f0",
-   "date": "2026-12-26T06:12:10+00:00",
-   "subject": "pins: xcywm and oxcy build from 0b85d78"
-  },
-  {
-   "sha": "0b85d7804b4a2391da06bc2577cdedb5f263979b",
-   "date": "2026-12-26T01:09:06+00:00",
-   "subject": "Idle apps sleep until something happens, a bar script's newest line shows at once, and a reload cannot swap an open actions list"
-  },
-  {
-   "sha": "29d0f8bd85c3397ac782fb32d8c758e8118322bf",
-   "date": "2026-12-26T00:35:37+00:00",
-   "subject": "The lower comment count is on record"
-  },
-  {
-   "sha": "e64e5857389285901858bf849168844bb36bb33b",
-   "date": "2026-12-26T00:31:48+00:00",
-   "subject": "The compositor's test imports are laid out as rustfmt wants them"
-  },
-  {
-   "sha": "31cca94886770ca9064e5923031b7e57beaa5aae",
-   "date": "2026-12-26T00:13:59+00:00",
-   "subject": "Changelog and ADR-X05 tell what the two rounds changed: faster drawing, one copy of each kernel, and the fixes"
-  },
-  {
-   "sha": "983a1031b2462129ac78f75133497dfe1a0d96f9",
-   "date": "2026-12-26T00:08:35+00:00",
-   "subject": "Merge remote-tracking branch 'origin/claude/project-thread-hq1lve' into claude/project-thread-z1ue54"
   }
  ],
  "ledger": {

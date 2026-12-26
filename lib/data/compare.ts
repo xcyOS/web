@@ -2,7 +2,7 @@ import { UP } from "@/lib/links";
 import { blob, tree } from "@/lib/tree";
 
 // Sources: docs/xcyos/NUMBERS.md (sizes, each with its date) and docs/xcyos/COMPARE.md (the
-// other projects, read from their own repositories on 2026-12-22) of xcyOS/xcyOS.
+// other projects, read from their own repositories on 2026-12-22) of xcyOS/oxcy.
 // Re-read them before changing a value.
 
 /** [layer, what this tree owns, its folder, what it stands on, upstream] */

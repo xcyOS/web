@@ -6,7 +6,7 @@ import { PUBLISHED, UP } from "@/lib/links";
 import { blob, tree } from "@/lib/tree";
 
 // Sources: xcywm/README.md, xcywm/compositor/README.md, xcywm/shell/README.md, NOTICE and the
-// xcywm templates in system/srcpkgs of xcyOS/xcyOS, and the testing release for what
+// xcywm templates in system/srcpkgs of xcyOS/oxcy, and the testing release for what
 // is published. Re-read them before changing a claim.
 
 /** 03 / oxcyde: the one desktop, xcywm with its shell, greeter and apps */

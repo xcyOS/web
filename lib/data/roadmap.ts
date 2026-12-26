@@ -1,4 +1,4 @@
-/* Every step comes from the tree of xcyOS/xcyOS: docs/DECISIONS.md, CHANGELOG.md,
+/* Every step comes from the tree of xcyOS/oxcy: docs/DECISIONS.md, CHANGELOG.md,
    docs/xcyos/LAB.md, docs/xcyos/KERNEL.md, release/README.md and the releases themselves;
    1 = done in the tree or published, 0 = open. The meter of a phase is the share of its done steps,
    and the front page's pipeline bar is the share over all phases. */
@@ -15,7 +15,7 @@ export const PHASE_LABEL: Record<PhaseState, string> = { done: "complete", now: 
 
 export const ROADMAP: readonly Phase[] = [
   ["PHASE 0", "One tree", "done", "Everything in one repository with one history, one version and one owner per concern, before anything ships from it.", [
-    [1, "One repository", "The desktop, the system tool, the templates, the image builder and the release pipeline in xcyOS/xcyOS; the public copies are written from it.", "ADR-X69 · X70"],
+    [1, "One repository", "The desktop, the system tool, the templates, the image builder and the release pipeline in xcyOS/oxcy; the public copies are written from it.", "ADR-X69 · X70"],
     [1, "One name, spelled by place", "xcyOS in prose, xcyos for paths, kernels and the domain, oxcy for the CLI and the base packages.", "ADR-X71"],
     [1, "One version, one NOTICE", "0.1.0 for every crate of the desktop, one NOTICE that names every part and its origin, one fresh history.", "ADR-X72"],
     [1, "One desktop", "oxcyde only: xcywm, xcysh and xcygreet, drawn in software where 3D does not work. labwc and the classic tools are retired.", "ADR-X78"],

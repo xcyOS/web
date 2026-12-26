@@ -4,7 +4,7 @@
 
 **Zero overhead. Void underneath.**
 
-The showcase site for [xcyOS](https://github.com/xcyOS/xcyOS), a fast, quiet Linux built on
+The showcase site for [xcyOS](https://github.com/xcyOS/oxcy), a fast, quiet Linux built on
 Void with one desktop of its own, two tuned kernels, snapshot rollback and a signed package repository.
 
 ### [→ os.xcy.cx](https://os.xcy.cx/)
@@ -20,7 +20,7 @@ twenty-two section pages, prerendered with [Next.js](https://nextjs.org/) 16 and
 live simulations and drawings made in the browser.
 
 Everything the site says about xcyOS comes from its repository,
-[xcyOS/xcyOS](https://github.com/xcyOS/xcyOS): the files, the package templates, the kernel lock,
+[xcyOS/oxcy](https://github.com/xcyOS/oxcy): the files, the package templates, the kernel lock,
 the release channels and every package on them. While that repository is private the site links nowhere into it and
 shows about half of its files, documents, decisions and commits; see [Open or not](#open-or-not). The packages
 are built and wait for their first publish; `lib/data/names.json` says whether the channel answers, the sync sets it,
@@ -265,7 +265,7 @@ git push https://github.com/xcycx/xcyOS-site main      # this one deploys
 Nothing here uses GitHub Actions.
 
 Every link to source, history, issues and packages starts at `SOURCE` in [`lib/brand.mjs`](lib/brand.mjs),
-which is xcyOS/xcyOS. After the first publish there, the next build turns the package links on by itself.
+which is xcyOS/oxcy. After the first publish there, the next build turns the package links on by itself.
 
 ## License
 
@@ -277,7 +277,7 @@ Three things in this repository come from elsewhere and keep their own terms:
   (`app/fonts/OFL.txt`). They are subsets of the original files, made with `scripts/subset-fonts.py`.
   Doto, the dot-matrix face of the large figures, is under the same license (`app/fonts/OFL-Doto.txt`).
 - **Explorer data.** `public/explorer/` holds the file tree and excerpts of
-  [xcyOS/xcyOS](https://github.com/xcyOS/xcyOS). That content belongs to that
+  [xcyOS/oxcy](https://github.com/xcyOS/oxcy). That content belongs to that
   repository and stays under its licenses (GPL-3.0-or-later, with MIT and BSD-2-Clause parts; see its NOTICE).
 - **Dependencies.** Next.js, React and the build tools are installed from npm under their own licenses;
   none of their code is copied into this repository.
@@ -289,5 +289,5 @@ brackets inside the corners of a panel (MIT, Copyright (c) 2026 Aaron Dudar). Th
 ## Links
 
 - Live site: [os.xcy.cx](https://os.xcy.cx/)
-- xcyOS: [github.com/xcyOS/xcyOS](https://github.com/xcyOS/xcyOS)
-- Releases: [github.com/xcyOS/xcyOS/releases](https://github.com/xcyOS/xcyOS/releases), empty until the first publish
+- xcyOS: [github.com/xcyOS/oxcy](https://github.com/xcyOS/oxcy)
+- Releases: [github.com/xcyOS/oxcy/releases](https://github.com/xcyOS/oxcy/releases), empty until the first publish

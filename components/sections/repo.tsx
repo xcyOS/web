@@ -6,7 +6,7 @@ import { CHANNEL, KEY_FP, LEDGER, LEDGER_JSON, OPEN, PUBLISHED, RELEASES, REPOSI
 import { blob, tree } from "@/lib/tree";
 
 // Sources: release/README.md, docs/DECISIONS.md (ADR-X66, X73), the oxcy-keyring template and
-// the assets of the testing and ledger releases of xcyOS/xcyOS.
+// the assets of the testing and ledger releases of xcyOS/oxcy.
 
 /** 08 / repository: the signed xbps repository, channel by channel, package by package */
 export function Repo() {

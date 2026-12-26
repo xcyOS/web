@@ -1,0 +1,452 @@
+left 14 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 38f8a50..5ceb6b2 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -122,7 +122,7 @@ version for all of its parts (`xcywm/Cargo.toml`).
+ * The project is xcyOS (ADR-X100, ADR-X102): the tool is `oxcy`, the desktop `oxcyde` with
+   `xcywm`, `xcysh`, `xcygreet` and the `oxcy` apps, the kernels `linux-xcyos` and
+   `linux-xcyos-zen`. Machines with the old names are reinstalled, not upgraded.
+-* The project lives at github.com/xcyOS/oxcy: links, package channels
++* The project lives at github.com/xcyOS/oxcy: links, package channels
+   and the installer's QR codes point there (ADR-X100).
+ * Every image build lists the source package and the void-packages commit of
+   everything on it, and `oxcy iso sources` archives that source to release beside
+diff --git a/NOTICE b/NOTICE
+index a06a423..c9a786f 100644
+--- a/NOTICE
++++ b/NOTICE
+@@ -1,6 +1,6 @@
+ xcyOS
+ Copyright (C) 2026 xCy and the xcyOS contributors
+-https://github.com/xcyOS/oxcy
++https://github.com/xcyOS/oxcy
+ 
+ xcyOS is one product in one tree. This file says which terms cover
+ which part, and whose work it is built on. It is the only NOTICE of the
+@@ -147,7 +147,7 @@ each package with its commit in /usr/share/xcyos/SOURCES.tsv. For three years
+ after we distribute an image or a package we will also give the complete
+ corresponding source of any GPL or LGPL component in it to anyone who asks,
+ for no more than the cost of providing it: open an issue at
+-https://github.com/xcyOS/oxcy/issues or use SECURITY.md.
++https://github.com/xcyOS/oxcy/issues or use SECURITY.md.
+ 
+ Names
+ -----
+diff --git a/README.md b/README.md
+index 366f9be..aa87e9f 100644
+--- a/README.md
++++ b/README.md
+@@ -26,7 +26,7 @@ redraws, no polling loops, one owner for every part of the screen.
+ | **oxcy** | the system tool: the command, its packages (`oxcy-*`) and crates, kernel parameters (`oxcy.*`) |
+ | **xcyos** | the system: folders (`/etc/xcyos`, `/var/lib/xcyos`), the `os-release` id, `XCYOS_*`, the kernels (`linux-xcyos`, `linux-xcyos-zen`) |
+ | **oxcyde** | the desktop, and the package that installs it: `xcywm` (compositor), `xcysh` (shell), `xcygreet` (login), `xcyfiles`, `xcyview`, `xcyplay`, `xcyshot` |
+-| **xcyOS/oxcy** | this repository, its releases and its packages: [xcyOS/oxcy](https://github.com/xcyOS/oxcy) |
++| **xcyOS/oxcy** | this repository, its releases and its packages: [xcyOS/oxcy](https://github.com/xcyOS/oxcy) |
+ 
+ ## What is ours
+ 
+diff --git a/SECURITY.md b/SECURITY.md
+index 100b3e9..0b82a3c 100644
+--- a/SECURITY.md
++++ b/SECURITY.md
+@@ -7,7 +7,7 @@ to report a problem and what the project treats as one.
+ ## Reporting
+ 
+ Use GitHub's private reporting on this repository: **Security → Report a
+-vulnerability** at <https://github.com/xcyOS/oxcy/security/advisories/new>.
++vulnerability** at <https://github.com/xcyOS/oxcy/security/advisories/new>.
+ Please do not open a public issue for something that lets one user of a
+ machine become another, or lets a network peer in.
+ 
+diff --git a/TRADEMARKS.md b/TRADEMARKS.md
+index 725e50f..72f6f01 100644
+--- a/TRADEMARKS.md
++++ b/TRADEMARKS.md
+@@ -17,7 +17,7 @@ You may, without asking:
+ * write about xcyOS, show its name, mark and screenshots, and link to it;
+ * pass on the images and packages unchanged, under the name they carry.
+ 
+-Please ask first ([issues](https://github.com/xcyOS/oxcy/issues))
++Please ask first ([issues](https://github.com/xcyOS/oxcy/issues))
+ before you use the name or the mark for a product, a company, a domain or an
+ account, or sell goods that carry them.
+ 
+diff --git a/system/srcpkgs/greetd/template b/system/srcpkgs/greetd/template
+index 77f5ae7..4772ae8 100644
+--- a/system/srcpkgs/greetd/template
++++ b/system/srcpkgs/greetd/template
+@@ -16,13 +16,13 @@
+ # build).
+ pkgname=greetd
+ version=0.10.3
+-revision=5
++revision=6
+ build_style=cargo
+ hostmakedepends="pkg-config scdoc"
+ makedepends="pam-devel"
+ depends="pam"
+ short_desc="Minimal and flexible login manager for Wayland (Rust)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="GPL-3.0-or-later"
+ homepage="https://git.sr.ht/~kennylevinsen/greetd"
+ distfiles="https://github.com/kennylevinsen/greetd/archive/refs/tags/${version}.tar.gz"
+diff --git a/system/srcpkgs/hardened_malloc/template b/system/srcpkgs/hardened_malloc/template
+index 422ba2a..2a8ec40 100644
+--- a/system/srcpkgs/hardened_malloc/template
++++ b/system/srcpkgs/hardened_malloc/template
+@@ -15,10 +15,10 @@
+ # run `xgensum -i hardened_malloc` if it does.
+ pkgname=hardened_malloc
+ version=14
+-revision=3
++revision=4
+ archs="x86_64"
+ short_desc="Hardened memory allocator from GrapheneOS (light and default builds)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="MIT"
+ homepage="https://github.com/GrapheneOS/hardened_malloc"
+ distfiles="https://github.com/GrapheneOS/hardened_malloc/archive/refs/tags/${version}.tar.gz"
+diff --git a/system/srcpkgs/linux-xcyos-zen/template b/system/srcpkgs/linux-xcyos-zen/template
+index aba1d47..009d4a3 100644
+--- a/system/srcpkgs/linux-xcyos-zen/template
++++ b/system/srcpkgs/linux-xcyos-zen/template
+@@ -52,11 +52,11 @@
+ # =============================================================================
+ pkgname=linux-xcyos-zen
+ version=7.3.10
+-revision=6
++revision=7
+ _flavor="zen"
+ _kernver="${version}-xcyos${_flavor:+-${_flavor}}_${revision}"
+ short_desc="xcyOS Linux kernel and modules (${version}, zen-locked, BORE + Clang ThinLTO)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="GPL-2.0-only"
+ homepage="https://www.kernel.org"
+ 
+diff --git a/system/srcpkgs/linux-xcyos/template b/system/srcpkgs/linux-xcyos/template
+index 6f990d9..26f7deb 100644
+--- a/system/srcpkgs/linux-xcyos/template
++++ b/system/srcpkgs/linux-xcyos/template
+@@ -45,11 +45,11 @@
+ # =============================================================================
+ pkgname=linux-xcyos
+ version=7.3.10
+-revision=6
++revision=7
+ _flavor=""                              # OXCY: empty = portable; the zen copy sets "zen"
+ _kernver="${version}-xcyos${_flavor:+-${_flavor}}_${revision}"
+ short_desc="xcyOS Linux kernel and modules (${version}, BORE + Clang ThinLTO)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="GPL-2.0-only"
+ homepage="https://www.kernel.org"
+ 
+diff --git a/system/srcpkgs/oxcy-base/template b/system/srcpkgs/oxcy-base/template
+index 234d37c..6d89c3e 100644
+--- a/system/srcpkgs/oxcy-base/template
++++ b/system/srcpkgs/oxcy-base/template
+@@ -12,12 +12,12 @@
+ # the base, so servers and minimal images can use the kernel layer alone.
+ pkgname=oxcy-base
+ version=0.1.0
+-revision=2
++revision=3
+ metapackage=yes
+ short_desc="xcyOS base system metapackage (kernel + runtime defaults)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="BSD-2-Clause"
+-homepage="https://github.com/xcyOS/oxcy"
++homepage="https://github.com/xcyOS/oxcy"
+ 
+ depends="base-files ncurses coreutils findutils diffutils libgcc dash bash
+  grep gzip zstd file sed gawk less util-linux which tar man-pages mdocml shadow
+diff --git a/system/srcpkgs/oxcy-defaults/files/os-release b/system/srcpkgs/oxcy-defaults/files/os-release
+index cfb2e4f..c76f5c4 100644
+--- a/system/srcpkgs/oxcy-defaults/files/os-release
++++ b/system/srcpkgs/oxcy-defaults/files/os-release
+@@ -5,4 +5,4 @@ VERSION_ID="0.1.0"
+ PRETTY_NAME="xcyOS 0.1.0"
+ ANSI_COLOR="0;34"
+ HOME_URL="https://os.xcy.cx"
+-BUG_REPORT_URL="https://github.com/xcyOS/oxcy/issues"
++BUG_REPORT_URL="https://github.com/xcyOS/oxcy/issues"
+diff --git a/system/srcpkgs/oxcy-defaults/files/polkit-actions/io.github.xcyOS.oxcy.policy b/system/srcpkgs/oxcy-defaults/files/polkit-actions/io.github.xcyOS.oxcy.policy
+index 6eac718..d60524d 100644
+--- a/system/srcpkgs/oxcy-defaults/files/polkit-actions/io.github.xcyOS.oxcy.policy
++++ b/system/srcpkgs/oxcy-defaults/files/polkit-actions/io.github.xcyOS.oxcy.policy
+@@ -9,7 +9,7 @@
+      command at all. -->
+ <policyconfig>
+   <vendor>xcyOS</vendor>
+-  <vendor_url>https://github.com/xcyOS/oxcy</vendor_url>
++  <vendor_url>https://github.com/xcyOS/oxcy</vendor_url>
+   <action id="io.github.xcyOS.oxcy.run">
+     <description>Change the system with oxcy</description>
+     <message>Authentication is required to change the system with oxcy.</message>
+diff --git a/system/srcpkgs/oxcy-defaults/files/polkit-actions/org.freedesktop.timedate1.policy b/system/srcpkgs/oxcy-defaults/files/polkit-actions/org.freedesktop.timedate1.policy
+index 587ed49..e052b94 100644
+--- a/system/srcpkgs/oxcy-defaults/files/polkit-actions/org.freedesktop.timedate1.policy
++++ b/system/srcpkgs/oxcy-defaults/files/polkit-actions/org.freedesktop.timedate1.policy
+@@ -6,7 +6,7 @@
+      can decide them like any other action (`oxcy gate test ACTION`). -->
+ <policyconfig>
+   <vendor>xcyOS</vendor>
+-  <vendor_url>https://github.com/xcyOS/oxcy</vendor_url>
++  <vendor_url>https://github.com/xcyOS/oxcy</vendor_url>
+   <action id="org.freedesktop.timedate1.set-time">
+     <description>Set the system time</description>
+     <message>Authentication is required to set the system time.</message>
+diff --git a/system/srcpkgs/oxcy-defaults/template b/system/srcpkgs/oxcy-defaults/template
+index d16c8eb..fc88c3e 100644
+--- a/system/srcpkgs/oxcy-defaults/template
++++ b/system/srcpkgs/oxcy-defaults/template
+@@ -1,7 +1,7 @@
+ # Template file for 'oxcy-defaults'
+ pkgname=oxcy-defaults
+ version=0.1.0
+-revision=17
++revision=18
+ # oxcy (>=0.1.0, the version it is built at): the session launcher, kernel hooks and runit services are
+ # oxcy APPLET SYMLINKS (v6 multi-call binary, ADR-036) -- the binary must
+ # be present for the symlinks to resolve. runit-void ships vlogger, the
+@@ -14,9 +14,9 @@ conf_files="/etc/sv/oxcy-zram/conf
+  /etc/xdg/xdg-desktop-portal/xcywm-portals.conf
+  /etc/nvidia/nvidia-application-profiles-rc.d/50-xcyos-wayland-compositors.json"
+ short_desc="xcyOS runtime defaults (identity, sysctl, services, session autostart, desktop tier, themes)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="BSD-2-Clause"
+-homepage="https://github.com/xcyOS/oxcy"
++homepage="https://github.com/xcyOS/oxcy"
+ 
+ do_install() {
+         # ---- v6: session launcher + shims are oxcy applets (ADR-036) -----
+diff --git a/system/srcpkgs/oxcy-greetd/template b/system/srcpkgs/oxcy-greetd/template
+index 20dd837..ab6c435 100644
+--- a/system/srcpkgs/oxcy-greetd/template
++++ b/system/srcpkgs/oxcy-greetd/template
+@@ -8,7 +8,7 @@
+ # oxcy-session, ADR-013), so the config carries no autologin.
+ pkgname=oxcy-greetd
+ version=0.1.0
+-revision=3
++revision=4
+ depends="greetd tuigreet oxcy>=0.1.0"
+ # the unprivileged account greetd runs tuigreet as ([default_session] user)
+ system_accounts="_greeter"
+@@ -17,9 +17,9 @@ _greeter_homedir="/var/lib/greeter"
+ make_dirs="/var/lib/greeter 0755 _greeter _greeter"
+ conf_files="/etc/greetd/config.toml"
+ short_desc="xcyOS greetd login stack (Rust: greetd + tuigreet, runit service)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="BSD-2-Clause"
+-homepage="https://github.com/xcyOS/oxcy"
++homepage="https://github.com/xcyOS/oxcy"
+ 
+ do_install() {
+ 	# greetd's run script = the oxcy applet symlink (busybox pattern,
+diff --git a/system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf b/system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf
+index 6b15238..28bbf01 100644
+--- a/system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf
++++ b/system/srcpkgs/oxcy-keyring/files/xbps-d-repository.conf
+@@ -1,5 +1,5 @@
+ # 00-00-xcyos-repository.conf -- the xcyOS package repository (ADR-X66).
+-# The stable release of xcyOS/oxcy, signed by the key this package
++# The stable release of xcyOS/oxcy, signed by the key this package
+ # (oxcy-keyring) ships beside it; `oxcy track` moves a system to testing
+ # or a frozen release with a drop-in that sorts before this file.
+ # Named to sort before Void's 00-repository-main.conf, so xcyOS packages
+diff --git a/system/srcpkgs/oxcy-keyring/template b/system/srcpkgs/oxcy-keyring/template
+index deeafee..ec410ab 100644
+--- a/system/srcpkgs/oxcy-keyring/template
++++ b/system/srcpkgs/oxcy-keyring/template
+@@ -1,11 +1,11 @@
+ # Template file for 'oxcy-keyring'
+ pkgname=oxcy-keyring
+ version=0.1.0
+-revision=3
++revision=4
+ short_desc="xcyOS repository signing key, repository and release ledger"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="BSD-2-Clause"
+-homepage="https://github.com/xcyOS/oxcy"
++homepage="https://github.com/xcyOS/oxcy"
+ 
+ # The public half of the key that signs the xcyOS repository index and the
+ # offline repository on the image (signature-by: xcyOS). xbps reads trusted
+diff --git a/system/srcpkgs/oxcy-tuning/template b/system/srcpkgs/oxcy-tuning/template
+index e9bbfc8..3a1628b 100644
+--- a/system/srcpkgs/oxcy-tuning/template
++++ b/system/srcpkgs/oxcy-tuning/template
+@@ -6,12 +6,12 @@
+ # with oxcy-defaults, so the two do not install together.
+ pkgname=oxcy-tuning
+ version=0.1.0
+-revision=3
++revision=4
+ conflicts="oxcy-defaults>=0"
+ short_desc="Runtime settings for the xcyOS kernel on Void Linux (sysctl, KVM, I/O schedulers)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="BSD-2-Clause"
+-homepage="https://github.com/xcyOS/oxcy"
++homepage="https://github.com/xcyOS/oxcy"
+ 
+ do_install() {
+ 	# packages own /usr/lib/sysctl.d and /usr/lib/udev/rules.d; a file of
+diff --git a/system/srcpkgs/oxcy/files/oxcy.1 b/system/srcpkgs/oxcy/files/oxcy.1
+index c2defc9..081a1aa 100644
+--- a/system/srcpkgs/oxcy/files/oxcy.1
++++ b/system/srcpkgs/oxcy/files/oxcy.1
+@@ -642,7 +642,7 @@ Schema-versioned OS metadata.
+ .I /etc/xcyos/cmdline.d/*.conf, /usr/lib/xcyos/cmdline.d/*.conf
+ Kernel command line snippets (oxcy boot cmdline --explain).
+ .SH SEE ALSO
+-https://github.com/xcyOS/oxcy;
++https://github.com/xcyOS/oxcy;
+ .BR xbps-query (1),
+ .BR xbps-install (1),
+ .BR dkms (8).
+diff --git a/system/srcpkgs/oxcy/template b/system/srcpkgs/oxcy/template
+index e65db95..1262e68 100644
+--- a/system/srcpkgs/oxcy/template
++++ b/system/srcpkgs/oxcy/template
+@@ -20,11 +20,11 @@ configure_args="--no-default-features"
+ make_install_args="--path crates/oxcy"
+ depends=""
+ short_desc="xcyOS toolchain - the Rust operating plane (std-only, multi-call)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="GPL-3.0-or-later"
+-homepage="https://github.com/xcyOS/oxcy"
+-wrksrc="xcyOS-${_commit}"
+-distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
++homepage="https://github.com/xcyOS/oxcy"
++wrksrc="oxcy-${_commit}"
++distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+ checksum=0056465387a343d4c9a655a7d01dde22de62040d8a2866c605969046d3e5d6c0
+ # ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/oxcy/template
+ 
+diff --git a/system/srcpkgs/oxcyde/template b/system/srcpkgs/oxcyde/template
+index 1b6d027..b5ab9ed 100644
+--- a/system/srcpkgs/oxcyde/template
++++ b/system/srcpkgs/oxcyde/template
+@@ -7,7 +7,7 @@
+ # (/etc/xdg/xcywm/config.toml) and the login entry (oxcyde.desktop).
+ pkgname=oxcyde
+ version=0.1.0
+-revision=2
++revision=3
+ metapackage=yes
+ # xcysh is the bar, launcher, lock, notifications, OSD and polkit agent;
+ # xcywm draws the wallpaper and the night light. Around them: kitty, the
+@@ -21,8 +21,8 @@ depends="xcywm>=0.1.0 xcysh>=0.1.0 xcywm-apps xcygreet>=0.1.0 xwayland-satellite
+  brightnessctl playerctl qt6ct adwaita-icon-theme gsettings-desktop-schemas dconf
+  oxcy-defaults>=0.1.0_1 oxcy>=0.1.0"
+ short_desc="xcyOS desktop flavor (xcywm canvas compositor + xcysh)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="BSD-2-Clause"
+-homepage="https://github.com/xcyOS/oxcy"
++homepage="https://github.com/xcyOS/oxcy"
+ # The audio stack (pipewire, wireplumber, alsa-pipewire) belongs in the
+ # flavor manifest (installation/mklive/packages.xcywm.txt, Phase 6), not here.
+diff --git a/system/srcpkgs/xcywm/template b/system/srcpkgs/xcywm/template
+index c6d0956..332ccad 100644
+--- a/system/srcpkgs/xcywm/template
++++ b/system/srcpkgs/xcywm/template
+@@ -1,7 +1,7 @@
+ # Template file for 'xcywm'
+ # =============================================================================
+ # oxcyde, the xcyOS desktop: one Cargo workspace in the monorepo
+-# (github.com/xcyOS/oxcy, xcywm/), built once and split into
++# (github.com/xcyOS/oxcy, xcywm/), built once and split into
+ # packages:
+ #   xcywm           the compositor (a fork of driftwm, Klim Kostiuk, GPL-3.0-or-later)
+ #   xcysh           bar, launcher, dock, lock screen, notifications, settings
+@@ -44,11 +44,11 @@ makedepends="libffi-devel eudev-libudev-devel libxkbcommon-devel libinput-devel
+ depends="dbus xwayland-satellite"
+ checkdepends="bsdtar dbus openssh shared-mime-info fontconfig dejavu-fonts-ttf"
+ short_desc="Trackpad-first infinite canvas Wayland compositor (the xcyOS desktop)"
+-maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
++maintainer="xcyOS Project <https://github.com/xcyOS/oxcy>"
+ license="GPL-3.0-or-later, MIT"
+-homepage="https://github.com/xcyOS/oxcy"
+-wrksrc="xcyOS-${_commit}"
+-distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
++homepage="https://github.com/xcyOS/oxcy"
++wrksrc="oxcy-${_commit}"
++distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+ checksum=0056465387a343d4c9a655a7d01dde22de62040d8a2866c605969046d3e5d6c0
+ # ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/xcywm/template
+ 
+diff --git a/xcywm/THIRD-PARTY-LICENSES b/xcywm/THIRD-PARTY-LICENSES
+index ea2bf4b..97910fe 100644
+--- a/xcywm/THIRD-PARTY-LICENSES
++++ b/xcywm/THIRD-PARTY-LICENSES
+@@ -2,7 +2,7 @@ Third-party software in the oxcyde (xcywm) binaries of xcyOS
+ Made by `oxcy repo licenses --write`; do not edit by hand.
+ Cargo.lock sha256: 5f60cfd6497d6202dadbf6975266b7b0144afb72cc69ccfd48e04a789cbe572c
+ 
+-The oxcyde binaries are built from https://github.com/xcyOS/oxcy
++The oxcyde binaries are built from https://github.com/xcyOS/oxcy
+ (xcywm/; see NOTICE for its own terms). They link the crates below, each
+ under the licence it declares. Their licence and notice texts follow the
+ table, each distinct text once, with the crates that carry it.
+diff --git a/xcywm/apps/LICENSE b/xcywm/apps/LICENSE
+index 06b2c30..99a36f2 100644
+--- a/xcywm/apps/LICENSE
++++ b/xcywm/apps/LICENSE
+@@ -1,6 +1,6 @@
+ MIT License
+ 
+-Copyright (c) 2026 xCy and the xcyOS contributors (https://github.com/xcyOS/oxcy)
++Copyright (c) 2026 xCy and the xcyOS contributors (https://github.com/xcyOS/oxcy)
+ Copyright (c) 2026 Hamza Akram and the neri contributors (https://github.com/HamzaAkramv15/neri)
+ Copyright (c) 2026 Trendorin and the yami contributors (https://github.com/Trendorin/yami)
+ 
+diff --git a/xcywm/login/LICENSE b/xcywm/login/LICENSE
+index 06b2c30..99a36f2 100644
+--- a/xcywm/login/LICENSE
++++ b/xcywm/login/LICENSE
+@@ -1,6 +1,6 @@
+ MIT License
+ 
+-Copyright (c) 2026 xCy and the xcyOS contributors (https://github.com/xcyOS/oxcy)
++Copyright (c) 2026 xCy and the xcyOS contributors (https://github.com/xcyOS/oxcy)
+ Copyright (c) 2026 Hamza Akram and the neri contributors (https://github.com/HamzaAkramv15/neri)
+ Copyright (c) 2026 Trendorin and the yami contributors (https://github.com/Trendorin/yami)
+ 
+diff --git a/xcywm/shell/shell/src/proc.rs b/xcywm/shell/shell/src/proc.rs
+index cce8423..19e9ad3 100644
+--- a/xcywm/shell/shell/src/proc.rs
++++ b/xcywm/shell/shell/src/proc.rs
+@@ -3,7 +3,7 @@ use crate::app::App;
+ pub use xcywm_px::proc::{output_within, owned, wait_within};
+ pub fn curl(secs: u32, max: u64) -> std::process::Command {
+     let mut c = std::process::Command::new("curl");
+-    let ua = concat!("xcywm/", env!("CARGO_PKG_VERSION"), " (https://github.com/xcyOS/oxcy)");
++    let ua = concat!("xcywm/", env!("CARGO_PKG_VERSION"), " (https://github.com/xcyOS/oxcy)");
+     c.args(["-q", "-s", "--proto", "=https", "--proto-redir", "=https", "-A", ua, "--max-time", &secs.to_string(), "--max-filesize", &max.to_string()]);
+     c
+ }
+diff --git a/xcywm/shell/shell/src/settabs.rs b/xcywm/shell/shell/src/settabs.rs
+index 6ca259e..5a10128 100644
+--- a/xcywm/shell/shell/src/settabs.rs
++++ b/xcywm/shell/shell/src/settabs.rs
+@@ -903,7 +903,7 @@ pub(crate) fn tab_about(ui: &mut Ui, st: &State, b: R) {
+         t.text_dim,
+     );
+     y += 22;
+-    ui.text_in(PX, R::new(b.x, y, b.w, 20), "github.com/xcyOS/oxcy", t.text_faint);
++    ui.text_in(PX, R::new(b.x, y, b.w, 20), "github.com/xcyOS/oxcy", t.text_faint);
+     y += 34;
+     let up = st.started.elapsed().as_secs();
+     let rows = [

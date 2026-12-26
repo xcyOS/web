@@ -1,0 +1,71 @@
+left 1 cut 0
+diff --git a/xcywm/apps/files/src/shot.rs b/xcywm/apps/files/src/shot.rs
+index a40a08c..5a25cc5 100644
+--- a/xcywm/apps/files/src/shot.rs
++++ b/xcywm/apps/files/src/shot.rs
+@@ -44,8 +44,7 @@ fn aged() -> Instant {
+ }
+ 
+ fn fixture(root: &Path) -> std::io::Result<()> {
+-    for d in ["проекты", "фото с моря", "Downloads", "музыка", ".config"] {
+-        // i18n-ok
++    for d in ["projects", "sea photos", "Downloads", "music", ".config"] {
+         std::fs::create_dir_all(root.join(d))?;
+     }
+     crate::write_files::<&[u8]>(
+@@ -72,7 +71,7 @@ fn fixture(root: &Path) -> std::io::Result<()> {
+         *p = image::Rgba([(x * 4) as u8, (y * 5) as u8, 120, 255]);
+     }
+     let _ = img.save(root.join("sunset.png"));
+-    let _ = std::os::unix::fs::symlink(root.join("проекты"), root.join("link-to-projects")); // i18n-ok
++    let _ = std::os::unix::fs::symlink(root.join("projects"), root.join("link-to-projects"));
+     use std::os::unix::fs::PermissionsExt;
+     let mut perm = std::fs::metadata(root.join("install.sh"))?.permissions();
+     perm.set_mode(0o755);
+@@ -155,7 +154,7 @@ fn shoot(args: &[String]) -> Result<Shots, String> {
+         match t {
+             "split" => {
+                 fm.toggle_split();
+-                let d = root.join("проекты"); // i18n-ok
++                let d = root.join("projects");
+                 fm.go(d);
+             }
+             "info" => pick_cur(&mut fm, "README.md"),
+@@ -197,9 +196,9 @@ fn shoot(args: &[String]) -> Result<Shots, String> {
+             "new-folder" => fm.run(crate::fm::Cmd::NewFolder),
+             "places" | "drag" => {
+                 fm.side.push(crate::places::Place {
+-                    id: root.join("проекты").to_string_lossy().into(),
+-                    name: "проекты".into(),
+-                    path: root.join("проекты"),
++                    id: root.join("projects").to_string_lossy().into(),
++                    name: "projects".into(),
++                    path: root.join("projects"),
+                     sp: crate::picons::Special::Star,
+                     user: true,
+                 }); // i18n-ok
+@@ -320,7 +319,7 @@ fn shoot(args: &[String]) -> Result<Shots, String> {
+             "archive" => {
+                 // a real archive from the demo folder: the list is read by a thread, wait for it before drawing
+                 let tar = root.join("projects.tar");
+-                let _ = std::process::Command::new("bsdtar").current_dir(&root).args(["-cf", "projects.tar", "notes.txt", "README.md", "проекты"]).status(); // i18n-ok
++                let _ = std::process::Command::new("bsdtar").current_dir(&root).args(["-cf", "projects.tar", "notes.txt", "README.md", "projects"]).status();
+                 for _ in 0..40 {
+                     if crate::archive::get(&tar) != crate::archive::Prev::Loading {
+                         break;
+@@ -332,13 +331,13 @@ fn shoot(args: &[String]) -> Result<Shots, String> {
+                 pick_cur(&mut fm, "projects.tar");
+             }
+             "empty" => {
+-                let d = root.join("музыка"); // i18n-ok
++                let d = root.join("music");
+                 fm.go(d);
+             }
+             _ => {}
+         }
+         if t == "grid" || t == "icons" {
+-            pick_cur(&mut fm, "проекты"); // i18n-ok
++            pick_cur(&mut fm, "projects");
+         }
+         if t == "icons" {
+             fm.cfg.zoom = 4;

@@ -15,9 +15,9 @@ index f48291c..594f904 100644
  # the Cargo workspace lives in tools/ of the repository tarball
  build_wrksrc=tools
 @@ -25,7 +25,7 @@ license="GPL-3.0-or-later"
- homepage="https://github.com/xcyOS/xcyOS"
+ homepage="https://github.com/xcyOS/oxcy"
  wrksrc="xcyOS-${_commit}"
- distfiles="https://github.com/xcyOS/xcyOS/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+ distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
 -checksum=43868f923c59d2b096f19141552f483806a746c182a1248e76c4931fbc087615
 +checksum=33749050f702acdfa25a6fc43357b647ee000d22b5cb73e06cffa645b2d79959
  # ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/oxcy/template
@@ -39,9 +39,9 @@ index fd47433..cb5582b 100644
  build_wrksrc=xcywm
  build_helper="qemu"
 @@ -49,7 +49,7 @@ license="GPL-3.0-or-later, MIT"
- homepage="https://github.com/xcyOS/xcyOS"
+ homepage="https://github.com/xcyOS/oxcy"
  wrksrc="xcyOS-${_commit}"
- distfiles="https://github.com/xcyOS/xcyOS/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+ distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
 -checksum=43868f923c59d2b096f19141552f483806a746c182a1248e76c4931fbc087615
 +checksum=33749050f702acdfa25a6fc43357b647ee000d22b5cb73e06cffa645b2d79959
  # ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/xcywm/template

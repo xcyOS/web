@@ -1,17 +1,17 @@
 {
- "sha": "a3b30b386ad3c41a671e924126c40807e576f56a",
+ "sha": "49d4ae0af981684d1509426ec10b97aa3a93415f",
  "date": "2026-12-26",
- "history": 213,
+ "history": 221,
  "tree": {
-  "files": 1744,
-  "lines": 425536,
-  "rust": 348758,
+  "files": 1748,
+  "lines": 426081,
+  "rust": 348766,
   "rustFiles": 1003,
-  "bytes": 37277474,
+  "bytes": 37433687,
   "dirs": [
    {
     "k": "xcywm",
-    "n": 293304,
+    "n": 293303,
     "f": 976,
     "kids": [
      {
@@ -26,7 +26,7 @@
      },
      {
       "k": "apps",
-      "n": 25031,
+      "n": 25030,
       "f": 101
      },
      {
@@ -43,12 +43,12 @@
    },
    {
     "k": "tools",
-    "n": 113170,
+    "n": 113179,
     "f": 522,
     "kids": [
      {
       "k": "crates",
-      "n": 112616,
+      "n": 112625,
       "f": 516
      },
      {
@@ -77,30 +77,35 @@
    },
    {
     "k": "docs",
-    "n": 6820,
+    "n": 7102,
     "f": 49,
     "kids": [
      {
       "k": "xcyos",
-      "n": 2675,
+      "n": 2676,
       "f": 13
      },
      {
       "k": "assets",
-      "n": 1876,
+      "n": 2146,
       "f": 34
      }
     ]
    },
    {
     "k": "installation",
-    "n": 654,
-    "f": 19,
+    "n": 909,
+    "f": 23,
     "kids": [
      {
       "k": "mklive",
       "n": 591,
       "f": 17
+     },
+     {
+      "k": "assets",
+      "n": 248,
+      "f": 4
      }
     ]
    },
@@ -174,6 +179,110 @@
  "testsAll": 6697,
  "rustVersion": "1.99.0",
  "commits": [
+  {
+   "sha": "49d4ae0af981684d1509426ec10b97aa3a93415f",
+   "date": "2026-12-26T08:23:36+00:00",
+   "subject": "Pin the new address in both templates (revision 50)",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "646beb0117ea1b465c079ffe317cb4907f9abee5",
+   "date": "2026-12-26T08:23:32+00:00",
+   "subject": "The repository is xcyOS/oxcy: every link, source address and picture says so, and the changed packages build again",
+   "body": "",
+   "files": 41,
+   "add": 88,
+   "del": 75,
+   "areas": [
+    "system",
+    "tools",
+    "xcywm",
+    "docs"
+   ]
+  },
+  {
+   "sha": "f480980ea744b126bb84f74cedef101cc6df101c",
+   "date": "2026-12-26T08:09:40+00:00",
+   "subject": "The public repositories get a banner and diagrams, drawn by the script that draws this README's",
+   "body": "",
+   "files": 8,
+   "add": 426,
+   "del": 37,
+   "areas": [
+    "installation",
+    "AGENTS.md",
+    "docs",
+    "tools"
+   ]
+  },
+  {
+   "sha": "954645b68cc0be397bb95db97600918cf4a4ee02",
+   "date": "2026-12-26T08:04:05+00:00",
+   "subject": "The public copy of the image builder says that the packages are not out yet",
+   "body": "",
+   "files": 1,
+   "add": 3,
+   "del": 0,
+   "areas": [
+    "installation"
+   ]
+  },
+  {
+   "sha": "045bf688f64c8212ac3351093b09a44fc2594f08",
+   "date": "2026-12-26T08:03:15+00:00",
+   "subject": "The picture script films the settings, the shortcuts, the apps and the widgets for the site",
+   "body": "",
+   "files": 1,
+   "add": 56,
+   "del": 3,
+   "areas": [
+    "docs"
+   ]
+  },
+  {
+   "sha": "ab117d756d3716bc5710fc620b9ec758ae26203f",
+   "date": "2026-12-26T08:00:09+00:00",
+   "subject": "The site picture of the desktop shows the real shell",
+   "body": "",
+   "files": 2,
+   "add": 1,
+   "del": 1,
+   "areas": [
+    "README.md",
+    "docs"
+   ]
+  },
+  {
+   "sha": "2bd7b9bb2e919648a678b799ffffc7af7b83fa95",
+   "date": "2026-12-26T07:57:40+00:00",
+   "subject": "The picture script makes the films and looks of the site too, and the sample folder of the file manager has English names",
+   "body": "",
+   "files": 2,
+   "add": 108,
+   "del": 21,
+   "areas": [
+    "docs",
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d848d0b25d4c6bafd4bf020116677d80cdace030",
+   "date": "2026-12-26T08:00:55+00:00",
+   "subject": "Kernels, greetd, hardened_malloc and Claude Desktop build again after the rename: their inputs changed, so their revisions do",
+   "body": "",
+   "files": 5,
+   "add": 5,
+   "del": 5,
+   "areas": [
+    "system"
+   ]
+  },
   {
    "sha": "a3b30b386ad3c41a671e924126c40807e576f56a",
    "date": "2026-12-26T07:45:43+00:00",
@@ -3992,7 +4101,7 @@
   {
    "name": "oxcy-ops",
    "at": "tools/crates/oxcy-ops",
-   "n": 16690,
+   "n": 16699,
    "deps": [
     "oxcy-common",
     "oxcy-iso",
@@ -4081,7 +4190,7 @@
   {
    "name": "xcyfiles",
    "at": "xcywm/apps/files",
-   "n": 13924,
+   "n": 13923,
    "deps": [
     "xcywm-px"
    ],
@@ -5031,7 +5140,7 @@
   },
   {
    "id": "ADR-X91",
-   "t": "the repository is xcyOS/xcyOS",
+   "t": "the repository is xcyOS/oxcy",
    "d": "2026-12-23",
    "l": 2038
   },
@@ -5100,9 +5209,15 @@
    "t": "the tool is oxcy, the desktop oxcyde",
    "d": "2026-12-26",
    "l": 2226
+  },
+  {
+   "id": "ADR-X103",
+   "t": "this repository is xcyOS/oxcy",
+   "d": "2026-12-26",
+   "l": 2238
   }
  ],
- "adrCount": 159,
+ "adrCount": 160,
  "policy": [
   {
    "g": "CPU & platform (portable baseline; reference-rig extras)",
@@ -9517,7 +9632,7 @@
   {
    "n": "claude-desktop-xcyos",
    "v": "1.0.0",
-   "r": 15,
+   "r": 17,
    "l": "MIT",
    "w": "Claude Desktop builder for xcyOS (downloads from Anthropic, never redistributed)",
    "pin": "",
@@ -9526,7 +9641,7 @@
   {
    "n": "greetd",
    "v": "0.10.3",
-   "r": 4,
+   "r": 6,
    "l": "GPL-3.0-or-later",
    "w": "Minimal and flexible login manager for Wayland (Rust)",
    "pin": "",
@@ -9535,7 +9650,7 @@
   {
    "n": "hardened_malloc",
    "v": "14",
-   "r": 2,
+   "r": 4,
    "l": "MIT",
    "w": "Hardened memory allocator from GrapheneOS (light and default builds)",
    "pin": "",
@@ -9544,7 +9659,7 @@
   {
    "n": "linux-xcyos-zen",
    "v": "7.3.10",
-   "r": 5,
+   "r": 7,
    "l": "GPL-2.0-only",
    "w": "xcyOS Linux kernel and modules (7.3.10, zen-locked, BORE + Clang ThinLTO)",
    "pin": "",
@@ -9553,7 +9668,7 @@
   {
    "n": "linux-xcyos",
    "v": "7.3.10",
-   "r": 5,
+   "r": 7,
    "l": "GPL-2.0-only",
    "w": "xcyOS Linux kernel and modules (7.3.10, BORE + Clang ThinLTO)",
    "pin": "",
@@ -9562,7 +9677,7 @@
   {
    "n": "oxcy-base",
    "v": "0.1.0",
-   "r": 2,
+   "r": 3,
    "l": "BSD-2-Clause",
    "w": "xcyOS base system metapackage (kernel + runtime defaults)",
    "pin": "",
@@ -9571,7 +9686,7 @@
   {
    "n": "oxcy-defaults",
    "v": "0.1.0",
-   "r": 17,
+   "r": 18,
    "l": "BSD-2-Clause",
    "w": "xcyOS runtime defaults (identity, sysctl, services, session autostart, desktop tier, themes)",
    "pin": "",
@@ -9580,7 +9695,7 @@
   {
    "n": "oxcy-greetd",
    "v": "0.1.0",
-   "r": 3,
+   "r": 4,
    "l": "BSD-2-Clause",
    "w": "xcyOS greetd login stack (Rust: greetd + tuigreet, runit service)",
    "pin": "",
@@ -9589,7 +9704,7 @@
   {
    "n": "oxcy-keyring",
    "v": "0.1.0",
-   "r": 3,
+   "r": 4,
    "l": "BSD-2-Clause",
    "w": "xcyOS repository signing key, repository and release ledger",
    "pin": "",
@@ -9598,7 +9713,7 @@
   {
    "n": "oxcy-tuning",
    "v": "0.1.0",
-   "r": 3,
+   "r": 4,
    "l": "BSD-2-Clause",
    "w": "Runtime settings for the xcyOS kernel on Void Linux (sysctl, KVM, I/O schedulers)",
    "pin": "",
@@ -9607,16 +9722,16 @@
   {
    "n": "oxcy",
    "v": "0.1.0",
-   "r": 49,
+   "r": 50,
    "l": "GPL-3.0-or-later",
    "w": "xcyOS toolchain - the Rust operating plane (std-only, multi-call)",
-   "pin": "b2b846f",
+   "pin": "646beb0",
    "p": "system/srcpkgs/oxcy/template"
   },
   {
    "n": "oxcyde",
    "v": "0.1.0",
-   "r": 2,
+   "r": 3,
    "l": "BSD-2-Clause",
    "w": "xcyOS desktop flavor (xcywm canvas compositor + xcysh)",
    "pin": "",
@@ -9625,10 +9740,10 @@
   {
    "n": "xcywm",
    "v": "0.1.0",
-   "r": 49,
+   "r": 50,
    "l": "GPL-3.0-or-later, MIT",
    "w": "Trackpad-first infinite canvas Wayland compositor (the xcyOS desktop)",
-   "pin": "b2b846f",
+   "pin": "646beb0",
    "p": "system/srcpkgs/xcywm/template"
   }
  ],

@@ -13,7 +13,7 @@
  "look": "xcy-noir",
  "tagline": "Zero overhead. Void underneath.",
  "domain": "os.xcy.cx",
- "repository": "xcyOS/xcyOS",
+ "repository": "xcyOS/oxcy",
  "site_repository": "xcyOS/web",
  "packages": "https://github.com/xcyOS/pkgs/releases/download"
 }

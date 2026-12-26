@@ -1,4 +1,4 @@
-// Reads the facts the pages show out of a checkout of xcyOS/xcyOS, so a page never carries
+// Reads the facts the pages show out of a checkout of xcyOS/oxcy, so a page never carries
 // a list someone typed by hand: lib/data/facts.json.
 //   node scripts/facts.mjs [checkout] [ref]      (default ../xcyos origin/main)
 // Every list is parsed from the file that owns it in the tree. A parser that finds nothing stops the
