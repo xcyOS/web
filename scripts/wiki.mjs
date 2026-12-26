@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { posix } from "node:path";
 import { SOURCE, names, origin } from "../lib/brand.mjs";
-import { CATS, DECISIONS, DOCS, GLOSSARY, SHELL_ADRS, TRANSLATED } from "./wiki/docs.mjs";
+import { CATS, DECISIONS, DOCS, GLOSSARY, SHELL_ADRS } from "./wiki/docs.mjs";
 import { newest, shownDecision, shownDoc, shownPath } from "../lib/shown.mjs";
 import { made } from "./wiki/made.mjs";
 import { esc, plain, render } from "./wiki/markdown.mjs";
@@ -43,7 +43,6 @@ export function wiki() {
     add({ slug, kind: "guide", cat: get("cat"), title: get("title"), say: get("say"), md: body + more, own: `${HERE}/${f}`, box: [...head.matchAll(/^box: (.*?) = (.*)$/gm)].map((m) => [m[1], m[2]]) });
   }
   for (const [slug, cat, path, title, say] of DOCS) if (shownDoc(slug)) add({ slug, kind: "document", cat, title, say, path, ...b.docs[slug], md: b.docs[slug].md.replace(/^\s*# .*\n/, "") });
-  for (const [of, lang, name, path, title] of TRANSLATED) if (shownDoc(`${of}-${lang}`)) add({ slug: `${of}-${lang}`, kind: "document", cat: arts.get(of).cat, title, say: `${arts.get(of).title}, ${name}`, path, lang, of, ...b.docs[`${of}-${lang}`], md: b.docs[`${of}-${lang}`].md.replace(/^\s*# .*\n/, "") });
   for (const [slug, cat, title, say, path, md] of made(facts, b)) add({ slug, kind: "list", cat, title, say, path, md: md.trim() + "\n" });
   for (const a of b.adrs.filter((a) => shownDecision(a.id))) {
     const status = /\*\*Status[:.]?\*\*:?\s*([\s\S]*?)(?=\n\n|\n\*\*|\n[-*#]|$)/.exec(a.md)?.[1].replace(/\s+/g, " ").trim() ?? "", f = facts.adrs.find((x) => x.id === a.id), date = f?.d || /\b(20\d\d-\d\d-\d\d)\b/.exec(`${a.title} ${status} ${a.md.slice(0, 400)}`)?.[1] || "";
@@ -105,7 +104,7 @@ export function wiki() {
       }
       let s = part.replace(/\bADR-(?:X?\d+)\b/g, (id) => { const to = adrOf(id); return to && to !== a.slug ? `<a href="${go(to).href}">${id}</a>` : id; });
       for (const [re, slug, hash] of TERMS) {
-        if (used.has(slug) || a.lang || !arts.has(slug)) continue;
+        if (used.has(slug) || !arts.has(slug)) continue;
         s = s.split(/(<a\b.*?<\/a>)/).map((p, k) => (k % 2 || used.has(slug) ? p : p.replace(re, (w) => { used.add(slug); return `<a href="${go(slug, hash ? `#${hash}` : "").href}">${w}</a>`; }))).join("");
       }
       return s;
@@ -124,7 +123,7 @@ export function wiki() {
   const FIRST = ["xcyos", "getting-started", "architecture", "installer", "updates-and-rollback", "names", "glossary", "help", "about-this-wiki", "", "xcywm", "keys-and-gestures", "xcywm-config", "window-rules", "", "system-tool", "oxcy-manual", "oxcy-commands", "", "kernels", "kernel-policy", "", "releases", "packages", "", "gates", "known-failures", "playbook"], rank = (a) => (a.kind === "decision" ? 0 : (FIRST.indexOf(a.slug) + 101) % 101);
   order.sort((x, y) => (x.cat === y.cat ? rank(x) - rank(y) : 0));
   const to = Map.groupBy(links, (l) => l[1]), from = Map.groupBy(links, (l) => l[0]), date = (a) => a.log[0]?.[1] ?? "";
-  const index = order.map((a) => ({ slug: a.slug, title: a.title, say: a.say, cat: a.cat, kind: a.kind, words: a.words, in: to.get(a.slug)?.length ?? 0, out: from.get(a.slug)?.length ?? 0, date: date(a), changes: logOf(a).length, ...(a.lang && { lang: a.lang, of: a.of }), ...(a.id && { id: a.id, made: a.date, status: a.status.split(/[.;,(]/)[0].trim().toLowerCase().slice(0, 40) }) }));
+  const index = order.map((a) => ({ slug: a.slug, title: a.title, say: a.say, cat: a.cat, kind: a.kind, words: a.words, in: to.get(a.slug)?.length ?? 0, out: from.get(a.slug)?.length ?? 0, date: date(a), changes: logOf(a).length, ...(a.id && { id: a.id, made: a.date, status: a.status.split(/[.;,(]/)[0].trim().toLowerCase().slice(0, 40) }) }));
 
   rmSync(OUT, { recursive: true, force: true }); rmSync(WEB, { recursive: true, force: true });
   mkdirSync(`${OUT}/pages`, { recursive: true }); mkdirSync(`${WEB}/src`, { recursive: true });
@@ -134,16 +133,15 @@ export function wiki() {
   const matrix = CATS.map(([x]) => CATS.map(([y]) => links.filter(([p, q]) => arts.get(p).cat === x && arts.get(q).cat === y).length));
   writeFileSync(`${OUT}/index.json`, JSON.stringify({ cards, search, sha: b.sha, date: b.date, left: b.left.length, links: links.length, matrix, cats: CATS, names: [...SPECIAL, ...index.map((a) => a.slug)], list: index }));
   for (const a of order) {
-    const same = order.filter((x) => x.cat === a.cat && !x.lang), i = same.indexOf(a.lang ? arts.get(a.of) : a), brief = (x) => x && [x.slug, x.title];
+    const same = order.filter((x) => x.cat === a.cat), i = same.indexOf(a), brief = (x) => x && [x.slug, x.title];
     const near = [...new Set([...(from.get(a.slug) ?? []).map((l) => l[1]), ...(to.get(a.slug) ?? []).map((l) => l[0])])].map((s) => ({ s, n: links.filter(([p, q]) => (p === a.slug && q === s) || (q === a.slug && p === s)).length * 100 - Math.abs((to.get(s)?.length ?? 0) - 6) })).sort((x, y) => y.n - x.n).slice(0, 6).map((x) => brief(arts.get(x.s)));
     writeFileSync(`${OUT}/pages/${a.slug}.json`, JSON.stringify({
       html: a.html, toc: a.toc, log: logOf(a), first: told.has(a.log.at(-1)?.[0]) || names.open ? a.log.at(-1)?.[0] ?? "" : "", cut: a.cut, path: a.path ?? "", own: a.own ?? "", line: a.line ?? 0, box: a.box ?? [], status: a.status ?? "", by: a.by ? adrOf(a.by) : "",
-      langs: [...arts.values()].filter((x) => x.of === (a.of ?? a.slug) || (a.of && x.slug === a.of)).filter((x) => x !== a).map((x) => [x.slug, x.lang ? TRANSLATED.find((t) => t[1] === x.lang)[2] : "English", x.lang ?? "en"]),
       back: (to.get(a.slug) ?? []).map((l) => brief(arts.get(l[0]))), near, prev: brief(same[i - 1]) ?? null, next: brief(same[i + 1]) ?? null,
     }));
     writeFileSync(`${WEB}/src/${a.slug}.md`, a.md.replace(/%%cut%%/g, "<!-- a passage about a part that no longer exists is left out here -->"));
   }
-  const lost = index.filter((a) => !a.in && a.kind !== "decision" && !a.lang).map((a) => a.slug);
+  const lost = index.filter((a) => !a.in && a.kind !== "decision").map((a) => a.slug);
   console.log(`wiki: ${index.length} articles, ${index.reduce((n, a) => n + a.words, 0).toLocaleString("en")} words, ${links.length} links between them${lost.length ? `; nothing links to ${lost.join(", ")}` : ""}`);
   if (warn.length) console.log(`wiki: ${warn.length} links in the documents lead nowhere and are shown without one\n  ${warn.slice(0, +(process.env.WIKI_WARN ?? 5)).join("\n  ")}`);
   return index;

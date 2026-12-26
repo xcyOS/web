@@ -66,13 +66,6 @@ export const DOCS = [
   ["config-reference-format", "build", "xcywm/compositor/dev/docs/reference-config-format.md", "Config reference format", "How the option reference is written, so that documents can be made from it."],
 ];
 
-/** translations: slug → [language, its name, path] */
-export const TRANSLATED = [
-  ["xcysh-config", "ru", "Русский", "xcywm/shell/docs/CONFIG.ru.md", "Настройка xcysh"],
-  ["xcysh-defaults", "ru", "Русский", "xcywm/shell/docs/DEFAULTS.ru.md", "Значения по умолчанию"],
-  ["xcysh-security", "ru", "Русский", "xcywm/shell/docs/SECURITY.ru.md", "Безопасность оболочки"],
-];
-
 export const DECISIONS = "docs/DECISIONS.md";
 export const SHELL_ADRS = "xcywm/shell/docs/adr/";
 export const GLOSSARY = "xcywm/shell/docs/GLOSSARY.md";

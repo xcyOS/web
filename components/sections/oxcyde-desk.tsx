@@ -69,7 +69,7 @@ export function OxcydeDesk() {
             <li>one palette for the shell, kitty, GTK, Qt, the cursor and the login screen</li>
             <li>screens: resolution, refresh, scale, rotation and VRR, reverted in 15 s unless kept</li>
             <li>a launcher that also calculates, finds settings, runs commands and finds files</li>
-            <li>every key rebindable · eight interface languages</li>
+            <li>every key rebindable, on any keyboard layout</li>
           </ul>
           <div className="cfg dim"><span>RUST</span><span>LAYER-SHELL</span><span>NO TOOLKIT</span><span>MIT SOURCES</span><span>GPL BINARY</span></div>
           <div className="eco-links"><a className="btn" href={blob("xcywm/shell/README.md")}>the shell&apos;s README</a></div>

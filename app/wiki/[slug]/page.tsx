@@ -29,7 +29,7 @@ export default async function Wiki({ params }: PageProps<"/wiki/[slug]">) {
   const a = article(slug), src = a.own ? SITE_REPO && `${SITE_REPO}/edit/main/${a.own}` : OPEN ? blob(a.path, a.line || undefined) : undefined, edit = a.own ? src : e.kind === "list" ? "" : src?.replace("/blob/", "/edit/"), toc = a.toc.length > 2;
   const contents = <ol>{a.toc.map((t) => <li key={t.id} className={t.d > 2 ? "in" : undefined}><a href={`#${t.id}`}>{t.t}</a></li>)}</ol>;
   return (
-    <WikiFrame here={slug} entry={e} title={e.title} lang={e.lang} aside={<>
+    <WikiFrame here={slug} entry={e} title={e.title} aside={<>
       <dl className="wk-box">
         {a.box.map(([k, v]) => <div key={k}><dt>{k}</dt><dd dangerouslySetInnerHTML={{ __html: v }} /></div>)}
         {e.id ? <><div><dt>Status</dt><dd className={`st-${(e.status || "accepted").split(" ")[0]}`}>{e.status || "accepted"}</dd></div>{e.made ? <div><dt>Decided</dt><dd>{day(e.made)}</dd></div> : null}{a.by ? <div><dt>Replaced by</dt><dd><a href={to(a.by)}>{entry(a.by)!.id}</a></dd></div> : null}</> : null}
@@ -37,7 +37,6 @@ export default async function Wiki({ params }: PageProps<"/wiki/[slug]">) {
         <div><dt>Category</dt><dd><a href={`/wiki/categories#${e.cat}`}>{catName(e.cat)}</a></dd></div>
         <div><dt>Length</dt><dd>{e.words.toLocaleString("en")} words, {minutes(e.words)} min</dd></div>
         {e.date ? <div><dt>Last change</dt><dd><time dateTime={e.date}>{day(e.date)}</time></dd></div> : null}
-        {a.langs.length ? <div><dt>Languages</dt><dd>{a.langs.map(([s, name, l]) => <a key={s} href={to(s)} hrefLang={l} lang={l}>{name}</a>)}</dd></div> : null}
         <div><dt>Source</dt><dd><a className={src && "ext"} href={src}>{(a.own || a.path).split("/").at(-1)}</a>{edit ? <> · <a className="ext" href={edit}>edit</a></> : null}</dd></div>
       </dl>
       {toc ? <nav className="wk-toc" aria-label="on this page"><p className="wk-h">on this page</p>{contents}</nav> : null}

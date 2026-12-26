@@ -5,14 +5,14 @@ import { join } from "node:path";
 import raw from "../.wiki/index.json";
 
 export type Kind = "guide" | "document" | "list" | "decision";
-export interface Entry { slug: string; title: string; say: string; cat: string; kind: Kind; words: number; in: number; out: number; date: string; changes: number; lang?: string; of?: string; id?: string; made?: string; status?: string }
+export interface Entry { slug: string; title: string; say: string; cat: string; kind: Kind; words: number; in: number; out: number; date: string; changes: number; id?: string; made?: string; status?: string }
 export type Change = [sha: string, date: string, subject: string, add: number, del: number];
 export type Brief = [slug: string, title: string];
-export interface Article { html: string; toc: { id: string; t: string; d: number }[]; log: Change[]; first: string; cut: number; path: string; own: string; line: number; box: [string, string][]; status: string; by: string; langs: [string, string, string][]; back: Brief[]; near: Brief[]; prev: Brief | null; next: Brief | null }
+export interface Article { html: string; toc: { id: string; t: string; d: number }[]; log: Change[]; first: string; cut: number; path: string; own: string; line: number; box: [string, string][]; status: string; by: string; back: Brief[]; near: Brief[]; prev: Brief | null; next: Brief | null }
 
 export const wiki = raw as unknown as { cards: string; search: string; sha: string; date: string; left: number; links: number; matrix: number[][]; cats: [id: string, name: string, say: string][]; list: Entry[] };
-/** the articles in the site's language, in reading order */
-export const articles = wiki.list.filter((a) => !a.lang);
+/** the articles in reading order */
+export const articles = wiki.list;
 export const entry = (slug: string) => wiki.list.find((a) => a.slug === slug);
 export const inCat = (cat: string) => articles.filter((a) => a.cat === cat);
 export const catName = (cat: string) => wiki.cats.find(([c]) => c === cat)![1];

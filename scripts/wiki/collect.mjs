@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { Marked } from "marked";
 import { brand, former, origin } from "../../lib/brand.mjs";
 import { RETIRED, clean } from "../../lib/mask.mjs";
-import { DECISIONS, DOCS, GLOSSARY, SHELL_ADRS, TRANSLATED } from "./docs.mjs";
+import { DECISIONS, DOCS, GLOSSARY, SHELL_ADRS } from "./docs.mjs";
 
 export const BUNDLE = "content/wiki/repo.json";
 const OUT = new RegExp(`${RETIRED.source}|odyssey|teardown`, "i"), CUT = "\n\n%%cut%%\n\n";
@@ -56,7 +56,7 @@ export function collect(dir, ref = "origin/main") {
   };
   const doc = (path) => { const p = real(path); return { path, ...text(at(ref, p)), log: history(p) }; };
 
-  const docs = Object.fromEntries([...DOCS.map(([slug, , path]) => [slug, doc(path)]), ...TRANSLATED.map(([slug, lang, , path]) => [`${slug}-${lang}`, doc(path)]), ["glossary", doc(GLOSSARY)]]);
+  const docs = Object.fromEntries([...DOCS.map(([slug, , path]) => [slug, doc(path)]), ["glossary", doc(GLOSSARY)]]);
 
   // one article a decision, each with the commits that changed its own section
   const log = real(DECISIONS), cutUp = (whole) => Object.fromEntries((whole ?? "").split(/^(?=## ADR-)/m).slice(1).map((s) => [/^## (ADR-\w+)/.exec(s)[1], s.trim()]));

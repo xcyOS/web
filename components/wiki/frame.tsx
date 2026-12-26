@@ -15,14 +15,14 @@ export const List = ({ of, cls }: { of: Brief[]; cls?: string }) => <ul classNam
 /** what stands beside an article: its category opened, the others closed. Of the decisions, which are
     many, only the neighbours */
 function Side({ entry, here }: { entry?: Entry; here: string }) {
-  const list = entry ? inCat(entry.cat) : [], at = list.findIndex((a) => a.slug === (entry?.of ?? here)), near = list.length > 40 ? list.slice(Math.max(0, at - 7), at + 8) : list;
+  const list = entry ? inCat(entry.cat) : [], at = list.findIndex((a) => a.slug === here), near = list.length > 40 ? list.slice(Math.max(0, at - 7), at + 8) : list;
   return (
     <>
       <p className="wk-h">contents</p>
       <ul className="wk-cats">
         {wiki.cats.map(([id, name]) => (
           <li key={id} className={entry?.cat === id ? "on" : undefined}><a href={`/wiki/categories#${id}`}>{name}<b>{inCat(id).length}</b></a>
-            {entry?.cat === id ? <ul>{near.map((a) => <li key={a.slug}><a href={to(a.slug)} aria-current={a.slug === (entry.of ?? here) ? "page" : undefined}>{a.id ? <><code>{a.id.replace("ADR-", "")}</code> {a.title.slice(a.id.length + 2)}</> : a.title}</a></li>)}</ul> : null}</li>
+            {entry?.cat === id ? <ul>{near.map((a) => <li key={a.slug}><a href={to(a.slug)} aria-current={a.slug === here ? "page" : undefined}>{a.id ? <><code>{a.id.replace("ADR-", "")}</code> {a.title.slice(a.id.length + 2)}</> : a.title}</a></li>)}</ul> : null}</li>
         ))}
       </ul>
       <p className="wk-h">the wiki</p>
@@ -32,7 +32,7 @@ function Side({ entry, here }: { entry?: Entry; here: string }) {
   );
 }
 
-export function WikiFrame({ here, entry, title, aside, children, lang }: { here: string; entry?: Entry; title: string; aside?: ReactNode; children: ReactNode; lang?: string }) {
+export function WikiFrame({ here, entry, title, aside, children }: { here: string; entry?: Entry; title: string; aside?: ReactNode; children: ReactNode; }) {
   return (
     <main className={`wrap page wk${aside ? "" : " two"}`}>
       <header className="wk-top">
@@ -43,7 +43,7 @@ export function WikiFrame({ here, entry, title, aside, children, lang }: { here:
         <details className="wk-fold"><summary>all contents</summary><Side entry={entry} here={here} /></details>
         <div className="wk-open"><Side entry={entry} here={here} /></div>
       </nav>
-      <article className="wk-main" lang={lang}>
+      <article className="wk-main">
         <h1 className="wk-title">{title}</h1>
         {children}
       </article>
