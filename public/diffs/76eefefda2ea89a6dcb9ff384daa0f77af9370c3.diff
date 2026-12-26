@@ -1,0 +1,18 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/pulsesub.rs b/xcywm/shell/shell/src/pulsesub.rs
+index 717e967..290be05 100644
+--- a/xcywm/shell/shell/src/pulsesub.rs
++++ b/xcywm/shell/shell/src/pulsesub.rs
+@@ -196,9 +196,9 @@ mod tests {
+             return;
+         }
+         sub.s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+-        let e = sub.next().expect("an event within 5 s");
+-        // put the volume back: the test must not leave the person's default sink 1 % louder on every run
++        let e = sub.next();
++        // put the volume back before anything can panic: the person's sink must not be left 1 % louder
+         let _ = std::process::Command::new("pactl").args(["set-sink-volume", "@DEFAULT_SINK@", "-1%"]).status();
+-        assert_eq!(e.facility, SINK);
++        assert_eq!(e.expect("an event within 5 s").facility, SINK);
+     }
+ }

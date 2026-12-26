@@ -1,0 +1,106 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-install/src/install.rs b/tools/crates/oxcy-install/src/install.rs
+index c3a02ca..8f74a9b 100644
+--- a/tools/crates/oxcy-install/src/install.rs
++++ b/tools/crates/oxcy-install/src/install.rs
+@@ -1485,9 +1485,8 @@ fn install_packages(opts: &Options, plan: PackagePlan) -> Result<()> {
+         Some(dir) => laid_down(&target, dir, &packages)?,
+         None => (packages, Vec::new()),
+     };
+-    let mut xbps_args: Vec<String> = vec!["-r".into(), target.clone(), "-S".into(), "-y".into()];
+-    xbps_args.extend(repo_args(&repos));
+-    xbps_args.extend(to_install.iter().cloned());
++    let flags = ["-r", &target, "-S", "-y"].map(str::to_owned);
++    let xbps_args: Vec<String> = flags.into_iter().chain(repo_args(&repos)).chain(to_install.iter().cloned()).collect();
+     let ignore = format!("{TARGET}/{INSTALL_IGNORE_CONF}");
+     fsx::write_atomic_mkdir(&ignore, install_ignore(&opts.privilege))?;
+     oxcy_live::gpu::write_package_rules(Path::new(&target), nvidia_card, &gpu)?;
+@@ -1496,14 +1495,9 @@ fn install_packages(opts: &Options, plan: PackagePlan) -> Result<()> {
+     }
+     // watched, so a stalled download ends the step with that reason (pkgwatch.rs)
+     let installed = if to_install.is_empty() { Ok(()) } else { crate::pkgwatch::transaction(&xbps_args) };
+-    let installed = installed.and_then(|()| {
+-        if extras.is_empty() {
+-            return Ok(());
+-        }
+-        // what only the saved install asked for, unless needed here
+-        run::run("xbps-remove", &["-r", &target, "-o", "-y"])?;
+-        Ok(())
+-    });
++    // the extras are what only the saved install asked for, unless needed here
++    let orphans = || run::run("xbps-remove", &["-r", &target, "-o", "-y"]).map(drop).map_err(Error::from);
++    let installed = if extras.is_empty() { installed } else { installed.and_then(|()| orphans()) };
+     // left behind, its noextract rule would keep dracut's hook out of every update and kernels without initramfs
+     fsx::remove_file_if_present(&ignore)?;
+     installed?;
+@@ -1522,21 +1516,19 @@ fn install_packages(opts: &Options, plan: PackagePlan) -> Result<()> {
+ fn download_together(target: &str, repos: &[String], packages: &[String]) {
+     let sync = run::Cmd::new("xbps-install").args(["-S", "-y", "-r", target]).args(repo_args(repos)).deadline(run::NETWORK).run_checked();
+     let wanted: Vec<String> = repo_args(repos).chain(packages.iter().cloned()).collect();
+-    let mib = |n: u64| n >> 20;
+     let got = sync
+         .map_err(Error::from)
+-        .and_then(|_| oxcy_live::prefetch::prefetch_target(target, &wanted, &mut |now, all| log(&format!("downloading: {} of {} MiB", mib(now), mib(all)))));
++        .and_then(|_| oxcy_live::prefetch::prefetch_target(target, &wanted, &mut |now, all| log(&format!("downloading: {} of {} MiB", now >> 20, all >> 20))));
+     match got {
+         Ok(p) => log(&format!("downloaded {} of {} package files", p.cached, p.planned)),
+         Err(e) => warn(&format!("the packages are fetched one by one: {e}")),
+     }
+ }
+ 
+-/// The packages are installed: two gigabytes of downloads would stay in the new system.
++/// Two gigabytes of downloads would stay in the new system. The folder does stay: on btrfs it is a mount (@cache) and cannot be removed.
+ fn drop_downloads(target: &Path) -> Result<()> {
+     let dir = target.join(oxcy_live::prefetch::CACHE.trim_start_matches('/'));
+-    fsx::remove_dir_all_if_present(&dir)?;
+-    fsx::create_dir_all(&dir)
++    oxcy_common::sys::dir_entries(&dir).try_for_each(|e| fsx::remove_file_if_present(e.path()).map(drop))
+ }
+ 
+ /// No packages beside the installer: the small image, or an install from a running system.
+@@ -2809,6 +2801,17 @@ mod tests {
+         assert_eq!(install_repos(true, &r), [distro::OFFLINE_REPO]);
+         assert_eq!(install_repos(false, &r), r);
+     }
++    #[cfg(unix)]
++    #[test]
++    fn the_downloads_go_and_their_folder_stays() {
++        let root = oxcy_common::testutil::scratch("drop-downloads");
++        let cache = root.join("var/cache/xbps");
++        oxcy_common::testutil::put(&cache, "a-1_1.x86_64.xbps", "pkg");
++        let held = std::fs::File::open(&cache).unwrap();
++        drop_downloads(&root).expect("emptied");
++        let same = std::os::unix::fs::MetadataExt::ino(&held.metadata().unwrap()) == std::os::unix::fs::MetadataExt::ino(&std::fs::metadata(&cache).unwrap());
++        assert!(same && std::fs::read_dir(&cache).unwrap().next().is_none());
++    }
+     #[test]
+     fn gpu_repos_derive_from_the_void_mirror() {
+         let conf = vec![
+diff --git a/tools/crates/oxcy-install/src/screens/runner.rs b/tools/crates/oxcy-install/src/screens/runner.rs
+index 744f87a..c3e66af 100644
+--- a/tools/crates/oxcy-install/src/screens/runner.rs
++++ b/tools/crates/oxcy-install/src/screens/runner.rs
+@@ -48,8 +48,7 @@ fn initial_model() -> Model {
+     let root = Path::new("/");
+     let (disks, disks_error) = data::disks_or_error(root, crate::guided::live_media());
+     let lists = Lists { keymaps: data::keymaps(root), locales: data::locales(root), timezones: data::timezones(root), disks, disks_error };
+-    let net = Net { required: crate::install::needs_network(), ..Net::default() };
+-    let mut m = Model::new(g, lists, data::hardware(root), net);
++    let mut m = Model::new(g, lists, data::hardware(root), Net { required: crate::install::needs_network(), ..Net::default() });
+     set_iface(&mut m, online());
+     start_answers(&mut m, cage_keymap().filter(|k| !k.is_empty()), config::var(config::LANG));
+     m
+diff --git a/tools/crates/oxcy-live/src/prefetch.rs b/tools/crates/oxcy-live/src/prefetch.rs
+index dae2c2e..91dabef 100644
+--- a/tools/crates/oxcy-live/src/prefetch.rs
++++ b/tools/crates/oxcy-live/src/prefetch.rs
+@@ -126,8 +126,7 @@ pub fn prefetch_target(target: &str, install: &[String], say: &mut dyn FnMut(u64
+ 
+ fn with_xbps_fetch(cache: &Path, todo: &[Job]) {
+     each_in_parallel(todo, PARALLEL, |j| {
+-        let got = run::Cmd::new("xbps-fetch").arg(&j.url).current_dir(cache).deadline(run::NETWORK).stdout();
+-        if let Err(e) = got {
++        if let Err(e) = run::Cmd::new("xbps-fetch").arg(&j.url).current_dir(cache).deadline(run::NETWORK).stdout() {
+             eprintln!("oxcy pkg: prefetch {}: {e} (xbps fetches it)", j.file);
+         }
+     });

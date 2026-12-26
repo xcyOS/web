@@ -1,0 +1,13 @@
+left 1 cut 0
+diff --git a/xcywm/compositor/src/input/keyboard.rs b/xcywm/compositor/src/input/keyboard.rs
+index 8e6e764..b14d58c 100644
+--- a/xcywm/compositor/src/input/keyboard.rs
++++ b/xcywm/compositor/src/input/keyboard.rs
+@@ -127,7 +127,6 @@ impl Wm {
+             }
+             if state.stage.cycle_state().is_some() && !state.config.cycle_hold.all_held(modifiers) {
+                 state.end_cycle();
+-                return FilterResult::Forward;
+             }
+             if key_state == KeyState::Released {
+                 // Otherwise the focused client sees a "release without press".

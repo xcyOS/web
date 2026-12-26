@@ -1,0 +1,13 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-live/src/prefetch.rs b/tools/crates/oxcy-live/src/prefetch.rs
+index 2362afe..4d82726 100644
+--- a/tools/crates/oxcy-live/src/prefetch.rs
++++ b/tools/crates/oxcy-live/src/prefetch.rs
+@@ -10,7 +10,6 @@ const PARALLEL: usize = 4;
+ /// A desktop is some 900 packages, most of them small: the round trips cost more than the bytes.
+ const INSTALL_PARALLEL: usize = 16;
+ const WAIT_AFTER_429: Duration = Duration::from_secs(if cfg!(test) { 0 } else { 5 });
+-/// With no new byte for this long the network is gone.
+ pub const STALL: Duration = Duration::from_secs(120);
+ #[derive(Debug, Clone, PartialEq, Eq)]
+ pub struct Job {

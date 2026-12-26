@@ -1,17 +1,17 @@
 {
- "sha": "1da3460167e7aa9f4785018be7de4b69e17aab9f",
+ "sha": "2e0853a29a23520641f0892b2d9f8483d712c97b",
  "date": "2026-12-26",
- "history": 577,
+ "history": 665,
  "tree": {
-  "files": 1706,
-  "lines": 423644,
-  "rust": 348208,
+  "files": 1707,
+  "lines": 423750,
+  "rust": 348278,
   "rustFiles": 1006,
-  "bytes": 33292215,
+  "bytes": 33284386,
   "dirs": [
    {
     "k": "xcywm",
-    "n": 293270,
+    "n": 293273,
     "f": 972,
     "kids": [
      {
@@ -21,7 +21,7 @@
      },
      {
       "k": "shell",
-      "n": 104607,
+      "n": 104610,
       "f": 393
      },
      {
@@ -43,12 +43,12 @@
    },
    {
     "k": "tools",
-    "n": 113809,
+    "n": 113870,
     "f": 529,
     "kids": [
      {
       "k": "crates",
-      "n": 113251,
+      "n": 113312,
       "f": 523
      },
      {
@@ -60,7 +60,7 @@
    },
    {
     "k": "docs",
-    "n": 7200,
+    "n": 7205,
     "f": 49,
     "kids": [
      {
@@ -70,7 +70,7 @@
      },
      {
       "k": "assets",
-      "n": 2146,
+      "n": 2151,
       "f": 34
      }
     ]
@@ -94,8 +94,8 @@
    },
    {
     "k": "installation",
-    "n": 997,
-    "f": 25,
+    "n": 1028,
+    "f": 26,
     "kids": [
      {
       "k": "mklive",
@@ -175,10 +175,124 @@
    }
   ]
  },
- "tests": 2173,
- "testsAll": 6816,
+ "tests": 2175,
+ "testsAll": 6818,
  "rustVersion": "1.99.0",
  "commits": [
+  {
+   "sha": "2e0853a29a23520641f0892b2d9f8483d712c97b",
+   "date": "2026-12-26T18:00:59+00:00",
+   "subject": "Pin oxcy and xcywm to 666a8cc, revision 60, and raise the three packages whose files changed",
+   "body": "",
+   "files": 5,
+   "add": 9,
+   "del": 9,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "666a8cc1848e38de6b3d1af6724b5e670a251342",
+   "date": "2026-12-26T17:57:00+00:00",
+   "subject": "A doc comment that its test already shows is cut",
+   "body": "",
+   "files": 1,
+   "add": 0,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "94ef7e3641c93646a2d32e133a018bb937c549a8",
+   "date": "2026-12-26T17:56:01+00:00",
+   "subject": "The source bundle of a program without outside crates is made, not refused",
+   "body": "",
+   "files": 1,
+   "add": 14,
+   "del": 0,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "0824bb2dffa30eeb45b03bc3b5070a672c2efbf3",
+   "date": "2026-12-26T17:51:18+00:00",
+   "subject": "Fourteen small tool fixes: a purge that failed at the boot menu is finished by the next, and messages say what really happened",
+   "body": "",
+   "files": 20,
+   "add": 98,
+   "del": 38,
+   "areas": [
+    "tools",
+    "CHANGELOG.md"
+   ]
+  },
+  {
+   "sha": "ff746e2d1716466978875852905d4de50ceaa647",
+   "date": "2026-12-26T17:44:21+00:00",
+   "subject": "The polkit agent, disk notices and screenshot notices no longer wait for ever for a hung service; the file index tests build on Windows",
+   "body": "",
+   "files": 4,
+   "add": 7,
+   "del": 7,
+   "areas": [
+    "xcywm",
+    "tools"
+   ]
+  },
+  {
+   "sha": "ffe8946fbf0d1e82e9dfd4f6ed010c6d52647aeb",
+   "date": "2026-12-26T17:43:18+00:00",
+   "subject": "Merge remote-tracking branch 'origin/main' into claude/project-thread-8qzj8k",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "2e51f520be19530cbbdfb5fbe038f7fcd8715815",
+   "date": "2026-12-26T17:39:16+00:00",
+   "subject": "The apps repository has a banner, and the image builder's pictures count six patches",
+   "body": "The builder's page names the package list of the small image too.",
+   "files": 7,
+   "add": 54,
+   "del": 48,
+   "areas": [
+    "installation",
+    "AGENTS.md",
+    "docs"
+   ]
+  },
+  {
+   "sha": "31e3f634b00c9a28d737f12752221acaeac9bd69",
+   "date": "2026-12-26T17:37:51+00:00",
+   "subject": "The public image builder names its licence, its drawings' and where limine comes from",
+   "body": "GitHub could not read the licence of the copy: it was void-mklive's file with\ncomment signs. The site's explorer picture shows the repository's name of today.",
+   "files": 5,
+   "add": 38,
+   "del": 8,
+   "areas": [
+    "installation",
+    "README.md",
+    "docs",
+    "tools"
+   ]
+  },
+  {
+   "sha": "53bef8ba31f2bc8ebe3bb56b431faadbe1731644",
+   "date": "2026-12-26T17:29:33+00:00",
+   "subject": "Messages say \"an xcywm\", and the fallen spectra and comment counts are recorded",
+   "body": "",
+   "files": 27,
+   "add": 49,
+   "del": 52,
+   "areas": [
+    "xcywm",
+    "tools"
+   ]
+  },
   {
    "sha": "1da3460167e7aa9f4785018be7de4b69e17aab9f",
    "date": "2026-12-26T19:19:54+02:00",
@@ -5923,14 +6037,11 @@
    "date": "2026-12-25T23:52:06+00:00",
    "subject": "xcywm: two monitors never land on one spot when a request turns one on and places another",
    "body": "",
-   "files": 1729,
-   "add": 423714,
-   "del": 0,
+   "files": 2,
+   "add": 14,
+   "del": 3,
    "areas": [
-    "xcywm",
-    "tools",
-    "system",
-    "docs"
+    "xcywm"
    ]
   },
   {
@@ -6202,14 +6313,11 @@
    "date": "2026-12-25T23:13:51+00:00",
    "subject": "xcywm: unplugging a monitor ends a swipe that drags or resizes a window on another",
    "body": "",
-   "files": 1729,
-   "add": 423718,
-   "del": 0,
+   "files": 2,
+   "add": 16,
+   "del": 1,
    "areas": [
-    "xcywm",
-    "tools",
-    "system",
-    "docs"
+    "xcywm"
    ]
   },
   {
@@ -6337,14 +6445,23 @@
    "date": "2026-12-25T22:44:49+00:00",
    "subject": "A click-through panel that redraws under a resting pointer takes or passes the next click by what it shows now",
    "body": "",
-   "files": 1729,
-   "add": 423698,
-   "del": 0,
+   "files": 2,
+   "add": 12,
+   "del": 17,
    "areas": [
-    "xcywm",
-    "tools",
-    "system",
-    "docs"
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "3137247a9335ecd6cb42d5bb91e6eb59bf203465",
+   "date": "2026-12-25T22:44:48+00:00",
+   "subject": "A taskbar started late lists the open windows in the order they opened, not at random",
+   "body": "",
+   "files": 2,
+   "add": 16,
+   "del": 16,
+   "areas": [
+    "xcywm"
    ]
   },
   {
@@ -6680,14 +6797,67 @@
    "date": "2026-12-25T22:07:12+00:00",
    "subject": "Merge branch 'lane/o3' into claude/project-thread-z1ue54",
    "body": "",
-   "files": 1729,
-   "add": 424179,
+   "files": 0,
+   "add": 0,
    "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "b4f33446fd0f73229e1e95e55c7afdd63f9e6ac0",
+   "date": "2026-12-25T22:07:12+00:00",
+   "subject": "Merge branch 'lane/o2'",
+   "body": "",
+   "files": 0,
+   "add": 0,
+   "del": 0,
+   "areas": []
+  },
+  {
+   "sha": "1c0d41cec092277a215d18c073677f3bf92518d5",
+   "date": "2026-12-25T22:00:39+00:00",
+   "subject": "xcywm: the raw config types no longer repeat the examples of the reference",
+   "body": "",
+   "files": 3,
+   "add": 2,
+   "del": 25,
    "areas": [
-    "xcywm",
-    "tools",
-    "system",
-    "docs"
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "5be951aa623b96f32d6161997c1af621c08e0f3b",
+   "date": "2026-12-25T21:57:12+00:00",
+   "subject": "xcywm: comments that only name what the next line does are gone from the renderer",
+   "body": "",
+   "files": 11,
+   "add": 0,
+   "del": 18,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "0d35a0f99678c884c45dd022d13c613a051c701a",
+   "date": "2026-12-25T21:47:54+00:00",
+   "subject": "xcywm: the variable refresh and decoration modes read and write through the one table of names",
+   "body": "",
+   "files": 3,
+   "add": 21,
+   "del": 35,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d474d4c0284d9e71c665cc4405e8d67ea65b8a23",
+   "date": "2026-12-25T21:47:54+00:00",
+   "subject": "xcywm: a click right after a three-finger tap no longer reaches the app before the tap's paste",
+   "body": "",
+   "files": 2,
+   "add": 16,
+   "del": 6,
+   "areas": [
+    "xcywm"
    ]
   },
   {
@@ -6695,14 +6865,143 @@
    "date": "2026-12-25T21:44:29+00:00",
    "subject": "Bar: fewer comments that repeat the code",
    "body": "",
-   "files": 1729,
-   "add": 424943,
+   "files": 9,
+   "add": 2,
+   "del": 21,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "202737819c2140163ebee57c34603ebf4477f333",
+   "date": "2026-12-25T21:42:47+00:00",
+   "subject": "xcywm: one window transform, one offscreen bake and one chunk walk; tests share their setup",
+   "body": "",
+   "files": 15,
+   "add": 190,
+   "del": 371,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4f0f4a0375b7f7de9df2d73e94d55b08267e9e81",
+   "date": "2026-12-25T21:42:46+00:00",
+   "subject": "xcywm: the shadow shader does no work under the window it belongs to",
+   "body": "",
+   "files": 1,
+   "add": 7,
+   "del": 7,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "94d74209ce933a40f96bf3918587e0478605056b",
+   "date": "2026-12-25T21:42:46+00:00",
+   "subject": "xcywm: a caret in a zoomed or odd-sized window leaves no stale lines beside it",
+   "body": "",
+   "files": 3,
+   "add": 63,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "a50fd3fd0cd08985071eb1f3d365fb0199fe3903",
+   "date": "2026-12-25T21:41:07+00:00",
+   "subject": "A bar lays its modules out once per frame, not up to ten times",
+   "body": "",
+   "files": 1,
+   "add": 136,
+   "del": 209,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ef7264b7508b5b7a0d51fe086afa9cfb69048dee",
+   "date": "2026-12-25T21:36:50+00:00",
+   "subject": "xcywm: over bare canvas a pointer pull walks the windows twice, not four times",
+   "body": "",
+   "files": 3,
+   "add": 7,
+   "del": 4,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e59175466b1246ab8d9bfef2a3b68afa5a36285f",
+   "date": "2026-12-25T21:36:47+00:00",
+   "subject": "Shell core and px: the same colours, rows and offsets with less code",
+   "body": "",
+   "files": 13,
+   "add": 103,
+   "del": 229,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "2b53a7282f94e4b0f18a04bd209f6b8c3e03a4f5",
+   "date": "2026-12-25T21:36:47+00:00",
+   "subject": "The dock menu starts an action of a terminal program in a terminal",
+   "body": "",
+   "files": 1,
+   "add": 26,
+   "del": 26,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "05db4ed749a7386a1370da26a0c454e54a736572",
+   "date": "2026-12-25T21:33:08+00:00",
+   "subject": "The compositor's snap, stand-in and restore tests that differ by a row are one table",
+   "body": "",
+   "files": 9,
+   "add": 78,
+   "del": 138,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4ea801cfc5958fc2f1b583d92707ec65af79aff8",
+   "date": "2026-12-25T21:27:08+00:00",
+   "subject": "xcywm: a gesture trigger is a kind and a finger count, not fourteen variants that each carry one",
+   "body": "",
+   "files": 12,
+   "add": 154,
+   "del": 206,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d1776b7ccce3a9f85c10ec233db0df36db5b8aa5",
+   "date": "2026-12-25T21:25:13+00:00",
+   "subject": "A reload while the launcher is open keeps each row on its own program",
+   "body": "",
+   "files": 2,
+   "add": 18,
    "del": 0,
    "areas": [
-    "xcywm",
-    "tools",
-    "system",
-    "docs"
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "5b454720f5005ab4d787110efb46b327c312c6e0",
+   "date": "2026-12-25T21:21:28+00:00",
+   "subject": "The compositor's tests leave a fullscreen window and a queued mode to the fixture's teardown",
+   "body": "",
+   "files": 21,
+   "add": 8,
+   "del": 59,
+   "areas": [
+    "xcywm"
    ]
   },
   {
@@ -6718,18 +7017,159 @@
    ]
   },
   {
+   "sha": "1dc56270c2a82d4f47e51df8b144b7ef8a1dd12c",
+   "date": "2026-12-25T21:18:12+00:00",
+   "subject": "xcywm: one set of macros forwards every wrapper element, for both renderers",
+   "body": "",
+   "files": 8,
+   "add": 151,
+   "del": 408,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ccdcdba9c591a868645ea25d4099cc18107a1a7d",
+   "date": "2026-12-25T21:18:02+00:00",
+   "subject": "xcywm: a widget with capture = \"only\" stays off the monitor, as a panel does",
+   "body": "",
+   "files": 3,
+   "add": 42,
+   "del": 26,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "530fe5653bde3bfd643d4d961c639cefc41d0f11",
+   "date": "2026-12-25T21:18:02+00:00",
+   "subject": "xcywm: five seconds after the last frame an idle desktop gives back the frost's work textures",
+   "body": "",
+   "files": 6,
+   "add": 71,
+   "del": 15,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4f94cd928b02b349b36d63fb4c963a7f6e394e3b",
+   "date": "2026-12-25T21:17:50+00:00",
+   "subject": "Output membership keeps the pin flag the hit tests read",
+   "body": "",
+   "files": 8,
+   "add": 12,
+   "del": 13,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "41289bd1ab16c262cff8c33f6b04dbea1cbb294c",
+   "date": "2026-12-25T21:17:29+00:00",
+   "subject": "xcywm: the signature every protocol object repeated stands in one macro",
+   "body": "",
+   "files": 9,
+   "add": 304,
+   "del": 448,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "75bb8b73793ea9426d4de8cdde6b8f4cdd3d1a05",
+   "date": "2026-12-25T21:17:29+00:00",
+   "subject": "xcywm msg: `zoom nan` is refused instead of answered, and a window's title cannot send the terminal escapes",
+   "body": "",
+   "files": 1,
+   "add": 32,
+   "del": 26,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "a6355452daed2cdd51036bd2c1531440b6b70a06",
+   "date": "2026-12-25T21:14:31+00:00",
+   "subject": "A drag with snapping, a placement and a reflow walk the windows once, not once for each window",
+   "body": "",
+   "files": 5,
+   "add": 37,
+   "del": 23,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ba380daabf49f7d1c9275e09c291299a358d54c1",
+   "date": "2026-12-25T21:14:31+00:00",
+   "subject": "The lock's comment names the one case with no output to wait for",
+   "body": "",
+   "files": 1,
+   "add": 1,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "0a378d0099bb6ca22875da0bd370a9ac5e16fa4d",
+   "date": "2026-12-25T21:14:31+00:00",
+   "subject": "The compositor's tests leave the renderer and the stand-ins they placed to the fixture's teardown",
+   "body": "",
+   "files": 59,
+   "add": 141,
+   "del": 546,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
    "sha": "191144a1de03021733e3985d6966fc0c1c94096a",
    "date": "2026-12-25T21:09:57+00:00",
    "subject": "xcysh: the keyboard light's dimming uses the system bus it already has",
    "body": "",
-   "files": 1729,
-   "add": 425326,
-   "del": 0,
+   "files": 1,
+   "add": 1,
+   "del": 1,
    "areas": [
-    "xcywm",
-    "tools",
-    "system",
-    "docs"
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d2dbd5e010931b21b205f4e879f3ef7adcff3abb",
+   "date": "2026-12-25T21:09:41+00:00",
+   "subject": "Erasing a word of a password leaves no copy of it in memory",
+   "body": "",
+   "files": 1,
+   "add": 13,
+   "del": 35,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e40354b4612bed5bd2449d6d87544be0cda43773",
+   "date": "2026-12-25T21:09:41+00:00",
+   "subject": "The level and the side bar lay out their modules with one piece of code, and the ready bar designs are a table",
+   "body": "",
+   "files": 2,
+   "add": 138,
+   "del": 244,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "eed4f73093fdc000c5dc79520cc87cba1b36690b",
+   "date": "2026-12-25T21:07:26+00:00",
+   "subject": "xcysh: the games doctor no longer promises a umu-launcher download that nothing does",
+   "body": "",
+   "files": 1,
+   "add": 6,
+   "del": 10,
+   "areas": [
+    "xcywm"
    ]
   },
   {
@@ -6745,6 +7185,18 @@
    ]
   },
   {
+   "sha": "097a6f888b5fa4408737dc9ad1e78667f10616ca",
+   "date": "2026-12-25T21:05:59+00:00",
+   "subject": "xcysh: Super+P's screen modes switch screens off and on even before the screens page was opened",
+   "body": "",
+   "files": 1,
+   "add": 18,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
    "sha": "281b8396310653bc6019711db27a7f2e741c8e33",
    "date": "2026-12-25T21:05:29+00:00",
    "subject": "xcyview and xcyfiles: two comment lines less, the budget holds",
@@ -6752,6 +7204,30 @@
    "files": 2,
    "add": 0,
    "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "590f438b561e7d0298d2c9de5bbdeabf2422ae8e",
+   "date": "2026-12-25T21:04:35+00:00",
+   "subject": "xcysh: panning during a screen recording no longer reads /proc for the recorder on every step",
+   "body": "",
+   "files": 1,
+   "add": 2,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "85c4c5cd6fe98fe8bab5edbef50013453970eece",
+   "date": "2026-12-25T21:04:35+00:00",
+   "subject": "xcysh: a mistyped key binding no longer stops every other setting from reaching the compositor",
+   "body": "",
+   "files": 1,
+   "add": 31,
+   "del": 5,
    "areas": [
     "xcywm"
    ]
@@ -6773,14 +7249,47 @@
    "date": "2026-12-25T21:04:10+00:00",
    "subject": "xcywm-game: a missing umu-launcher is no longer sent to `prepare`, which fetches only Proton",
    "body": "",
-   "files": 1729,
-   "add": 425245,
-   "del": 0,
+   "files": 2,
+   "add": 8,
+   "del": 3,
    "areas": [
-    "xcywm",
-    "tools",
-    "system",
-    "docs"
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "619da8506ed51164e1017f3908f66b1d799ad207",
+   "date": "2026-12-25T21:02:54+00:00",
+   "subject": "xcywm: every config name stands in one table that both reads and writes it",
+   "body": "",
+   "files": 5,
+   "add": 178,
+   "del": 311,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "a3279a5bfb59a7274f2f87711e5c6f03fc38c1d4",
+   "date": "2026-12-25T21:02:54+00:00",
+   "subject": "xcywm: a pointer motion no longer looks inside windows far from the cursor",
+   "body": "",
+   "files": 2,
+   "add": 20,
+   "del": 10,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ac5cd5083fd4df1979c439d0d63504ef8e5d8b81",
+   "date": "2026-12-25T21:02:47+00:00",
+   "subject": "xcywm: the pen drag test expects the pen's place after the pan too",
+   "body": "",
+   "files": 1,
+   "add": 4,
+   "del": 3,
+   "areas": [
+    "xcywm"
    ]
   },
   {
@@ -6791,6 +7300,30 @@
    "files": 4,
    "add": 2,
    "del": 13,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "7291608d24282521606e600483de6d531f622aec",
+   "date": "2026-12-25T20:59:36+00:00",
+   "subject": "xcysh: a music player or tray program that never answers no longer freezes the others",
+   "body": "",
+   "files": 2,
+   "add": 29,
+   "del": 9,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4fd1f46a85bb6b7a6b62aa53c3735c7ae77881cf",
+   "date": "2026-12-25T20:59:35+00:00",
+   "subject": "xcysh: a program waiting on its notification hears it closed when a repeat takes its place",
+   "body": "",
+   "files": 1,
+   "add": 13,
+   "del": 5,
    "areas": [
     "xcywm"
    ]
@@ -6812,14 +7345,23 @@
    "date": "2026-12-25T20:54:36+00:00",
    "subject": "Widgets write today's full date in one place",
    "body": "",
-   "files": 1729,
-   "add": 425305,
-   "del": 0,
+   "files": 2,
+   "add": 10,
+   "del": 19,
    "areas": [
-    "xcywm",
-    "tools",
-    "system",
-    "docs"
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "0e0b158eb9dbdaf6b1a02fbb3f496fa2f77f655a",
+   "date": "2026-12-25T20:54:36+00:00",
+   "subject": "Settings keys: drop the Tab paths the keyboard walk always takes first",
+   "body": "",
+   "files": 1,
+   "add": 4,
+   "del": 9,
+   "areas": [
+    "xcywm"
    ]
   },
   {
@@ -6835,6 +7377,18 @@
    ]
   },
   {
+   "sha": "089ff91813313e8b7c6ddc9f56c53a64596355e8",
+   "date": "2026-12-25T20:52:50+00:00",
+   "subject": "e2e checks that the dock's own menu stands at the dock",
+   "body": "",
+   "files": 2,
+   "add": 5,
+   "del": 0,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
    "sha": "7f9f9d3089bacb38dbad7d9d95fc929b7c924c1e",
    "date": "2026-12-25T20:51:36+00:00",
    "subject": "Tools tests: twelve repeats of a fault another test already fails for are gone, and a second resume= is now one of the install's rules",
@@ -6844,6 +7398,66 @@
    "del": 128,
    "areas": [
     "tools"
+   ]
+  },
+  {
+   "sha": "7b686008f749d8aca93e203b440c483bcaa3dab9",
+   "date": "2026-12-25T20:51:12+00:00",
+   "subject": "xcywm-agents: the password window edits its field like every other one (word keys, the shared Ctrl keys)",
+   "body": "",
+   "files": 1,
+   "add": 6,
+   "del": 32,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e28efaedea96a004388f6c2be28793892fc05c09",
+   "date": "2026-12-25T20:49:35+00:00",
+   "subject": "xcyplay: next on the last file and previous on the first no longer blank the player",
+   "body": "",
+   "files": 1,
+   "add": 11,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "992bcba2d35d1e659c425a3c7096ba6ff6a0d2f4",
+   "date": "2026-12-25T20:49:31+00:00",
+   "subject": "xcywm nested: an idle session sleeps, and animated wallpapers and the pointer redraw",
+   "body": "The window on the host was polled 60 times a second. Its events are a source of\nthe loop now, and a frame starts from the loop's turn, at most every 16 ms:\n592 wakeups in 10 idle seconds become 0.\n\nIts output was missing from the active ones, so marking every output dirty\nmarked none and dropped what was marked.",
+   "files": 5,
+   "add": 139,
+   "del": 132,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "ea1d8f3f0618671d0dc61e07ef49d7a952e16556",
+   "date": "2026-12-25T20:46:55+00:00",
+   "subject": "xcywm: a state event is written straight from the snapshot, not from a copy of it",
+   "body": "",
+   "files": 2,
+   "add": 4,
+   "del": 4,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "dfb798cb66dc89ccf5b6e9abb8d85323eb4598ae",
+   "date": "2026-12-25T20:46:55+00:00",
+   "subject": "xcywm: a settings page reads and writes without parsing the whole reference for every key",
+   "body": "",
+   "files": 3,
+   "add": 18,
+   "del": 15,
+   "areas": [
+    "xcywm"
    ]
   },
   {
@@ -6859,6 +7473,174 @@
    ]
   },
   {
+   "sha": "573012b08ab3eda5942fec747362dc95c229b5bb",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "The widget panel saves through the shell's one settings writer, after the change is drawn",
+   "body": "",
+   "files": 1,
+   "add": 0,
+   "del": 7,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "5bd2f293195e47cc5a32ae856dcb2805f4aad1ec",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "A wallpaper or icon on a scaled screen is drawn 3 to 20 times faster, pixel for pixel the same",
+   "body": "",
+   "files": 1,
+   "add": 86,
+   "del": 129,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "979953582dcb1faac39f6a14a3d4fd63d37465eb",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "The bar and dock match a window to its program without a string per program; the design page copies one default",
+   "body": "",
+   "files": 2,
+   "add": 40,
+   "del": 32,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "afac8222b3039a5cb32d8a696b9586e78300e740",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "The dock's own menu opens at the dock, not in the corner of the screen",
+   "body": "",
+   "files": 2,
+   "add": 9,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "14ea2f024990befaa86b5f0f893c3bfc188362c3",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "The clock is right at once after a suspend or a change of the time, not up to a minute later",
+   "body": "",
+   "files": 2,
+   "add": 28,
+   "del": 5,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "d75bdd69a493d01bb56323b46330e0d34c1125d4",
+   "date": "2026-12-25T20:45:24+00:00",
+   "subject": "The bar clock turns with the minute even when something else woke the shell just before it",
+   "body": "",
+   "files": 1,
+   "add": 14,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "917b12f095f7e76be0941f85b97874256d7b310d",
+   "date": "2026-12-25T20:45:18+00:00",
+   "subject": "The password field moves to the monitor that stays, and a lock the compositor ends brings the dock and widgets back",
+   "body": "",
+   "files": 4,
+   "add": 21,
+   "del": 19,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "23f86329c3353ed67aa4f5baf3a099dc14e8eefc",
+   "date": "2026-12-25T20:45:18+00:00",
+   "subject": "Unplugging a monitor no longer leaves a second bar and wallpaper on the other one, and closes the window that was on it",
+   "body": "",
+   "files": 2,
+   "add": 8,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "4fccc2a12c8a68f0aad1d1ffc4295d8683e4c778",
+   "date": "2026-12-25T20:45:15+00:00",
+   "subject": "The camera watch of the session store allocates nothing while the view rests",
+   "body": "",
+   "files": 1,
+   "add": 7,
+   "del": 6,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "3ea0d984acca947464c2bda44c0229f39713ba44",
+   "date": "2026-12-25T20:45:15+00:00",
+   "subject": "Output membership and the state report walk the windows once, not once for each window",
+   "body": "",
+   "files": 7,
+   "add": 47,
+   "del": 36,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "fdbf1ab166709b4a22c3fc024d800401669f8771",
+   "date": "2026-12-25T20:45:14+00:00",
+   "subject": "A custom display mode without a refresh rate gets one instead of being refused",
+   "body": "",
+   "files": 2,
+   "add": 25,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "10eab08b8a63de7c0e12721c581cc6dc0cf542a8",
+   "date": "2026-12-25T20:45:14+00:00",
+   "subject": "The pointer keeps the shape its app set after a launch, and no hourglass stays behind",
+   "body": "",
+   "files": 6,
+   "add": 63,
+   "del": 44,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "07bba103624fc8b98adcd91d504c4e771c2098f5",
+   "date": "2026-12-25T20:45:13+00:00",
+   "subject": "A theme cannot give a widget a size that crashes the shell",
+   "body": "",
+   "files": 1,
+   "add": 4,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "809a48f12a661147a9c6687bec937c6e7a081a7c",
+   "date": "2026-12-25T20:45:08+00:00",
+   "subject": "xcyview: save as over a picture shows the new one, animations keep their own pace, big folders open faster",
+   "body": "",
+   "files": 3,
+   "add": 47,
+   "del": 18,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
    "sha": "8348ad74ba9e3014107900c5d1fa57e44f65afb6",
    "date": "2026-12-25T20:44:50+00:00",
    "subject": "tools: comments that said what the code says are gone",
@@ -6871,6 +7653,42 @@
    ]
   },
   {
+   "sha": "ac91af4eab95ab3385d4f3c0effae6520c03ca9f",
+   "date": "2026-12-25T20:44:41+00:00",
+   "subject": "A bar script that prints without pause is slowed by its pipe instead of filling the shell's memory",
+   "body": "",
+   "files": 1,
+   "add": 28,
+   "del": 3,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "0bd9e8852333c2e341943ac4069968435d9995e8",
+   "date": "2026-12-25T20:44:41+00:00",
+   "subject": "Launcher search: a name with accents is found as typed even when its letters are scattered, and each typed letter costs less",
+   "body": "",
+   "files": 1,
+   "add": 83,
+   "del": 55,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "e3d71ca9b8badb797ea09cc95791c80bee7a70e4",
+   "date": "2026-12-25T20:44:40+00:00",
+   "subject": "Launcher: an actions list stays until Esc or typing, and is gone at the next opening",
+   "body": "",
+   "files": 1,
+   "add": 20,
+   "del": 1,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
    "sha": "d4b1ec7556bd9c7d6e144ff791763b9d0e6f1d25",
    "date": "2026-12-25T20:43:19+00:00",
    "subject": "tools: the source rules share one crawl, and six one-call wrappers are gone",
@@ -6880,6 +7698,30 @@
    "del": 76,
    "areas": [
     "tools"
+   ]
+  },
+  {
+   "sha": "5f5fa91ecc39fab8842f06328525da6dce350bba",
+   "date": "2026-12-25T20:43:07+00:00",
+   "subject": "xcywm: a key after a virtual keyboard's carries the newer serial, and stale keymap records are counted",
+   "body": "",
+   "files": 2,
+   "add": 2,
+   "del": 2,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "89d7ea9fa894f3f4074d291d44eec01f5d49e295",
+   "date": "2026-12-25T20:43:07+00:00",
+   "subject": "xcywm: a tap of a resting pen lands in the window a pan, a close or a move put under it",
+   "body": "",
+   "files": 3,
+   "add": 42,
+   "del": 16,
+   "areas": [
+    "xcywm"
    ]
   },
   {
@@ -6907,6 +7749,30 @@
    ]
   },
   {
+   "sha": "6e48624cdfa590fe5c2df2419c7a49c1ae23ece1",
+   "date": "2026-12-25T20:42:06+00:00",
+   "subject": "xcyfiles: the search view nothing could open is gone",
+   "body": "",
+   "files": 10,
+   "add": 14,
+   "del": 37,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "bb0df015e7eabd2b5866611d201f2c25ddcdc012",
+   "date": "2026-12-25T20:41:35+00:00",
+   "subject": "xcysh: a tray icon registered by its name no longer freezes the tray and the notifications",
+   "body": "",
+   "files": 1,
+   "add": 13,
+   "del": 5,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
    "sha": "908009907e39c45ac6d30243ebb17ef5b205301f",
    "date": "2026-12-25T20:41:15+00:00",
    "subject": "Update: a transaction that failed half way leaves the boot guard the packages it replaced",
@@ -6923,14 +7789,25 @@
    "date": "2026-12-25T20:41:15+00:00",
    "subject": "Updates write no second copy of every kernel to /boot: a snapshot's kernel is copied only when its package is removed",
    "body": "",
-   "files": 1729,
-   "add": 425289,
-   "del": 0,
+   "files": 8,
+   "add": 71,
+   "del": 57,
    "areas": [
-    "xcywm",
     "tools",
     "system",
     "docs"
+   ]
+  },
+  {
+   "sha": "a871c346c040781104cf42a879aed2b0fe98c868",
+   "date": "2026-12-25T20:41:05+00:00",
+   "subject": "Install: a mistyped password is asked for again, and a kept boot partition loses the old system's kernel copies",
+   "body": "",
+   "files": 1,
+   "add": 31,
+   "del": 7,
+   "areas": [
+    "tools"
    ]
   },
   {
@@ -7012,14 +7889,11 @@
    "date": "2026-12-25T20:33:47+00:00",
    "subject": "dns: a second off keeps the resolv.conf the first one restored, and secure keeps a hand-written unbound.conf",
    "body": "",
-   "files": 1729,
-   "add": 425294,
-   "del": 0,
+   "files": 1,
+   "add": 45,
+   "del": 2,
    "areas": [
-    "xcywm",
-    "tools",
-    "system",
-    "docs"
+    "tools"
    ]
   },
   {
@@ -7112,14 +7986,134 @@
    "date": "2026-12-25T21:27:32+02:00",
    "subject": "oxcy-defaults removes plymouth's dead link at the first install too, where its own rules come too late",
    "body": "",
-   "files": 1716,
-   "add": 421742,
-   "del": 0,
+   "files": 3,
+   "add": 4,
+   "del": 3,
    "areas": [
-    "xcywm",
-    "tools",
     "system",
-    "docs"
+    "tools"
+   ]
+  },
+  {
+   "sha": "f982b503bf61a3ab49c34f1ddb98e7539d018cb1",
+   "date": "2026-12-25T21:17:37+02:00",
+   "subject": "oxcy-defaults keeps out plymouth's link to Void's logo, which pointed nowhere on every install",
+   "body": "",
+   "files": 3,
+   "add": 5,
+   "del": 3,
+   "areas": [
+    "system",
+    "tools"
+   ]
+  },
+  {
+   "sha": "3f1c14f24e9b7479ca89256cb357dfa74d6b57b7",
+   "date": "2026-12-25T21:17:37+02:00",
+   "subject": "The lab reads what the guest says after the installer's screens are killed: the check looked for a line without its oxcy-lab: mark",
+   "body": "",
+   "files": 1,
+   "add": 10,
+   "del": 4,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "a017f3ce29d955f56e23e13edb01ea6a67ace276",
+   "date": "2026-12-25T21:02:50+02:00",
+   "subject": "The lab's unit tests see the synced tree: git lists it, a removed package's leftovers are none, and one failure hides no other crate",
+   "body": "",
+   "files": 3,
+   "add": 12,
+   "del": 2,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "049a1d14c26bcdb95f9d8b6c4d2932f8d24085a7",
+   "date": "2026-12-25T21:02:50+02:00",
+   "subject": "The lab reads the frame counts as xcywm prints them, with a space after the colon",
+   "body": "",
+   "files": 1,
+   "add": 3,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "098fe1639f57e53250526e60de3cf7107fe51cdb",
+   "date": "2026-12-25T21:02:50+02:00",
+   "subject": "The lab's install follows the installer's screens again, and the gate names a row no screen has",
+   "body": "",
+   "files": 2,
+   "add": 10,
+   "del": 6,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "7faae0d152a44c9c09fc250567ef1e3d7cdea1cd",
+   "date": "2026-12-25T20:25:31+02:00",
+   "subject": "pins: xcywm and oxcy build from 5a86c2a",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "5a86c2a85852856935abbe4030d6dd1874c3a972",
+   "date": "2026-12-25T20:25:29+02:00",
+   "subject": "The desktop's tests get a font and the file types in the build root, and a gate names them",
+   "body": "",
+   "files": 2,
+   "add": 10,
+   "del": 1,
+   "areas": [
+    "system",
+    "tools"
+   ]
+  },
+  {
+   "sha": "3bfebe91f2feb7d7a4a7602e112b57bc5e5f3f86",
+   "date": "2026-12-25T20:25:28+02:00",
+   "subject": "Two desktop tests hold where sh is bash and the build user's shell is xbps-src's own",
+   "body": "",
+   "files": 2,
+   "add": 5,
+   "del": 5,
+   "areas": [
+    "xcywm"
+   ]
+  },
+  {
+   "sha": "65d1ef7259ff20f6b350152b0039cee5a54f269c",
+   "date": "2026-12-25T19:55:46+02:00",
+   "subject": "repo build updates its two build roots one after the other: side by side they broke each other's downloads",
+   "body": "",
+   "files": 1,
+   "add": 28,
+   "del": 9,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "15e9e80773ace06e567ff7e02ce4dc163b94510b",
+   "date": "2026-12-25T19:55:46+02:00",
+   "subject": "A kernel builds with the patches the last sync wrote: the build stages the kernel's files first",
+   "body": "",
+   "files": 2,
+   "add": 13,
+   "del": 1,
+   "areas": [
+    "tools"
    ]
   },
   {
@@ -7139,8 +8133,45 @@
    "date": "2026-12-25T17:35:19+00:00",
    "subject": "One comment less in the rename check: the message it prints says the same",
    "body": "",
+   "files": 1,
+   "add": 0,
+   "del": 1,
+   "areas": [
+    "tools"
+   ]
+  },
+  {
+   "sha": "11badec2b8054729cad00da19951d0f7e6de17e2",
+   "date": "2026-12-25T17:34:54+00:00",
+   "subject": "The banner says xcyOS: its name comes from brand.json, and a gate finds a name spelled in halves",
+   "body": "",
+   "files": 4,
+   "add": 53,
+   "del": 40,
+   "areas": [
+    "docs",
+    "tools"
+   ]
+  },
+  {
+   "sha": "91e071101dc933f2dff81d093afa3706c06451a3",
+   "date": "2026-12-25T17:28:53+00:00",
+   "subject": "pins: xcywm and oxcy build from fd408df",
+   "body": "",
+   "files": 2,
+   "add": 6,
+   "del": 6,
+   "areas": [
+    "system"
+   ]
+  },
+  {
+   "sha": "fd408df6a3fcb85427f47bc1a1dc3c13a88ed7c5",
+   "date": "2026-12-25T17:28:51+00:00",
+   "subject": "xcyOS: the desktop, the tool, the packages and the image builder in one tree",
+   "body": "",
    "files": 1716,
-   "add": 421677,
+   "add": 421665,
    "del": 0,
    "areas": [
     "xcywm",
@@ -8331,7 +9362,7 @@
   {
    "name": "oxcy-boot",
    "at": "tools/crates/oxcy-boot",
-   "n": 6480,
+   "n": 6488,
    "deps": [
     "oxcy-common",
     "oxcy-distro",
@@ -8342,14 +9373,14 @@
   {
    "name": "oxcy-common",
    "at": "tools/crates/oxcy-common",
-   "n": 13639,
+   "n": 13643,
    "deps": [],
    "w": "Shared tables and helpers for the oxcy xcyOS toolchain"
   },
   {
    "name": "oxcy-desktop",
    "at": "tools/crates/oxcy-desktop",
-   "n": 1328,
+   "n": 1332,
    "deps": [
     "oxcy-common",
     "oxcy-distro"
@@ -8387,7 +9418,7 @@
   {
    "name": "oxcy-install",
    "at": "tools/crates/oxcy-install",
-   "n": 13482,
+   "n": 13479,
    "deps": [
     "oxcy-common",
     "oxcy-live",
@@ -8413,7 +9444,7 @@
   {
    "name": "oxcy-live",
    "at": "tools/crates/oxcy-live",
-   "n": 13785,
+   "n": 13825,
    "deps": [
     "oxcy-common",
     "oxcy-gate",
@@ -8429,7 +9460,7 @@
   {
    "name": "oxcy-net",
    "at": "tools/crates/oxcy-net",
-   "n": 1534,
+   "n": 1536,
    "deps": [
     "oxcy-common",
     "oxcy-secure"
@@ -8439,7 +9470,7 @@
   {
    "name": "oxcy-ops",
    "at": "tools/crates/oxcy-ops",
-   "n": 16593,
+   "n": 16604,
    "deps": [
     "oxcy-common",
     "oxcy-iso",
@@ -8461,7 +9492,7 @@
   {
    "name": "oxcy-qa",
    "at": "tools/crates/oxcy-qa",
-   "n": 9907,
+   "n": 9906,
    "deps": [
     "oxcy-common",
     "oxcy-iso",
@@ -8472,7 +9503,7 @@
   {
    "name": "oxcy-secure",
    "at": "tools/crates/oxcy-secure",
-   "n": 3451,
+   "n": 3453,
    "deps": [
     "oxcy-common"
    ],
@@ -8590,7 +9621,7 @@
   {
    "name": "xcysh",
    "at": "xcywm/shell/shell",
-   "n": 58413,
+   "n": 58416,
    "deps": [
     "xcywm-px",
     "xcywm-ipc",
@@ -14095,7 +15126,7 @@
   {
    "n": "oxcy-defaults",
    "v": "0.1.0",
-   "r": 21,
+   "r": 22,
    "l": "BSD-2-Clause, GPL-3.0-or-later",
    "w": "xcyOS runtime defaults (identity, sysctl, services, session autostart, desktop tier, themes)",
    "pin": "",
@@ -14104,7 +15135,7 @@
   {
    "n": "oxcy-greetd",
    "v": "0.1.0",
-   "r": 5,
+   "r": 6,
    "l": "BSD-2-Clause",
    "w": "xcyOS greetd login stack (Rust: greetd + tuigreet, runit service)",
    "pin": "",
@@ -14131,16 +15162,16 @@
   {
    "n": "oxcy",
    "v": "0.1.0",
-   "r": 59,
+   "r": 60,
    "l": "GPL-3.0-or-later",
    "w": "xcyOS toolchain - the Rust operating plane (std-only, multi-call)",
-   "pin": "34bd4f4",
+   "pin": "666a8cc",
    "p": "system/srcpkgs/oxcy/template"
   },
   {
    "n": "oxcyde",
    "v": "0.1.0",
-   "r": 4,
+   "r": 5,
    "l": "BSD-2-Clause",
    "w": "oxcyde desktop flavor (xcywm canvas compositor + xcysh)",
    "pin": "",
@@ -14149,10 +15180,10 @@
   {
    "n": "xcywm",
    "v": "0.1.0",
-   "r": 59,
+   "r": 60,
    "l": "GPL-3.0-or-later, MIT",
    "w": "Trackpad-first infinite canvas Wayland compositor (the oxcyde desktop)",
-   "pin": "34bd4f4",
+   "pin": "666a8cc",
    "p": "system/srcpkgs/xcywm/template"
   }
  ],

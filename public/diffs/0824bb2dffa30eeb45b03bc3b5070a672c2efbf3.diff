@@ -1,0 +1,377 @@
+left 5 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index f0e5296..cfb4252 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -352,6 +352,12 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   reads its packages from the ISO, not Void's mirror. The lab image alone uses
+   a cheap LUKS key.
+ * `lab sync` sends subpackage links as links from a Windows checkout.
++* Names are found with or without their accents in the launcher's clipboard list
++  and in the file manager. The picture viewer's shortcuts follow the letter
++  printed on the key.
++* `oxcy net powersave` says which Wi-Fi card took the setting at once and which
++  takes it at its next connection. `oxcy theme set --system` refuses a theme
++  without a usable accent colour. A copied clock file is named UTC, not UCT.
+ 
+ ## 0.1.0 (first public tree)
+ 
+diff --git a/tools/crates/oxcy-boot/src/bootdir.rs b/tools/crates/oxcy-boot/src/bootdir.rs
+index 9c89589..fb74516 100644
+--- a/tools/crates/oxcy-boot/src/bootdir.rs
++++ b/tools/crates/oxcy-boot/src/bootdir.rs
+@@ -173,6 +173,10 @@ fn purge(root: &Path, which: &dyn Fn(&str) -> bool) -> Result<Vec<String>> {
+     for image in &images {
+         fsx::remove_file_if_present(image)?;
+     }
++    // before the module trees go: they are what a run after a failed one finds its work by
++    if !old.is_empty() && crate::loader::Loader::of(root) == Some(crate::loader::Loader::Grub) {
++        crate::bootmenu::remake(root)?;
++    }
+     let dkms = root.join("var/lib/dkms");
+     let mut builds = Vec::new();
+     for module in crate::snapmenu::names_in(&dkms)?.unwrap_or_default() {
+@@ -189,9 +193,6 @@ fn purge(root: &Path, which: &dyn Fn(&str) -> bool) -> Result<Vec<String>> {
+             std::fs::remove_dir_all(d).map_err(|e| Error::io("remove", d, e))?;
+         }
+     }
+-    if !images.is_empty() {
+-        crate::bootmenu::remake(root)?;
+-    }
+     Ok(old)
+ }
+ 
+@@ -478,6 +479,13 @@ mod tests {
+         put(&root, "proc/sys/kernel/osrelease", format!("{now}\n"));
+         put(&root, "var/db/xbps/.k-files.plist", files_plist(&[&format!("./boot/vmlinuz-{now}")]));
+         assert!(purge_removed(&root, "linux6.12").expect("another series").is_empty());
++        let defaults = root.join("etc/default/grub");
++        let text = std::fs::read(&defaults).expect("read");
++        std::fs::remove_file(&defaults).expect("rm");
++        std::fs::create_dir(&defaults).expect("mkdir");
++        purge_removed(&root, "linux6.18").expect_err("the menu could not be made");
++        std::fs::remove_dir(&defaults).expect("rmdir");
++        std::fs::write(&defaults, text).expect("write");
+         assert_eq!(purge_removed(&root, "linux6.18").expect("purge"), [own]);
+         put(&root, "boot/vmlinuz-6.17.5_1", "k");
+         assert_eq!(purge_superseded(&root).expect("purge"), ["6.17.5_1"]);
+diff --git a/tools/crates/oxcy-desktop/src/theme.rs b/tools/crates/oxcy-desktop/src/theme.rs
+index f8f6d4b..a05148b 100644
+--- a/tools/crates/oxcy-desktop/src/theme.rs
++++ b/tools/crates/oxcy-desktop/src/theme.rs
+@@ -191,11 +191,14 @@ pub fn accent_of(palette: &toml::Table) -> Option<String> {
+     }
+ }
+ 
++pub(crate) fn need_accent(palette: &toml::Table) -> Result<String> {
++    accent_of(palette).ok_or_else(|| Error::invalid("the theme has no valid palette.accent (#rrggbb)"))
++}
++
+ /// The shell takes the accent; only then is the theme recorded as the desktop's.
+ fn hand_to_shell(home: &std::path::Path, name: &str, palette: &toml::Table) -> Result<()> {
+     let shell = oxcy_distro::frontends::NATIVE_SHELL;
+-    // a theme with no accent is an error, never a printed success
+-    let accent = accent_of(palette).ok_or_else(|| Error::invalid(format!("the theme has no valid palette.accent (#rrggbb) to hand to {shell}")))?;
++    let accent = need_accent(palette)?;
+     oxcy_common::run::Cmd::new(shell)
+         .args(["palette", &accent])
+         .deadline(std::time::Duration::from_secs(10))
+diff --git a/tools/crates/oxcy-desktop/src/themesys.rs b/tools/crates/oxcy-desktop/src/themesys.rs
+index 66da088..0bcfc6e 100644
+--- a/tools/crates/oxcy-desktop/src/themesys.rs
++++ b/tools/crates/oxcy-desktop/src/themesys.rs
+@@ -66,6 +66,7 @@ pub fn apply_system(name: &str, root: &Path) -> Result<Vec<String>> {
+         oxcy_common::privilege::need_root("oxcy theme set --system")?;
+     }
+     let palette = crate::theme::load_palette(name)?;
++    crate::theme::need_accent(&palette)?;
+     let r = render_system(&crate::theme::share_dir().join("themes/templates/system"), &palette)?;
+     let mut notes = Vec::new();
+     fsx::write_atomic_mkdir(root.join(LIMINE_THEME), &r.limine)?;
+diff --git a/tools/crates/oxcy-install/src/adopt.rs b/tools/crates/oxcy-install/src/adopt.rs
+index d2db50e..17bf98a 100644
+--- a/tools/crates/oxcy-install/src/adopt.rs
++++ b/tools/crates/oxcy-install/src/adopt.rs
+@@ -235,9 +235,6 @@ fn arch_of(probe: std::result::Result<String, run::RunError>) -> Result<String>
+ pub fn os_id(text: &str) -> String {
+     oxcy_common::kvconf::get(text, "ID").unwrap_or_default()
+ }
+-pub fn df_available(out: &str) -> Option<u64> {
+-    out.lines().nth(1)?.split_whitespace().nth(3)?.parse().ok()
+-}
+ 
+ pub fn plan_text(repository: &str) -> String {
+     let mut out = format!("adopt this Void system into xcyOS from {repository}:\n");
+@@ -267,7 +264,7 @@ pub fn facts() -> Result<Facts> {
+     let missing: Vec<String> = TOOLS.iter().filter(|t| !run::which(t)).map(|t| (*t).to_owned()).collect();
+     let (arch, free_kib) = if missing.is_empty() {
+         // a failed df stays None, which the preflight refuses as "cannot tell"
+-        (arch_of(probe("xbps-uhelper", &["arch"]))?, probe("df", &["-Pk", "/"]).ok().and_then(|out| df_available(&out)))
++        (arch_of(probe("xbps-uhelper", &["arch"]))?, probe("df", &["-Pk", "/"]).ok().and_then(|out| oxcy_common::hw::df_avail_kib(&out)))
+     } else {
+         (String::new(), None)
+     };
+@@ -655,7 +652,7 @@ mod tests {
+     #[test]
+     fn df_says_how_much_is_free() {
+         let df = "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/sda2 100 20 80 20% /\n";
+-        assert_eq!(df_available(df), Some(80));
++        assert_eq!(oxcy_common::hw::df_avail_kib(df), Some(80));
+     }
+     #[test]
+     fn arguments_need_a_repository_to_start() {
+diff --git a/tools/crates/oxcy-install/src/screens/i18n.tsv b/tools/crates/oxcy-install/src/screens/i18n.tsv
+index e831dcb..29295a2 100644
+--- a/tools/crates/oxcy-install/src/screens/i18n.tsv
++++ b/tools/crates/oxcy-install/src/screens/i18n.tsv
+@@ -155,7 +155,7 @@ Installing xcyOS	xcyOS wird installiert	Instalando xcyOS	Installation de xcyOS
+ xcyOS installed	xcyOS ist installiert	xcyOS instalado	xcyOS est installé
+ what's next	wie geht es weiter	qué sigue	et ensuite
+ snapshots and rollback from the boot menu	Snapshots und Rücksprung im Bootmenü	instantáneas y vuelta atrás desde el menú de arranque	instantanés et retour arrière depuis le menu de démarrage
+-The partial target stays mounted at /mnt/oxcy for inspection.	Das halbfertige Ziel bleibt zur Prüfung unter /mnt/oxcy eingehängt.	El destino parcial queda montado en /mnt/oxcy para revisarlo.	La cible partielle reste montée sur /mnt/oxcy pour inspection.
++What was already installed stays in /mnt/oxcy for inspection.	Was schon installiert wurde, bleibt zur Prüfung in /mnt/oxcy.	Lo que ya se instaló queda en /mnt/oxcy para revisarlo.	Ce qui est déjà installé reste dans /mnt/oxcy pour inspection.
+ The full log is in /run/xcyos-installer/install.log.	Das ganze Protokoll steht in /run/xcyos-installer/install.log.	El registro completo está en /run/xcyos-installer/install.log.	Le journal complet est dans /run/xcyos-installer/install.log.
+ scan for help:	Hilfe per Scan:	escanea para ayuda:	scannez pour de l'aide :
+ # key hints
+diff --git a/tools/crates/oxcy-install/src/screens/view.rs b/tools/crates/oxcy-install/src/screens/view.rs
+index d38eb0c..3a29923 100644
+--- a/tools/crates/oxcy-install/src/screens/view.rs
++++ b/tools/crates/oxcy-install/src/screens/view.rs
+@@ -312,7 +312,7 @@ fn failed(m: &Model) -> Vec<String> {
+         format!("  {}", color::bold(theme::RED, &format!("{} The install stopped", m.g.bad))),
+         String::new(),
+         format!("  {}", theme::t(&text::trunc(&m.run.error, inner.saturating_sub(4)))),
+-        format!("  {}", theme::sub("The partial target stays mounted at /mnt/oxcy for inspection.")),
++        format!("  {}", theme::sub("What was already installed stays in /mnt/oxcy for inspection.")),
+         format!("  {}", theme::sub("The full log is in /run/xcyos-installer/install.log.")),
+         format!("  {}", theme::t(&text::trunc(&m.run.saved, inner.saturating_sub(4)))),
+     ];
+diff --git a/tools/crates/oxcy-live/src/firstboot.rs b/tools/crates/oxcy-live/src/firstboot.rs
+index b882070..d8832df 100644
+--- a/tools/crates/oxcy-live/src/firstboot.rs
++++ b/tools/crates/oxcy-live/src/firstboot.rs
+@@ -228,6 +228,7 @@ fn add_flathub() {
+         return;
+     }
+     let start = std::time::Instant::now();
++    let mut last = String::new();
+     while start.elapsed() < std::time::Duration::from_secs(600) {
+         match oxcy_common::run::Cmd::new("flatpak")
+             .args(["remote-add", "--system", "--if-not-exists", name, url])
+@@ -238,10 +239,11 @@ fn add_flathub() {
+                 println!("firstboot: Flathub added");
+                 return;
+             }
+-            Err(_) => std::thread::sleep(std::time::Duration::from_secs(30)),
++            Err(e) => last = e.to_string(),
+         }
++        std::thread::sleep(std::time::Duration::from_secs(30));
+     }
+-    eprintln!("firstboot: Flathub not added (no network); the next boot tries again");
++    eprintln!("firstboot: Flathub not added; the next boot tries again: {last}");
+ }
+ 
+ /// Up for 10 s: a compositor that dies at startup must not pass QA.
+diff --git a/tools/crates/oxcy-live/src/input.rs b/tools/crates/oxcy-live/src/input.rs
+index f7be580..5964184 100644
+--- a/tools/crates/oxcy-live/src/input.rs
++++ b/tools/crates/oxcy-live/src/input.rs
+@@ -62,9 +62,20 @@ fn keys_of(name: &str) -> Option<&'static [&'static str]> {
+ }
+ 
+ fn compositor_get(keys: &[&str]) -> Result<String> {
+-    let key = keys.first().copied().unwrap_or_default();
+-    let reply = xcywm(&["get", key])?;
+-    shown(&reply).ok_or_else(|| Error::parse("xcywm msg settings get", reply.trim()))
++    let ask = |key: &str| {
++        let reply = xcywm(&["get", key])?;
++        shown(&reply).ok_or_else(|| Error::parse("xcywm msg settings get", reply.trim()))
++    };
++    let values = keys.iter().map(|k| ask(k)).collect::<Result<Vec<_>>>()?;
++    Ok(joined(keys, &values))
++}
++
++fn joined(keys: &[&str], values: &[String]) -> String {
++    if values.windows(2).all(|w| w[0] == w[1]) {
++        return values.first().cloned().unwrap_or_default();
++    }
++    let named = keys.iter().zip(values).map(|(k, v)| format!("{v} ({})", k.split('.').nth(1).unwrap_or(k)));
++    named.collect::<Vec<_>>().join(", ")
+ }
+ 
+ fn compositor_set(keys: &[&str], v: &str) -> Result<()> {
+@@ -176,6 +187,12 @@ mod tests {
+         assert_eq!(value_of(&k, "variant"), None, "the session drops the variant of another layout");
+     }
+     #[test]
++    fn a_setting_of_two_devices_names_them_when_they_differ() {
++        let (_, keys) = SETTINGS[4];
++        assert_eq!(joined(keys, &["flat".into(), "flat".into()]), "flat");
++        assert_eq!(joined(keys, &["flat".into(), "adaptive".into()]), "flat (mouse), adaptive (trackpad)");
++    }
++    #[test]
+     fn repeat_and_touchpad_go_to_the_settings_of_xcywm() {
+         use oxcy_common::world::{Reply, Stage};
+         let root = oxcy_common::testutil::scratch("input-xcywm");
+diff --git a/tools/crates/oxcy-live/src/pkg.rs b/tools/crates/oxcy-live/src/pkg.rs
+index 9b961b4..e6d5395 100644
+--- a/tools/crates/oxcy-live/src/pkg.rs
++++ b/tools/crates/oxcy-live/src/pkg.rs
+@@ -338,7 +338,7 @@ pub(crate) fn set_ignored(root: &Path, names: &[String], on: bool) -> Result<Vec
+ fn reinstall(pkgvers: &[String]) -> Result<()> {
+     let arch = run::probe("xbps-uhelper", &["arch"])?.trim().to_owned();
+     let repo = PathBuf::from("/run/xcyos-pkg-undo");
+-    // one left by a failed undo kept its index and offered those packages again (M14)
++    // one left by a failed undo would offer its packages again
+     fsx::remove_dir_all_if_present(&repo)?;
+     std::fs::create_dir_all(&repo).map_err(|e| Error::io("create", &repo, e))?;
+     let out = reinstall_from(&repo, &arch, pkgvers);
+@@ -347,6 +347,7 @@ fn reinstall(pkgvers: &[String]) -> Result<()> {
+ }
+ 
+ fn reinstall_from(repo: &Path, arch: &str, pkgvers: &[String]) -> Result<()> {
++    let mut index = vec!["-a".to_owned()];
+     for p in pkgvers {
+         let found = cached_archive(Path::new(CACHE), p, arch)
+             .into_iter()
+@@ -355,8 +356,9 @@ fn reinstall_from(repo: &Path, arch: &str, pkgvers: &[String]) -> Result<()> {
+         let name = found.file_name().ok_or_else(|| Error::parse("package cache", found.display().to_string()))?;
+         let dest = repo.join(name);
+         fsx::copy(&found, &dest)?;
+-        run::run("xbps-rindex", &["-a", &dest.to_string_lossy()])?;
++        index.push(dest.to_string_lossy().into_owned());
+     }
++    run::run("xbps-rindex", &index.iter().map(String::as_str).collect::<Vec<_>>())?;
+     xbps("xbps-install", &["-y", "--repository", &repo.to_string_lossy()], pkgvers)
+ }
+ 
+diff --git a/tools/crates/oxcy-live/src/pkgwhy.rs b/tools/crates/oxcy-live/src/pkgwhy.rs
+index be2587b..32422d5 100644
+--- a/tools/crates/oxcy-live/src/pkgwhy.rs
++++ b/tools/crates/oxcy-live/src/pkgwhy.rs
+@@ -149,9 +149,14 @@ pub fn render_json(target: &str, w: &Why) -> String {
+ pub fn run(target: &str, json: bool) -> Result<()> {
+     let text = std::fs::read_to_string(PKGDB).map_err(|e| Error::io("read", PKGDB, e))?;
+     let w = why(&parse_pkgdb(&text)?, target);
+-    println!("{}", if json { render_json(target, &w) } else { render(target, &w) });
++    if json {
++        println!("{}", render_json(target, &w));
++    }
+     if w == Why::NotInstalled {
+-        return Err(Error::missing(format!("{target} is not installed")));
++        return Err(Error::missing(render(target, &w)));
++    }
++    if !json {
++        println!("{}", render(target, &w));
+     }
+     Ok(())
+ }
+diff --git a/tools/crates/oxcy-live/src/timedated.rs b/tools/crates/oxcy-live/src/timedated.rs
+index 21fbabb..40fc012 100644
+--- a/tools/crates/oxcy-live/src/timedated.rs
++++ b/tools/crates/oxcy-live/src/timedated.rs
+@@ -75,6 +75,13 @@ pub fn zones_from_tzdata(text: &str) -> Vec<String> {
+     v
+ }
+ 
++fn zones_before_aliases(text: &str) -> Vec<String> {
++    let zones: std::collections::HashSet<&str> = text.lines().filter_map(|l| l.strip_prefix("Z ")?.split(' ').next()).collect();
++    let mut names = zones_from_tzdata(text);
++    names.sort_by_key(|n| !zones.contains(n.as_str()));
++    names
++}
++
+ pub fn chrony_synced(tracking: &str) -> bool {
+     tracking.lines().find_map(|l| l.strip_prefix("Leap status")).is_some_and(|v| v.trim_start_matches([' ', ':']).trim() == "Normal")
+ }
+@@ -237,7 +244,7 @@ mod system {
+             Err(_) => std::fs::read(LOCALTIME)
+                 .ok()
+                 .and_then(|local| {
+-                    let names = oxcy_common::sys::read_to_string_optional(Path::new(ZONEINFO).join("tzdata.zi")).map(|t| zones_from_tzdata(&t))?;
++                    let names = oxcy_common::sys::read_to_string_optional(Path::new(ZONEINFO).join("tzdata.zi")).map(|t| zones_before_aliases(&t))?;
+                     zone_by_content(Path::new(ZONEINFO), &names, &local)
+                 })
+                 .unwrap_or_else(|| "Unknown".into()),
+@@ -533,6 +540,12 @@ mod tests {
+         let names: Vec<String> = ["Europe/Berlin", "Europe/Paris"].map(String::from).into();
+         assert_eq!(zone_by_content(&dir, &names, b"TZif2 paris!").as_deref(), Some("Europe/Paris"));
+         assert_eq!(zone_by_content(&dir, &names, b"TZif2 other"), None);
++        std::fs::create_dir_all(dir.join("Etc")).unwrap();
++        for n in ["Etc/UCT", "Etc/UTC"] {
++            std::fs::write(dir.join(n), b"TZif2 utc").unwrap();
++        }
++        let names = zones_before_aliases("Z Etc/UTC 0 - UTC\nL Etc/UTC Etc/UCT\n");
++        assert_eq!(zone_by_content(&dir, &names, b"TZif2 utc").as_deref(), Some("Etc/UTC"));
+     }
+     #[test]
+     fn zones_chrony_and_properties() {
+diff --git a/tools/crates/oxcy-live/src/users.rs b/tools/crates/oxcy-live/src/users.rs
+index 2ea2be7..0709252 100644
+--- a/tools/crates/oxcy-live/src/users.rs
++++ b/tools/crates/oxcy-live/src/users.rs
+@@ -12,6 +12,7 @@ pub struct User {
+     pub name: String,
+     pub uid: u32,
+     pub full_name: String,
++    pub home: String,
+     pub admin: bool,
+ }
+ 
+@@ -41,6 +42,7 @@ pub fn parse(passwd: [hidden] group: &str) -> Vec<User> {
+                 name: f[0].to_owned(),
+                 uid,
+                 full_name: f.get(4).map_or("", |g| g.split(',').next().unwrap_or_default()).to_owned(),
++                home: f.get(5).copied().unwrap_or_default().to_owned(),
+                 admin: wheel.iter().any(|w| w == f[0]),
+             })
+         })
+@@ -125,7 +127,8 @@ fn remove(name: &str) -> Result<String> {
+     });
+     guard(&users, name, true, me.as_deref())?;
+     tool(&["userdel", "--", name])?;
+-    Ok(format!("{name} removed; /home/{name} is kept (delete it by hand when it is not needed)"))
++    let home = users.iter().find(|u| u.name == name).map_or("the home folder", |u| &u.home);
++    Ok(format!("{name} removed; {home} is kept (delete it by hand when it is not needed)"))
+ }
+ 
+ fn admin(name: &str, on: bool) -> Result<String> {
+@@ -231,7 +234,7 @@ mod tests {
+     fn accounts_and_admins_are_read() {
+         let u = parse(PASSWD, GROUP);
+         assert_eq!(u.len(), 2);
+-        assert_eq!(u[0].full_name, "Ana Lima");
++        assert_eq!((u[0].full_name.as_str(), u[1].home.as_str()), ("Ana Lima", "/home/bo"));
+         assert!(u[0].admin && !u[1].admin);
+         assert_eq!(members(GROUP, "video"), ["ana", "bo"]);
+         assert_eq!(group_names(GROUP), ["wheel", "video", "seat"]);
+diff --git a/tools/crates/oxcy-live/src/usvc.rs b/tools/crates/oxcy-live/src/usvc.rs
+index e2643cc..94ea311 100644
+--- a/tools/crates/oxcy-live/src/usvc.rs
++++ b/tools/crates/oxcy-live/src/usvc.rs
+@@ -106,10 +106,8 @@ fn status_state(answer: Result<String>) -> String {
+ 
+ fn list() -> Result<String> {
+     let off = disabled_to_change(&home()?)?;
+-    let mut s = format!(
+-        "user services ({}):\n",
+-        if supervised() { "Turnstile supervises this login" } else { "no Turnstile supervisor: `ensure` runs the audio stack itself" }
+-    );
++    let mut s =
++        format!("user services ({}):\n", if supervised() { "Turnstile supervises this login" } else { "no Turnstile supervisor: `ensure` starts them itself" });
+     for svc in &SERVICES {
+         let installed = service_path(svc.name)?.join("run").is_file();
+         let state = if installed {
+diff --git a/tools/crates/oxcy-power/src/gpeguard.rs b/tools/crates/oxcy-power/src/gpeguard.rs
+index 64fd935..3c3c993 100644
+--- a/tools/crates/oxcy-power/src/gpeguard.rs
++++ b/tools/crates/oxcy-power/src/gpeguard.rs
+@@ -163,7 +163,7 @@ pub fn check(dir: &Path, record: &Path, window: Duration) -> Vec<(String, u64)>
+                 );
+                 done.push((name, rate));
+             }
+-            Err(e) => eprintln!("oxcy-gpe-guard: {name} at {rate}/s, not masked: {e}"),
++            Err(e) => eprintln!("oxcy-gpe-guard: {name} at {rate}/s: the mask was not kept: {e}"),
+         }
+     }
+     done

@@ -1,0 +1,123 @@
+left 0 cut 0
+diff --git a/xcywm/compositor/src/config/mod.rs b/xcywm/compositor/src/config/mod.rs
+index 40e731e..b8e7416 100644
+--- a/xcywm/compositor/src/config/mod.rs
++++ b/xcywm/compositor/src/config/mod.rs
+@@ -618,7 +618,8 @@ impl Config {
+                 tap_and_drag: t.tap_and_drag.unwrap_or(true),
+                 accel_speed: warn.clamp_to(t.accel_speed.unwrap_or(0.0), -1.0, 1.0, "trackpad.accel_speed"),
+                 accel_profile,
+-                click_method: t.click_method.clone().filter(|m| m.as_str() != "none"),
++                click_method: warn
++                    .choice(t.click_method.as_deref().filter(|m| *m != "none"), "trackpad click_method", None, "none", |m| ClickMethod::from_name(m).map(Some)),
+                 disable_while_typing: t.disable_while_typing.unwrap_or(true),
+                 scroll_liftoff_damping: t.scroll_liftoff_damping.unwrap_or(false),
+                 // `enable = false` wins: a trackpad turned off outright must not come back when the mouse is unplugged.
+diff --git a/xcywm/compositor/src/config/tests.rs b/xcywm/compositor/src/config/tests.rs
+index a9ad0f7..2023455 100644
+--- a/xcywm/compositor/src/config/tests.rs
++++ b/xcywm/compositor/src/config/tests.rs
+@@ -964,6 +964,7 @@ repeat_delay = -1
+ [input.trackpad]
+ accel_speed = 5.0
+ accel_profile = "curvy"
++click_method = "fingers"
+ 
+ [input.mouse]
+ accel_speed = -3.0
+@@ -1059,6 +1060,7 @@ disable_defaults = ["keys", "pens"]
+         "config: unknown focus_placement 'middle', using center",
+         r#"config: unknown bindings.disable_defaults category 'pens' (expected "keys", "mouse", "gestures", or "touch")"#,
+         "config: unknown trackpad accel_profile 'curvy', using adaptive",
++        "config: unknown trackpad click_method 'fingers', using none",
+         "config: unknown mouse accel_profile 'steep', using flat",
+         "config: [[input.touch.devices]] entry with no name, ignoring",
+         "config: gestures.swipe_threshold NaN is not a number, using 12",
+diff --git a/xcywm/compositor/src/config/types.rs b/xcywm/compositor/src/config/types.rs
+index 52e8942..9985023 100644
+--- a/xcywm/compositor/src/config/types.rs
++++ b/xcywm/compositor/src/config/types.rs
+@@ -41,6 +41,8 @@ named! {
+     pub enum AccelProfile { Flat = "flat", Adaptive = "adaptive" }
+     #[derive(Clone, Debug, PartialEq, Eq)]
+     pub enum AdaptivePanType { Center = "center", Focus = "focus" }
++    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
++    pub enum ClickMethod { ButtonAreas = "button_areas", Clickfinger = "clickfinger" }
+     /// Drives both the xdg-decoration hint sent to the client and what the compositor renders.
+     #[derive(Clone, Debug, Default, PartialEq, Eq)]
+     pub enum DecorationMode { #[default] Client = "client", Server = "server", Minimal = "minimal", None = "none" }
+@@ -460,7 +462,8 @@ pub struct TrackpadSettings {
+     pub tap_and_drag: bool,
+     pub accel_speed: f64,
+     pub accel_profile: AccelProfile,
+-    pub click_method: Option<String>,
++    /// `None` is the device's own.
++    pub click_method: Option<ClickMethod>,
+     pub disable_while_typing: bool,
+     pub send_events: SendEvents,
+     /// Only pads that report the liftoff burst need it.
+diff --git a/xcywm/compositor/src/input/gestures/device_config.rs b/xcywm/compositor/src/input/gestures/device_config.rs
+index 42747d0..9d0f46a 100644
+--- a/xcywm/compositor/src/input/gestures/device_config.rs
++++ b/xcywm/compositor/src/input/gestures/device_config.rs
+@@ -1,5 +1,5 @@
+ use crate::state::Wm;
+-use smithay::reexports::input::{Device, DeviceCapability, DeviceConfigResult};
++use smithay::reexports::input::{ClickMethod, Device, DeviceCapability, DeviceConfigResult};
+ fn warn_failed(what: &str, result: DeviceConfigResult) {
+     if let Err(e) = result {
+         tracing::warn!("Failed to set {what}: {e:?}");
+@@ -27,6 +27,16 @@ fn set_send_events(device: &mut Device, mode: xcywm::config::SendEvents) {
+     }
+ }
+ 
++/// The device's default is set like any other: after a reload it still holds the method the last config gave it.
++fn click_method(wanted: Option<xcywm::config::ClickMethod>, device_default: Option<ClickMethod>) -> Option<ClickMethod> {
++    use xcywm::config::ClickMethod as Wanted;
++    match wanted {
++        Some(Wanted::ButtonAreas) => Some(ClickMethod::ButtonAreas),
++        Some(Wanted::Clickfinger) => Some(ClickMethod::Clickfinger),
++        None => device_default,
++    }
++}
++
+ /// Tap support tells a trackpad from a mouse; both device loops must agree on it.
+ fn is_trackpad(device: &Device) -> bool {
+     device.config_tap_finger_count() > 0
+@@ -91,19 +101,8 @@ impl Wm {
+         warn_failed("button_map", device.config_tap_set_button_map(button_map));
+         warn_failed("accel_speed", device.config_accel_set_speed(cfg.accel_speed));
+         set_accel_profile(device, cfg.accel_profile);
+-        if let Some(ref method) = cfg.click_method {
+-            let click = match method.as_str() {
+-                "none" => None,
+-                "button_areas" => Some(smithay::reexports::input::ClickMethod::ButtonAreas),
+-                "clickfinger" => Some(smithay::reexports::input::ClickMethod::Clickfinger),
+-                other => {
+-                    tracing::warn!("Unknown click_method '{other}', ignoring");
+-                    None
+-                }
+-            };
+-            if let Some(click) = click {
+-                warn_failed("click_method", device.config_click_set_method(click));
+-            }
++        if let Some(method) = click_method(cfg.click_method, device.config_click_default_method()) {
++            warn_failed("click_method", device.config_click_set_method(method));
+         }
+     }
+     fn configure_mouse(&self, device: &mut Device) {
+@@ -124,3 +123,14 @@ impl Wm {
+         }
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn a_click_method_taken_out_of_the_config_hands_the_trackpad_back_its_own() {
++        let own = Some(ClickMethod::ButtonAreas);
++        assert_eq!(click_method(Some(xcywm::config::ClickMethod::Clickfinger), own), Some(ClickMethod::Clickfinger));
++        assert_eq!(click_method(None, own), own);
++    }
++}

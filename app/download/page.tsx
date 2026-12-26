@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bars, Card, Cmd, Page, Sub } from "@/components/kit";
 import { Channels, Packages, Sources } from "@/components/packages";
-import { built, facts, mb } from "@/lib/facts";
+import { built, facts, mb, later } from "@/lib/facts";
 import { File, Waits } from "@/components/file";
 import { ADDRESS, IMAGES, ISSUES, KEY_FP, OPEN, PUBLISHED, REPOSITORY_LINE } from "@/lib/links";
 import { DESKTOP } from "@/lib/size";
@@ -45,7 +45,7 @@ export default function Download() {
         <Card sig="WHAT YOU WOULD FETCH" k="MB, by part">
           <Bars rows={([["a kernel", "with its modules", by("linux-xcyos").size], ["its headers", "for DKMS drivers", by("linux-xcyos-headers").size], ["oxcyde", "compositor, shell, apps, login", desktop], ["oxcy", "the system tool", by("oxcy").size], ["everything else", "defaults, keyring, greetd", sum((n) => !DESKTOP.test(n) && n !== "oxcy" && !n.startsWith("linux-xcyos"))]] as const).map(([a, b, v]) => [a, b, v, mb(v)])} />
         </Card>
-        <Card id="channel" sig="CHANNELS" k={PUBLISHED ? "live" : "waiting"}><Channels initial={t} /></Card>
+        <Card id="channel" sig="CHANNELS" k={PUBLISHED ? "live" : "waiting"}><Channels initial={t} later={later} /></Card>
       </div>
 
       <Sub id="packages" note={PUBLISHED ? "live from the signed index" : "from an earlier build; the sizes will change"}>{PUBLISHED ? "Every file, with its hash" : "Every package"}</Sub>

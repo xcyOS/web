@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { zstdCompressSync } from "node:zlib";
-import { BRAND, SOURCE } from "../lib/brand.mjs";
+import { BRAND, SOURCE, names } from "../lib/brand.mjs";
 import live from "../lib/data/live.json" with { type: "json" };
 import { readLive } from "../lib/live/read.mjs";
 import { sourceFiles } from "../lib/live/xbps.mjs";
@@ -15,6 +15,8 @@ function tar(name, text) {
   head.write(name, 0); head.write(body.length.toString(8).padStart(11, "0"), 124); body.copy(out);
   return Buffer.concat([head, out, Buffer.alloc(1024)]);
 }
+// as the site knows it just before the first publish
+names.published = false;
 const told = [{ sha: "a".repeat(40), date: "2026-12-26T00:00:00Z", subject: "one" }];
 
 /** @param {boolean} out whether testing is there */

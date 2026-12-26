@@ -3,8 +3,9 @@
 import "server-only";
 import raw from "./data/facts.json";
 import snapshot from "./data/live.json";
+import { mb } from "./size";
 import { newest, shownDecision, shownPath } from "./shown.mjs";
-import type { Built } from "./live/types";
+import type { Built, Later } from "./live/types";
 
 export type Table = { h: string; head: string[]; rows: string[][] };
 export type Commit = { sha: string; date: string; subject: string; body: string; files: number; add: number; del: number; areas: string[] };
@@ -34,9 +35,13 @@ export const facts: Facts = {
     replace it with /api/live once it answers */
 export const built = snapshot as unknown as Built;
 
+export const later: Later = {
+  stable: built.stable && { n: built.stable.packages.length, size: mb(built.stable.packages.reduce((a, p) => a + p.size, 0)), date: built.stable.date }, releases: built.ledger.releases,
+};
+
 export const num = (n: number) => n.toLocaleString("en");
 export const kilo = (n: number) => `${Math.round(n / 1000)}k`;
-export { mb } from "./size";
+export { mb };
 export const toolCrates = facts.crates.filter((c) => c.at.startsWith("tools/"));
 export const wmCrates = facts.crates.filter((c) => c.at.startsWith("xcywm/"));
 export const dirLines = (k: string) => facts.tree.dirs.find((d) => d.k === k)?.n ?? 0;

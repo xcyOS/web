@@ -1,0 +1,58 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-live/src/prefetch.rs b/tools/crates/oxcy-live/src/prefetch.rs
+index 91dabef..2362afe 100644
+--- a/tools/crates/oxcy-live/src/prefetch.rs
++++ b/tools/crates/oxcy-live/src/prefetch.rs
+@@ -3,7 +3,7 @@
+ 
+ use crate::pkgcheck::{Pending, parse_dry_run};
+ use oxcy_common::{Error, Result, fsx, run};
+-use std::path::{Path, PathBuf};
++use std::path::Path;
+ use std::time::{Duration, Instant};
+ pub const CACHE: &str = "/var/cache/xbps";
+ const PARALLEL: usize = 4;
+@@ -153,12 +153,12 @@ fn finished(cache: &Path, j: &Job) -> bool {
+ fn sweep(cache: &Path, todo: &[Job]) -> Result<usize> {
+     let mut ok = 0;
+     for j in todo {
+-        let p = cache.join(&j.file);
+-        fsx::remove_file_if_present(PathBuf::from(format!("{}.aria2", p.display())))?;
+-        if cached_ok(size_of(&p), j.size) {
++        if finished(cache, j) {
+             ok += 1;
+         } else {
+-            fsx::remove_file_if_present(&p)?;
++            // the package first: without its .aria2 file a cut one passes for whole
++            fsx::remove_file_if_present(cache.join(&j.file))?;
++            fsx::remove_file_if_present(cache.join(format!("{}.aria2", j.file)))?;
+         }
+     }
+     Ok(ok)
+@@ -182,7 +182,7 @@ fn fetch(dry: &[String], cache: &Path, with_aria2: impl FnOnce(&[Job]) -> Result
+     let plan =
+         run::Cmd::new("xbps-install").args(dry).deadline(run::NETWORK).stdout().map_err(|e| Error::from(e).context("xbps-install -n (the prefetch plan)"))?;
+     let all = jobs(&parse_dry_run(&plan));
+-    let todo: Vec<Job> = all.iter().filter(|j| !cached_ok(size_of(&cache.join(&j.file)), j.size)).cloned().collect();
++    let todo: Vec<Job> = all.iter().filter(|j| !finished(cache, j)).cloned().collect();
+     // the sweep runs even with nothing to fetch: a file an earlier run cut short would trip xbps (M5)
+     if todo.len() >= 2 {
+         fsx::create_dir_all(cache)?;
+@@ -195,7 +195,7 @@ fn fetch(dry: &[String], cache: &Path, with_aria2: impl FnOnce(&[Job]) -> Result
+         }
+     }
+     let fetched = sweep(cache, &todo)?;
+-    let cached = all.iter().filter(|j| cached_ok(size_of(&cache.join(&j.file)), j.size)).count();
++    let cached = all.iter().filter(|j| finished(cache, j)).count();
+     Ok(Prefetched { fetched: if todo.len() >= 2 { fetched } else { 0 }, cached, planned: all.len() })
+ }
+ #[cfg(test)]
+@@ -237,7 +237,7 @@ mod tests {
+         use oxcy_common::world::{Reply, Stage};
+         let root = oxcy_common::testutil::scratch("prefetch-sweep");
+         let stage = Stage::enter(&root, |c| match c.program.as_str() {
+-            "xbps-install" => Reply::out("foo-1.0_1 update x86_64 https://repo.example/current 2000 1000\n"),
++            "xbps-install" => Reply::out("foo-1.0_1 update x86_64 https://repo.example/current 2000 3\n"),
+             _ => Reply::ok(),
+         })
+         .expect("a stage");
