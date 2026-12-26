@@ -1,0 +1,25 @@
+left 0 cut 0
+diff --git a/system/srcpkgs/endlessvoid/template b/system/srcpkgs/endlessvoid/template
+index ec2787b..3dc58ca 100644
+--- a/system/srcpkgs/endlessvoid/template
++++ b/system/srcpkgs/endlessvoid/template
+@@ -4,8 +4,8 @@
+ # archive and move together, with revision.
+ pkgname=endlessvoid
+ version=0.1.0
+-revision=2
+-_commit=7b9478171434bd15f01ee3378d7c588b68620eb8
++revision=3
++_commit=2333e25d81be1689bf64e2bd1acbc69b1d5dfe8d
+ archs="x86_64"
+ build_style=cargo
+ hostmakedepends="pkg-config"
+@@ -17,7 +17,7 @@ license="MIT"
+ homepage="https://github.com/xcyOS/endlessvoid"
+ wrksrc="endlessvoid-${_commit}"
+ distfiles="https://github.com/xcyOS/endlessvoid/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+-checksum=a98873dcb67fac2de611df23339bdb1bc9f961d0d38d1bd87d591e4cfbbfaf5a
++checksum=61ebb4320f2688815a5ea6440ef20763253b9974efb268bd7a9cd04ee1bc8b6c
+ 
+ # Zen 4 is the baseline of what ships; the tests run portable, because a build
+ # host (a VirtualBox guest has no AVX-512) cannot run Zen 4 code.

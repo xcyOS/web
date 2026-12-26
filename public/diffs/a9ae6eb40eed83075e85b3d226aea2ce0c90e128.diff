@@ -1,0 +1,72 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/profile.rs b/xcywm/shell/shell/src/profile.rs
+index 3990f4e..369452c 100644
+--- a/xcywm/shell/shell/src/profile.rs
++++ b/xcywm/shell/shell/src/profile.rs
+@@ -144,7 +144,7 @@ impl App {
+         let n = ps[(i + d).rem_euclid(ps.len() as i32) as usize].to_string();
+         self.prof_set(n);
+     }
+-    /// fires on a power change and at start; a focused game is left alone
++    /// fires on a power change and at start; one during a game waits for its end
+     pub fn power_policy(&mut self) {
+         let Some(b) = self.st.sys.bat else { return };
+         // without a known profile the rule is not done: it repeats when the daemon answers
+@@ -152,12 +152,12 @@ impl App {
+             return;
+         }
+         let ac = b.charging || b.plugged;
+-        if self.st.pol_prev == Some(ac) {
++        if !policy_due(self.st.pol_prev, ac, self.st.game.game) {
+             return;
+         }
+         self.st.pol_prev = Some(ac);
+         let want = if ac { self.st.set.profile_ac.clone() } else { self.st.set.profile_battery.clone() };
+-        if let Some(p) = policy_target(&want, self.st.game.game, &self.st.prof) {
++        if let Some(p) = policy_target(&want, &self.st.prof) {
+             self.prof_set(p);
+         }
+     }
+@@ -170,8 +170,12 @@ impl App {
+     }
+ }
+ 
+-pub fn policy_target(want: &str, in_game: bool, now: &Prof) -> Option<String> {
+-    if want.is_empty() || in_game || !now.present || now.active == want || !now.list.iter().any(|l| l == want) {
++fn policy_due(done: Option<bool>, ac: bool, in_game: bool) -> bool {
++    !in_game && done != Some(ac)
++}
++
++fn policy_target(want: &str, now: &Prof) -> Option<String> {
++    if want.is_empty() || !now.present || now.active == want || !now.list.iter().any(|l| l == want) {
+         return None;
+     }
+     Some(want.to_string())
+@@ -199,16 +203,21 @@ mod tests {
+         assert!(p.present && p.list == ["balanced"]);
+     }
+     #[test]
++    fn a_power_change_during_a_game_is_acted_on_after_it() {
++        assert!(!policy_due(Some(true), false, true), "a game keeps its own profile");
++        assert!(policy_due(Some(true), false, false), "unplugged while playing: due once the game ends");
++        assert!(!policy_due(Some(false), false, false));
++    }
++    #[test]
+     fn the_rule_changes_only_what_needs_changing() {
+-        assert_eq!(policy_target("power-saver", false, &prof("balanced")).as_deref(), Some("power-saver"));
+-        assert_eq!(policy_target("", false, &prof("balanced")), None, "no rule: leave alone");
+-        assert_eq!(policy_target("balanced", false, &prof("balanced")), None, "already there");
+-        assert_eq!(policy_target("power-saver", true, &prof("performance")), None, "a game keeps its own profile");
++        assert_eq!(policy_target("power-saver", &prof("balanced")).as_deref(), Some("power-saver"));
++        assert_eq!(policy_target("", &prof("balanced")), None, "no rule: leave alone");
++        assert_eq!(policy_target("balanced", &prof("balanced")), None, "already there");
+         let mut absent = prof("balanced");
+         absent.present = false;
+-        assert_eq!(policy_target("power-saver", false, &absent), None, "no power-profiles-daemon");
++        assert_eq!(policy_target("power-saver", &absent), None, "no power-profiles-daemon");
+         let mut two = prof("balanced");
+         two.list = vec!["balanced".into(), "performance".into()];
+-        assert_eq!(policy_target("power-saver", false, &two), None, "the machine lacks that profile");
++        assert_eq!(policy_target("power-saver", &two), None, "the machine lacks that profile");
+     }
+ }

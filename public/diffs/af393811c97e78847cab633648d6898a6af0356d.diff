@@ -1,0 +1,482 @@
+left 2 cut 0
+diff --git a/xcywm/compositor/src/layout/auto_placement.rs b/xcywm/compositor/src/layout/auto_placement.rs
+index d78e8eb..cecc9b0 100644
+--- a/xcywm/compositor/src/layout/auto_placement.rs
++++ b/xcywm/compositor/src/layout/auto_placement.rs
+@@ -48,20 +48,8 @@ enum FitMode {
+ 
+ /// Returns the new rect's top-left (frame coords), or `None`. `cluster_eligible` indexes the windows that may anchor
+ /// (no widgets/fullscreen); ineligible ones still act as obstacles.
+-pub fn place_auto(
+-    windows: &[Rect],
+-    focused_idx: usize,
+-    cluster_eligible: &HashSet<usize>,
+-    new_w: f64,
+-    new_h: f64,
+-    viewport_center: (f64, f64),
+-    gap: f64,
+-) -> Option<(f64, f64)> {
+-    place_auto_within(windows, focused_idx, cluster_eligible, new_w, new_h, viewport_center, gap, |_| true)
+-}
+-
+ #[allow(clippy::too_many_arguments)]
+-pub fn place_auto_within(
++pub fn place_auto(
+     windows: &[Rect],
+     focused_idx: usize,
+     cluster_eligible: &HashSet<usize>,
+@@ -281,7 +269,7 @@ mod tests {
+     const BELOW: Rect = r(0.0, 204.0, 200.0, 100.0);
+     const ABOVE: Rect = r(0.0, -104.0, 200.0, 100.0);
+     fn place(windows: &[Rect], focused_idx: usize, new_w: f64, new_h: f64, vc: (f64, f64)) -> Option<(f64, f64)> {
+-        place_auto(windows, focused_idx, &(0..windows.len()).collect(), new_w, new_h, vc, 4.0)
++        place_auto(windows, focused_idx, &(0..windows.len()).collect(), new_w, new_h, vc, 4.0, |_| true)
+     }
+     /// A grid of 100 px windows, 4 px apart; a cell is (column, row).
+     fn cell(column: usize, row: usize) -> Rect {
+@@ -323,12 +311,12 @@ mod tests {
+     #[test]
+     fn returns_none_when_focused_not_eligible() {
+         let ws = [r(0.0, 0.0, 100.0, 100.0)];
+-        assert_eq!(place_auto(&ws, 0, &HashSet::new(), 50.0, 50.0, (0.0, 0.0), 4.0), None);
++        assert_eq!(place_auto(&ws, 0, &HashSet::new(), 50.0, 50.0, (0.0, 0.0), 4.0, |_| true), None);
+     }
+     #[test]
+     fn obstacles_block_but_arent_anchors() {
+         let only_focused = HashSet::from([0]);
+-        let pos = place_auto(&[F, RIGHT], 0, &only_focused, 50.0, 50.0, (1000.0, 100.0), 4.0);
++        let pos = place_auto(&[F, RIGHT], 0, &only_focused, 50.0, 50.0, (1000.0, 100.0), 4.0, |_| true);
+         assert_eq!(pos, Some((75.0, 204.0)));
+     }
+     /// The right strip is free only above a blocker, up to where a new window would just touch F's corner. That is no
+diff --git a/xcywm/compositor/src/layout/cluster.rs b/xcywm/compositor/src/layout/cluster.rs
+index 3e18a5a..e4d0e60 100644
+--- a/xcywm/compositor/src/layout/cluster.rs
++++ b/xcywm/compositor/src/layout/cluster.rs
+@@ -81,18 +81,9 @@ pub fn resolve_cluster_shifts(
+         let n_init = &members[n_idx].initial_rect;
+         let (ndx, ndy) = shifts.get(&n_idx).copied().unwrap_or((0, 0));
+         let n_cur = n_init.moved(ndx as f64, ndy as f64);
+-        let mut new_ndx = ndx;
+-        let mut new_ndy = ndy;
+-        if n_init.x_low >= m_init.x_high && y_overlap(&m_cur, &n_cur) {
+-            new_ndx = (m_cur.x_high + gap - n_init.x_low).ceil() as i32;
+-        } else if n_init.x_high <= m_init.x_low && y_overlap(&m_cur, &n_cur) {
+-            new_ndx = (m_cur.x_low - gap - n_init.x_high).floor() as i32;
+-        }
+-        if n_init.y_low >= m_init.y_high && x_overlap(&m_cur, &n_cur) {
+-            new_ndy = (m_cur.y_high + gap - n_init.y_low).ceil() as i32;
+-        } else if n_init.y_high <= m_init.y_low && x_overlap(&m_cur, &n_cur) {
+-            new_ndy = (m_cur.y_low - gap - n_init.y_high).floor() as i32;
+-        }
++        let follow = |span: Span, beside: bool| beside.then(|| clear_of(span(m_init), span(&m_cur), span(n_init), span(n_init), gap)).flatten();
++        let new_ndx = follow(x_span, y_overlap(&m_cur, &n_cur)).unwrap_or(ndx);
++        let new_ndy = follow(y_span, x_overlap(&m_cur, &n_cur)).unwrap_or(ndy);
+         if (new_ndx, new_ndy) != (ndx, ndy) {
+             shifts.insert(n_idx, (new_ndx, new_ndy));
+         }
+@@ -105,7 +96,7 @@ pub fn resolve_cluster_shifts(
+             for (j, n_entry) in members.iter().enumerate() {
+                 let (jdx, jdy) = shifts.get(&j).copied().unwrap_or((0, 0));
+                 let n_cur = n_entry.initial_rect.moved(jdx as f64, jdy as f64);
+-                let push = compute_push_from_primary(p_init, p_cur, &n_entry.initial_rect, &n_cur, gap);
++                let push = compute_push(p_init, p_cur, &n_entry.initial_rect, &n_cur, gap);
+                 if push != (0, 0) {
+                     shifts.insert(j, (jdx + push.0, jdy + push.1));
+                     changed = true;
+@@ -126,7 +117,9 @@ pub fn resolve_cluster_shifts(
+                 let (jdx, jdy) = shifts.get(&j).copied().unwrap_or((0, 0));
+                 let n_init = n_entry.initial_rect;
+                 let n_cur = n_init.moved(jdx as f64, jdy as f64);
+-                let push = compute_push(&m_init, &m_cur, &n_init, &n_cur, (idx, idy), gap);
++                // Only the way `M` moves, or an upward C spuriously pushes a tall A up and the cascade oscillates.
++                let (px, py) = compute_push(&m_init, &m_cur, &n_init, &n_cur, gap);
++                let push = (if px.signum() == idx.signum() { px } else { 0 }, if py.signum() == idy.signum() { py } else { 0 });
+                 if push != (0, 0) {
+                     shifts.insert(j, (jdx + push.0, jdy + push.1));
+                     if new_bonds_set.insert((i, j)) {
+@@ -150,42 +143,49 @@ fn x_overlap(a: &SnapRect, b: &SnapRect) -> bool {
+     a.x_low < b.x_high && b.x_low < a.x_high
+ }
+ 
+-/// `(0, 0)` unless `M`'s motion encroaches on `N`. The direction guards require `N` entirely past `M`'s leading edge at grab start, preventing cross-axis
+-/// cascade oscillation (an upward C spuriously pushing a tall A up). Overlap checks use current rects so mid-cascade collisions still count.
+-fn compute_push(m_init: &SnapRect, m_cur: &SnapRect, n_init: &SnapRect, n_cur: &SnapRect, (mdx, mdy): (i32, i32), gap: f64) -> (i32, i32) {
+-    let mut push = (0, 0);
+-    if mdx > 0 && n_init.x_low >= m_init.x_high && y_overlap(m_cur, n_cur) {
+-        let encroach = m_cur.x_high + gap - n_cur.x_low;
+-        if encroach > 0.0 {
+-            push.0 = encroach.ceil() as i32;
+-        }
+-    } else if mdx < 0 && n_init.x_high <= m_init.x_low && y_overlap(m_cur, n_cur) {
+-        let encroach = m_cur.x_low - gap - n_cur.x_high;
+-        if encroach < 0.0 {
+-            push.0 = encroach.floor() as i32;
+-        }
+-    }
+-    if mdy > 0 && n_init.y_low >= m_init.y_high && x_overlap(m_cur, n_cur) {
+-        let encroach = m_cur.y_high + gap - n_cur.y_low;
+-        if encroach > 0.0 {
+-            push.1 = encroach.ceil() as i32;
+-        }
+-    } else if mdy < 0 && n_init.y_high <= m_init.y_low && x_overlap(m_cur, n_cur) {
+-        let encroach = m_cur.y_low - gap - n_cur.y_high;
+-        if encroach < 0.0 {
+-            push.1 = encroach.floor() as i32;
+-        }
+-    }
+-    push
++type Span = fn(&SnapRect) -> (f64, f64);
++fn x_span(r: &SnapRect) -> (f64, f64) {
++    (r.x_low, r.x_high)
++}
++fn y_span(r: &SnapRect) -> (f64, f64) {
++    (r.y_low, r.y_high)
++}
++
++/// The move along one axis that puts `n` a gap past `M`'s edge on the side it started on, rounded outward. `None` where it started on neither.
++fn clear_of(m_init: (f64, f64), m_cur: (f64, f64), n_init: (f64, f64), n: (f64, f64), gap: f64) -> Option<i32> {
++    if n_init.0 >= m_init.1 { Some((m_cur.1 + gap - n.0).ceil() as i32) } else { (n_init.1 <= m_init.0).then(|| (m_cur.0 - gap - n.1).floor() as i32) }
++}
++
++/// How far each axis of `N` has to give way to `M`, a primary's static edges included: always away from the side it started on. Overlap checks use current
++/// rects so mid-cascade collisions still count.
++fn compute_push(m_init: &SnapRect, m_cur: &SnapRect, n_init: &SnapRect, n_cur: &SnapRect, gap: f64) -> (i32, i32) {
++    let along = |span: Span| {
++        let by = clear_of(span(m_init), span(m_cur), span(n_init), span(n_cur), gap).unwrap_or(0);
++        if span(n_init).0 >= span(m_init).1 { by.max(0) } else { by.min(0) }
++    };
++    (if y_overlap(m_cur, n_cur) { along(x_span) } else { 0 }, if x_overlap(m_cur, n_cur) { along(y_span) } else { 0 })
+ }
+ 
+-/// Checks all four sides: the primary's static edges must block bond and cascade shifts too. `n_init` guards the side
+-/// (a member above the primary is only pushed up).
+-fn compute_push_from_primary(p_init: &SnapRect, p_cur: &SnapRect, n_init: &SnapRect, n_cur: &SnapRect, gap: f64) -> (i32, i32) {
+-    // the two sides of an axis exclude each other, so at most one push per axis is not zero
+-    let ahead = compute_push(p_init, p_cur, n_init, n_cur, (1, 1), gap);
+-    let behind = compute_push(p_init, p_cur, n_init, n_cur, (-1, -1), gap);
+-    (ahead.0 + behind.0, ahead.1 + behind.1)
++/// `side` for each of `others` a resize of `primary` there carries along: its neighbours on it and what they reach downstream.
++pub fn carried_along<W>(primary: &SnapRect, side: Option<Side>, others: &[(W, SnapRect)], gap: f64) -> Vec<Option<Side>> {
++    let downstream = |r: &SnapRect| match side {
++        Some(Side::Right) => r.x_low >= primary.x_high,
++        Some(Side::Left) => r.x_high <= primary.x_low,
++        Some(Side::Bottom) => r.y_low >= primary.y_high,
++        Some(Side::Top) => r.y_high <= primary.y_low,
++        None => false,
++    };
++    let mut carried: Vec<_> = others.iter().map(|(_, r)| side.filter(|_| adjacent_side(primary, r, gap) == side)).collect();
++    let mut queue: Vec<usize> = (0..others.len()).filter(|&i| carried[i].is_some()).collect();
++    while let Some(from) = queue.pop() {
++        for (i, (_, r)) in others.iter().enumerate() {
++            if carried[i].is_none() && downstream(r) && adjacent_side(&others[from].1, r, gap).is_some() {
++                carried[i] = side;
++                queue.push(i);
++            }
++        }
++    }
++    carried
+ }
+ 
+ pub fn cluster_of<W>(root: &W, windows: &[(W, SnapRect)], gap: f64) -> HashSet<W>
+diff --git a/xcywm/compositor/src/stage/tests.rs b/xcywm/compositor/src/stage/tests.rs
+index 8baaf62..fa0bc5d 100644
+--- a/xcywm/compositor/src/stage/tests.rs
++++ b/xcywm/compositor/src/stage/tests.rs
+@@ -213,13 +213,6 @@ fn raise_with_children_stacks_child_directly_above_parent() {
+     stage.verify_invariants();
+ }
+ #[test]
+-fn raise_with_children_leaves_unrelated_windows_alone() {
+-    let (mut stage, windows) = stage_with(3);
+-    windows[2].set_parent(Some(windows[0].clone()));
+-    stage.raise_with_children(&windows[0]);
+-    assert_eq!(z_labels(&stage), vec![1, 0, 2]);
+-}
+-#[test]
+ fn enforce_stacking_pushes_widgets_down_and_fullscreen_up() {
+     let (mut stage, windows) = stage_with(4);
+     windows[0].set_widget(true);
+@@ -230,19 +223,6 @@ fn enforce_stacking_pushes_widgets_down_and_fullscreen_up() {
+     stage.verify_invariants();
+ }
+ #[test]
+-fn fit_round_trip_restores_saved_size() {
+-    let (mut stage, windows) = stage_with(1);
+-    let w = &windows[0];
+-    assert!(!stage.is_fit(w));
+-    stage.set_fit(w, Size::from((640, 480)));
+-    assert!(stage.is_fit(w));
+-    assert_eq!(stage.fit_saved(w).map(|saved| saved.size), Some(Size::from((640, 480))));
+-    let saved = stage.take_fit_saved_size(w);
+-    assert_eq!(saved, Some(Size::from((640, 480))));
+-    assert!(!stage.is_fit(w));
+-    assert_eq!(stage.take_fit_saved_size(w), None);
+-}
+-#[test]
+ fn a_fit_push_lives_and_dies_with_fit_membership() {
+     let (mut stage, windows) = stage_with(1);
+     let w = &windows[0];
+@@ -265,32 +245,6 @@ fn a_fit_push_lives_and_dies_with_fit_membership() {
+     }
+ }
+ #[test]
+-fn restore_size_if_missing_never_overwrites() {
+-    let (mut stage, windows) = stage_with(1);
+-    let w = &windows[0];
+-    stage.set_restore_size_if_missing(w, Size::from((300, 200)));
+-    stage.set_restore_size_if_missing(w, Size::from((999, 999)));
+-    assert_eq!(stage.restore_size(w), Some(Size::from((300, 200))));
+-    stage.set_restore_size(w, Size::from((500, 400)));
+-    assert_eq!(stage.restore_size(w), Some(Size::from((500, 400))));
+-}
+-#[test]
+-fn fullscreen_round_trip() {
+-    let (mut stage, windows) = stage_with(2);
+-    let w = &windows[0];
+-    stage.set_fullscreen("DP-1", w.clone(), CanvasLoc::from((10, 20)), Size::from((640, 480)));
+-    assert!(stage.is_fullscreen(w));
+-    assert!(!stage.is_fullscreen(&windows[1]));
+-    assert_eq!(stage.fullscreen_output_of(w), Some("DP-1"));
+-    assert!(stage.has_fullscreen());
+-    stage.verify_invariants();
+-    let entry = stage.take_fullscreen("DP-1").unwrap();
+-    assert_eq!(entry.window, *w);
+-    assert_eq!(entry.saved_location, CanvasLoc::from((10, 20)));
+-    assert_eq!(entry.saved_size, Size::from((640, 480)));
+-    assert!(!stage.has_fullscreen());
+-}
+-#[test]
+ fn retain_alive_drops_dead_windows_but_keeps_history_and_suspended_elements() {
+     let (mut stage, windows) = stage_with(3);
+     stage.push_focus(&windows[0]);
+@@ -336,13 +290,13 @@ fn labels(order: &[TestWindow]) -> Vec<u64> {
+     order.iter().map(|w| w.label()).collect()
+ }
+ /// Randomized op-sequence harness: each op mirrors the stage calls of a `Wm` entry point; `verify_invariants`
+-/// runs after every op. Cluster ops drive the real `cluster_of`, `adjacent_side` and `resolve_cluster_shifts`.
++/// runs after every op. Cluster ops drive the real `cluster_of`, `carried_along` and `resolve_cluster_shifts`.
+ mod harness {
+     use crate::canvas::CanvasLoc;
+     use crate::layout::auto_placement::{Rect, place_auto};
+     use crate::layout::cluster::{self, ResizeClassification, Side};
+     use crate::layout::snap::SnapRect;
+-    use crate::stage::mock::{SentConfigure, TestWindow};
++    use crate::stage::mock::TestWindow;
+     use crate::stage::{FillSaved, PinnedSite, Stage, StageElement};
+     use crate::window_ext::WindowExt;
+     use proptest::prelude::*;
+@@ -434,7 +388,6 @@ mod harness {
+         windows: Vec<TestWindow>,
+         /// The keyboard-focused window; tracked separately since not every focus target enters the history.
+         focused: Option<TestWindow>,
+-        fit_expect: HashMap<u64, Size<i32, Logical>>,
+         /// Pin site saved when a pinned window fullscreens, restored on exit — the model of `FullscreenReturn::pinned`.
+         pin_return: HashMap<String, PinnedSite>,
+         next_label: u64,
+@@ -498,16 +451,12 @@ mod harness {
+         (current != *w).then_some(current)
+     }
+     impl Sim {
+-        fn new() -> Self {
+-            Self::at(0.0)
+-        }
+         /// A sim whose canvas origin sits at `(base, base)`.
+         fn at(base: f64) -> Self {
+             Sim {
+                 stage: Stage::new(),
+                 windows: Vec::new(),
+                 focused: None,
+-                fit_expect: HashMap::new(),
+                 pin_return: HashMap::new(),
+                 next_label: 0,
+                 live: OUTPUTS.iter().map(|o| o.to_string()).collect(),
+@@ -718,7 +667,7 @@ mod harness {
+                 }
+             }
+             let Some(focused_idx) = focused_idx else { return view };
+-            let Some((px, py)) = place_auto(&rects, focused_idx, &eligible, new_w as f64, new_h as f64, (view.x(), view.y()), GAP) else {
++            let Some((px, py)) = place_auto(&rects, focused_idx, &eligible, new_w as f64, new_h as f64, (view.x(), view.y()), GAP, |_| true) else {
+                 return view;
+             };
+             let placed = SnapRect { x_low: px, x_high: px + new_w as f64, y_low: py, y_high: py + new_h as f64 };
+@@ -751,7 +700,6 @@ mod harness {
+                     self.reap_fullscreen(&w);
+                     w.kill();
+                     self.stage.remove(&w);
+-                    self.fit_expect.remove(&w.label());
+                     self.clear_focus_if(&w);
+                 }
+                 Op::CrashWindow { idx } => {
+@@ -777,7 +725,6 @@ mod harness {
+                     self.reap_fullscreen(&old);
+                     self.stage.take_pin(&old);
+                     self.stage.clear_fit(&old);
+-                    self.fit_expect.remove(&old.label());
+                     let id_before = self.stage.id_of(&old).unwrap();
+                     let idx_before = self.stage.windows().position(|w| *w == old).unwrap();
+                     let suspended = TestWindow::new_suspended(self.next_label);
+@@ -957,14 +904,11 @@ mod harness {
+                     }
+                     let Some(pos) = self.stage.position_of(&w) else { return };
+                     if self.stage.is_fit(&w) {
+-                        let saved = self.stage.take_fit_saved_size(&w).unwrap();
+-                        assert_eq!(Some(saved), self.fit_expect.remove(&w.label()), "unfit size differs from fit-time");
+-                        w.exit_fit_configure(saved);
++                        w.exit_fit_configure(self.stage.take_fit_saved_size(&w).unwrap());
+                         self.stage.map(w, pos);
+                     } else {
+                         let current = self.stage.restore_size(&w).unwrap_or_else(|| StageElement::size(&w));
+                         self.stage.set_fit(&w, current);
+-                        self.fit_expect.insert(w.label(), current);
+                         w.enter_fit_configure(Size::from((1000, 700)));
+                         self.stage.map(w.clone(), pos);
+                         self.raise_and_focus(&w);
+@@ -999,7 +943,6 @@ mod harness {
+                             },
+                         );
+                         self.stage.clear_fit(&w);
+-                        self.fit_expect.remove(&w.label());
+                     }
+                 }
+                 Op::ResizeGrabEnd { idx, w: nw, h: nh } => {
+@@ -1012,7 +955,6 @@ mod harness {
+                         return;
+                     }
+                     self.stage.clear_fit(&w);
+-                    self.fit_expect.remove(&w.label());
+                     w.set_size(Size::from((*nw, *nh)));
+                     self.stage.set_restore_size(&w, Size::from((*nw, *nh)));
+                 }
+@@ -1086,8 +1028,6 @@ mod harness {
+                 }
+             }
+         }
+-        /// Classification mirrors `cluster_snapshot_for_resize`; shifts come from the real `resolve_cluster_shifts`.
+-        //
+         // Same Rc-identity rationale as `apply` for the key-type lint.
+         #[allow(clippy::mutable_key_type)]
+         fn resize_cluster(&mut self, idx: usize, side_sel: usize, delta: i32) {
+@@ -1107,52 +1047,17 @@ mod harness {
+             let (width_delta, height_delta) = if horizontal { (delta, 0) } else { (0, delta) };
+             let rects = snap_rects(&self.stage);
+             let full = cluster::cluster_of(&w, &rects, GAP);
+-            let rect_lookup: HashMap<TestWindow, SnapRect> = rects.iter().cloned().collect();
+-            let is_downstream = |r: &SnapRect| match side {
+-                Side::Right => r.x_low >= primary_rect.x_high,
+-                Side::Left => r.x_high <= primary_rect.x_low,
+-                Side::Bottom => r.y_low >= primary_rect.y_high,
+-                Side::Top => r.y_high <= primary_rect.y_low,
+-            };
+-            let mut shift_set: HashSet<TestWindow> = HashSet::new();
+-            let mut queue: Vec<TestWindow> = Vec::new();
+-            for (m, r) in &rects {
+-                if m != &w && cluster::adjacent_side(&primary_rect, r, GAP) == Some(side) {
+-                    shift_set.insert(m.clone());
+-                    queue.push(m.clone());
+-                }
+-            }
+-            let direct_neighbors: Vec<TestWindow> = queue.clone();
+-            while let Some(current) = queue.pop() {
+-                let Some(cur_rect) = rect_lookup.get(&current) else { continue };
+-                for (m, r) in &rects {
+-                    if m == &w || shift_set.contains(m) || !full.contains(m) {
+-                        continue;
+-                    }
+-                    if cluster::adjacent_side(cur_rect, r, GAP).is_some() && is_downstream(r) {
+-                        shift_set.insert(m.clone());
+-                        queue.push(m.clone());
+-                    }
+-                }
+-            }
+-            let mut members: Vec<(TestWindow, CanvasLoc, SnapRect)> = full
+-                .iter()
+-                .filter(|m| *m != &w)
+-                .filter_map(|m| {
+-                    let pos = self.stage.position_of(m)?;
+-                    let rect = rect_lookup.get(m)?;
+-                    Some((m.clone(), pos, *rect))
+-                })
+-                .collect();
+-            members.sort_by_key(|(m, _, _)| m.label());
+-            let classifications: Vec<ResizeClassification> = members
++            let mut others: Vec<(TestWindow, SnapRect)> = rects.into_iter().filter(|(m, _)| *m != w && full.contains(m)).collect();
++            others.sort_by_key(|(m, _)| m.label());
++            let is_neighbor = |(_, r): &&(TestWindow, SnapRect)| cluster::adjacent_side(&primary_rect, r, GAP) == Some(side);
++            let direct_neighbors: Vec<TestWindow> = others.iter().filter(is_neighbor).map(|(m, _)| m.clone()).collect();
++            let axes = |on: bool| cluster::carried_along(&primary_rect, on.then_some(side), &others, GAP);
++            let classifications: Vec<ResizeClassification> = others
+                 .iter()
+-                .map(|(m, _, rect)| ResizeClassification {
+-                    axis_x: (horizontal && shift_set.contains(m)).then_some(side),
+-                    axis_y: (!horizontal && shift_set.contains(m)).then_some(side),
+-                    initial_rect: *rect,
+-                })
++                .zip(axes(horizontal).into_iter().zip(axes(!horizontal)))
++                .map(|((_, r), (axis_x, axis_y))| ResizeClassification { axis_x, axis_y, initial_rect: *r })
+                 .collect();
++            let members: Vec<(TestWindow, CanvasLoc, SnapRect)> = others.iter().map(|(m, r)| (m.clone(), self.stage.position_of(m).unwrap(), *r)).collect();
+             let mut primary_cur = primary_rect;
+             match side {
+                 Side::Right => primary_cur.x_high += width_delta as f64,
+@@ -1211,54 +1116,18 @@ mod harness {
+         }
+     }
+     proptest! {
+-        #[test]
+-        fn random_op_sequences_preserve_invariants(
+-            ops in proptest::collection::vec(op_strategy(), 1..80)
+-        ) {
+-            let mut sim = Sim::new();
+-            for op in &ops {
+-                sim.apply(op);
+-                sim.stage.verify_invariants();
+-                sim.verify_outputs();
+-                sim.verify_suspended();
+-            }
+-        }
+-        #[test]
+-        fn fit_fullscreen_round_trips_restore_saved_sizes(
+-            ops in proptest::collection::vec(op_strategy(), 1..80)
+-        ) {
+-            let mut sim = Sim::new();
+-            for op in &ops {
+-                sim.apply(op);
+-            }
+-            for output in OUTPUTS {
+-                sim.exit_fullscreen(output);
+-            }
+-            let windows: Vec<TestWindow> = sim.stage.windows().cloned().collect();
+-            for w in windows {
+-                if sim.stage.is_fit(&w) {
+-                    let saved = sim.stage.take_fit_saved_size(&w).unwrap();
+-                    prop_assert_eq!(Some(saved), sim.fit_expect.remove(&w.label()));
+-                    w.exit_fit_configure(saved);
+-                }
+-            }
+-            for w in &sim.windows {
+-                for c in w.sent_configures() {
+-                    if let SentConfigure::ExitFullscreen(s) | SentConfigure::ExitFit(s) = c {
+-                        prop_assert!(s.w > 0 && s.h > 0, "restore configure with empty size");
+-                    }
+-                }
+-            }
+-            sim.stage.verify_invariants();
+-            sim.verify_outputs();
+-            sim.verify_suspended();
+-        }
+         /// Same sequences around a far base held to the run around a near base on that side, which keeps positions on
+         /// their side of zero where rounding half away from zero translates.
+         #[test]
+         fn op_sequences_far_out_match_them_near_the_origin(
+             ops in proptest::collection::vec(op_strategy(), 1..80)
+         ) {
++            // Around zero itself positions change sides, so nothing is compared.
++            let mut home = Sim::at(0.0);
++            for op in &ops {
++                home.apply(op);
++                home.stage.verify_invariants();
++            }
+             for side in [1.0, -1.0] {
+                 let mut near = Sim::at(side * NEAR_BASE);
+                 let mut far: Vec<Sim> = FAR_OFFSETS

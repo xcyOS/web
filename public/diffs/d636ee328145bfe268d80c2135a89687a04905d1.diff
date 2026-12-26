@@ -1,0 +1,55 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/config.rs b/xcywm/shell/shell/src/config.rs
+index 442c32c..9b1d883 100644
+--- a/xcywm/shell/shell/src/config.rs
++++ b/xcywm/shell/shell/src/config.rs
+@@ -712,9 +712,7 @@ pub fn reset_keys(tab: &str) -> Vec<&'static str> {
+ 
+ /// [from, to), across midnight too; from == to is empty
+ pub fn dnd_window(hour: u32, from: u32, to: u32) -> bool {
+-    if from == to {
+-        false
+-    } else if from < to {
++    if from <= to {
+         hour >= from && hour < to
+     } else {
+         hour >= from || hour < to
+@@ -888,8 +886,10 @@ impl Settings {
+         known(&mut self.bar_notch_plate, ["auto", "always", "never"], "auto");
+         known(&mut self.bar_notch_show, ["auto", "clock", "music"], "auto");
+         known(&mut self.bar_notch_color, crate::widgets::COLORS.iter().map(|c| c.0).chain(["dark", ""]), "");
+-        if !(self.bar_notch_panel.is_empty() || crate::widgetpanel::valid_style(&self.bar_notch_panel)) {
+-            self.bar_notch_panel.clear();
++        for panel in [&mut self.bar_notch_panel, &mut self.bar_panel] {
++            if !panel.is_empty() && !crate::widgetpanel::valid_style(panel) {
++                panel.clear();
++            }
+         }
+         known(&mut self.bar_notch_ink, crate::widgetkind::INK_VALUES.iter().map(|v| v.0), "");
+         known(&mut self.bar_notch_accent, crate::bartab::BAR_ACCENTS, "");
+@@ -921,9 +921,6 @@ impl Settings {
+         self.kbd_idle_secs = self.kbd_idle_secs.clamp(5, 600);
+         known(&mut self.bar_notch_open, ["hover", "click"], "hover");
+         known(&mut self.bar_shape, ["", "hug", "notch"], "");
+-        if !self.bar_panel.is_empty() && !crate::widgetpanel::valid_style(&self.bar_panel) {
+-            self.bar_panel.clear();
+-        }
+         if !crate::widgetpanel::valid_style(&self.widget_panel) {
+             self.widget_panel = "glass".into();
+         }
+@@ -1198,11 +1195,10 @@ impl Settings {
+                 o.insert(k.to_string(), v.clone());
+             }
+         }
+-        if !self.corners.is_empty() {
+-            o.insert("corners".into(), self.corners.clone().into());
+-        }
+-        if !self.shadow.is_empty() {
+-            o.insert("shadow".into(), self.shadow.clone().into());
++        for (k, v) in [("corners", &self.corners), ("shadow", &self.shadow)] {
++            if !v.is_empty() {
++                o.insert(k.into(), v.clone().into());
++            }
+         }
+         if self.radius >= 0 {
+             o.insert("radius".into(), self.radius.into());

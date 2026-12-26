@@ -1,0 +1,41 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/recolor.rs b/xcywm/shell/shell/src/recolor.rs
+index d5facf2..c74e337 100644
+--- a/xcywm/shell/shell/src/recolor.rs
++++ b/xcywm/shell/shell/src/recolor.rs
+@@ -129,8 +129,10 @@ pub fn quiet(cmd: &[&str]) -> bool {
+ }
+ 
+ pub fn gs_set(k: &str, v: &str) {
+-    crate::recolor_before::remember_gsetting(k);
+-    quiet(&["gsettings", "set", "org.gnome.desktop.interface", k, v]);
++    match crate::recolor_before::remember_gsetting(k) {
++        Ok(()) => drop(quiet(&["gsettings", "set", "org.gnome.desktop.interface", k, v])),
++        Err(e) => eprintln!("recolor: gsettings {k} not kept for --restore, left as it is: {e}"),
++    }
+ }
+ 
+ pub fn output_of(cmd: &[&str]) -> Option<String> {
+diff --git a/xcywm/shell/shell/src/recolor_before.rs b/xcywm/shell/shell/src/recolor_before.rs
+index d5f98c9..e734d1c 100644
+--- a/xcywm/shell/shell/src/recolor_before.rs
++++ b/xcywm/shell/shell/src/recolor_before.rs
+@@ -121,14 +121,13 @@ pub fn remember_gsetting_in(dir: &Path, key: &str, current: &dyn Fn(&str) -> Opt
+     }
+ }
+ 
+-pub fn remember_gsetting(key: &str) {
++/// an error forbids the change, as for a file
++pub fn remember_gsetting(key: &str) -> io::Result<()> {
+     if cfg!(test) {
+-        return;
++        return Ok(());
+     }
+     let get = |k: &str| crate::recolor::output_of(&["gsettings", "get", "org.gnome.desktop.interface", k]);
+-    if let Err(e) = remember_gsetting_in(&base(), key, &get) {
+-        eprintln!("recolor: gsettings {key} not kept for --restore: {e}");
+-    }
++    remember_gsetting_in(&base(), key, &get)
+ }
+ 
+ /// failed entries stay in the index, so --restore can be repeated

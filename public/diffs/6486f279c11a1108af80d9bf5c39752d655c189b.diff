@@ -1,0 +1,139 @@
+left 0 cut 0
+diff --git a/xcywm/compositor/src/render/layers.rs b/xcywm/compositor/src/render/layers.rs
+index 03e259e..e85b918 100644
+--- a/xcywm/compositor/src/render/layers.rs
++++ b/xcywm/compositor/src/render/layers.rs
+@@ -3,14 +3,13 @@ use super::blur::{BlurLayer, BlurRequestData};
+ use super::elements::{OutputRenderElements, painted_rect};
+ use super::renderer::DriftRenderer;
+ use super::uncaptured::{ClientElements, client_elements, hide_run};
++use super::window::popup_elements;
+ use crate::state::Hidden;
+ use smithay::backend::renderer::element::Kind;
+-use smithay::desktop::PopupManager;
+ use smithay::output::Output;
+ use smithay::reexports::wayland_server::Resource;
+ use smithay::reexports::wayland_server::backend::ObjectId;
+-use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
+-use smithay::utils::{Logical, Physical, Point, Rectangle, Scale};
++use smithay::utils::{Logical, Point, Rectangle, Scale};
+ use smithay::wayland::compositor::with_states;
+ use smithay::wayland::shell::wlr_layer::Layer as WlrLayer;
+ /// Chrome (corner clip, border, shadow) for one layer surface and its popups. Returns (elements above the blur
+@@ -64,24 +63,6 @@ fn push_layer_chrome<R: DriftRenderer>(
+     (chrome_count, target.len() - chrome_start - chrome_count)
+ }
+ 
+-/// Standalone, so the caller can corner-clip the parent tree without clipping its popups.
+-fn collect_layer_popup_elements<R: DriftRenderer>(
+-    renderer: &mut R,
+-    parent: &WlSurface,
+-    parent_loc: Point<i32, Physical>,
+-    scale: Scale<f64>,
+-    opacity: f32,
+-    hidden: Hidden,
+-) -> ClientElements<R> {
+-    let mut popups = ClientElements::none();
+-    for (popup, popup_offset) in PopupManager::popups_for_surface(parent) {
+-        // The rounding of the xdg popup walker (window.rs), so both land on the same pixel at fractional scales.
+-        let offset: Point<i32, Physical> = (popup_offset - popup.geometry().loc).to_physical_precise_round(scale);
+-        popups.append(client_elements(renderer, popup.wl_surface(), parent_loc + offset, scale, opacity, Kind::Unspecified, hidden));
+-    }
+-    popups
+-}
+-
+ /// Canvas-positioned layer surfaces, zoomed like windows. Chrome resolves per instance, so two waybar bars at different
+ /// positions pick up only their own rule's. `capture_only` takes what the screen is not to show; without it all are drawn in place.
+ pub(super) fn build_canvas_layer_elements<R: DriftRenderer>(
+@@ -126,7 +107,7 @@ pub(super) fn build_canvas_layer_elements<R: DriftRenderer>(
+         let hidden = Hidden::layer(&applied);
+         let wl_surface = state.canvas_layers[idx].surface.wl_surface().clone();
+         let surface_elements = client_elements(renderer, &wl_surface, physical_loc, scale, opacity as f32, Kind::Unspecified, hidden);
+-        let popup_elements = collect_layer_popup_elements(renderer, &wl_surface, physical_loc, scale, opacity as f32, hidden);
++        let popup_elements = popup_elements(renderer, &wl_surface, (physical_loc, Point::default()), scale, opacity as f32, |_| hidden);
+         let target = match &mut capture_only {
+             Some(apart) if applied.only_in_captures() => &mut **apart,
+             _ => &mut elements,
+@@ -172,7 +153,7 @@ pub(super) fn build_layer_elements<R: DriftRenderer>(
+         let wl_surface = surface.wl_surface();
+         let surface_elements = client_elements(renderer, wl_surface, loc, scale, opacity as f32, Kind::Unspecified, hidden);
+         let surface_has_buffer = surface_elements.len() > 0;
+-        let popup_elements = collect_layer_popup_elements(renderer, wl_surface, loc, scale, opacity as f32, hidden);
++        let popup_elements = popup_elements(renderer, wl_surface, (loc, Point::default()), scale, opacity as f32, |_| hidden);
+         let surface_id = wl_surface.id();
+         let inner_logical: Rectangle<f64, Logical> = Rectangle::new((geo.loc.x as f64, geo.loc.y as f64).into(), (geo.size.w as f64, geo.size.h as f64).into());
+         let target = if applied.only_in_captures() { &mut *capture_only } else { &mut elements };
+diff --git a/xcywm/compositor/src/render/uncaptured.rs b/xcywm/compositor/src/render/uncaptured.rs
+index 90ef9cb..c043e4d 100644
+--- a/xcywm/compositor/src/render/uncaptured.rs
++++ b/xcywm/compositor/src/render/uncaptured.rs
+@@ -1,10 +1,10 @@
+ //! What the screen shows and captures leave out. Every capture draws a [`CaptureElements`], the one place the marks are read.
+ 
++use super::canvas_edge::solid_element;
+ use super::elements::OutputRenderElements;
+ use super::renderer::DriftRenderer;
+ use crate::state::Hidden;
+ use smithay::backend::renderer::Color32F;
+-use smithay::backend::renderer::element::solid::SolidColorRenderElement;
+ use smithay::backend::renderer::element::surface::{WaylandSurfaceRenderElement, render_elements_from_surface_tree};
+ use smithay::backend::renderer::element::utils::{Relocate, RelocateRenderElement};
+ use smithay::backend::renderer::element::{Element, Id, Kind, RenderElement, UnderlyingStorage};
+@@ -81,7 +81,7 @@ pub(super) fn client_elements<R: DriftRenderer>(
+     ClientElements(elements)
+ }
+ pub(super) fn black_box<R: DriftRenderer>(id: &Id, rect: Rectangle<i32, Physical>) -> OutputRenderElements<R> {
+-    OutputRenderElements::Solid(SolidColorRenderElement::new(id.namespaced(BOX_NAMESPACE), rect, CommitCounter::default(), Color32F::BLACK, Kind::Unspecified))
++    solid_element(id.namespaced(BOX_NAMESPACE), rect, Color32F::BLACK)
+ }
+ /// Keeps `count` elements from `start` on out of captures; `stand_in` is what a capture shows in place of the element at its index in the run.
+ pub(super) fn hide_run<R: DriftRenderer>(
+diff --git a/xcywm/compositor/src/render/window.rs b/xcywm/compositor/src/render/window.rs
+index 9506a6a..dda8652 100644
+--- a/xcywm/compositor/src/render/window.rs
++++ b/xcywm/compositor/src/render/window.rs
+@@ -6,10 +6,11 @@ use super::renderer::DriftRenderer;
+ use super::shaders::ring_outer_rect;
+ use super::uncaptured::{ClientElements, black_box, client_elements, hide_run};
+ use super::{OutputRenderElements, Projection, nudge_run, painted_rect, push_corner_clipped_elements, push_plain_elements, zoom_pixel_offset};
+-use crate::state::{HiddenWindow, RenderCache};
++use crate::state::{Hidden, HiddenWindow, RenderCache};
+ use smithay::backend::renderer::element::memory::MemoryRenderBuffer;
+ use smithay::backend::renderer::element::{Id, Kind};
+ use smithay::desktop::{PopupManager, Window};
++use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
+ use smithay::utils::{Logical, Physical, Point, Rectangle, Scale};
+ pub(super) struct WindowPlacement {
+     pub render_loc: Point<f64, Logical>,
+@@ -117,13 +118,25 @@ fn surface_elements<R: DriftRenderer>(
+     alpha: f32,
+     hidden: HiddenWindow,
+ ) -> (ClientElements<R>, ClientElements<R>) {
+-    let mut popups = ClientElements::none();
+-    let Some(toplevel) = window.toplevel() else { return (ClientElements::none(), popups) };
++    let Some(toplevel) = window.toplevel() else { return (ClientElements::none(), ClientElements::none()) };
+     let root = toplevel.wl_surface();
+     let top = client_elements(renderer, root, loc_phys, scale, alpha, Kind::Unspecified, hidden.window);
+-    for (popup, popup_offset) in PopupManager::popups_for_surface(root) {
+-        let offset: Point<i32, Physical> = (window.geometry().loc + popup_offset - popup.geometry().loc).to_physical_precise_round(scale);
+-        popups.append(client_elements(renderer, popup.wl_surface(), loc_phys + offset, scale, alpha, Kind::Unspecified, hidden.popup(popup.wl_surface())));
++    (top, popup_elements(renderer, root, (loc_phys, window.geometry().loc), scale, alpha, |popup| hidden.popup(popup)))
++}
++
++/// The popups of `parent`, drawn at `loc_phys` with its geometry at `geometry_loc`. Apart, so the caller can corner-clip the parent without clipping them.
++pub(super) fn popup_elements<R: DriftRenderer>(
++    renderer: &mut R,
++    parent: &WlSurface,
++    (loc_phys, geometry_loc): (Point<i32, Physical>, Point<i32, Logical>),
++    scale: Scale<f64>,
++    alpha: f32,
++    hidden: impl Fn(&WlSurface) -> Hidden,
++) -> ClientElements<R> {
++    let mut popups = ClientElements::none();
++    for (popup, popup_offset) in PopupManager::popups_for_surface(parent) {
++        let offset: Point<i32, Physical> = (geometry_loc + popup_offset - popup.geometry().loc).to_physical_precise_round(scale);
++        popups.append(client_elements(renderer, popup.wl_surface(), loc_phys + offset, scale, alpha, Kind::Unspecified, hidden(popup.wl_surface())));
+     }
+-    (top, popups)
++    popups
+ }

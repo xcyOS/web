@@ -1,0 +1,16 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/net.rs b/xcywm/shell/shell/src/net.rs
+index 3e3c3d8..89601a0 100644
+--- a/xcywm/shell/shell/src/net.rs
++++ b/xcywm/shell/shell/src/net.rs
+@@ -384,7 +384,9 @@ pub fn system() -> Option<Connection> {
+     static SYS: std::sync::Mutex<Option<Connection>> = std::sync::Mutex::new(None);
+     let mut sys = SYS.lock().ok()?;
+     if sys.as_ref().is_none_or(|c| c.is_closed()) {
+-        *sys = Connection::system().ok();
++        // zbus waits for ever by default; pairing and connecting take up to a minute
++        let bus = zbus::blocking::connection::Builder::system().map(|b| b.method_timeout(std::time::Duration::from_secs(120)));
++        *sys = bus.and_then(|b| b.build()).ok();
+     }
+     sys.clone()
+ }

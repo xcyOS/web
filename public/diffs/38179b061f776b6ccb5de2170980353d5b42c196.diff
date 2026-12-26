@@ -1,0 +1,137 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/agents/src/polkit.rs b/xcywm/shell/shell/agents/src/polkit.rs
+index 4fddeb0..f63d87b 100644
+--- a/xcywm/shell/shell/agents/src/polkit.rs
++++ b/xcywm/shell/shell/agents/src/polkit.rs
+@@ -397,45 +397,56 @@ fn session_id(c: &Connection) -> Option<String> {
+     p.get_property::<(String, zbus::zvariant::OwnedObjectPath)>("Display").ok().map(|d| d.0).filter(|s| !s.is_empty())
+ }
+ 
+-/// a foreign agent already registered wins
+ pub fn spawn(tx: Sender<Msg>) {
+     std::thread::Builder::new()
+         .name("polkit".into())
+         .spawn(move || {
+             let Ok(c) = Connection::system() else { return };
+             let Some(sid) = session_id(&c) else { return };
+-            if c.object_server().at(PATH, Agent { tx }).is_err() {
+-                return;
+-            }
+-            let locale = std::env::var("LANG").unwrap_or_else(|_| "en_US.UTF-8".into());
+-            // the previous shell or a foreign agent may still be leaving
+-            for attempt in 0..12 {
+-                let mut d: HashMap<&str, Value> = HashMap::new();
+-                d.insert("session-id", Value::from(sid.as_str()));
+-                let r = c.call_method(
+-                    Some("org.freedesktop.PolicyKit1"),
+-                    "/org/freedesktop/PolicyKit1/Authority",
+-                    Some("org.freedesktop.PolicyKit1.Authority"),
+-                    "RegisterAuthenticationAgent",
+-                    &(("unix-session", d), locale.as_str(), PATH),
+-                );
+-                match r {
+-                    // the connection holds the agent object: it lives as long as the process
+-                    Ok(_) => {
+-                        std::mem::forget(c);
+-                        return;
+-                    }
+-                    Err(e) if attempt == 11 => eprintln!(
+-                        "{}",
+-                        crate::tf!("polkit: агент не зарегистрирован: {e}", "polkit: agent not registered: {e}", "polkit: agente não registrado: {e}")
+-                    ),
+-                    Err(_) => std::thread::sleep(std::time::Duration::from_secs(5)),
+-                }
++            if c.object_server().at(PATH, Agent { tx }).is_ok() {
++                keep_registered(&c, &sid);
+             }
+         })
+         .ok();
+ }
+ 
++/// a restarted polkitd knows no agent: register again each time the name gets an owner
++fn keep_registered(c: &Connection, sid: &str) {
++    let changes = |d: zbus::blocking::fdo::DBusProxy| d.receive_name_owner_changed_with_args(&[(0, "org.freedesktop.PolicyKit1")]);
++    // listen before the first try, so that no restart falls between the two
++    let Ok(changes) = zbus::blocking::fdo::DBusProxy::new(c).and_then(changes) else { return };
++    register(c, sid);
++    for s in changes {
++        if s.args().is_ok_and(|a| a.new_owner().is_some()) {
++            register(c, sid);
++        }
++    }
++}
++
++/// a foreign agent already registered wins
++fn register(c: &Connection, sid: &str) {
++    let locale = std::env::var("LANG").unwrap_or_else(|_| "en_US.UTF-8".into());
++    // the previous shell or a foreign agent may still be leaving
++    for attempt in 0..12 {
++        let mut d: HashMap<&str, Value> = HashMap::new();
++        d.insert("session-id", Value::from(sid));
++        let r = c.call_method(
++            Some("org.freedesktop.PolicyKit1"),
++            "/org/freedesktop/PolicyKit1/Authority",
++            Some("org.freedesktop.PolicyKit1.Authority"),
++            "RegisterAuthenticationAgent",
++            &(("unix-session", d), locale.as_str(), PATH),
++        );
++        match r {
++            Ok(_) => return,
++            Err(e) if attempt == 11 => {
++                eprintln!("{}", crate::tf!("polkit: агент не зарегистрирован: {e}", "polkit: agent not registered: {e}", "polkit: agente não registrado: {e}"))
++            }
++            Err(_) => std::thread::sleep(std::time::Duration::from_secs(5)),
++        }
++    }
++}
++
+ pub fn draw(ui: &mut Ui, auth: &[Req], w: i32, h: i32) {
+     let t = ui.t;
+     let Some(r) = auth.first() else { return };
+@@ -595,3 +606,46 @@ mod converse_tests {
+         }
+     }
+ }
++
++#[cfg(test)]
++mod register_tests {
++    use zbus::blocking::connection::Builder;
++    struct Authority(std::sync::mpsc::Sender<()>);
++    #[zbus::interface(name = "org.freedesktop.PolicyKit1.Authority")]
++    impl Authority {
++        fn register_authentication_agent(
++            &self,
++            _subject: (String, std::collections::HashMap<String, zbus::zvariant::OwnedValue>),
++            _locale: String,
++            _path: String,
++        ) {
++            let _ = self.0.send(());
++        }
++    }
++    #[test]
++    fn a_restarted_polkit_gets_the_agent_again() {
++        use std::io::BufRead;
++        use std::process::{Command, Stdio};
++        let Ok(mut bus) = Command::new("dbus-daemon").args(["--session", "--nofork", "--print-address=1"]).stdout(Stdio::piped()).spawn() else {
++            assert!(std::env::var_os("XCYWM_REQUIRE_TOOLS").is_none(), "SKIPPED, but XCYWM_REQUIRE_TOOLS is set: no dbus-daemon");
++            return eprintln!("no dbus-daemon: the private-bus polkit test is skipped");
++        };
++        let mut addr = String::new();
++        std::io::BufReader::new(bus.stdout.take().unwrap()).read_line(&mut addr).unwrap();
++        let connect = || Builder::address(addr.trim()).unwrap();
++        let (tx, registered) = std::sync::mpsc::channel();
++        let polkitd = connect().serve_at("/org/freedesktop/PolicyKit1/Authority", Authority(tx)).unwrap().build().unwrap();
++        let agent = connect().build().unwrap();
++        std::thread::spawn(move || super::keep_registered(&agent, "1"));
++        let seen: Vec<bool> = (0..2)
++            .map(|_| {
++                polkitd.request_name("org.freedesktop.PolicyKit1").unwrap();
++                let seen = registered.recv_timeout(std::time::Duration::from_secs(10)).is_ok();
++                polkitd.release_name("org.freedesktop.PolicyKit1").unwrap();
++                seen
++            })
++            .collect();
++        let _ = (bus.kill(), bus.wait());
++        assert_eq!(seen, [true, true], "registered at the start and again after the restart");
++    }
++}

@@ -1,0 +1,135 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/i18n/ar.tsv b/xcywm/shell/shell/i18n/ar.tsv
+index 0e4dd3e..8dd4570 100644
+--- a/xcywm/shell/shell/i18n/ar.tsv
++++ b/xcywm/shell/shell/i18n/ar.tsv
+@@ -1419,7 +1419,7 @@ tones	درجات
+ tray and passwords	علبة النظام وكلمات المرور
+ tray and passwords — after a restart; portals — after the next login	العلبة وكلمات المرور — بعد إعادة التشغيل؛ البوابات — بعد الدخول التالي
+ tray, dock, windows, widgets	علبة النظام والرصيف والنوافذ والودجات
+-turn on lite mode: xcysh config set lite true (settings → look)	فعّل الوضع الخفيف: xcysh config set lite true (الإعدادات ← التأثيرات)
++turn on lite mode: xcysh config set lite true (settings → effects)	فعّل الوضع الخفيف: xcysh config set lite true (الإعدادات ← التأثيرات)
+ turning one off writes a marker file in ~/.config/autostart; removing it turns it back on	إيقاف واحد يكتب ملف علامة في ~/.config/autostart؛ وحذفه يعيده
+ unknown flag: {}	خيار غير معروف: {}
+ unknown key, ignored	مفتاح غير معروف، تُجوهل
+diff --git a/xcywm/shell/shell/i18n/de.tsv b/xcywm/shell/shell/i18n/de.tsv
+index c5adfc2..703ed69 100644
+--- a/xcywm/shell/shell/i18n/de.tsv
++++ b/xcywm/shell/shell/i18n/de.tsv
+@@ -949,7 +949,7 @@ tray	Tray
+ tray and passwords	Tray und Passwörter
+ tray and passwords — after a restart; portals — after the next login	Tray, Passwörter: nach Neustart; Portale: nach nächster Anmeldung
+ tray, dock, windows, widgets	Tray, Dock, Fenster, Widgets
+-turn on lite mode: xcysh config set lite true (settings → look)	Lite-Modus einschalten: xcysh config set lite true (Einstellungen → Effekte)
++turn on lite mode: xcysh config set lite true (settings → effects)	Lite-Modus einschalten: xcysh config set lite true (Einstellungen → Effekte)
+ type a reply… Enter — send	Antwort tippen… Enter — senden
+ type the name	Namen tippen
+ type… Enter — launch	tippen… Enter — starten
+diff --git a/xcywm/shell/shell/i18n/es.tsv b/xcywm/shell/shell/i18n/es.tsv
+index b43864b..577adef 100644
+--- a/xcywm/shell/shell/i18n/es.tsv
++++ b/xcywm/shell/shell/i18n/es.tsv
+@@ -950,7 +950,7 @@ tray	bandeja
+ tray and passwords	bandeja y contraseñas
+ tray and passwords — after a restart; portals — after the next login	bandeja y contraseñas: tras reiniciar; portales: al volver a entrar
+ tray, dock, windows, widgets	bandeja, dock, ventanas, widgets
+-turn on lite mode: xcysh config set lite true (settings → look)	activa el modo ligero: xcysh config set lite true (ajustes → efectos)
++turn on lite mode: xcysh config set lite true (settings → effects)	activa el modo ligero: xcysh config set lite true (ajustes → efectos)
+ type a reply… Enter — send	escribe una respuesta… Enter — enviar
+ type the name	escribe el nombre
+ type… Enter — launch	escribe… Enter — abrir
+diff --git a/xcywm/shell/shell/i18n/fr.tsv b/xcywm/shell/shell/i18n/fr.tsv
+index 978908c..6f77fac 100644
+--- a/xcywm/shell/shell/i18n/fr.tsv
++++ b/xcywm/shell/shell/i18n/fr.tsv
+@@ -950,7 +950,7 @@ tray	tray
+ tray and passwords	zone de notification et mots de passe
+ tray and passwords — after a restart; portals — after the next login	tray et mots de passe : après redémarrage ; portails : à la prochaine connexion
+ tray, dock, windows, widgets	zone de notification, dock, fenêtres, widgets
+-turn on lite mode: xcysh config set lite true (settings → look)	activer le mode léger : xcysh config set lite true (réglages → effets)
++turn on lite mode: xcysh config set lite true (settings → effects)	activer le mode léger : xcysh config set lite true (réglages → effets)
+ type a reply… Enter — send	tape une réponse… Entrée — envoyer
+ type the name	tape le nom
+ type… Enter — launch	tape… Entrée — lancer
+diff --git a/xcywm/shell/shell/i18n/pl.tsv b/xcywm/shell/shell/i18n/pl.tsv
+index b509b89..7b2e9b6 100644
+--- a/xcywm/shell/shell/i18n/pl.tsv
++++ b/xcywm/shell/shell/i18n/pl.tsv
+@@ -950,7 +950,7 @@ tray	zasobnik
+ tray and passwords	zasobnik i hasła
+ tray and passwords — after a restart; portals — after the next login	zasobnik i hasła — po restarcie; portale — po następnym logowaniu
+ tray, dock, windows, widgets	zasobnik, dok, okna, widżety
+-turn on lite mode: xcysh config set lite true (settings → look)	włącz tryb lekki: xcysh config set lite true (ustawienia → efekty)
++turn on lite mode: xcysh config set lite true (settings → effects)	włącz tryb lekki: xcysh config set lite true (ustawienia → efekty)
+ type a reply… Enter — send	wpisz odpowiedź… Enter — wyślij
+ type the name	wpisz nazwę
+ type… Enter — launch	pisz… Enter — uruchom
+diff --git a/xcywm/shell/shell/i18n/pt_br.tsv b/xcywm/shell/shell/i18n/pt_br.tsv
+index 1d8740b..a6811f4 100644
+--- a/xcywm/shell/shell/i18n/pt_br.tsv
++++ b/xcywm/shell/shell/i18n/pt_br.tsv
+@@ -904,7 +904,7 @@ trash	lixeira
+ tray	bandeja
+ tray and passwords	bandeja e senhas
+ tray and passwords — after a restart; portals — after the next login	bandeja e senhas — após reiniciar; portais — após o próximo login
+-turn on lite mode: xcysh config set lite true (settings → look)	ative o modo leve: xcysh config set lite true (configurações → efeitos)
++turn on lite mode: xcysh config set lite true (settings → effects)	ative o modo leve: xcysh config set lite true (configurações → efeitos)
+ type a reply… Enter — send	digite uma resposta… Enter — enviar
+ type… Enter — launch	digite… Enter — abrir
+ unknown flag: {}	opção desconhecida: {}
+diff --git a/xcywm/shell/shell/i18n/uk.tsv b/xcywm/shell/shell/i18n/uk.tsv
+index fbdab17..a1fbf12 100644
+--- a/xcywm/shell/shell/i18n/uk.tsv
++++ b/xcywm/shell/shell/i18n/uk.tsv
+@@ -950,7 +950,7 @@ tray	трей
+ tray and passwords	трей і паролі
+ tray and passwords — after a restart; portals — after the next login	трей і паролі — після перезапуску; портали — після наступного входу
+ tray, dock, windows, widgets	трей, док, вікна, віджети
+-turn on lite mode: xcysh config set lite true (settings → look)	увімкни легкий режим: xcysh config set lite true (налаштування → ефекти)
++turn on lite mode: xcysh config set lite true (settings → effects)	увімкни легкий режим: xcysh config set lite true (налаштування → ефекти)
+ type a reply… Enter — send	введи відповідь… Enter — надіслати
+ type the name	введи назву
+ type… Enter — launch	вводь… Enter — запустити
+diff --git a/xcywm/shell/shell/src/doctor.rs b/xcywm/shell/shell/src/doctor.rs
+index 001558e..5f28e0f 100644
+--- a/xcywm/shell/shell/src/doctor.rs
++++ b/xcywm/shell/shell/src/doctor.rs
+@@ -646,9 +646,9 @@ fn gather(y: &Sty, problems: &mut u32) {
+             crate::tf!("лёгкий режим включён", "lite mode is on", "o modo leve está ativado")
+         } else {
+             crate::tf!(
+-                "включи лёгкий режим: xcysh config set lite true (настройки → вид)",
+-                "turn on lite mode: xcysh config set lite true (settings → look)",
+-                "ative o modo leve: xcysh config set lite true (configurações → visual)"
++                "включи лёгкий режим: xcysh config set lite true (настройки → эффекты)",
++                "turn on lite mode: xcysh config set lite true (settings → effects)",
++                "ative o modo leve: xcysh config set lite true (configurações → efeitos)"
+             )
+         };
+         line(y, &if set.lite { y.ok("✓") } else { y.warn("·") }, &why, &note);
+diff --git a/xcywm/shell/shell/src/health.rs b/xcywm/shell/shell/src/health.rs
+index 4dca2d6..6e7915b 100644
+--- a/xcywm/shell/shell/src/health.rs
++++ b/xcywm/shell/shell/src/health.rs
+@@ -169,9 +169,9 @@ pub fn evaluate(p: &Probe) -> Vec<Finding> {
+                 "O xcywm não vê nenhuma saída ativa: não haverá imagem"
+             ),
+             fix: crate::tf!(
+-                "Mod+P и «Только экран компьютера», или подключите экран",
+-                "Press Mod+P and choose PC screen only, or plug a screen in",
+-                "Pressione Mod+P e escolha só a tela do computador, ou conecte uma tela"
++                "Mod+P и «только этот экран», или подключите экран",
++                "Press Mod+P and choose only this screen, or plug a screen in",
++                "Pressione Mod+P e escolha somente esta tela, ou conecte uma tela"
+             ),
+         });
+     }
+@@ -440,6 +440,8 @@ mod tests {
+         let f = evaluate(&Probe { no_screen: true, disk_free: Some(8), ..Default::default() });
+         assert_eq!(f[0].id, "screen");
+         assert_eq!(f[0].sev, Sev::Error);
++        let tile = [crate::displaymode::MODES[0].1, "only this screen", "somente esta tela"];
++        assert!(tile.iter().any(|t| f[0].fix.contains(t)), "the fix names the tile Mod+P shows: {}", f[0].fix);
+     }
+     #[test]
+     fn thresholds_are_where_they_say() {

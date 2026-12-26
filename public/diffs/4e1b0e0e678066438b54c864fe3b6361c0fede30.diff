@@ -1,0 +1,464 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/app.rs b/xcywm/shell/shell/src/app.rs
+index 3478c25..b1cdd6e 100644
+--- a/xcywm/shell/shell/src/app.rs
++++ b/xcywm/shell/shell/src/app.rs
+@@ -704,9 +704,7 @@ impl App {
+         self.dirty_locks();
+     }
+     pub(crate) fn dirty_locks(&mut self) {
+-        for l in self.lock_surfs.iter_mut() {
+-            l.dirty = true;
+-        }
++        self.lock_surfs.iter_mut().for_each(|l| l.dirty = true);
+     }
+     /// the password, its cursor and status, the mark: the rest of the lock screen stands
+     pub(crate) fn touch_locks(&mut self) {
+@@ -726,21 +724,12 @@ impl App {
+             if let Some(v) = s.viewport {
+                 v.destroy();
+             }
+-            if self.ptr.map(|p| p.0) == Some(id) {
+-                self.ptr = None;
+-            }
+-            if self.kb_surf == Some(id) {
+-                self.kb_surf = None;
++            self.ptr.take_if(|p| p.0 == id);
++            self.kb_surf.take_if(|k| *k == id);
++            if self.press.take_if(|p| p.sid == id).is_some() {
++                self.mdrag = None;
++                self.st.drags_dropped();
+             }
+-            self.drop_press(id);
+-        }
+-    }
+-    /// the surface is gone: a press on it is moot
+-    fn drop_press(&mut self, id: u32) {
+-        if self.press.as_ref().is_some_and(|p| p.sid == id) {
+-            self.press = None;
+-            self.mdrag = None;
+-            self.st.drags_dropped();
+         }
+     }
+     pub fn close(&mut self, id: u32) {
+diff --git a/xcywm/shell/shell/src/bar.rs b/xcywm/shell/shell/src/bar.rs
+index 70c124f..fffe6b5 100644
+--- a/xcywm/shell/shell/src/bar.rs
++++ b/xcywm/shell/shell/src/bar.rs
+@@ -389,12 +389,6 @@ fn notch_draw(ui: &mut Ui, st: &State, out: &str, w: i32, at: Option<i32>, measu
+     if embedded {
+         // what the bar already shows is not repeated in its notch
+         list.retain(|m| m == "notchdyn" || m == "sep" || !st.set.bar_left.iter().chain(&st.set.bar_right).any(|x| x == m));
+-        while list.first().is_some_and(|m| m == "sep") {
+-            list.remove(0);
+-        }
+-        while list.last().is_some_and(|m| m == "sep") {
+-            list.pop();
+-        }
+     }
+     let pad = if embedded { set.num("bar_notch_pad") } else { 14 };
+     let has_tasks = list.iter().any(|m| m == "tasks");
+@@ -991,6 +985,19 @@ pub(crate) mod look {
+             _ => ((s.temp / 100.0).min(1.0), s.temp > 80.0),
+         }
+     }
++    /// `load` and its text; None: this machine has no such part
++    pub fn reading(m: &str, s: &crate::sys::Sys, narrow: bool) -> Option<(f32, bool, String)> {
++        let (v, hot) = load(m, s);
++        let word = |wide: &str, short: &str| if narrow { short.to_string() } else { wide.to_string() };
++        let text = match m {
++            "gpu" if !s.has_gpu => return None,
++            "gpu" if s.gpu_sleep => word(crate::i18n::tr("сон"), "z"),
++            "gpu" if s.gpu_gone => word("—", "-"),
++            "temp" => format!("{}°", s.temp.round()),
++            _ => format!("{}{}", (v * 100.0).round(), if narrow { "" } else { "%" }),
++        };
++        Some((v, hot, text))
++    }
+ }
+ 
+ fn launcher_mark(ui: &mut Ui, st: &State, r: R, x: i32, y: i32) {
+@@ -1058,19 +1065,21 @@ fn graph(ui: &mut Ui, st: &State, m: &str, n: usize, full_h: f32, (gx, bottom):
+     }
+ }
+ 
+-fn task_plate(ui: &mut Ui, r: R, focused: bool, hidden: bool) {
++/// a desk window's button; its icon stands `dx` from the left
++fn task(ui: &mut Ui, st: &State, w: &crate::wm::Win, r: R, dx: i32) {
+     let t = ui.t;
+-    let hov = ui.hover(r);
+-    let (fill, outline) = match (focused, hov, hidden) {
++    let (fill, outline) = match (w.focused, ui.hover(r), w.min) {
+         (true, ..) => (t.selection, t.red),
+         (_, true, _) => (t.surface_hi, t.red),
+         (.., true) => (CLEAR, t.border.fade(0.6)),
+         _ => (t.surface, t.border),
+     };
+-    ui.cv.pxbox(r, &BoxStyle::new(fill, outline).bevel(!hidden).shadow(if focused { 2 } else { 0 }));
+-    if focused {
++    ui.cv.pxbox(r, &BoxStyle::new(fill, outline).bevel(!w.min).shadow(if w.focused { 2 } else { 0 }));
++    if w.focused {
+         ui.cv.fill(R::new(r.x + 4, r.bottom() - 3, r.w - 8, 1), t.ember);
+     }
++    ui.app_icon(&icons::icon_for(&st.apps, &w.app_id), r.x + dx, r.cy() - 8, 16, if w.min { 0.45 } else { 1.0 });
++    ui.zone(r, Act::Task(w.id), Cur::Pointer);
+ }
+ 
+ /// what a module of an icon and a short text says, for both bars
+@@ -1363,17 +1372,7 @@ fn hmodule(ui: &mut Ui, st: &State, out: &str, m: &str, x: i32, measure: bool) -
+             w
+         }
+         "cpu" | "ram" | "temp" | "gpu" | "disk" => {
+-            if m == "gpu" && !st.sys.has_gpu {
+-                return 0;
+-            }
+-            let s = &st.sys;
+-            let (v, hot) = look::load(m, s);
+-            let txt = match m {
+-                "gpu" if s.gpu_sleep => crate::i18n::tr("сон").to_string(),
+-                "gpu" if s.gpu_gone => "—".to_string(),
+-                "temp" => format!("{}°", s.temp.round()),
+-                _ => format!("{}%", (v * 100.0).round()),
+-            };
++            let Some((v, hot, txt)) = look::reading(m, &st.sys, false) else { return 0 };
+             let label = look::names(m).0;
+             let lw = ui.w(PX, label);
+             let style = look::style(st, m);
+@@ -1539,18 +1538,8 @@ fn vmodule(ui: &mut Ui, st: &State, m: &str, y: i32, measure: bool) -> i32 {
+             30
+         }
+         "cpu" | "ram" | "temp" | "gpu" | "disk" => {
+-            if m == "gpu" && !st.sys.has_gpu {
+-                return 0;
+-            }
+-            let s = &st.sys;
+             // an icon as the label: a word in any language does not fit a 31 px column
+-            let (v, hot) = look::load(m, s);
+-            let txt = match m {
+-                "gpu" if s.gpu_sleep => "z".to_string(),
+-                "gpu" if s.gpu_gone => "-".to_string(),
+-                "temp" => format!("{}°", s.temp.round()),
+-                _ => format!("{}", (v * 100.0).round()),
+-            };
++            let Some((v, hot, txt)) = look::reading(m, &st.sys, true) else { return 0 };
+             let compact = m == "temp" && st.set.temp_style == "compact";
+             let style = if compact { "number" } else { look::style(st, m) };
+             let gh = if style == "number" { 0 } else { 12 };
+@@ -1658,17 +1647,8 @@ fn tasks_len(st: &State, n: i32, size: i32, max: i32) -> i32 {
+ 
+ fn vtasks(ui: &mut Ui, st: &State, out: &str, area: R) {
+     let tg = st.set.num("bar_task_gap");
+-    let list = task_list(st, out);
+-    let fit = ((area.h + tg) / (VTASK + tg)).max(0) as usize;
+-    let mut y = area.y;
+-    for w in list.into_iter().take(fit) {
+-        let r = R::new(area.x + (area.w - VTASK) / 2, y, VTASK, VTASK);
+-        let hidden = w.min;
+-        task_plate(ui, r, w.focused, hidden);
+-        let icon = icons::icon_for(&st.apps, &w.app_id);
+-        ui.app_icon(&icon, r.x + 5, r.y + 5, 16, if hidden { 0.45 } else { 1.0 });
+-        ui.zone(r, Act::Task(w.id), Cur::Pointer);
+-        y += VTASK + tg;
++    for (i, w) in (0..(area.h + tg) / (VTASK + tg)).zip(task_list(st, out)) {
++        task(ui, st, w, R::new(area.x + (area.w - VTASK) / 2, area.y + i * (VTASK + tg), VTASK, VTASK), 5);
+     }
+ }
+ 
+@@ -1724,21 +1704,16 @@ fn tasks(ui: &mut Ui, st: &State, out: &str, area: R) {
+     let tg = st.set.num("bar_task_gap");
+     let iw = task_button(st, n, area.w);
+     ui.cv.push_clip(area);
+-    let mut x = area.x;
+-    for w in &list {
+-        let r = R::new(x, area.cy() - 12, iw, 24);
+-        let hidden = w.min;
+-        task_plate(ui, r, w.focused, hidden);
+-        let mut cx = r.x + 6;
+-        let icon = icons::icon_for(&st.apps, &w.app_id);
+-        ui.app_icon(&icon, cx, r.cy() - 8, 16, if hidden { 0.45 } else { 1.0 });
+-        cx += 22;
+-        if hidden {
++    for (i, w) in (0..).zip(&list) {
++        let r = R::new(area.x + i * (iw + tg), area.cy() - 12, iw, 24);
++        task(ui, st, w, r, 6);
++        let mut cx = r.x + 28;
++        if w.min {
+             ui.cv.icon("min", cx, r.cy() - 7, 2, t.text_faint);
+             cx += 20;
+         }
+         let title = if w.title.is_empty() { &w.app_id } else { &w.title };
+-        let c = match (w.focused, hidden) {
++        let c = match (w.focused, w.min) {
+             (true, _) => t.text_hi,
+             (_, true) => t.text_faint,
+             _ => t.text,
+@@ -1748,8 +1723,6 @@ fn tasks(ui: &mut Ui, st: &State, out: &str, area: R) {
+         let twins = list.iter().filter(|o| o.app_id == w.app_id).count() > 1;
+         let shown = if twins { &elide_left(ui, title, room) } else { title };
+         ui.text_in(PX, R::new(cx, r.y, room, r.h), shown, c);
+-        ui.zone(r, Act::Task(w.id), Cur::Pointer);
+-        x += iw + tg;
+     }
+     ui.cv.pop_clip();
+ }
+diff --git a/xcywm/shell/shell/src/dock.rs b/xcywm/shell/shell/src/dock.rs
+index 8677899..86eba52 100644
+--- a/xcywm/shell/shell/src/dock.rs
++++ b/xcywm/shell/shell/src/dock.rs
+@@ -384,33 +384,23 @@ impl App {
+             self.destroy_kind(&SKind::DockEdge);
+             let place = dock_place(&side, &self.st.set.dock_hide, self.st.set.dock_size, self.st.set.dock_margin, reserve);
+             let p = panel(&self.st, w, h);
+-            match dock {
+-                Some(id) => {
+-                    if let Some(s) = self.surfs.get_mut(&id) {
+-                        let mg = place.margin;
+-                        if s.w != w || s.h != h || s.anchor_side != side || s.margin != (mg.3, mg.0) || s.dock_place != place {
+-                            s.layer.set_size(w as u32, h as u32);
+-                            s.layer.set_anchor(anchor);
+-                            s.layer.set_margin(mg.0, mg.1, mg.2, mg.3);
+-                            s.layer.set_exclusive_zone(place.excl);
+-                            s.layer.commit();
+-                            s.dock_place = place;
+-                            s.margin = (mg.3, mg.0);
+-                            s.applied = s.margin;
+-                            s.anchor_side = side;
+-                        }
+-                        s.input = Some(vec![p]);
+-                        s.dirty = true;
+-                    }
+-                }
+-                None => {
+-                    let id = self.mk(SKind::Dock, &out, Layer::Top, "xcywm-dock", anchor, (w, h), place.margin, place.excl, KeyboardInteractivity::None);
+-                    if let Some(s) = self.surfs.get_mut(&id) {
+-                        s.dock_place = place;
+-                        s.input = Some(vec![p]);
+-                        s.anchor_side = side;
+-                    }
++            let id = dock
++                .unwrap_or_else(|| self.mk(SKind::Dock, &out, Layer::Top, "xcywm-dock", anchor, (w, h), place.margin, place.excl, KeyboardInteractivity::None));
++            if let Some(s) = self.surfs.get_mut(&id) {
++                if dock.is_some() && (s.w != w || s.h != h || s.anchor_side != side || s.dock_place != place) {
++                    let mg = place.margin;
++                    s.layer.set_size(w as u32, h as u32);
++                    s.layer.set_anchor(anchor);
++                    s.layer.set_margin(mg.0, mg.1, mg.2, mg.3);
++                    s.layer.set_exclusive_zone(place.excl);
++                    s.layer.commit();
++                    s.margin = (mg.3, mg.0);
++                    s.applied = s.margin;
+                 }
++                s.dock_place = place;
++                s.anchor_side = side;
++                s.input = Some(vec![p]);
++                s.dirty = true;
+             }
+         } else {
+             if let Some(id) = dock {
+@@ -577,6 +567,12 @@ impl App {
+         self.sync_dock();
+     }
+ }
++
++#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
++pub struct DockPlace {
++    pub margin: (i32, i32, i32, i32), // top, right, bottom, left
++    pub excl: i32,
++}
+ impl DockPlace {
+     /// the middle of the edge, not a corner; with an exclusive zone, the middle of what the bar leaves
+     fn origin(&self, side: &str, (ow, oh): (i32, i32), (w, h): (i32, i32), bar: (i32, i32, i32, i32)) -> (i32, i32) {
+@@ -591,12 +587,6 @@ impl DockPlace {
+     }
+ }
+ 
+-#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+-pub struct DockPlace {
+-    pub margin: (i32, i32, i32, i32), // top, right, bottom, left
+-    pub excl: i32,
+-}
+-
+ /// with an exclusive zone the dock is already behind the bar; without one the offset is from the edge
+ fn dock_place(side: &str, hide: &str, size: i32, m: i32, (bt, br, bb, bl): (i32, i32, i32, i32)) -> DockPlace {
+     let excl = if hide == "never" { size + 24 + m } else { -1 };
+@@ -650,9 +640,6 @@ mod tests {
+             ["alacritty", "TelegramDesktop", "Steam", "something-unknown"].map(id),
+             [Some("Alacritty"), Some("org.telegram.desktop"), Some("steam"), None]
+         );
+-    }
+-    #[test]
+-    fn exact_id_beats_class_beats_tail() {
+         let apps = vec![app("org.example.term", "Term", "term"), app("term", "Other Term", "")];
+         assert_eq!(app_for(&apps, "term").map(|a| a.name.as_str()), Some("Other Term"));
+         let apps = vec![app("com.vendor.editor", "Editor", ""), app("editor", "Plain Editor", "Editor")];
+diff --git a/xcywm/shell/shell/src/msgs.rs b/xcywm/shell/shell/src/msgs.rs
+index 8eccdd5..ab1308c 100644
+--- a/xcywm/shell/shell/src/msgs.rs
++++ b/xcywm/shell/shell/src/msgs.rs
+@@ -234,10 +234,7 @@ impl App {
+                     let widgets: Vec<u32> =
+                         self.st.set.widgets.iter().filter(|w| w.kind == "script" && format!("x:{}", w.source) == id).map(|w| w.id).collect();
+                     self.st.plugins.shown.insert(id, p);
+-                    self.dirty(&SKind::Bar);
+-                    for w in widgets {
+-                        self.dirty(&SKind::Widget(w));
+-                    }
++                    self.dirty_where(|k| matches!(k, SKind::Bar) || matches!(k, SKind::Widget(id) if widgets.contains(id)));
+                 }
+             }
+             Msg::LFiles(q, found) => {
+diff --git a/xcywm/shell/shell/src/popups.rs b/xcywm/shell/shell/src/popups.rs
+index 1b2eb42..c24aeac 100644
+--- a/xcywm/shell/shell/src/popups.rs
++++ b/xcywm/shell/shell/src/popups.rs
+@@ -247,12 +247,7 @@ fn cal(ui: &mut Ui, st: &State, b: R) {
+         let open = st.notif_open.as_deref() == Some(key.as_str());
+         let latest = &st.notifs.history[idx[0]];
+         let r = R::new(nr.x, y, nr.w, 52);
+-        let hov = ui.hover(r);
+-        ui.cv.pxbox(
+-            r,
+-            &BoxStyle::new(if hov { t.surface_hi } else { t.surface }, if idx.iter().any(|i| st.notifs.history[*i].critical) { t.ember } else { t.border }),
+-        );
+-        ui.zone(r, Act::NotifGroup(key.clone()), Cur::Pointer);
++        note_box(ui, r, idx.iter().any(|i| st.notifs.history[*i].critical), Act::NotifGroup(key.clone()));
+         let x = crate::notif::note_icon(ui, latest, r.x + 8, r.y + 6);
+         let aw = ui.text_in(PX, R::new(x, r.y + 4, r.w / 2, 18), &key, t.accent_text());
+         let chip = format!("×{}", idx.len());
+@@ -271,13 +266,18 @@ fn cal(ui: &mut Ui, st: &State, b: R) {
+     ui.cv.pop_clip();
+ }
+ 
++fn note_box(ui: &mut Ui, r: R, critical: bool, act: Act) {
++    let t = ui.t;
++    let fill = if ui.hover(r) { t.surface_hi } else { t.surface };
++    ui.cv.pxbox(r, &BoxStyle::new(fill, if critical { t.ember } else { t.border }));
++    ui.zone(r, act, Cur::Pointer);
++}
++
+ fn note_card(ui: &mut Ui, note: &crate::notif::Note, at: R) -> i32 {
+     let t = ui.t;
+     let ch = if note.body.is_empty() { 52 } else { 70 };
+     let r = R::new(at.x, at.y, at.w, ch);
+-    let hov = ui.hover(r);
+-    ui.cv.pxbox(r, &BoxStyle::new(if hov { t.surface_hi } else { t.surface }, if note.critical { t.ember } else { t.border }));
+-    ui.zone(r, Act::NotifClick(note.id), Cur::Pointer);
++    note_box(ui, r, note.critical, Act::NotifClick(note.id));
+     let x = crate::notif::note_icon(ui, note, r.x + 8, r.y + 6);
+     let app = if note.app.is_empty() { "система".to_string() } else { note.app.to_lowercase() };
+     let aw = ui.text_in(PX, R::new(x, r.y + 4, r.w / 2, 18), &app, t.accent_text());
+@@ -727,45 +727,32 @@ impl State {
+ 
+ impl App {
+     pub fn popup_key(&mut self, e: &KeyEvent) {
+-        if self.st.field_focus == Some("wifi") {
+-            match e.keysym {
+-                Keysym::Escape => {
+-                    self.st.end_wifi_entry();
+-                    self.resize_popup();
+-                }
+-                Keysym::Return | Keysym::KP_Enter => {
+-                    let ssid = self.st.wifi_target.clone();
+-                    self.wifi_connect(&ssid);
+-                }
+-                _ => {
+-                    let mods = self.mods;
+-                    self.st.wifi_pass.secret = [hidden]
+-                    App::edit_field(&mut self.st.wifi_pass, e, &mods);
+-                }
++        let enter = matches!(e.keysym, Keysym::Return | Keysym::KP_Enter);
++        let mods = self.mods;
++        match (self.st.field_focus, e.keysym) {
++            (Some("wifi"), Keysym::Escape) => self.st.end_wifi_entry(),
++            (Some("wifi"), _) if enter => {
++                let ssid = self.st.wifi_target.clone();
++                self.wifi_connect(&ssid);
+             }
+-            self.dirty(&SKind::Popup);
+-            return;
+-        }
+-        if self.st.field_focus == Some("notifq") {
+-            match e.keysym {
+-                Keysym::Escape => {
+-                    // search first: clear it and leave the field; only then the popup closes
+-                    self.st.field_focus = None;
+-                    self.st.notif_q.clear();
+-                }
+-                Keysym::Return | Keysym::KP_Enter => self.st.field_focus = None,
+-                _ => {
+-                    let mods = self.mods;
+-                    App::edit_field(&mut self.st.notif_q, e, &mods);
+-                }
++            (Some("wifi"), _) => {
++                self.st.wifi_pass.secret = [hidden]
++                App::edit_field(&mut self.st.wifi_pass, e, &mods);
+             }
+-            self.dirty(&SKind::Popup);
+-            self.resize_popup();
+-            return;
+-        }
+-        if e.keysym == Keysym::Escape {
+-            self.close_popup();
++            // search first: clear it and leave the field; only then the popup closes
++            (Some("notifq"), Keysym::Escape) => {
++                self.st.field_focus = None;
++                self.st.notif_q.clear();
++            }
++            (Some("notifq"), _) if enter => self.st.field_focus = None,
++            (Some("notifq"), _) => {
++                App::edit_field(&mut self.st.notif_q, e, &mods);
++            }
++            (_, Keysym::Escape) => return self.close_popup(),
++            _ => return,
+         }
++        self.dirty(&SKind::Popup);
++        self.resize_popup();
+     }
+     /// new with a password: [hidden] field first; otherwise try, and the thread returns `ask` if NetworkManager wants one
+     pub fn wifi_connect(&mut self, ssid: &str) {
+diff --git a/xcywm/shell/shell/src/tick.rs b/xcywm/shell/shell/src/tick.rs
+index ca4ceb0..b89a62e 100644
+--- a/xcywm/shell/shell/src/tick.rs
++++ b/xcywm/shell/shell/src/tick.rs
+@@ -1,6 +1,7 @@
+ use crate::app::*;
+ use crate::clock::local_now;
+ use crate::proc::reap_inherited;
++use crate::widgetkind::{any_needs, Need};
+ use std::time::{Duration, Instant};
+ const LIVE_MODULES: &[&str] = &["cpu", "ram", "temp", "gpu", "netspeed"];
+ pub(crate) fn wants_seconds(st: &State) -> bool {
+@@ -9,7 +10,7 @@ pub(crate) fn wants_seconds(st: &State) -> bool {
+     let shown = st.popup.is_some() || st.modal.is_some() || st.tip.is_some();
+     // a dead recording leaves its file; skwd-paper and the wizard watch files; the old wallpaper (up to 33 MB) goes after the transition
+     let watch = st.recording || s.wall_skwd || st.welcome_due || st.wall_prev.is_some();
+-    bar_live(s) || shown || watch || crate::widgetkind::any_needs(&s.widgets, crate::widgetkind::Need::Seconds)
++    bar_live(s) || shown || watch || any_needs(&s.widgets, Need::Seconds)
+ }
+ 
+ fn bar_live(s: &crate::config::Settings) -> bool {
+@@ -251,7 +252,7 @@ impl App {
+             if crate::popups::shows_player(&self.st) && self.st.media.playing() && !crate::popups::shows_viz(&self.st) {
+                 self.dirty(&SKind::Popup);
+             }
+-            let sec_needed = self.st.set.clock_seconds || crate::widgetkind::any_needs(&self.st.set.widgets, crate::widgetkind::Need::Seconds);
++            let sec_needed = self.st.set.clock_seconds || any_needs(&self.st.set.widgets, Need::Seconds);
+             let minute = std::mem::replace(&mut self.last_min, lt.min) != lt.min;
+             // redraw the bar only if what it shows moved: fingerprinting every second is wasted
+             let seen = bar_seen(&self.st);
+@@ -261,14 +262,7 @@ impl App {
+                 self.dirty_locks();
+                 self.dirty_where(|k| matches!(k, SKind::Widget(_)));
+             } else if sec_needed {
+-                let ws: Vec<u32> = self
+-                    .st
+-                    .set
+-                    .widgets
+-                    .iter()
+-                    .filter(|w| crate::widgetkind::any_needs(std::slice::from_ref(*w), crate::widgetkind::Need::Seconds))
+-                    .map(|w| w.id)
+-                    .collect();
++                let ws: Vec<u32> = self.st.set.widgets.iter().filter(|w| any_needs(std::slice::from_ref(*w), Need::Seconds)).map(|w| w.id).collect();
+                 self.dirty_where(|k| matches!(k, SKind::Widget(id) if ws.contains(id)));
+             }
+             if minute || sec_needed {

@@ -1,0 +1,180 @@
+left 0 cut 0
+diff --git a/xcywm/apps/files/src/cmds.rs b/xcywm/apps/files/src/cmds.rs
+index 0e2adf8..d26a89d 100644
+--- a/xcywm/apps/files/src/cmds.rs
++++ b/xcywm/apps/files/src/cmds.rs
+@@ -66,13 +66,12 @@ impl Fm {
+                     return;
+                 }
+                 if self.v().trash {
+-                    if cut {
+-                        self.toast(crate::tf!(
+-                            "из корзины — только «восстановить»",
+-                            "use restore to take files out of the trash",
+-                            "use restaurar para tirar arquivos da lixeira"
+-                        ));
+-                    }
++                    // silence would leave the clipboard of an earlier copy to be pasted as this one
++                    self.toast(crate::tf!(
++                        "из корзины — только «восстановить»",
++                        "use restore to take files out of the trash",
++                        "use restaurar para tirar arquivos da lixeira"
++                    ));
+                     return;
+                 }
+                 self.clip = Some((t.clone(), cut));
+@@ -336,7 +335,7 @@ impl Fm {
+                     self.mount(i, false);
+                 }
+             }
+-            Cmd::Connect(uri) => self.server_dlg(&uri, String::new(), None),
++            Cmd::Connect(uri) => self.server_dlg(&uri, String::new(), None, ""),
+             Cmd::Forget(uri) => {
+                 self.cfg.servers.retain(|s| s != &uri);
+                 self.refresh_devices();
+@@ -599,6 +598,15 @@ mod tests {
+         assert!(done && dir.join("b").exists() && dir.join("z").exists());
+     }
+     #[test]
++    fn copy_in_the_trash_says_why_nothing_was_copied() {
++        let d = crate::testdir("cmds-trash-copy");
++        crate::put(&d, &[("a", "")]);
++        let mut fm = crate::fm::Fm::new(crate::look::Look::load("files"), Default::default(), vec![d.to_path_buf()], None);
++        (fm.vm().trash, fm.vm().cur) = (true, Some(0));
++        fm.run(crate::fm::Cmd::Copy);
++        assert!(fm.toast.is_some() && fm.clip.is_none());
++    }
++    #[test]
+     fn closing_during_an_operation_asks_for_a_second_close() {
+         let mut fm = crate::fm::Fm::new(crate::look::Look::load("files"), Default::default(), vec![], None);
+         assert!(fm.may_close());
+diff --git a/xcywm/apps/files/src/devices.rs b/xcywm/apps/files/src/devices.rs
+index 39dfd8d..d12f170 100644
+--- a/xcywm/apps/files/src/devices.rs
++++ b/xcywm/apps/files/src/devices.rs
+@@ -54,7 +54,8 @@ impl Fm {
+             None => self.devs = places::devices(disks, net, &servers),
+         }
+     }
+-    pub fn server_dlg(&mut self, uri: &str, err: String, question: Option<String>) {
++    /// `login`: what was already tried, over the one in the address
++    pub fn server_dlg(&mut self, uri: &str, err: String, question: Option<String>, login: &str) {
+         let mut addr = Field::default();
+         addr.set(uri);
+         let mut user = Field::default();
+@@ -66,6 +67,9 @@ impl Fm {
+         {
+             user.set(&u);
+         }
++        if !login.is_empty() {
++            user.set(login);
++        }
+         let field = if uri.is_empty() {
+             0
+         } else if user.text.is_empty() {
+@@ -73,7 +77,7 @@ impl Fm {
+         } else {
+             2
+         };
+-        self.dlg = Some((Dlg::Server { addr, user, pass: Field::default(), field, err, question, busy: false }, Instant::now()));
++        self.show_dlg(Dlg::Server { addr, user, pass: Field::default(), field, err, question, busy: false });
+     }
+     pub(crate) fn remote_mount(&mut self, uri: String, auth: crate::remote::Auth) {
+         self.abandoned.remove(&uri);
+@@ -151,7 +155,7 @@ impl Fm {
+                         pass.wipe();
+                         *field = 2;
+                     }
+-                    _ => self.server_dlg(&uri, crate::i18n::tr(e).to_string(), None),
++                    _ => self.server_dlg(&uri, crate::i18n::tr(e).to_string(), None, ""),
+                 }
+             }
+             M::Question(q) => match &mut self.dlg {
+@@ -159,15 +163,8 @@ impl Fm {
+                     *question = Some(q);
+                     *busy = false;
+                 }
+-                _ => {
+-                    self.server_dlg(&uri, String::new(), Some(q));
+-                    // the answer to a question goes with the same login that was tried
+-                    if let Some((Dlg::Server { user, .. }, _)) = &mut self.dlg {
+-                        if !auth.user.is_empty() {
+-                            user.set(&auth.user);
+-                        }
+-                    }
+-                }
++                // the answer to a question goes with the same login that was tried
++                _ => self.server_dlg(&uri, String::new(), Some(q), &auth.user),
+             },
+             M::Err(e) => {
+                 // the phone is locked or not in file transfer mode
+@@ -363,7 +360,7 @@ mod tests {
+     fn a_cancelled_connect_window_does_not_come_back() {
+         let d = crate::testdir("dev-cancel");
+         let mut fm = crate::fm::Fm::new(crate::look::Look::load("files"), Default::default(), vec![d.clone()], None);
+-        fm.server_dlg("smb://nas/share", String::new(), None);
++        fm.server_dlg("smb://nas/share", String::new(), None, "");
+         if let Some((crate::fm::Dlg::Server { busy, .. }, _)) = &mut fm.dlg {
+             *busy = true;
+         }
+@@ -380,6 +377,15 @@ mod tests {
+     }
+     use std::time::Instant;
+     #[test]
++    fn a_late_password_window_does_not_cancel_a_waiting_copy() {
++        let mut fm = crate::fm::Fm::new(crate::look::Look::load("files"), Default::default(), vec![], None);
++        let (reply, answer) = std::sync::mpsc::channel();
++        fm.on_op(crate::ops::Ev::Conflict { src: "/a".into(), dst: "/b".into(), reply });
++        fm.on_remote("smb://nas/share".into(), crate::remote::Mounted::NeedAuth { retry: false }, Default::default());
++        assert_eq!(answer.try_recv(), Err(std::sync::mpsc::TryRecvError::Empty), "the job still waits for its answer");
++        assert!(matches!(fm.dlg, Some((crate::fm::Dlg::Conflict { .. }, _))) && fm.dlg_wait.len() == 1);
++    }
++    #[test]
+     fn watched_lists_are_read_only_after_a_quiet_signal() {
+         let long_ago = Instant::now().checked_sub(super::SETTLE);
+         assert!(super::kernel_due(false, None), "nothing signals: poll");
+diff --git a/xcywm/apps/files/src/nav.rs b/xcywm/apps/files/src/nav.rs
+index 6a9b341..8c76cfd 100644
+--- a/xcywm/apps/files/src/nav.rs
++++ b/xcywm/apps/files/src/nav.rs
+@@ -169,7 +169,8 @@ impl Fm {
+             return;
+         }
+         let c = v.cur.map(|c| c as i32).unwrap_or(-1);
+-        let to = if c < 0 {
++        // Home and End are absolute even with no cursor yet
++        let to = if c < 0 && d.abs() < 100_000 {
+             if d > 0 {
+                 0
+             } else {
+@@ -344,6 +345,17 @@ mod tests {
+         assert!(!case_only_rename("a.txt", "a.txt", true));
+     }
+     #[test]
++    fn home_and_end_reach_their_ends_before_any_cursor() {
++        let d = crate::testdir("nav-ends");
++        crate::put(&d, &[("a", ""), ("b", ""), ("c", "")]);
++        let mut fm = crate::fm::Fm::new(crate::look::Look::load("files"), Default::default(), vec![d.to_path_buf()], None);
++        for (step, at) in [(100_000, 2), (-100_000, 0)] {
++            fm.vm().cur = None;
++            fm.move_cursor(step, false, false);
++            assert_eq!(fm.v().cur, Some(at));
++        }
++    }
++    #[test]
+     fn navigation_and_rename_keep_history_names_and_fresh_thumbnails() {
+         use std::os::unix::ffi::OsStrExt;
+         let dir = crate::testdir("nav-fm");
+diff --git a/xcywm/apps/files/src/shot.rs b/xcywm/apps/files/src/shot.rs
+index 5a25cc5..7ec739f 100644
+--- a/xcywm/apps/files/src/shot.rs
++++ b/xcywm/apps/files/src/shot.rs
+@@ -188,7 +188,7 @@ fn shoot(args: &[String]) -> Result<Shots, String> {
+             }
+             "settings" => fm.run(crate::fm::Cmd::Settings),
+             "server" => {
+-                fm.server_dlg("sftp://[email hidden]/", String::new(), None);
++                fm.server_dlg("sftp://[email hidden]/", String::new(), None, "");
+                 if let Some((crate::fm::Dlg::Server { err, .. }, _)) = &mut fm.dlg {
+                     *err = crate::i18n::tr("неверный логин или пароль").to_string();
+                 }

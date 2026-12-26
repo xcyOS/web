@@ -1,0 +1,94 @@
+left 0 cut 0
+diff --git a/xcywm/apps/files/src/devices.rs b/xcywm/apps/files/src/devices.rs
+index d12f170..d096351 100644
+--- a/xcywm/apps/files/src/devices.rs
++++ b/xcywm/apps/files/src/devices.rs
+@@ -54,7 +54,6 @@ impl Fm {
+             None => self.devs = places::devices(disks, net, &servers),
+         }
+     }
+-    /// `login`: what was already tried, over the one in the address
+     pub fn server_dlg(&mut self, uri: &str, err: String, question: Option<String>, login: &str) {
+         let mut addr = Field::default();
+         addr.set(uri);
+diff --git a/xcywm/apps/files/src/fm.rs b/xcywm/apps/files/src/fm.rs
+index 2464323..9d2e864 100644
+--- a/xcywm/apps/files/src/fm.rs
++++ b/xcywm/apps/files/src/fm.rs
+@@ -205,12 +205,10 @@ pub enum Cmd {
+     AddPlace,
+     RemovePlace(PathBuf),
+     RenamePlace(PathBuf),
+-    /// hide a place (key) or a device (Dev::key) from the sidebar and show again
+     HidePlace(String),
+     ShowPlace(String),
+     HideDev(String),
+     ShowDev(String),
+-    /// places as after the install: order, hidden, collapsed
+     ResetPlaces,
+     TabAt(PathBuf),
+     PaneAt(PathBuf),
+@@ -777,7 +775,6 @@ impl Fm {
+                         Some(&t) if t != e.mtime => {
+                             changed.insert(e.path.clone());
+                         }
+-                        // new on a reread of the same folder: highlight briefly
+                         None if !old.is_empty() => {
+                             v.fresh.insert(e.path.clone(), Instant::now());
+                         }
+diff --git a/xcywm/apps/files/src/menus.rs b/xcywm/apps/files/src/menus.rs
+index 040b02e..6357881 100644
+--- a/xcywm/apps/files/src/menus.rs
++++ b/xcywm/apps/files/src/menus.rs
+@@ -226,7 +226,6 @@ pub fn for_dev(fm: &Fm, i: usize) -> Vec<MItem> {
+         None if d.locked => m.push(MItem::new("открыть паролем…", "lock", "", Cmd::Mount(d.key()))),
+         None => m.push(MItem::new("подключить", "down", "", Cmd::Mount(d.key()))),
+     }
+-    // network: log in under another login and forget the address
+     if d.kind == crate::places::DevKind::Net && !d.uri.is_empty() {
+         let keep = crate::remote::strip_secret(&d.uri);
+         if d.mount.is_none() {
+diff --git a/xcywm/apps/files/src/mouse.rs b/xcywm/apps/files/src/mouse.rs
+index 6d67d08..24b6836 100644
+--- a/xcywm/apps/files/src/mouse.rs
++++ b/xcywm/apps/files/src/mouse.rs
+@@ -205,7 +205,6 @@ impl App {
+                     }
+                 }
+             }
+-            // middle button on a place or a connected device: a tab next to it
+             let path = match a {
+                 Act::Place(i) => fm.side.get(*i).map(|p| p.path.clone()),
+                 Act::Dev(i) => fm.devs.get(*i).and_then(|d| d.mount.clone()),
+@@ -482,7 +481,6 @@ impl App {
+                 _ => {}
+             },
+             Act::StorageGo(i) => {
+-                // a click on a row: into that folder (a file: to it, in the folder holding it)
+                 let target = match &fm.dlg {
+                     Some((Dlg::Storage { dir, items, .. }, _)) => items.get(i).map(|it| (dir.join(&it.0), it.2)),
+                     _ => None,
+diff --git a/xcywm/apps/files/src/open.rs b/xcywm/apps/files/src/open.rs
+index 2c5027c..dd7ce76 100644
+--- a/xcywm/apps/files/src/open.rs
++++ b/xcywm/apps/files/src/open.rs
+@@ -39,7 +39,6 @@ impl Fm {
+         if plan.refused_program {
+             self.toast(crate::i18n::tr("это программа: запусти её из меню → «запустить»"));
+         }
+-        // files that have a program open now; only those without one wait for the question
+         for (id, set) in plan.groups {
+             let app = self.apps().all.iter().find(|a| a.id == id).cloned();
+             if let Some(a) = app {
+diff --git a/xcywm/apps/files/src/pane.rs b/xcywm/apps/files/src/pane.rs
+index 5314577..87b43e8 100644
+--- a/xcywm/apps/files/src/pane.rs
++++ b/xcywm/apps/files/src/pane.rs
+@@ -70,7 +70,6 @@ pub(crate) fn pane(ui: &mut Ui, fm: &Fm, pi: usize, r: R) {
+             Mode::Grid => grid_item(ui, fm, e, ir, sel, is_cur, hov, is_cut, drop, renaming),
+             Mode::List => list_item(ui, e, ir, i, sel, is_cur, hov, is_cut, drop, renaming),
+         }
+-        // just appeared: the frame blinks three times
+         if let Some(t0) = v.fresh.get(&e.path) {
+             // compared before narrowing: a 25-day-old entry must not wrap into the blink window
+             let ms = now.duration_since(*t0).as_millis();

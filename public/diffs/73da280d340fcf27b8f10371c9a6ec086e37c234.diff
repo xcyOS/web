@@ -1,0 +1,276 @@
+left 0 cut 0
+diff --git a/xcywm/apps/shot/src/ocr.rs b/xcywm/apps/shot/src/ocr.rs
+index 0733195..85d8bb1 100644
+--- a/xcywm/apps/shot/src/ocr.rs
++++ b/xcywm/apps/shot/src/ocr.rs
+@@ -3,6 +3,12 @@
+ use image::{GrayImage, Luma};
+ use std::path::Path;
+ use std::process::{Command, Stdio};
++use std::time::Duration;
++/// a tesseract that hangs would leave the worker, and with it the process, waiting for good
++const LIMIT: Duration = Duration::from_secs(120);
++fn tesseract() -> Command {
++    Command::new(xcywm_px::paths::OCR)
++}
+ /// a word from tesseract TSV: line (block, paragraph, line), box, confidence, text
+ #[derive(Clone, Debug)]
+ struct Word {
+@@ -90,19 +96,11 @@ fn prepare(img: &image::DynamicImage, up: u32) -> GrayImage {
+ }
+ 
+ /// TSV words. psm 3 finds columns (UI), psm 6 reads one block (keeps lone "}" lines); one thread per parallel run.
+-fn run(png: &Path, out: &Path, lang: &str, psm: &str) -> Result<Vec<Word>, String> {
+-    let status = Command::new(xcywm_px::paths::OCR)
+-        .arg(png)
+-        .arg(out)
+-        .args(["--dpi", "300", "--psm", psm, "-l", lang, "-c", "preserve_interword_spaces=1", "tsv"])
+-        .env("OMP_THREAD_LIMIT", "1")
+-        .stdin(Stdio::null())
+-        .stdout(Stdio::null())
+-        .stderr(Stdio::null())
+-        .status()
+-        .map_err(|e| format!("tesseract: {e}"))?;
+-    if !status.success() {
+-        return Err(format!("tesseract -l {lang} --psm {psm}: {status}"));
++fn run(mut tool: Command, limit: Duration, png: &Path, out: &Path, lang: &str, psm: &str) -> Result<Vec<Word>, String> {
++    tool.arg(png).arg(out).args(["--dpi", "300", "--psm", psm, "-l", lang, "-c", "preserve_interword_spaces=1", "tsv"]);
++    let o = xcywm_px::proc::output_within(tool.env("OMP_THREAD_LIMIT", "1").stderr(Stdio::null()), limit).map_err(|e| format!("tesseract: {e}"))?;
++    if !o.status.success() {
++        return Err(format!("tesseract -l {lang} --psm {psm}: {}", o.status));
+     }
+     // a page without text still writes its header line: a missing file is a failed run, not "no words"
+     let tsv = std::fs::read_to_string(out.with_extension("tsv")).map_err(|e| format!("tesseract result: {e}"))?;
+@@ -262,8 +260,8 @@ fn layout(lines: &[Vec<(Word, String)>], block: bool) -> String {
+ }
+ 
+ /// Installed eng/rus. Err: the list could not be read, which is not "no languages".
+-fn langs() -> Result<Vec<&'static str>, String> {
+-    let o = Command::new(xcywm_px::paths::OCR).arg("--list-langs").stderr(Stdio::null()).output().map_err(|e| format!("tesseract --list-langs: {e}"))?;
++fn langs(mut tool: Command, limit: Duration) -> Result<Vec<&'static str>, String> {
++    let o = xcywm_px::proc::output_within(tool.arg("--list-langs").stderr(Stdio::null()), limit).map_err(|e| format!("tesseract --list-langs: {e}"))?;
+     if !o.status.success() {
+         return Err(format!("tesseract --list-langs: {}", o.status));
+     }
+@@ -323,7 +321,7 @@ fn columns(ws: &[Word]) -> bool {
+ type Attempt<'a> = (usize, u8, u32, &'a Path, &'a str, Vec<Word>);
+ /// Four variants (upscale × psm) in parallel, the most surely read wins: which preparation suits cannot be guessed.
+ fn read(img: &image::DynamicImage, dir: &Path) -> Result<(Vec<(Word, String)>, bool), String> {
+-    let have = langs()?;
++    let have = langs(tesseract(), LIMIT)?;
+     let both = if have.len() >= 2 { "eng+rus".to_string() } else { have.first().copied().unwrap_or("eng").to_string() };
+     // upscaling helps small selections; on a whole screen it costs seconds and the text is normal size
+     let n = img.width() as u64 * img.height() as u64;
+@@ -347,7 +345,7 @@ fn read(img: &image::DynamicImage, dir: &Path) -> Result<(Vec<(Word, String)>, b
+             .map(|(up, p, psm)| {
+                 let both = &both;
+                 s.spawn(move || {
+-                    let ws = run(p, &dir.join(format!("b{up}-{psm}")), both, psm)?;
++                    let ws = run(tesseract(), LIMIT, p, &dir.join(format!("b{up}-{psm}")), both, psm)?;
+                     // tie: psm 6 (keeps lone "}" lines) unless psm 3 found columns (6 would glue them); then the upscaled one
+                     let prefer = if psm == "6" {
+                         1
+@@ -379,8 +377,8 @@ fn read(img: &image::DynamicImage, dir: &Path) -> Result<(Vec<(Word, String)>, b
+         })
+     };
+     let (eng, rus) = std::thread::scope(|s| {
+-        let e = s.spawn(|| run(png, &dir.join("eng"), "eng", psm));
+-        let r = run(png, &dir.join("rus"), "rus", psm);
++        let e = s.spawn(|| run(tesseract(), LIMIT, png, &dir.join("eng"), "eng", psm));
++        let r = run(tesseract(), LIMIT, png, &dir.join("rus"), "rus", psm);
+         (e.join().unwrap_or_else(|_| Err("tesseract thread panicked".to_string())), r)
+     });
+     Ok((merge(&base, &or_none(eng), &or_none(rus)), block))
+@@ -476,6 +474,19 @@ mod tests {
+         Word { line: (1, 1, line), x, y: line as i32 * 40, w: t.chars().count() as i32 * 20, h: 30, conf, text: t.into() }
+     }
+     #[test]
++    fn a_helper_that_hangs_is_given_up_on() {
++        let hung = || {
++            let mut c = Command::new("sh");
++            c.args(["-c", "exec sleep 30", "sh"]);
++            c
++        };
++        let (limit, t) = (Duration::from_millis(200), std::time::Instant::now());
++        let d = std::env::temp_dir();
++        assert!(langs(hung(), limit).unwrap_err().contains("no answer"));
++        assert!(run(hung(), limit, &d, &d, "eng", "3").unwrap_err().contains("no answer"));
++        assert!(t.elapsed() < Duration::from_secs(20), "{:?}", t.elapsed());
++    }
++    #[test]
+     fn line_language_fixes_homoglyphs() {
+         let base = vec![w(1, 0, 89.0, "еггог"), w(1, 120, 90.0, "cannot"), w(1, 260, 91.0, "find")]; // i18n-ok
+         let eng = vec![w(1, 0, 66.0, "error"), w(1, 120, 90.0, "cannot"), w(1, 260, 91.0, "find")];
+@@ -495,7 +506,7 @@ mod tests {
+     #[test]
+     fn a_failed_tesseract_run_is_an_error_not_an_empty_reading() {
+         let d = xcywm_px::paths::private_tmp("ocr-run").unwrap();
+-        assert!(run(&d.join("missing.png"), &d.join("out"), "eng", "6").is_err());
++        assert!(run(tesseract(), LIMIT, &d.join("missing.png"), &d.join("out"), "eng", "6").is_err());
+         let _ = std::fs::remove_dir_all(d);
+     }
+     #[test]
+diff --git a/xcywm/apps/shot/src/snap.rs b/xcywm/apps/shot/src/snap.rs
+index a21e4a8..5bbbd37 100644
+--- a/xcywm/apps/shot/src/snap.rs
++++ b/xcywm/apps/shot/src/snap.rs
+@@ -97,6 +97,11 @@ impl Snap {
+             self.marks.push(m);
+         }
+     }
++    /// a mark taken back must not return into a new selection
++    fn clear_marks(&mut self) {
++        self.marks.clear();
++        self.redo.clear();
++    }
+ }
+ impl Snap {
+     /// `shot` snapshot: a checkerboard with a "window", or a real `--frame`; laid out for 1280×720, scaled.
+@@ -360,7 +365,7 @@ impl App {
+                 if button == 0x111 {
+                     if sn.sel.is_some() && sn.mode != Mode::Screen {
+                         sn.sel = None;
+-                        sn.marks.clear();
++                        sn.clear_marks();
+                     } else {
+                         self.snap_close();
+                     }
+@@ -401,7 +406,7 @@ impl App {
+                         return true;
+                     }
+                 }
+-                sn.marks.clear();
++                sn.clear_marks();
+                 match sn.mode {
+                     Mode::Screen => sn.sel = Some((out.clone(), R::new(0, 0, w, h))),
+                     _ => {
+@@ -561,7 +566,7 @@ impl App {
+         match e.keysym {
+             Keysym::Escape => {
+                 if sn.sel.is_some() && sn.mode != Mode::Screen && !sn.marks.is_empty() {
+-                    sn.marks.clear();
++                    sn.clear_marks();
+                 } else if sn.sel.is_some() && sn.mode == Mode::Area {
+                     sn.sel = None;
+                 } else {
+@@ -652,8 +657,8 @@ impl App {
+         }
+         self.dirty();
+     }
+-    fn snap_render(&mut self) -> Option<(Vec<u8>, Img)> {
+-        use image::ImageEncoder as _;
++    /// the selection with its marks; encoding it is left to a worker, a 4K one takes too long for this thread
++    fn snap_render(&mut self) -> Option<image::RgbaImage> {
+         let sn = self.snap.as_ref()?;
+         let (out, r) = sn.sel.clone()?;
+         let img = sn.imgs.get(&out)?.clone();
+@@ -679,21 +684,18 @@ impl App {
+         for p in &buf {
+             rgba.extend_from_slice(&[(p >> 16) as u8, (p >> 8) as u8, *p as u8, 255]);
+         }
+-        let mut png = vec![];
+-        image::codecs::png::PngEncoder::new(&mut png).write_image(&rgba, w as u32, h as u32, image::ExtendedColorType::Rgba8).ok()?;
+-        let thumb = image::RgbaImage::from_raw(w as u32, h as u32, rgba).map(|i| xcywm_px::icons::fit_in(i, crate::notify::THUMB_W, crate::notify::THUMB_H));
+-        Some((png, thumb?))
++        image::RgbaImage::from_raw(w as u32, h as u32, rgba)
+     }
+     /// recognise the selection (ocr.rs, or QR via zbarimg) into clipboard and notification; the overlay closes at once
+     pub fn snap_read(&mut self, qr: bool) {
+-        let Some((png, _)) = self.snap_render() else { return };
++        let Some(img) = self.snap_render() else { return };
+         self.snap_close();
+         let tx = self.tx.clone();
+         self.work(move || {
+             let text = if qr {
+-                read_qr(&png)
++                encode(&img).and_then(|png| read_qr(std::process::Command::new("zbarimg"), std::time::Duration::from_secs(30), &png))
+             } else {
+-                image::load_from_memory(&png).map_err(|e| format!("image: {e}")).and_then(|i| crate::ocr::recognize_checked(&i))
++                crate::ocr::recognize_checked(&image::DynamicImage::ImageRgba8(img))
+             };
+             let copied = text.as_ref().ok().and_then(|t| t.as_deref()).map(copy_text);
+             let _ = tx.send(Msg::SnapText(qr, text, copied.and_then(|r| r.err()).map(|e| e.to_string())));
+@@ -726,7 +728,7 @@ impl App {
+         if self.snap.as_ref().is_some_and(|s| s.flash.is_some() || s.busy) {
+             return;
+         }
+-        let Some((png, thumb)) = self.snap_render() else { return };
++        let Some(img) = self.snap_render() else { return };
+         let dir = self.cfg.folder();
+         let name = file_name(&self.cfg.prefix);
+         let tx = self.tx.clone();
+@@ -743,6 +745,13 @@ impl App {
+         self.dirty();
+         let notify = self.cfg.notify;
+         self.work(move || {
++            let png = match encode(&img) {
++                Ok(png) => png,
++                Err(e) => {
++                    let _ = tx.send(Msg::SnapDone { path: None, copied: false, err: Some(e), copy_err: None, thumb: None });
++                    return;
++                }
++            };
+             let mut path: Option<PathBuf> = None;
+             let mut err = None;
+             let mut picked = false;
+@@ -767,7 +776,8 @@ impl App {
+                 }
+             }
+             let copy_err = if copy { copy_png(&png).err().map(|e| e.to_string()) } else { None };
+-            let _ = tx.send(Msg::SnapDone { path, copied: copy && copy_err.is_none(), err, copy_err, thumb: if notify { Some(thumb) } else { None } });
++            let thumb = notify.then(|| xcywm_px::icons::fit_in(img, crate::notify::THUMB_W, crate::notify::THUMB_H));
++            let _ = tx.send(Msg::SnapDone { path, copied: copy && copy_err.is_none(), err, copy_err, thumb });
+         });
+     }
+     /// file written: a notification with a thumbnail; its buttons open the file or the folder while it lives
+@@ -807,6 +817,12 @@ impl App {
+     }
+ }
+ 
++fn encode(img: &image::RgbaImage) -> Result<Vec<u8>, String> {
++    let mut png = vec![];
++    img.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).map_err(|e| format!("png: {e}"))?;
++    Ok(png)
++}
++
+ /// Thumbnail, path, "open" and "in folder"; waits up to 30 s for a press, so call on a thread.
+ pub(crate) fn announce(summary: &str, body: &str, thumb: &Img, path: Option<PathBuf>) {
+     let actions: Vec<(String, String)> = if path.is_some() {
+@@ -879,13 +895,13 @@ pub(crate) fn write_new(p: &std::path::Path, data: &[u8]) -> std::io::Result<Pat
+ }
+ 
+ /// the text of the QR code in the picture (zbarimg); Ok(None) — there is no code in it
+-fn read_qr(png: &[u8]) -> Result<Option<String>, String> {
++fn read_qr(mut zbar: std::process::Command, limit: std::time::Duration, png: &[u8]) -> Result<Option<String>, String> {
+     // the screen shot goes only into our own 0700 folder, not the shared /tmp
+     let dir = xcywm_px::paths::private_tmp("xcywm-read").map_err(|e| format!("work folder: {e}"))?;
+     let tmp = dir.join("shot.png");
+     let out = std::fs::write(&tmp, png)
+         .map_err(|e| format!("{}: {e}", tmp.display()))
+-        .map(|()| std::process::Command::new("zbarimg").args(["--raw", "-q"]).arg(&tmp).output());
++        .map(|()| xcywm_px::proc::output_within(zbar.args(["--raw", "-q"]).arg(&tmp).stderr(std::process::Stdio::piped()), limit));
+     let _ = std::fs::remove_dir_all(&dir);
+     zbar_text(out?)
+ }
+@@ -908,6 +924,21 @@ fn zbar_text(out: std::io::Result<std::process::Output>) -> Result<Option<String
+ }
+ #[cfg(test)]
+ mod tests {
++    #[test]
++    fn redo_does_not_bring_a_mark_of_the_old_selection_into_a_new_one() {
++        let t = xcywm_px::look::Look::from_json(&serde_json::json!({}), None).theme;
++        let mut sn = super::Snap::mock(64, 64, true, &t, Some(vec![0; 64 * 64]));
++        sn.undo();
++        sn.clear_marks();
++        sn.redo();
++        assert!(sn.marks.is_empty(), "{}", sn.marks.len());
++    }
++    #[test]
++    fn a_zbarimg_that_hangs_is_given_up_on() {
++        let mut hung = std::process::Command::new("sh");
++        hung.args(["-c", "exec sleep 30", "sh"]);
++        assert!(super::read_qr(hung, std::time::Duration::from_millis(200), b"x").unwrap_err().contains("no answer"));
++    }
+     #[test]
+     fn a_save_over_a_chosen_file_is_whole_and_keeps_link_and_mode() {
+         use std::os::unix::fs::PermissionsExt;

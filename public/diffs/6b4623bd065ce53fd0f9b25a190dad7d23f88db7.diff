@@ -1,0 +1,243 @@
+left 2 cut 0
+diff --git a/xcywm/shell/shell/src/gallery.rs b/xcywm/shell/shell/src/gallery.rs
+index fc46a1f..09e39c6 100644
+--- a/xcywm/shell/shell/src/gallery.rs
++++ b/xcywm/shell/shell/src/gallery.rs
+@@ -4,7 +4,7 @@ use crate::font::PX;
+ use crate::gfx::R;
+ use crate::ui::{Act, Field, Tone, Ui};
+ pub const W: i32 = 760;
+-pub const H: i32 = 1150;
++pub const H: i32 = 1170;
+ fn label(ui: &mut Ui, x: i32, y: i32, text: &str) {
+     let t = ui.t;
+     ui.cv.text(ui.f, PX, x, y + 12, text, t.text_faint);
+@@ -142,7 +142,7 @@ pub fn sheet(ui: &mut Ui, _st: &State, w: i32, h: i32) {
+         let al = Alert { severity: sev, what: what.into(), why: why.into(), fix: fix.into() };
+         let ry = y + i as i32 * 26;
+         ui.cv.icon(sev.icon(), m, ry + 3, 2, sev.color(&t));
+-        ui.cv.text(ui.f, PX, m + 24, ry + 15, &al.plain(), t.text);
++        ui.cv.text(ui.f, PX, m + 24, ry + 2, &al.plain(), t.text);
+     }
+     ui.cv.reach = ui.cv.reach.max(h);
+ }
+diff --git a/xcywm/shell/shell/src/shot.rs b/xcywm/shell/shell/src/shot.rs
+index 274c30f..786c1e6 100644
+--- a/xcywm/shell/shell/src/shot.rs
++++ b/xcywm/shell/shell/src/shot.rs
+@@ -153,11 +153,14 @@ pub fn run(args: &[String]) -> i32 {
+         iset: crate::app::icon_set(&set.icon_theme),
+     };
+     res.icons.set_style(set.theme().icon_ramp(), set.icon_pixel, set.icon_tint);
+-    let mut st = State::new(set, mock_wm());
+-    st.apps = mock_apps();
+-    mock_tray(&mut st);
+-    st.sys.sample();
+-    mock_sys(&mut st.sys);
++    let fresh = |set: Settings| {
++        let mut st = State::new(set, mock_wm());
++        st.apps = mock_apps();
++        mock_tray(&mut st);
++        st.sys.sample();
++        mock_sys(&mut st.sys);
++        st
++    };
+     if std::fs::create_dir_all(&out).is_err() {
+         eprintln!("shot: cannot create {}", out.display());
+         return 2;
+@@ -165,23 +168,16 @@ pub fn run(args: &[String]) -> i32 {
+     crate::i18n::CATALOG.audit(crate::i18n::translated());
+     xcywm_px::gfx::watch_text(fit || text_json);
+     let mark_would_read_as_text = CLEAR.load(std::sync::atomic::Ordering::Relaxed);
+-    st.set.wall_kanji &= !mark_would_read_as_text;
++    set.wall_kanji &= !mark_would_read_as_text;
+     let (mut bad, mut loose, mut unsaved) = (0, 0, 0);
+     for t in &targets {
+         let path = out.join(format!("{}.png", t.replace(':', "-")));
+-        let kept = Kept::of(&st);
+-        let (wall_before, kanji_before) = (st.wall.clone(), st.set.wall_kanji);
++        let mut st = fresh(set.clone());
+         let saved = shoot(&mut st, &mut res, t, &path);
+         if let Err(e) = &saved {
+             eprintln!("shot: {e}");
+             unsaved += 1;
+         }
+-        kept.put_back(&mut st);
+-        if t == "wall-transition" {
+-            st.wall = wall_before;
+-            st.wall_prev = None;
+-            st.set.wall_kanji = kanji_before;
+-        }
+         if text_json && !fit {
+             let runs: Vec<serde_json::Value> = xcywm_px::gfx::take_text()
+                 .into_iter()
+@@ -228,16 +224,27 @@ fn write_text(picture: &std::path::Path, runs: Vec<serde_json::Value>) -> Result
+     std::fs::write(&p, serde_json::Value::Array(runs).to_string()).map_err(|e| format!("{} was not written: {e}", p.display()))
+ }
+ 
+-/// what a picture changed is put back for the next one (NV-0662)
+-struct Kept(Settings);
+-impl Kept {
+-    fn of(st: &State) -> Kept {
+-        Kept(st.set.clone())
+-    }
+-    fn put_back(self, st: &mut State) {
+-        st.set = self.0;
+-        st.t = st.set.theme();
+-    }
++fn mock_media(st: &mut State) {
++    // ahead of the clock, so the progress bar never runs on while the picture is made
++    let at = std::time::Instant::now() + std::time::Duration::from_secs(3600);
++    st.media = crate::media::MediaState {
++        inst: "mpv".into(),
++        player: "mpv".into(),
++        status: "Playing".into(),
++        artist: "Ash Field".into(),
++        title: "Pixel Rain".into(),
++        art: String::new(),
++        length: 245.0,
++        pos: 83.0,
++        at,
++        played: Some(at),
++        shuffle: Some(false),
++        looping: "Playlist".into(),
++    };
++    let other =
++        crate::media::MediaState { inst: "spotify".into(), player: "spotify".into(), status: "Paused".into(), title: "Dust".into(), ..Default::default() };
++    st.players = vec![st.media.clone(), other];
++    st.viz = (0..32).map(|i| ((i * 7 % 11) as f32 / 11.0) * 0.8 + 0.1).collect();
+ }
+ 
+ fn bar_groups(set: &mut Settings, left: &[&str], center: &[&str], right: &[&str]) {
+@@ -528,7 +535,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                     gpu: gpu.into(),
+                     problem: None,
+                 };
+-                st.game_list = vec![row("being-a-dik", "Being a DIK", "balanced", ""), row("win-game", "Windows game", "performance", "discrete")];
++                st.game_list = vec![row("farm-game", "Farm game", "balanced", ""), row("win-game", "Windows game", "performance", "discrete")];
+                 st.game_list[1].problem = Some("«runner»: no Proton runner: xcywm-game prepare".into());
+                 if arg == "games-open" {
+                     let v = [
+@@ -543,7 +550,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                         ("gamemode", "on"),
+                         ("backup_saves", "off"),
+                     ];
+-                    st.game_open = Some(("being-a-dik".into(), v.iter().map(|(k, x)| (k.to_string(), x.to_string())).collect()));
++                    st.game_open = Some(("farm-game".into(), v.iter().map(|(k, x)| (k.to_string(), x.to_string())).collect()));
+                 }
+             }
+             if arg == "games-open" {
+@@ -814,11 +821,11 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                 st.launcher.pins = vec![];
+                 st.launcher.clip_lines = [
+[redacted: local machine path]
+-                    "12\thttps://github.com/Trendorin/yami",
++                    "12\thttps://github.com/xcyOS/apps",
+                     "11\t[[ binary data 812 KiB png 1920x1080 ]]",
+                     "10\tcargo build --release",
+                     "9\t[[ binary data 40 KiB jpeg 640x480 ]]",
+-                    "8\tniri msg focused-window",
++                    "8\txcywm msg focus firefox",
+                 ]
+                 .map(String::from)
+                 .to_vec();
+@@ -976,30 +983,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                 };
+             }
+             if arg.starts_with("media") || arg == "sound" || arg == "control-media" {
+-                let at = std::time::Instant::now();
+-                st.media = crate::media::MediaState {
+-                    inst: "mpv".into(),
+-                    player: "mpv".into(),
+-                    status: "Playing".into(),
+-                    artist: "Ash Field".into(),
+-                    title: "Pixel Rain".into(),
+-                    art: String::new(),
+-                    length: 245.0,
+-                    pos: 83.0,
+-                    at,
+-                    played: Some(at),
+-                    shuffle: Some(false),
+-                    looping: "Playlist".into(),
+-                };
+-                let other = crate::media::MediaState {
+-                    inst: "spotify".into(),
+-                    player: "spotify".into(),
+-                    status: "Paused".into(),
+-                    title: "Dust".into(),
+-                    ..Default::default()
+-                };
+-                st.players = vec![st.media.clone(), other];
+-                st.viz = (0..32).map(|i| ((i * 7 % 11) as f32 / 11.0) * 0.8 + 0.1).collect();
++                mock_media(st);
+             }
+             if arg.starts_with("weather") {
+                 mock_weather(st, arg != "weather-none");
+@@ -1129,9 +1113,8 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                     w.seconds = true;
+                 }
+             }
+-            if k == "media" && var == "idle" {
+-                st.media.title.clear();
+-                st.media.artist.clear();
++            if k == "media" && var != "idle" {
++                mock_media(st);
+             }
+             if k == "year" {
+                 crate::yearbar::MOCK.set(Some((2026, 12, 9)));
+@@ -1226,7 +1209,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+             st.set.widgets.push(w);
+             s
+         }
+-        "notif" if arg != "shot" => {
++        "notif" if arg != "shot" && arg != "island" => {
+             st.set.island = arg.starts_with("island");
+             if st.notifs.history.is_empty() {
+                 st.notifs.history.push(note(1, "Steam", "Download complete", "Cyberpunk 2077 is ready to play"));
+@@ -1264,6 +1247,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+             crate::notif::size(st, &mut res.fonts)
+         }
+         "notif" => {
++            st.set.island = arg == "island";
+             st.notifs.history.clear();
+             st.notifs.popups.clear();
+             for (i, (w, h)) in [(1600u32, 300u32), (300, 1000), (40, 30)].into_iter().enumerate() {
+@@ -1282,6 +1266,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+             (1280, 720)
+         }
+         "osd" => {
++            st.audio.volume = 0.62;
+             st.osd = Some((
+                 match arg {
+                     "curtain" => "curtain",
+@@ -1733,25 +1718,11 @@ mod tests {
+         }
+     }
+     #[test]
+-    fn high_contrast_from_one_shot_does_not_reach_the_next() {
+-        let set = Settings::default();
+-        let mut res = Res {
+-            icons: Icons::new(&set.icon_theme),
+-            fonts: Fonts::with(&set.font_family()),
+-            font: set.font_family(),
+-            iset: crate::app::icon_set(&set.icon_theme),
+-        };
+-        let mut st = State::new(set, mock_wm());
+-        let normal = format!("{:?}", st.t);
+-        let d = crate::testdir("xcyshot-hc");
+-        let kept = Kept::of(&st);
+-        let shot = shoot(&mut st, &mut res, "settings:access-hc", &d.join("hc.png"));
+-        let _ = std::fs::remove_dir_all(&d);
+-        shot.expect("the high contrast page is drawn");
+-        assert!(st.set.high_contrast, "the page itself is in high contrast");
+-        kept.put_back(&mut st);
+-        assert!(!st.set.high_contrast);
+-        assert_eq!(format!("{:?}", st.t), normal, "the next shot is drawn in the normal theme");
++    fn the_mock_track_stands_still() {
++        let mut st = State::new(Settings::default(), mock_wm());
++        mock_media(&mut st);
++        std::thread::sleep(std::time::Duration::from_millis(20));
++        assert_eq!(st.media.now_pos(), 83.0);
+     }
+     #[test]
+     fn ago_never_goes_before_the_clock_starts() {

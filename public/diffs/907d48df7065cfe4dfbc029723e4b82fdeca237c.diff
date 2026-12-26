@@ -1,0 +1,22 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/shotcfg.rs b/xcywm/shell/shell/src/shotcfg.rs
+index af48d69..df89984 100644
+--- a/xcywm/shell/shell/src/shotcfg.rs
++++ b/xcywm/shell/shell/src/shotcfg.rs
+@@ -76,12 +76,14 @@ impl ShotCfg {
+         c
+     }
+     fn read_at(p: &std::path::Path) -> Option<ShotCfg> {
++        // before the read: an edit made meanwhile is seen by the next `fresh`
++        let mtime = mtime();
+         match std::fs::read_to_string(p) {
+-            Ok(t) => Some(ShotCfg { mtime: mtime(), ..xcywm_px::paths::lenient_json::<ShotCfg>(&t) }),
++            Ok(t) => Some(ShotCfg { mtime, ..xcywm_px::paths::lenient_json::<ShotCfg>(&t) }),
+             Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+             Err(e) => {
+                 eprintln!("xcywm: {}: {e}; screenshot settings stay at their defaults and the file is left alone", p.display());
+-                Some(ShotCfg { mtime: mtime(), locked: true, ..ShotCfg::default() })
++                Some(ShotCfg { mtime, locked: true, ..ShotCfg::default() })
+             }
+         }
+     }

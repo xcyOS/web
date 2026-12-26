@@ -1,0 +1,373 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/doctor.rs b/xcywm/shell/shell/src/doctor.rs
+index 5f28e0f..9eda8ad 100644
+--- a/xcywm/shell/shell/src/doctor.rs
++++ b/xcywm/shell/shell/src/doctor.rs
+@@ -75,6 +75,7 @@ pub(crate) fn owner(c: &zbus::blocking::Connection, name: &str) -> Option<String
+     };
+     Some(pid.and_then(prog).unwrap_or_else(|| "?".into()))
+ }
++const FILES_PORTAL: &str = "org.freedesktop.impl.portal.desktop.xcyfiles";
+ pub(crate) fn activatable(c: &zbus::blocking::Connection, name: &str) -> bool {
+     zbus::blocking::fdo::DBusProxy::new(c).ok().and_then(|p| p.list_activatable_names().ok()).map(|l| l.iter().any(|n| n.as_str() == name)).unwrap_or(false)
+ }
+@@ -247,9 +248,10 @@ fn greetd_row(y: &Sty, dm: Option<bool>) {
+     line(y, &mark, "greetd", &note);
+ }
+ 
+-fn no_bus(y: &Sty, problems: &mut u32, name: &str) {
++/// a row that counts as a problem
++fn bad(y: &Sty, problems: &mut u32, what: &str, note: &str) {
+     *problems += 1;
+-    line(y, &y.bad("✕"), name, &crate::tf!("нет", "missing", "ausente"));
++    line(y, &y.bad("✕"), what, note);
+ }
+ 
+ /// ours must be held by the shell (if the service is on)
+@@ -281,51 +283,33 @@ fn services(y: &Sty, problems: &mut u32) {
+                     );
+                 }
+                 None => {
+-                    *problems += 1;
+-                    line(y, &y.bad("✕"), label, &crate::tf!("никто не держит {}", "nobody owns {}", "ninguém controla {}", name));
++                    bad(y, problems, label, &crate::tf!("никто не держит {}", "nobody owns {}", "ninguém controla {}", name));
+                 }
+             }
+         }
+-        let yp = FILES_PORTAL;
+-        let run = !pids("xcyfiles", "--portal").is_empty();
+-        if run || activatable(&c, yp) {
+-            line(
+-                y,
+-                &y.ok("✓"),
+-                &crate::tf!("портал xcyfiles", "xcyfiles portal", "portal xcyfiles"),
+-                &if run {
+-                    crate::tf!("работает", "running", "em execução")
+-                } else {
+-                    crate::tf!("запустится по запросу", "starts on demand", "inicia sob demanda")
+-                },
+-            );
++        let name = crate::tf!("портал xcyfiles", "xcyfiles portal", "portal xcyfiles");
++        if !pids("xcyfiles", "--portal").is_empty() {
++            line(y, &y.ok("✓"), &name, &crate::tf!("работает", "running", "em execução"));
++        } else if activatable(&c, FILES_PORTAL) {
++            line(y, &y.ok("✓"), &name, &crate::tf!("запустится по запросу", "starts on demand", "inicia sob demanda"));
+         } else if !crate::proc::have("xcyfiles") {
+             // xcyfiles was not chosen at install: file pickers come from GTK or KDE
+-            line(
+-                y,
+-                &y.dim("·"),
+-                &crate::tf!("портал xcyfiles", "xcyfiles portal", "portal xcyfiles"),
+-                &crate::tf!(
+-                    "xcyfiles не установлен: диалоги — от GTK/KDE",
+-                    "xcyfiles not installed: dialogs come from GTK/KDE",
+-                    "xcyfiles não instalado: diálogos do GTK/KDE"
+-                ),
++            let note = crate::tf!(
++                "xcyfiles не установлен: диалоги — от GTK/KDE",
++                "xcyfiles not installed: dialogs come from GTK/KDE",
++                "xcyfiles não instalado: diálogos do GTK/KDE"
+             );
++            line(y, &y.dim("·"), &name, &note);
+         } else {
+-            *problems += 1;
+-            line(
+-                y,
+-                &y.bad("✕"),
+-                &crate::tf!("портал xcyfiles", "xcyfiles portal", "portal xcyfiles"),
+-                &crate::tf!(
+-                    "не установлен: sudo xbps-install xcyfiles",
+-                    "not installed: sudo xbps-install xcyfiles",
+-                    "não instalado: sudo xbps-install xcyfiles"
+-                ),
++            let note = crate::tf!(
++                "не установлен: sudo xbps-install xcyfiles",
++                "not installed: sudo xbps-install xcyfiles",
++                "não instalado: sudo xbps-install xcyfiles"
+             );
++            bad(y, problems, &name, &note);
+         }
+     } else {
+-        no_bus(y, problems, &crate::tf!("сессионная шина", "session bus", "barramento de sessão"));
++        bad(y, problems, &crate::tf!("сессионная шина", "session bus", "barramento de sessão"), &crate::tf!("нет", "missing", "ausente"));
+     }
+     system_services(y, problems, crate::net::system());
+     if !which("xcywm-agents") {
+@@ -341,7 +325,6 @@ fn services(y: &Sty, problems: &mut u32) {
+         );
+     }
+ }
+-const FILES_PORTAL: &str = "org.freedesktop.impl.portal.desktop.xcyfiles";
+ fn system_services(y: &Sty, problems: &mut u32, bus: Option<zbus::blocking::Connection>) {
+     if let Some(c) = bus {
+         for (name, ru, en) in [
+@@ -367,7 +350,7 @@ fn system_services(y: &Sty, problems: &mut u32, bus: Option<zbus::blocking::Conn
+             }
+         }
+     } else {
+-        no_bus(y, problems, &crate::tf!("системная шина", "system bus", "barramento do sistema"));
++        bad(y, problems, &crate::tf!("системная шина", "system bus", "barramento do sistema"), &crate::tf!("нет", "missing", "ausente"));
+     }
+ }
+ 
+@@ -375,98 +358,69 @@ fn system_services(y: &Sty, problems: &mut u32, bus: Option<zbus::blocking::Conn
+ fn xcywm_parts(y: &Sty) {
+     sec(y, "oxcyde");
+     // fish: kitty starts it for the hints if it is installed and on
+-    let conf = match std::fs::read_to_string(crate::config::config_dir().join("kitty/xcysh.conf")) {
+-        Ok(t) => Some(t),
+-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Some(String::new()),
+-        Err(_) => None,
+-    };
+-    match conf {
+-        None => line(
+-            y,
+-            &y.warn("·"),
+-            "fish",
+-            &crate::tf!(
++    let conf = xcywm_px::paths::read_for_append(&crate::config::config_dir().join("kitty/xcysh.conf")).ok();
++    let (mark, note) = match conf {
++        None => (
++            y.warn("·"),
++            crate::tf!(
+                 "файл настроек kitty не читается: не проверено",
+                 "the kitty config cannot be read: not checked",
+                 "o arquivo de configuração do kitty não pode ser lido: não verificado"
+             ),
+         ),
+-        Some(_) if !which("fish") => line(
+-            y,
+-            &y.dim("·"),
+-            "fish",
+-            &crate::tf!("нет: подсказок команд в kitty не будет", "missing: no command suggestions in kitty", "ausente: sem sugestões de comandos no kitty"),
++        Some(_) if !which("fish") => (
++            y.dim("·"),
++            crate::tf!("нет: подсказок команд в kitty не будет", "missing: no command suggestions in kitty", "ausente: sem sugestões de comandos no kitty"),
+         ),
+-        Some(c) if c.lines().any(|l| l.trim() == "shell fish") => {
+-            line(y, &y.ok("✓"), "fish", &crate::tf!("kitty запускает fish", "kitty starts fish", "o kitty abre o fish"))
+-        }
+-        Some(_) => line(
+-            y,
+-            &y.warn("·"),
+-            "fish",
+-            &crate::tf!(
++        Some(c) if c.lines().any(|l| l.trim() == "shell fish") => (y.ok("✓"), crate::tf!("kitty запускает fish", "kitty starts fish", "o kitty abre o fish")),
++        Some(_) => (
++            y.warn("·"),
++            crate::tf!(
+                 "стоит, но kitty его не запускает (терминал → подсказки как в fish)",
+                 "installed, but kitty does not start it (settings → fonts → terminal)",
+                 "instalado, mas o kitty não o abre (configurações → fontes → terminal)"
+             ),
+         ),
+-    }
++    };
++    line(y, &mark, "fish", &note);
+     // place: the time zone names a city
+-    match (crate::locate::tz_id(), crate::locate::cached()) {
+-        (Some(tz), Some((la, lo, name))) => line(y, &y.ok("✓"), &crate::tf!("место", "place", "lugar"), &format!("{tz} → {name} ({la:.2}, {lo:.2})")),
+-        (Some(tz), None) => line(
+-            y,
+-            &y.dim("·"),
+-            &crate::tf!("место", "place", "lugar"),
+-            &crate::tf!(
++    let (mark, note) = match (crate::locate::tz_id(), crate::locate::cached()) {
++        (Some(tz), Some((la, lo, name))) => (y.ok("✓"), format!("{tz} → {name} ({la:.2}, {lo:.2})")),
++        (Some(tz), None) => (
++            y.dim("·"),
++            crate::tf!(
+                 "{}: город ещё не определён (нужен погодный виджет или ночной свет в режиме auto)",
+                 "{}: no city resolved yet (the weather widget or night light on auto asks)",
+                 "{}: cidade ainda não resolvida (o widget de clima ou a luz noturna em auto pergunta)",
+                 tz
+             ),
+         ),
+-        (None, _) => line(
+-            y,
+-            &y.dim("·"),
+-            &crate::tf!("место", "place", "lugar"),
+-            &crate::tf!("часовой пояс системы не называет город", "the system time zone names no city", "o fuso horário do sistema não indica uma cidade"),
++        (None, _) => (
++            y.dim("·"),
++            crate::tf!("часовой пояс системы не называет город", "the system time zone names no city", "o fuso horário do sistema não indica uma cidade"),
+         ),
++    };
++    line(y, &mark, &crate::tf!("место", "place", "lugar"), &note);
++    if !crate::login::installed() {
++        return;
+     }
+     // login screen: the look file must carry the clock and night light
+-    if crate::login::installed() {
+-        let look = std::fs::read_to_string(crate::login::dir().join("look.json"));
+-        if let Err(e) = &look {
+-            if e.kind() != std::io::ErrorKind::NotFound {
+-                line(
+-                    y,
+-                    &y.warn("·"),
+-                    &crate::tf!("экран входа", "login screen", "tela de login"),
+-                    &crate::tf!("файл вида не читается: {}", "the look file cannot be read: {}", "o arquivo de aparência não pode ser lido: {}", e),
+-                );
+-                return;
+-            }
+-        }
+-        let look = look.unwrap_or_default();
+-        if look.contains("\"clock12\"") && look.contains("\"nightOn\"") {
+-            line(
+-                y,
+-                &y.ok("✓"),
+-                &crate::tf!("экран входа", "login screen", "tela de login"),
+-                &crate::tf!("часы и ночной свет — как на столе", "clock and night light follow the desktop", "relógio e luz noturna seguem a área de trabalho"),
+-            );
+-        } else {
+-            line(
+-                y,
+-                &y.warn("·"),
+-                &crate::tf!("экран входа", "login screen", "tela de login"),
+-                &crate::tf!(
+-                    "файл вида без часов и ночного света: xcysh login sync (и свежий экран входа)",
+-                    "its look file lacks the clock and night light: xcysh login sync (and a current login screen)",
+-                    "o arquivo de aparência não tem relógio nem luz noturna: xcysh login sync (e uma tela de login atual)"
+-                ),
+-            );
+-        }
+-    }
++    let (mark, note) = match xcywm_px::paths::read_for_append(&crate::login::dir().join("look.json")) {
++        Err(e) => (y.warn("·"), crate::tf!("файл вида не читается: {}", "the look file cannot be read: {}", "o arquivo de aparência não pode ser lido: {}", e)),
++        Ok(look) if look.contains("\"clock12\"") && look.contains("\"nightOn\"") => (
++            y.ok("✓"),
++            crate::tf!("часы и ночной свет — как на столе", "clock and night light follow the desktop", "relógio e luz noturna seguem a área de trabalho"),
++        ),
++        Ok(_) => (
++            y.warn("·"),
++            crate::tf!(
++                "файл вида без часов и ночного света: xcysh login sync (и свежий экран входа)",
++                "its look file lacks the clock and night light: xcysh login sync (and a current login screen)",
++                "o arquivo de aparência não tem relógio nem luz noturna: xcysh login sync (e uma tela de login atual)"
++            ),
++        ),
++    };
++    line(y, &mark, &crate::tf!("экран входа", "login screen", "tela de login"), &note);
+ }
+ 
+ /// the program a launcher entry starts: the first word of its Exec line, without field codes
+@@ -540,18 +494,11 @@ fn handlers(y: &Sty, problems: &mut u32) {
+                 fix(y, "xcywm-game register");
+             }
+             Handler::NoEntry(d) => {
+-                *problems += 1;
+-                line(y, &y.bad("✕"), &name, &crate::tf!("{} — такой записи нет", "{}: there is no such entry", "{}: essa entrada não existe", d));
++                bad(y, problems, &name, &crate::tf!("{} — такой записи нет", "{}: there is no such entry", "{}: essa entrada não existe", d));
+                 fix(y, "xcywm-game register");
+             }
+             Handler::Dead(d, p) => {
+-                *problems += 1;
+-                line(
+-                    y,
+-                    &y.bad("✕"),
+-                    &name,
+-                    &crate::tf!("{} запускает {}, а его нет", "{} starts {}, which is not there", "{} inicia {}, que não existe", d, p),
+-                );
++                bad(y, problems, &name, &crate::tf!("{} запускает {}, а его нет", "{} starts {}, which is not there", "{} inicia {}, que não existe", d, p));
+                 fix(y, "xcywm-game register");
+             }
+         }
+@@ -576,10 +523,9 @@ fn handlers(y: &Sty, problems: &mut u32) {
+         match std::fs::read_to_string(&portals) {
+             Ok(t) if t.starts_with("# xcywm:") && t.contains("FileChooser=xcyfiles;") => line(y, &y.ok("✓"), &name, "xcyfiles"),
+             Ok(t) if crate::agents::is_ours(&t) => {
+-                *problems += 1;
+-                line(
++                bad(
+                     y,
+-                    &y.bad("✕"),
++                    problems,
+                     &name,
+                     &crate::tf!(
+                         "файл порталов старый или не указывает на xcyfiles",
+@@ -609,8 +555,7 @@ fn gather(y: &Sty, problems: &mut u32) {
+         if which(c) {
+             line(y, &y.ok("✓"), c, what);
+         } else if *req {
+-            *problems += 1;
+-            line(y, &y.bad("✕"), c, &crate::tf!("нужен: {}", "required: {}", "necessário: {}", what));
++            bad(y, problems, c, &crate::tf!("нужен: {}", "required: {}", "necessário: {}", what));
+         } else {
+             line(y, &y.warn("·"), c, &crate::tf!("нет — не будет: {}", "missing, no {}", "ausente, sem {}", what));
+         }
+@@ -622,17 +567,15 @@ fn gather(y: &Sty, problems: &mut u32) {
+     let file = crate::cli::file_json_for_edit();
+     if let Err(e) = &file {
+         // a file that cannot be read is not a clean config
+-        *problems += 1;
+-        line(y, &y.bad("✕"), "shell.json", e);
++        bad(y, problems, "shell.json", e);
+     }
+     let readable = file.is_ok();
+-    let (bad, unknown) = crate::config::Settings::problems(&file.unwrap_or_default());
+-    if bad.is_empty() && unknown.is_empty() && readable {
++    let (broken, unknown) = crate::config::Settings::problems(&file.unwrap_or_default());
++    if broken.is_empty() && unknown.is_empty() && readable {
+         line(y, &y.ok("✓"), "shell.json", &crate::config::settings_path().display().to_string());
+     }
+-    for k in &bad {
+-        *problems += 1;
+-        line(y, &y.bad("✕"), k, &crate::tf!("негодное значение, взято по умолчанию", "bad value, default used", "valor inválido; usando o padrão"));
++    for k in &broken {
++        bad(y, problems, k, &crate::tf!("негодное значение, взято по умолчанию", "bad value, default used", "valor inválido; usando o padrão"));
+     }
+     for k in &unknown {
+         line(y, &y.warn("·"), k, &crate::tf!("неизвестный ключ, пропущен", "unknown key, ignored", "chave desconhecida, ignorada"));
+@@ -744,42 +687,21 @@ fn snapshots(y: &Sty) {
+     }
+     sec(y, &crate::tf!("снимки системы", "system snapshots", "instantâneos do sistema"));
+     let tool = ["snapper", "timeshift", "zfs"].into_iter().find(|t| which(t));
+-    let (mark, note) = match tool {
+-        Some("snapper") => (
+-            y.ok("✓"),
+-            crate::tf!(
+-                "перед большим обновлением: sudo snapper create -d 'before xcysh update'",
+-                "before a big update: sudo snapper create -d 'before xcysh update'",
+-                "antes de uma atualização grande: sudo snapper create -d 'before xcysh update'"
+-            ),
+-        ),
+-        Some("timeshift") => (
+-            y.ok("✓"),
+-            crate::tf!(
+-                "перед большим обновлением: sudo timeshift --create --comments 'before xcysh update'",
+-                "before a big update: sudo timeshift --create --comments 'before xcysh update'",
+-                "antes de uma atualização grande: sudo timeshift --create --comments 'before xcysh update'"
+-            ),
+-        ),
+-        Some(_) => (
+-            y.ok("✓"),
+-            crate::tf!(
+-                "перед большим обновлением: sudo zfs snapshot <пул>/ROOT@xcywm",
+-                "before a big update: sudo zfs snapshot <pool>/ROOT@xcywm",
+-                "antes de uma atualização grande: sudo zfs snapshot <pool>/ROOT@xcywm"
+-            ),
+-        ),
+-        None => (
+-            y.dim("·"),
+-            crate::tf!(
++    let make = match tool {
++        Some("snapper") => "sudo snapper create -d 'before xcysh update'".to_string(),
++        Some("timeshift") => "sudo timeshift --create --comments 'before xcysh update'".to_string(),
++        Some(_) => crate::tf!("sudo zfs snapshot <пул>/ROOT@xcywm", "sudo zfs snapshot <pool>/ROOT@xcywm", "sudo zfs snapshot <pool>/ROOT@xcywm"),
++        None => {
++            let note = crate::tf!(
+                 "корень на {}, но нет snapper или timeshift: систему откатить нечем",
+                 "the root is {} but there is no snapper or timeshift: nothing rolls the system back",
+                 "a raiz é {}, mas não há snapper nem timeshift: não é possível reverter o sistema",
+                 fs
+-            ),
+-        ),
++            );
++            return line(y, &y.dim("·"), &fs, &note);
++        }
+     };
+-    line(y, &mark, &fs, &note);
++    line(y, &y.ok("✓"), &fs, &crate::tf!("перед большим обновлением: {}", "before a big update: {}", "antes de uma atualização grande: {}", make));
+ }
+ #[cfg(test)]
+ mod tests {

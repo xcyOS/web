@@ -1,0 +1,160 @@
+left 0 cut 0
+diff --git a/xcywm/login/src/app.rs b/xcywm/login/src/app.rs
+index 2bf7515..cae00e6 100644
+--- a/xcywm/login/src/app.rs
++++ b/xcywm/login/src/app.rs
+@@ -228,7 +228,7 @@ impl App {
+         let off = self.g.opts.off_min;
+         if off > 0 && idle > Duration::from_secs(off as u64 * 60) && !self.screens_off && !self.g.demo {
+             self.screens_off = true;
+-            std::thread::spawn(crate::host::monitors_off);
++            std::thread::spawn(|| crate::host::send("monitors-off"));
+         }
+         if self.g.demo && idle > DEMO_MAX {
+             self.quit = true;
+@@ -269,7 +269,7 @@ impl App {
+         self.code = 0;
+         self.fr.flush();
+         if !self.g.demo {
+-            crate::host::quit();
++            crate::host::send("quit");
+         }
+         self.quit = true;
+     }
+@@ -433,7 +433,7 @@ impl App {
+                 g.session = if back { (g.session + n - 1) % n } else { (g.session + 1) % n };
+             }
+             Act::Layout => {
+-                std::thread::spawn(crate::host::next_layout);
++                std::thread::spawn(|| crate::host::send("next-layout"));
+             }
+             Act::Sleep | Act::Reboot | Act::PowerOff if g.power && g.opts.power => {
+                 let (cmd, msg) = match a {
+diff --git a/xcywm/login/src/data.rs b/xcywm/login/src/data.rs
+index 66a736c..c83738d 100644
+--- a/xcywm/login/src/data.rs
++++ b/xcywm/login/src/data.rs
+@@ -12,9 +12,8 @@ pub fn fonts_dir() -> PathBuf {
+     if let Some(d) = xcywm_px::paths::env_dir("XCYWM_GREET_FONTS") {
+         return d;
+     }
+-    let bin = xcywm_px::paths::self_exe().parent().map(|b| b.to_path_buf());
+-    let near = bin.iter().flat_map(|b| [b.join("../share/fonts/xcywm")]);
+-    near.chain([PathBuf::from("/usr/share/fonts/xcywm")]).find(|d| d.is_dir()).unwrap_or_else(|| "/usr/share/fonts/xcywm".into())
++    let near = xcywm_px::paths::self_exe().parent().map(|b| b.join("../share/fonts/xcywm")).filter(|d| d.is_dir());
++    near.unwrap_or_else(|| "/usr/share/fonts/xcywm".into())
+ }
+ 
+ #[derive(Clone, Debug)]
+@@ -136,16 +135,15 @@ fn sessions_in(dirs: &[PathBuf]) -> Vec<Session> {
+ 
+ /// TryExec: empty: no check; a path: an executable file; a name: found in PATH
+ fn runnable(p: &str) -> bool {
+-    use std::os::unix::fs::PermissionsExt;
+-    let x = |f: &Path| std::fs::metadata(f).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0);
++    use xcywm_px::paths::is_executable;
+     if p.is_empty() {
+         return true;
+     }
+     if p.contains('/') {
+-        return x(Path::new(p));
++        return is_executable(Path::new(p));
+     }
+     let path = std::env::var("PATH").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".into());
+-    path.split(':').filter(|d| d.starts_with('/')).any(|d| x(&Path::new(d).join(p)))
++    path.split(':').filter(|d| d.starts_with('/')).any(|d| is_executable(&Path::new(d).join(p)))
+ }
+ 
+ impl Session {
+diff --git a/xcywm/login/src/host.rs b/xcywm/login/src/host.rs
+index 1645107..20303be 100644
+--- a/xcywm/login/src/host.rs
++++ b/xcywm/login/src/host.rs
+@@ -31,18 +31,9 @@ pub fn body(what: &str) -> &'static str {
+     }
+ }
+ 
+-fn send(what: &str) {
++pub fn send(what: &str) {
+     let _ = request(body(what));
+ }
+-pub fn quit() {
+-    send("quit");
+-}
+-pub fn next_layout() {
+-    send("next-layout");
+-}
+-pub fn monitors_off() {
+-    send("monitors-off");
+-}
+ pub fn layouts() -> Option<(Vec<String>, usize)> {
+     parse_layouts(&request(body("layout"))?)
+ }
+diff --git a/xcywm/login/src/main.rs b/xcywm/login/src/main.rs
+index 2b69026..0522aaf 100644
+--- a/xcywm/login/src/main.rs
++++ b/xcywm/login/src/main.rs
+@@ -82,10 +82,9 @@ fn parse_args(args: &[String]) -> Result<Cmd, String> {
+         None => operands.split_first().map(|(v, rest)| (v.as_str(), rest.to_vec())),
+     };
+     match verb.as_ref().map(|(v, rest)| (*v, rest.as_slice())) {
+-        Some(("xcywm", rest)) => {
+-            let plain = flag_only(rest, "--plain")?;
+-            Ok(Cmd::Config { plain })
+-        }
++        Some(("xcywm", [])) => Ok(Cmd::Config { plain: false }),
++        Some(("xcywm", [a])) if a == "--plain" => Ok(Cmd::Config { plain: true }),
++        Some(("xcywm", [a, ..])) => Err(format!("unexpected argument {a}")),
+         Some(("shot", rest)) => parse_shot(rest).map(Cmd::Shot),
+         Some((other, _)) => Err(format!("unknown command {other}")),
+         None => {
+@@ -97,14 +96,6 @@ fn parse_args(args: &[String]) -> Result<Cmd, String> {
+     }
+ }
+ 
+-fn flag_only(rest: &[String], flag: &str) -> Result<bool, String> {
+-    match rest {
+-        [] => Ok(false),
+-        [a] if a == flag => Ok(true),
+-        [a, ..] => Err(format!("unexpected argument {a}")),
+-    }
+-}
+-
+ fn parse_shot(rest: &[String]) -> Result<ShotArgs, String> {
+     let mut o = ShotArgs { flags: Flags::default(), size: (1280, 720) };
+     let mut it = rest.iter();
+diff --git a/xcywm/login/src/wmcfg.rs b/xcywm/login/src/wmcfg.rs
+index 394cae9..9f5564f 100644
+--- a/xcywm/login/src/wmcfg.rs
++++ b/xcywm/login/src/wmcfg.rs
+@@ -77,7 +77,6 @@ pub fn config(look: &Value, plain: bool, me: &str) -> String {
+ 
+ pub fn config_with(look: &Value, plain: bool, me: &str, system: Option<(String, String)>) -> String {
+     let s = |k: &str| look.get(k).and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+-    let ok = |v: &str, extra: &str, max: usize| !v.is_empty() && v.len() <= max && v.chars().all(|c| c.is_ascii_alphanumeric() || extra.contains(c));
+     // the exit code and, through XCYWM_GREET_LOG, the screen's stderr go to greet-session
+     let run = "\"$0\" 2>>\"${XCYWM_GREET_LOG:-/dev/null}\"; rc=$?; [ -d \"$XDG_RUNTIME_DIR\" ] && echo $rc >\"$XDG_RUNTIME_DIR/xcygreet.rc\"; \"${XCYWM_GREET_XCYWM:-xcywm}\" msg action quit";
+     // xcywm runs each autostart entry through sh -c
+@@ -93,18 +92,18 @@ pub fn config_with(look: &Value, plain: bool, me: &str, system: Option<(String,
+     }
+     c += "\n[input.keyboard]\n";
+     let (mut lay, mut var, mut opt) = (s("kbLayout"), s("kbVariant"), s("kbSwitch"));
+-    if plain || !ok(&lay, ",_-()", 120) {
++    if plain || !ok_chars(&lay, ",_-()", 120) {
+         // the password is typed in the system's layout, not in us
+         (lay, var) = system.unwrap_or_default();
+         // the toggle the shell starts with: without one the second layout is out of reach
+         opt = if lay.contains(',') { "grp:alt_shift_toggle".into() } else { String::new() };
+     }
+-    if ok(&lay, ",_-()", 120) {
++    if ok_chars(&lay, ",_-()", 120) {
+         c += &format!("layout = {}\n", q(&lay));
+-        if !var.is_empty() && ok(&var, ",_-", 120) {
++        if !var.is_empty() && ok_chars(&var, ",_-", 120) {
+             c += &format!("variant = {}\n", q(&var));
+         }
+-        if ok(&opt, ",_-():", 200) {
++        if ok_chars(&opt, ",_-():", 200) {
+             c += &format!("options = {}\n", q(&opt));
+         }
+     }

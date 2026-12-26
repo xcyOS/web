@@ -1,0 +1,222 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/shot.rs b/xcywm/shell/shell/src/shot.rs
+index 9625118..9eb7450 100644
+--- a/xcywm/shell/shell/src/shot.rs
++++ b/xcywm/shell/shell/src/shot.rs
+@@ -257,7 +257,6 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+     st.mark_frame = std::env::var("XCYWM_SHOT_MARK").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+     let (kind, arg) = target.split_once(':').unwrap_or((target, ""));
+     if kind == "bar" && !arg.is_empty() {
+-        let (set, media, wins) = (st.set.clone(), st.media.title.clone(), st.wm.wins.clone());
+         let v = |xs: &[&str]| xs.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+         st.set.bar_float = true;
+         st.set.bar_split = arg == "split" || arg == "pills";
+@@ -269,13 +268,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+         }
+         // hug and notch shapes; notch variants: notch-{music,event,openN,frameNN}, and emb-<shape>[-…] inside another bar
+         let notch_mods = v(&["launcher", "workspaces", "sep", "notchdyn", "sep", "net", "vol", "bat", "control"]);
+-        if arg.starts_with("notch-music")
+-            || arg.starts_with("notch-note")
+-            || arg.starts_with("notch-event")
+-            || arg.starts_with("notch-open")
+-            || arg.starts_with("notch-frame")
+-            || arg.starts_with("emb-")
+-        {
++        if ["notch-music", "notch-note", "notch-event", "notch-open", "notch-frame", "emb-"].iter().any(|k| arg.starts_with(k)) {
+             st.set.bar_split = false;
+             bar_groups(&mut st.set, &["launcher", "workspaces"], &["clock"], &["net", "vol", "bat", "control"]);
+             if let Some(rest) = arg.strip_prefix("emb-") {
+@@ -434,14 +427,8 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+             mock_privacy(st);
+         } else if arg.starts_with("sys") {
+             // #8: GPU and disk too; sys-graph in the "graph" style
+-            st.set.cpu_style = if arg == "sys-graph" {
+-                "graph"
+-            } else if arg == "sys-number" {
+-                "number"
+-            } else {
+-                "gauge"
+-            }
+-            .into();
++            let style = ["graph", "number"].into_iter().find(|k| arg.ends_with(k)).unwrap_or("gauge");
++            st.set.cpu_style = style.into();
+             st.set.bar_right = v(&["cpu", "ram", "gpu", "temp", "disk", "sep", "weather", "sep", "clock"]);
+             mock_weather(st, true);
+             let sy = &mut st.sys;
+@@ -455,27 +442,9 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                 st.wm.wins.push(Win { id: i, app_id: "kitty".into(), title: format!("~/src/project-{i}"), ..Default::default() });
+             }
+         }
+-        let saved = shoot(st, res, "bar", path);
+-        st.set = set;
+-        st.ups.state = None;
+-        st.osd = None;
+-        st.notifs.history.clear();
+-        st.notifs.popups.clear();
+-        st.media.title = media;
+-        st.wm.wins = wins;
+-        (st.mic, st.camera, st.wm.casts) = (vec![], vec![], vec![]);
+-        return saved;
++        return shoot(st, res, "bar", path);
+     }
+-    st.modal = None;
+-    st.welcome = None;
+     st.mods_here = crate::welcome::Here::all();
+-    st.popup = None;
+-    st.menu = None;
+-    if !(kind == "bar" && st.set.island) {
+-        st.osd = None;
+-    }
+-    st.curtain = None;
+-    st.locked = false;
+     if st.wall.is_none() && (matches!(kind, "bar" | "lock" | "wall") || target == "settings:wall") {
+         // the shell's wallpaper, without the thread
+         st.wall = crate::wall::prepare(&crate::wall::Job::new(&st.set, &st.t, 1920, 1080, crate::wall::source(st))).0.map(std::rc::Rc::new);
+@@ -517,15 +486,13 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+             }
+             // an ASUS laptop in Eco: firmware switched the discrete GPU off (F6)
+             st.set.game_gpu_eco_ok = arg == "games-eco-ok";
+-            st.game_probe.gpu = if arg.starts_with("games-eco") {
+-                crate::gpu::Report {
++            if arg.starts_with("games-eco") {
++                st.game_probe.gpu = crate::gpu::Report {
+                     gpus: vec![crate::gpu::Gpu { vendor: "intel", pci: "0000:00:02.0".into(), driver: Some("i915".into()), boot_vga: true, vram: 0 }],
+                     asus_dgpu_disabled: Some(true),
+-                }
+-            } else {
+-                Default::default()
+-            };
+-            st.game_probe.asusctl = arg.starts_with("games-eco");
++                };
++                st.game_probe.asusctl = true;
++            }
+             // one game that can start, one stopping at a step
+             if arg == "games" || arg == "games-open" || arg.starts_with("games-eco") {
+                 let row = |id: &str, name: &str, preset: &str, gpu: &str| crate::games::GameRow {
+@@ -618,9 +585,6 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+             if arg == "wall-skwd" {
+                 st.set.wall_skwd = true;
+[redacted: local machine path]
+-            } else if st.set.wall_skwd && st.skwd.pick.as_ref().is_some_and(|p| p.0.starts_with("/home/you")) {
+-                st.set.wall_skwd = false;
+-                st.skwd.pick = None;
+             }
+             st.set.bar_notch |= arg == "bar-notch";
+             if arg == "bar-clock" {
+@@ -654,7 +618,6 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+             if arg == "xcywm" {
+                 st.syn = crate::syntab::mock();
+             }
+-            st.search_scroll = 0;
+             if arg == "search" || arg == "search-long" {
+                 // search-long: scrolled, 9th row selected
+                 st.search_field.set(if arg == "search" { "caff" } else { "s" });
+@@ -664,11 +627,6 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                     st.search_sel = ("s".to_string(), 8);
+                     st.sscroll_h.set(1200);
+                 }
+-            } else {
+-                st.search_field.set("");
+-                if st.field_focus == Some("set_search") {
+-                    st.field_focus = None;
+-                }
+             }
+             if arg == "startup" {
+                 crate::startup::mock();
+@@ -778,10 +736,6 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                     state: Some(UpdState { checked: xcywm_px::time::unix_now() - 600, summary, items, ..Default::default() }),
+                     ..Default::default()
+                 };
+-                // these show the top: earlier targets left the page scrolled
+-                if matches!(arg, "updates-failed" | "updates-never" | "updates-stale") {
+-                    st.sscroll = (0, "updates");
+-                }
+                 let checked = |days: u64, error: Option<&str>| {
+                     let checked = xcywm_px::time::unix_now() - days * 86400;
+                     Some(UpdState { checked, error: error.map(Into::into), ..Default::default() })
+@@ -920,7 +874,6 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+                 st.set.bar_alpha = 0.7;
+             }
+             if arg == "cal-groups" {
+-                st.notifs.history.clear();
+                 for (i, (app, sum)) in [
+                     ("Mail", "Weekly report"),
+                     ("Chat", "Anna: see you at 7"),
+@@ -1059,7 +1012,6 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+             crate::menu::size(st.menu.as_ref().unwrap(), &mut res.fonts)
+         }
+         "widget" => {
+-            st.set.widgets.retain(|w| w.id != 900);
+             let (k, var) = arg.split_once('-').unwrap_or((arg, ""));
+             mock_weather(st, var != "none");
+             if k == "bt" {
+@@ -1172,26 +1124,11 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+             if k == "quote" {
+                 // fixed: the shortest quote, -long the longest
+                 crate::quotes::MOCK_DAY.set(Some(if var.contains("long") { 9 } else { 0 }));
+-                let var = var.replace("long-", "").replace("-long", "").replace("long", "");
+-                let var = var.as_str();
+-                let (dv, zv) = var.split_once('-').unwrap_or((var, ""));
+-                if matches!(dv, "washi" | "editorial") {
+-                    w.design = dv.into();
+-                }
+-                if matches!(zv, "s" | "l") {
+-                    w.size = zv.into();
+-                } else if matches!(dv, "s" | "l") {
+-                    w.size = dv.into();
+-                }
++                design_and_size(&mut w, var, "washi");
++                design_and_size(&mut w, var, "editorial");
+             }
+-            if k == "cal" && var.starts_with("washi") {
+-                w.design = "washi".into();
+-                w.size = match var {
+-                    "washi-s" => "s",
+-                    "washi-l" => "l",
+-                    _ => "m",
+-                }
+-                .into();
++            if k == "cal" {
++                design_and_size(&mut w, var, "washi");
+             }
+             if k == "script" {
+                 w.source = if var == "none" { String::new() } else { "btc".into() };
+@@ -1211,10 +1148,8 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+         }
+         "notif" if arg != "shot" && arg != "island" => {
+             st.set.island = arg.starts_with("island");
+-            if st.notifs.history.is_empty() {
+-                st.notifs.history.push(note(1, "Steam", "Download complete", "Cyberpunk 2077 is ready to play"));
+-                st.notifs.popups.push(1);
+-            }
++            st.notifs.history.push(note(1, "Steam", "Download complete", "Cyberpunk 2077 is ready to play"));
++            st.notifs.popups.push(1);
+             if arg == "actions" {
+                 let actions = vec![
+                     ("a".into(), "accept invitation".into()),
+@@ -1248,8 +1183,6 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+         }
+         "notif" => {
+             st.set.island = arg == "island";
+-            st.notifs.history.clear();
+-            st.notifs.popups.clear();
+             for (i, (w, h)) in [(1600u32, 300u32), (300, 1000), (40, 30)].into_iter().enumerate() {
+                 let img = image::RgbaImage::from_fn(w, h, |x, y| image::Rgba([(x * 255 / w) as u8, 40, (y * 255 / h) as u8, 255]));
+                 let mut n = note(i as u32 + 1, "xcywm-screenshot", "скриншот сохранён и скопирован", "~/Pictures/Screenshots/shot-1200.png");
+@@ -1267,15 +1200,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+         }
+         "osd" => {
+             st.audio.volume = 0.62;
+-            st.osd = Some((
+-                match arg {
+-                    "curtain" => "curtain",
+-                    "bright" => "bright",
+-                    "layout" => "layout",
+-                    _ => "volume",
+-                },
+-                Instant::now(),
+-            ));
++            st.osd = Some((["curtain", "bright", "layout"].into_iter().find(|k| *k == arg).unwrap_or("volume"), Instant::now()));
+             st.bright = Some(0.65);
+             if arg == "curtain" {
+                 st.curtain = Some(Default::default());

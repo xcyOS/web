@@ -1,0 +1,143 @@
+left 5 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index a6ced4d..b1925de 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -43,6 +43,13 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   os.xcy.cx and the package repository. The installer's code leads there too.
+ * Every package and image carries the licence texts of all it ships: the icon sets
+   of the terminal font, greetd's crates and Limine among them.
++* The installer does not shrink a Linux system that is hibernated into a swap file;
++  it saw only an image in a swap partition.
++* The Kazakh keyboard gives a Kazakh layout on the desktop; it gave none.
++* The firewall takes DHCP requests only from the ports DHCP uses.
++* `oxcy kernel` and `oxcy gpu` refuse `--dry-run` where it has no meaning; they
++  ignored it and changed the system.
++* A user of the same PC can no longer hold up the boot check with a planted file.
+ * When the system chooses nouveau, no program can load NVIDIA's driver beside it.
+ * The installer says when a Wi-Fi card has no driver, and what to use instead,
+   rather than that it found no networks.
+diff --git a/tools/crates/oxcy-boot/src/loader.rs b/tools/crates/oxcy-boot/src/loader.rs
+index f3df667..be89200 100644
+--- a/tools/crates/oxcy-boot/src/loader.rs
++++ b/tools/crates/oxcy-boot/src/loader.rs
+@@ -11,13 +11,7 @@ pub enum Loader {
+ impl Loader {
+     /// None: neither menu is there (an install before its loader, a root whose /boot is not mounted).
+     pub fn of(root: &Path) -> Option<Loader> {
+-        if root.join("boot/limine.conf").is_file() {
+-            Some(Loader::Limine)
+-        } else if root.join("boot/grub").is_dir() {
+-            Some(Loader::Grub)
+-        } else {
+-            None
+-        }
++        if root.join("boot/limine.conf").is_file() { Some(Loader::Limine) } else { root.join("boot/grub").is_dir().then_some(Loader::Grub) }
+     }
+     pub fn recorded(self) -> &'static str {
+         match self {
+diff --git a/tools/crates/oxcy-distro/src/services.rs b/tools/crates/oxcy-distro/src/services.rs
+index 33e92e5..034cd8e 100644
+--- a/tools/crates/oxcy-distro/src/services.rs
++++ b/tools/crates/oxcy-distro/src/services.rs
+@@ -39,13 +39,7 @@ fn step_for(s: &Service, f: &Facts) -> Option<Step> {
+         Activation::EnableOnce => Some(Step::Enable(s.id)),
+         Activation::Conditional(marker) => {
+             let wanted = f.conditions.contains(marker);
+-            if wanted && !on && !kept_off {
+-                Some(Step::Enable(s.id))
+-            } else if !wanted && on {
+-                Some(Step::Disable(s.id))
+-            } else {
+-                None
+-            }
++            if wanted && !on && !kept_off { Some(Step::Enable(s.id)) } else { (!wanted && on).then_some(Step::Disable(s.id)) }
+         }
+         Activation::OnDemand => None,
+     }
+diff --git a/tools/crates/oxcy-install/src/screens/update.rs b/tools/crates/oxcy-install/src/screens/update.rs
+index 983f768..877fccc 100644
+--- a/tools/crates/oxcy-install/src/screens/update.rs
++++ b/tools/crates/oxcy-install/src/screens/update.rs
+@@ -287,10 +287,8 @@ fn account_problem(user: &str, full: &str, others: &[&str]) -> Option<(usize, St
+         Some((0, "lowercase letters, digits, - and _; starts with a letter".into()))
+     } else if others.contains(&user) {
+         Some((0, format!("{user} is already an account")))
+-    } else if full.chars().any(|c| c == ':' || c.is_control()) {
+-        Some((1, "the full name cannot contain a colon".into()))
+     } else {
+-        None
++        (full.chars().any(|c| c == ':' || c.is_control())).then(|| (1, "the full name cannot contain a colon".into()))
+     }
+ }
+ 
+diff --git a/tools/crates/oxcy-live/src/autostart.rs b/tools/crates/oxcy-live/src/autostart.rs
+index b3fb3c1..3b87635 100644
+--- a/tools/crates/oxcy-live/src/autostart.rs
++++ b/tools/crates/oxcy-live/src/autostart.rs
+@@ -123,10 +123,8 @@ pub fn skip_reason(e: &Entry, desktops: &[String], installed: &dyn Fn(&str) -> b
+         Some(format!("{prog} is started by the desktop already"))
+     } else if !e.try_exec.is_empty() && !installed(&e.try_exec) {
+         Some(format!("TryExec {} is not installed", e.try_exec))
+-    } else if !installed(argv.first().map_or("", String::as_str)) {
+-        Some(format!("{prog} is not installed"))
+     } else {
+-        None
++        (!installed(argv.first().map_or("", String::as_str))).then(|| format!("{prog} is not installed"))
+     }
+ }
+ 
+diff --git a/tools/crates/oxcy-live/src/maint.rs b/tools/crates/oxcy-live/src/maint.rs
+index 9346823..346ae18 100644
+--- a/tools/crates/oxcy-live/src/maint.rs
++++ b/tools/crates/oxcy-live/src/maint.rs
+@@ -212,13 +212,7 @@ pub fn on_battery(supplies: &[Supply]) -> bool {
+ }
+ 
+ pub fn scrub_skipped(root_fstype: &str, battery: bool) -> Option<&'static str> {
+-    if root_fstype != "btrfs" {
+-        Some("the root is not btrfs")
+-    } else if battery {
+-        Some("on battery (it reads every block; next try in an hour)")
+-    } else {
+-        None
+-    }
++    if root_fstype != "btrfs" { Some("the root is not btrfs") } else { battery.then_some("on battery (it reads every block; next try in an hour)") }
+ }
+ 
+ pub(crate) fn supplies() -> Vec<Supply> {
+diff --git a/tools/crates/oxcy-live/src/pkgcheck.rs b/tools/crates/oxcy-live/src/pkgcheck.rs
+index 4f56f47..2f9919c 100644
+--- a/tools/crates/oxcy-live/src/pkgcheck.rs
++++ b/tools/crates/oxcy-live/src/pkgcheck.rs
+@@ -86,10 +86,8 @@ pub fn fetch_hint(stderr: &str, now_secs: u64) -> Option<&'static str> {
+     let tls = e.contains("certificate") || e.contains("ssl") || e.contains("tls");
+     if tls && now_secs < PLAUSIBLE_NOW {
+         Some("the clock is wrong, so every certificate looks invalid: set the time (oxcy timedated ntp on), then try again")
+-    } else if tls {
+-        Some("a certificate was refused: a network that intercepts HTTPS (a captive portal or a filter) does this")
+     } else {
+-        None
++        tls.then_some("a certificate was refused: a network that intercepts HTTPS (a captive portal or a filter) does this")
+     }
+ }
+ 
+diff --git a/tools/crates/oxcy-live/src/pkgfind.rs b/tools/crates/oxcy-live/src/pkgfind.rs
+index e788a8d..9b177f9 100644
+--- a/tools/crates/oxcy-live/src/pkgfind.rs
++++ b/tools/crates/oxcy-live/src/pkgfind.rs
+@@ -33,13 +33,7 @@ pub fn suggest<'a>(name: &str, candidates: impl IntoIterator<Item = &'a str>) ->
+         .filter_map(|c| {
+             let lc = c.to_ascii_lowercase();
+             let d = distance(&want, &lc);
+-            if d <= max {
+-                Some((d, c.to_owned()))
+-            } else if want.len() >= 3 && lc.starts_with(&want) {
+-                Some((max + 1, c.to_owned()))
+-            } else {
+-                None
+-            }
++            if d <= max { Some((d, c.to_owned())) } else { (want.len() >= 3 && lc.starts_with(&want)).then(|| (max + 1, c.to_owned())) }
+         })
+         .collect();
+     scored.sort();

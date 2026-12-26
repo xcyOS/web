@@ -1,0 +1,481 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/px/src/frame.rs b/xcywm/shell/shell/px/src/frame.rs
+index 4dcc9de..a0ebfde 100644
+--- a/xcywm/shell/shell/px/src/frame.rs
++++ b/xcywm/shell/shell/px/src/frame.rs
+@@ -475,22 +475,23 @@ fn whole_pages(addr: usize, len: usize) -> Option<(usize, usize)> {
+     (b > a).then(|| (a, b - a))
+ }
+ 
+-pub struct Surf {
+-    pub wl: WlSurface,
+-    pub w: i32,
+-    pub h: i32,
+-    pub configured: bool,
+-    pub dirty: bool,
+-    pub frame_pending: bool, // a frame callback is out: the next frame waits for it
+-    pub anim: bool,
+-    pub scale: f64,
+-    hidpi: Option<(frac::WpFractionalScaleV1, wp_viewport::WpViewport)>,
+-    stretch: Option<(wp_viewport::WpViewport, (i32, i32))>,
+-    ring: Ring,
+-    scratch: Vec<u32>,
+-    tiles: Vec<u64>, // the last presented frame; empty: the next one is sent whole
+-    fx: Option<fx_surf::ExtBackgroundEffectSurfaceV1>,
+-    blur: Vec<R>,
++crate::built! {
++    Surf, new(wl: WlSurface, hidpi: Option<(frac::WpFractionalScaleV1, wp_viewport::WpViewport)>, stretch: Option<(wp_viewport::WpViewport, (i32, i32))>, size: (i32, i32));
++    pub wl: WlSurface = wl,
++    pub w: i32 = size.0,
++    pub h: i32 = size.1,
++    pub configured: bool = false,
++    pub dirty: bool = true,
++    pub frame_pending: bool = false, // a frame callback is out: the next frame waits for it
++    pub anim: bool = false,
++    pub scale: f64 = 1.0,
++    hidpi: Option<(frac::WpFractionalScaleV1, wp_viewport::WpViewport)> = hidpi,
++    stretch: Option<(wp_viewport::WpViewport, (i32, i32))> = stretch,
++    ring: Ring = Ring::default(),
++    scratch: Vec<u32> = vec![],
++    tiles: Vec<u64> = vec![], // the last presented frame; empty: the next one is sent whole
++    fx: Option<fx_surf::ExtBackgroundEffectSurfaceV1> = None,
++    blur: Vec<R> = vec![],
+ }
+ impl Drop for Surf {
+     fn drop(&mut self) {
+@@ -534,30 +535,6 @@ fn fill(scratch: &mut Vec<u32>, out: &mut [u32], (w, h): (i32, i32), (pw, ph): (
+ }
+ 
+ impl Surf {
+-    fn new(
+-        wl: WlSurface,
+-        hidpi: Option<(frac::WpFractionalScaleV1, wp_viewport::WpViewport)>,
+-        stretch: Option<(wp_viewport::WpViewport, (i32, i32))>,
+-        size: (i32, i32),
+-    ) -> Surf {
+-        Surf {
+-            wl,
+-            w: size.0,
+-            h: size.1,
+-            configured: false,
+-            dirty: true,
+-            frame_pending: false,
+-            anim: false,
+-            scale: 1.0,
+-            hidpi,
+-            stretch,
+-            ring: Ring::default(),
+-            scratch: vec![],
+-            tiles: vec![],
+-            fx: None,
+-            blur: vec![],
+-        }
+-    }
+     pub fn due(&self) -> bool {
+         self.dirty && self.configured && !self.frame_pending
+     }
+diff --git a/xcywm/shell/shell/px/src/lib.rs b/xcywm/shell/shell/px/src/lib.rs
+index 34c0fd8..f2b1cf1 100644
+--- a/xcywm/shell/shell/px/src/lib.rs
++++ b/xcywm/shell/shell/px/src/lib.rs
+@@ -95,6 +95,23 @@ pub fn shed_code_later(secs: u64) {
+     });
+ }
+ 
++/// one list for the field and its first value
++#[macro_export]
++macro_rules! built {
++    ($record:ident, $made:vis new($($arg:ident: $argty:ty),*); $($(#[$meta:meta])* $vis:vis $name:ident: $ty:ty = $first:expr),* $(,)?) => {
++        pub struct $record {
++            $($(#[$meta])* $vis $name: $ty,)*
++        }
++
++        impl $record {
++            #[allow(clippy::too_many_arguments, unused_doc_comments)]
++            $made fn new($($arg: $argty),*) -> $record {
++                $record { $($(#[$meta])* $name: $first,)* }
++            }
++        }
++    };
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::clean_pages;
+diff --git a/xcywm/shell/shell/px/src/ui.rs b/xcywm/shell/shell/px/src/ui.rs
+index 179bee9..cbbcf16 100644
+--- a/xcywm/shell/shell/px/src/ui.rs
++++ b/xcywm/shell/shell/px/src/ui.rs
+@@ -364,6 +364,10 @@ pub trait Action: Clone {
+ }
+ 
+ impl<'a, 'b, A: Action> Ui<'a, 'b, A> {
++    /// no pointer over it, the cursor of a field not lit
++    pub fn new(cv: Canvas<'b>, f: &'a mut Fonts, ic: &'a mut Icons, t: Theme, tr: fn(&str) -> &str) -> Self {
++        Ui { cv, f, ic, t, zones: vec![], ptr: None, down: false, anim: false, blink: false, tr }
++    }
+     pub fn hover(&self, r: R) -> bool {
+         let r = self.cv.phys(r);
+         self.ptr.map(|(x, y)| r.contains(x, y)).unwrap_or(false)
+@@ -839,18 +843,7 @@ mod tests {
+         let t = crate::theme::Theme::new(0xc4161c, 1.0, 1.0, 0.0, 1.0, false);
+         let mut drawn = |all: bool| {
+             let mut buf = vec![0u32; 200 * 40];
+-            let mut ui = super::Ui::<()> {
+-                cv: crate::gfx::Canvas::new(&mut buf, 200, 40),
+-                f: &mut fonts,
+-                ic: &mut icons,
+-                t,
+-                zones: vec![],
+-                ptr: None,
+-                down: false,
+-                anim: false,
+-                blink: false,
+-                tr: |s| s,
+-            };
++            let mut ui = super::Ui::<()>::new(crate::gfx::Canvas::new(&mut buf, 200, 40), &mut fonts, &mut icons, t, |s| s);
+             let mut field = Field::default();
+             field.set("/home/a");
+             field.all = all;
+diff --git a/xcywm/shell/shell/src/app.rs b/xcywm/shell/shell/src/app.rs
+index cbf73e1..7621bd8 100644
+--- a/xcywm/shell/shell/src/app.rs
++++ b/xcywm/shell/shell/src/app.rs
+@@ -72,37 +72,38 @@ pub enum SKind {
+     Tip,
+ }
+ 
+-pub struct Surf {
+-    pub kind: SKind,
+-    pub layer: LayerSurface,
+-    pub output: String,
+-    pub w: i32,
+-    pub h: i32,
+-    pub configured: bool,
+-    pub ring: xcywm_px::frame::Ring,
+-    pub dirty: bool,
+-    pub frame_pending: bool,
+-    pub last_draw: Instant, // animation runs at most ~70 frames a second on any monitor
+-    pub anim: bool,
+-    pub zones: Vec<Zone>,
+-    pub tips: Vec<(R, &'static str)>,
+-    pub closing: bool,
+-    pub born: Instant,
+-    pub viewport: Option<wp_viewport::WpViewport>,
+-    pub margin: (i32, i32),
+-    pub applied: (i32, i32), // pointer events are relative to where the compositor has the surface, not where it was requested
+-    pub input: Option<Vec<R>>,
+-    pub input_set: Option<Vec<R>>,
+-    pub release_pool: bool,
+-    pub fresh: bool, // never drawn yet: the open animation counts from the first frame
+-    pub fx: Option<ext_background_effect_surface_v1::ExtBackgroundEffectSurfaceV1>,
+-    pub blur_set: Vec<R>,
+-    pub anchor_side: String,
+-    pub dock_place: crate::dock::DockPlace,
+-    pub scale: f64, // physical pixels per logical one; the canvas is scaled nearest-neighbour so pixels stay sharp
+-    pub frac: Option<frac::WpFractionalScaleV1>,
+-    pub drawn: u64,      // the same frame is not sent twice (0: none)
+-    pub tiles: Vec<u64>, // only changed tiles are damaged; empty means all
++xcywm_px::built! {
++    Surf, pub(crate) new(kind: SKind, layer: LayerSurface, output: String, size: (i32, i32), margin: (i32, i32), viewport: Option<wp_viewport::WpViewport>, frac: Option<frac::WpFractionalScaleV1>);
++    pub kind: SKind = kind,
++    pub layer: LayerSurface = layer,
++    pub output: String = output,
++    pub w: i32 = size.0,
++    pub h: i32 = size.1,
++    pub configured: bool = false,
++    pub ring: xcywm_px::frame::Ring = Default::default(),
++    pub dirty: bool = true,
++    pub frame_pending: bool = false,
++    pub last_draw: Instant = Instant::now(), // animation runs at most ~70 frames a second on any monitor
++    pub anim: bool = false,
++    pub zones: Vec<Zone> = vec![],
++    pub tips: Vec<(R, &'static str)> = vec![],
++    pub closing: bool = false,
++    pub born: Instant = Instant::now(),
++    pub viewport: Option<wp_viewport::WpViewport> = viewport,
++    pub margin: (i32, i32) = margin,
++    pub applied: (i32, i32) = margin, // pointer events are relative to where the compositor has the surface, not where it was requested
++    pub input: Option<Vec<R>> = None,
++    pub input_set: Option<Vec<R>> = None,
++    pub release_pool: bool = false,
++    pub fresh: bool = true, // never drawn yet: the open animation counts from the first frame
++    pub fx: Option<ext_background_effect_surface_v1::ExtBackgroundEffectSurfaceV1> = None,
++    pub blur_set: Vec<R> = vec![],
++    pub anchor_side: String = String::new(),
++    pub dock_place: crate::dock::DockPlace = Default::default(),
++    pub scale: f64 = 1.0, // physical pixels per logical one; the canvas is scaled nearest-neighbour so pixels stay sharp
++    pub frac: Option<frac::WpFractionalScaleV1> = frac,
++    pub drawn: u64 = 0, // the same frame is not sent twice (0: none)
++    pub tiles: Vec<u64> = vec![], // only changed tiles are damaged; empty means all
+ }
+ impl Surf {
+     /// top left at (x, y) of its output; the canvas follows with the compositor's configure
+@@ -115,25 +116,26 @@ impl Surf {
+     }
+ }
+ 
+-pub struct LockSurf {
+-    pub s: SessionLockSurface,
+-    pub wl: wl_output::WlOutput,
+-    pub output: String,
+-    pub w: i32,
+-    pub h: i32,
+-    pub ring: xcywm_px::frame::Ring,
+-    pub zones: Vec<Zone>,
+-    pub dirty: bool,
+-    pub touched: bool, // only the mark or the login box changed
+-    pub picture: u64,  // the name of what is drawn around them
+-    pub login: R,
+-    pub main: bool, // drawn with the password field
+-    pub scale: f64,
+-    pub frac: Option<frac::WpFractionalScaleV1>,
+-    pub vp: Option<wp_viewport::WpViewport>,
+-    pub last_draw: Instant,
+-    pub frame_pending: bool,
+-    pub tiles: Vec<u64>,
++xcywm_px::built! {
++    LockSurf, pub(crate) new(s: SessionLockSurface, wl: wl_output::WlOutput, output: String, frac: Option<frac::WpFractionalScaleV1>, vp: Option<wp_viewport::WpViewport>);
++    pub s: SessionLockSurface = s,
++    pub wl: wl_output::WlOutput = wl,
++    pub output: String = output,
++    pub w: i32 = 0,
++    pub h: i32 = 0,
++    pub ring: xcywm_px::frame::Ring = Default::default(),
++    pub zones: Vec<Zone> = vec![],
++    pub dirty: bool = false,
++    pub touched: bool = false, // only the mark or the login box changed
++    pub picture: u64 = 0, // the name of what is drawn around them
++    pub login: R = R::default(),
++    pub main: bool = false, // drawn with the password field
++    pub scale: f64 = 1.0,
++    pub frac: Option<frac::WpFractionalScaleV1> = frac,
++    pub vp: Option<wp_viewport::WpViewport> = vp,
++    pub last_draw: Instant = Instant::now(),
++    pub frame_pending: bool = false,
++    pub tiles: Vec<u64> = vec![],
+ }
+ 
+ pub enum Msg {
+@@ -210,24 +212,8 @@ pub struct Popup {
+     pub notif_cast: bool,
+ }
+ 
+-/// one list for the field and its first value
+-macro_rules! built {
+-    ($record:ident, new($($arg:ident: $argty:ty),*); $($(#[$meta:meta])* $vis:vis $name:ident: $ty:ty = $first:expr),* $(,)?) => {
+-        pub struct $record {
+-            $($(#[$meta])* $vis $name: $ty,)*
+-        }
+-
+-        impl $record {
+-            #[allow(clippy::too_many_arguments, unused_doc_comments)]
+-            pub fn new($($arg: $argty),*) -> $record {
+-                $record { $($(#[$meta])* $name: $first,)* }
+-            }
+-        }
+-    };
+-}
+-
+-built! {
+-    State, new(set: Settings, wm: Wm);
++xcywm_px::built! {
++    State, pub new(set: Settings, wm: Wm);
+     pub t: Theme = set.put_on(),
+     pub look_told: crate::prefs::Look = crate::prefs::look_of(&set), // what the other programs were last told of fonts, cursor and icons
+     pub wm: Wm = wm,
+@@ -402,8 +388,8 @@ pub struct Press {
+     pub size0: (i32, i32),  // surface size at press (widget size handles count from it); for a bar module in "free" mode, its previous offset
+ }
+ 
+-built! {
+-    App, new(globals: &GlobalList, conn: &Connection, qh: &QueueHandle<App>, handle: &LoopHandle<'static, App>, tx: &Sender<Msg>, res: Res, st: State, set_saved: String);
++xcywm_px::built! {
++    App, pub new(globals: &GlobalList, conn: &Connection, qh: &QueueHandle<App>, handle: &LoopHandle<'static, App>, tx: &Sender<Msg>, res: Res, st: State, set_saved: String);
+     pub conn: Connection = conn.clone(),
+     pub qh: QueueHandle<App> = qh.clone(),
+     pub handle: LoopHandle<'static, App> = handle.clone(),
+@@ -692,41 +678,7 @@ impl App {
+         self.next_id += 1;
+         let frac = self.frac_mgr.as_ref().map(|m| m.get_fractional_scale(ls.wl_surface(), &self.qh, id));
+         ls.commit();
+-        self.surfs.insert(
+-            id,
+-            Surf {
+-                kind,
+-                layer: ls,
+-                output: output.to_string(),
+-                w: size.0,
+-                h: size.1,
+-                configured: false,
+-                ring: Default::default(),
+-                dirty: true,
+-                frame_pending: false,
+-                last_draw: Instant::now(),
+-                anim: false,
+-                zones: vec![],
+-                tips: vec![],
+-                closing: false,
+-                born: Instant::now(),
+-                viewport,
+-                margin: (margin.3, margin.0),
+-                applied: (margin.3, margin.0),
+-                input: None,
+-                input_set: None,
+-                release_pool: false,
+-                fresh: true,
+-                fx: None,
+-                blur_set: vec![],
+-                anchor_side: String::new(),
+-                dock_place: Default::default(),
+-                scale: 1.0,
+-                frac,
+-                drawn: 0,
+-                tiles: Vec::new(),
+-            },
+-        );
++        self.surfs.insert(id, Surf::new(kind, ls, output.to_string(), size, (margin.3, margin.0), viewport, frac));
+         if over_curtain {
+             self.curtain_raise();
+         }
+diff --git a/xcywm/shell/shell/src/lock.rs b/xcywm/shell/shell/src/lock.rs
+index ff4ab46..f1eea82 100644
+--- a/xcywm/shell/shell/src/lock.rs
++++ b/xcywm/shell/shell/src/lock.rs
+@@ -279,26 +279,7 @@ impl App {
+             let frac = self.frac_mgr.as_ref().map(|m| m.get_fractional_scale(&surface, &self.qh, sid));
+             let vp = self.viewporter.as_ref().map(|v| v.get_viewport(&surface, &self.qh, ()));
+             let ls = l.create_lock_surface(surface, &o, &self.qh);
+-            let ls = LockSurf {
+-                s: ls,
+-                wl: o,
+-                output: name,
+-                w: 0,
+-                h: 0,
+-                ring: Default::default(),
+-                zones: vec![],
+-                dirty: false,
+-                touched: false,
+-                picture: 0,
+-                login: R::default(),
+-                main: false,
+-                scale: 1.0,
+-                frac,
+-                vp,
+-                last_draw: Instant::now(),
+-                frame_pending: false,
+-                tiles: vec![],
+-            };
++            let ls = LockSurf::new(ls, o, name, frac, vp);
+             match self.lock_surfs.get_mut(slot) {
+                 Some(gone) => std::mem::replace(gone, ls).free(),
+                 None => self.lock_surfs.push(ls),
+@@ -344,18 +325,8 @@ impl App {
+         (ls.dirty, ls.touched, ls.main) = (false, false, main);
+         let sid = LOCK_BASE + i as u32;
+         let ptr = self.ptr.filter(|p| p.0 == sid).map(|p| (p.1, p.2));
+-        let mut ui = Ui {
+-            cv: Canvas::scaled(buf, w, h, dev),
+-            f: &mut self.res.fonts,
+-            ic: &mut self.res.icons,
+-            t: self.st.t,
+-            zones: vec![],
+-            ptr,
+-            down: false,
+-            anim: false,
+-            blink: self.st.blink,
+-            tr: crate::i18n::tr,
+-        };
++        let mut ui = Ui::new(Canvas::scaled(buf, w, h, dev), &mut self.res.fonts, &mut self.res.icons, self.st.t, crate::i18n::tr);
++        (ui.ptr, ui.blink) = (ptr, self.st.blink);
+         let (login, parts) = paint(&mut ui, &self.st, (w, h), main, held.then_some(ls.login));
+         ls.login = login;
+         let anim = ui.anim;
+diff --git a/xcywm/shell/shell/src/main.rs b/xcywm/shell/shell/src/main.rs
+index e37bc27..cb8136c 100644
+--- a/xcywm/shell/shell/src/main.rs
++++ b/xcywm/shell/shell/src/main.rs
+@@ -217,7 +217,7 @@ mod testkit {
+         ic: &'a mut crate::icons::Icons,
+         t: crate::theme::Theme,
+     ) -> crate::ui::Ui<'a, 'b> {
+-        crate::ui::Ui { cv, f, ic, t, zones: vec![], ptr: None, down: false, anim: false, blink: false, tr: crate::i18n::tr }
++        crate::ui::Ui::new(cv, f, ic, t, crate::i18n::tr)
+     }
+     pub(crate) struct TestDir(pub(crate) std::path::PathBuf);
+     impl std::ops::Deref for TestDir {
+diff --git a/xcywm/shell/shell/src/render.rs b/xcywm/shell/shell/src/render.rs
+index fa80b41..0a6af3e 100644
+--- a/xcywm/shell/shell/src/render.rs
++++ b/xcywm/shell/shell/src/render.rs
+@@ -67,40 +67,18 @@ impl App {
+         let mut done_closing = false;
+         let blur: Vec<R>;
+         {
+-            let mut ui = Ui {
+-                cv: {
+-                    let mut cv = Canvas::scaled(buf, bw, bh, dev);
+-                    // panels and menus mirror in right-to-left scripts; wallpaper, desk widgets, curtain and dimming do not
+-                    cv.mirror = xcywm_px::i18n::rtl() && mirrors(&s.kind);
+-                    cv
+-                },
+-                f: &mut self.res.fonts,
+-                ic: &mut self.res.icons,
+-                t: self.st.t,
+-                zones: vec![],
+-                ptr,
+-                down,
+-                anim: false,
+-                blink: self.st.blink,
+-                tr: crate::i18n::tr,
+-            };
++            let mut ui = Ui::new(Canvas::scaled(buf, bw, bh, dev), &mut self.res.fonts, &mut self.res.icons, self.st.t, crate::i18n::tr);
++            (ui.ptr, ui.down, ui.blink) = (ptr, down, self.st.blink);
++            // panels and menus mirror in right-to-left scripts; wallpaper, desk widgets, curtain and dimming do not
++            ui.cv.mirror = xcywm_px::i18n::rtl() && mirrors(&s.kind);
+             ui.cv.clear(CLEAR);
+             let st = &self.st;
+             // reveal by the group's pattern, plus rising
+             let group = anim_group(&s.kind);
+             let style = xcywm_px::gfx::Reveal::from_id(st.set.reveal_for(group, s.closing));
+             let (k, finished) = match s.kind {
+-                SKind::Modal
+-                | SKind::Popup
+-                | SKind::Menu
+-                | SKind::Dim
+-                | SKind::Catcher
+-                | SKind::Osd
+-                | SKind::EditBar
+-                | SKind::Widget(_)
+-                | SKind::Dock
+-                | SKind::CurtainBadge => reveal_of(st, &s, group),
+-                _ => (1.0, true),
++                SKind::Wall | SKind::Bar | SKind::Notifs | SKind::Tip | SKind::EditGrid | SKind::Curtain | SKind::DockEdge => (1.0, true),
++                _ => reveal_of(st, &s, group),
+             };
+             if !finished {
+                 ui.anim = true;
+@@ -165,21 +143,8 @@ impl App {
+                 SKind::Curtain => crate::curtain::draw(&mut ui, st, &s.output, w, h),
+                 SKind::CurtainBadge => crate::curtain::draw_badge(&mut ui, w, h),
+             }
+-            // panels only; widgets add scanlines under their own digits
+-            if st.set.scanlines
+-                && !matches!(
+-                    s.kind,
+-                    SKind::Dim
+-                        | SKind::Catcher
+-                        | SKind::Wall
+-                        | SKind::EditGrid
+-                        | SKind::Curtain
+-                        | SKind::CurtainBadge
+-                        | SKind::DockEdge
+-                        | SKind::Dock
+-                        | SKind::Widget(_)
+-                )
+-            {
++            // the dock and the widgets add their own, under the icons and the digits
++            if st.set.scanlines && s.kind != SKind::Dock && (mirrors(&s.kind) || s.kind == SKind::EditBar) {
+                 ui.cv.scanlines(if st.t.light { 0.06 } else { 0.22 });
+             }
+             if k < 1.0 && !matches!(s.kind, SKind::Dim | SKind::Catcher) {

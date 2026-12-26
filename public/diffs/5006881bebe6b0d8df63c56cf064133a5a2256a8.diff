@@ -1,0 +1,93 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/keys.rs b/xcywm/shell/shell/src/keys.rs
+index de72a7b..5439f06 100644
+--- a/xcywm/shell/shell/src/keys.rs
++++ b/xcywm/shell/shell/src/keys.rs
+@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
+ use serde_json::Value;
+ use smithay_client_toolkit::seat::keyboard::{KeyEvent, Keysym, Modifiers};
+ use std::path::Path;
++use xcywm_px::paths::unquote;
+ pub struct Bind {
+     pub id: &'static str,
+     pub cat: &'static str,
+@@ -41,19 +42,13 @@ pub const SWITCHES: &[(&str, &str)] = &[
+     ("", "нет"),
+ ];
+ 
+-/// `trim_matches` would eat extra quotes too (`""us""`)
+-fn unquote(v: &str) -> &str {
+-    let v = v.trim();
+-    ['"', '\''].iter().find_map(|q| v.strip_prefix(*q)?.strip_suffix(*q)).unwrap_or(v)
+-}
+-
+ /// layouts from the system's keyboard settings (vconsole.conf, xorg.conf.d)
+ pub fn parse_xkb(text: &str) -> Option<(String, String)> {
+     let grab = |keys: [&str; 3]| -> Option<String> {
+         text.lines().find_map(|l| {
+             let l = l.trim();
+             if let Some(v) = [keys[0], keys[2]].iter().find_map(|k| l.strip_prefix(k).and_then(|r| r.strip_prefix('='))) {
+-                return Some(unquote(v).to_string());
++                return Some(unquote(v.trim()).to_string());
+             }
+             let mut q = l.split('"').filter(|p| !p.trim().is_empty());
+             (q.next()?.trim() == "Option" && q.next()? == keys[1]).then(|| q.next().unwrap_or("").to_string())
+@@ -93,7 +88,7 @@ pub fn auto_layout() -> String {
+             .filter_map(|k| std::env::var(k).ok())
+             .collect();
+     if let Ok(t) = std::fs::read_to_string("/etc/locale.conf") {
+-        locs.extend(t.lines().filter_map(|l| l.split_once('=')).map(|(_, v)| unquote(v).to_string()));
++        locs.extend(t.lines().filter_map(|l| l.split_once('=')).map(|(_, v)| unquote(v.trim()).to_string()));
+     }
+     let mut out: Vec<&str> = vec![];
+     for l in &locs {
+@@ -753,7 +748,7 @@ impl App {
+             }
+             Act::KeyAdd => {
+                 if let Some(bind) = take_custom(&mut self.st.keys) {
+-                    self.free_key(&bind.key, "");
++                    self.st.keys.note = free_key_in(&mut self.st.set, &bind.key, "");
+                     self.st.set.custom_binds.push(bind);
+                     self.st.field_focus = None;
+                     self.binds_changed();
+@@ -808,7 +803,7 @@ impl App {
+             return;
+         }
+         if !key.is_empty() {
+-            self.free_key(&key, id);
++            self.st.keys.note = free_key_in(&mut self.st.set, &key, id);
+         }
+         if let Some(i) = id.strip_prefix("custom:").and_then(|n| n.parse::<usize>().ok()) {
+             if let Some(c) = self.st.set.custom_binds.get_mut(i) {
+@@ -823,9 +818,6 @@ impl App {
+         }
+         self.binds_changed();
+     }
+-    fn free_key(&mut self, key: &str, except: &str) {
+-        self.st.keys.note = free_key_in(&mut self.st.set, key, except);
+-    }
+     pub fn binds_changed(&mut self) {
+         self.settings_changed();
+     }
+diff --git a/xcywm/shell/shell/src/syntab.rs b/xcywm/shell/shell/src/syntab.rs
+index bceb43c..a90f383 100644
+--- a/xcywm/shell/shell/src/syntab.rs
++++ b/xcywm/shell/shell/src/syntab.rs
+@@ -255,16 +255,13 @@ impl App {
+             }
+         }
+         p.loaded = true;
+-        self.syn_load_section();
+-    }
+-    fn syn_load_section(&mut self) {
+         load_section(&mut self.st.syn, crate::xcywm::get);
+     }
+     pub fn syn_click(&mut self, a: &Act) {
+         match a {
+             Act::SynSec(i) => {
+                 self.st.syn.sec = *i as usize;
+-                self.syn_load_section();
++                load_section(&mut self.st.syn, crate::xcywm::get);
+             }
+             Act::Syn(i, op) => {
+                 let p = &self.st.syn;

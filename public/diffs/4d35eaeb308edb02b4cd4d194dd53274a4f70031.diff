@@ -1,0 +1,638 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/cfgsnap.rs b/xcywm/shell/shell/src/cfgsnap.rs
+index f99ca36..7733dc8 100644
+--- a/xcywm/shell/shell/src/cfgsnap.rs
++++ b/xcywm/shell/shell/src/cfgsnap.rs
+@@ -451,7 +451,6 @@ mod tests {
+         std::fs::write(&cfg, r#"{"n":"after"}"#).unwrap();
+         assert!(take_in(&snaps, &cfg, "auto", 5).unwrap().exists());
+         assert_eq!(list_in(&snaps).len(), KEEP);
+-        // the throttle goes on working there: one copy at the new time, then none for a while
+         for (n, at) in [(1, 1000), (2, 1001)] {
+             std::fs::write(&cfg, format!(r#"{{"n":"later{n}"}}"#)).unwrap();
+             before_write_in(&snaps, &cfg, at);
+@@ -573,18 +572,8 @@ mod tests {
+         );
+         // the loop's log stays: the same good file is not touched again
+         assert_eq!(heal_in(&snaps, &cfg, crate::crashlog::LIMIT, 3), Healed::Nothing);
+-        // and a loop with nothing different to restore changes nothing
+-    }
+-    #[test]
+-    fn a_good_file_and_no_crashes_are_left_alone() {
+-        let (_root, snaps, cfg) = tmp("heal-ok");
+-        std::fs::create_dir_all(&snaps).unwrap();
+-        std::fs::write(snaps.join("last-good.json"), r#"{"v":"old good"}"#).unwrap();
+-        std::fs::write(&cfg, r#"{"v":"mine"}"#).unwrap();
+-        assert_eq!(heal_in(&snaps, &cfg, 0, 1), Healed::Nothing);
+-        assert_eq!(std::fs::read_to_string(&cfg).unwrap(), r#"{"v":"mine"}"#);
+         std::fs::remove_file(&cfg).unwrap();
+-        assert_eq!(heal_in(&snaps, &cfg, 5, 2), Healed::Nothing);
++        assert_eq!(heal_in(&snaps, &cfg, 5, 4), Healed::Nothing, "no file, nothing to heal");
+     }
+     #[test]
+     fn a_restore_over_a_broken_file_keeps_it_and_writes_through_a_link() {
+@@ -612,6 +601,9 @@ mod tests {
+             editable_in(&snaps, &cfg, at).expect_err("refused");
+             assert_eq!(std::fs::read(snaps.join(format!("broken-{at}.json"))).unwrap(), bad);
+         }
++        std::fs::write(&cfg, "{\"a\":1,").unwrap();
++        before_write_in(&snaps, &cfg, 9);
++        assert_eq!(std::fs::read_to_string(snaps.join("broken-9.json")).unwrap(), "{\"a\":1,");
+     }
+     #[test]
+     fn a_reload_of_a_broken_file_adopts_nothing() {
+@@ -623,13 +615,6 @@ mod tests {
+         reread_in(&snaps, &cfg, 8, Settings::default).expect("a good file is adopted");
+     }
+     #[test]
+-    fn a_write_keeps_a_file_that_is_not_the_settings_any_more() {
+-        let (_root, snaps, cfg) = tmp("write");
+-        std::fs::write(&cfg, "{\"a\":1,").unwrap();
+-        before_write_in(&snaps, &cfg, 9);
+-        assert_eq!(std::fs::read_to_string(snaps.join("broken-9.json")).unwrap(), "{\"a\":1,");
+-    }
+-    #[test]
+     fn a_settings_file_that_cannot_be_read_is_moved_aside_whole() {
+         let (_root, snaps, cfg) = tmp("unreadable");
+         // reading a directory fails for every user, root included
+diff --git a/xcywm/shell/shell/src/config.rs b/xcywm/shell/shell/src/config.rs
+index 9b1d883..52d9c7b 100644
+--- a/xcywm/shell/shell/src/config.rs
++++ b/xcywm/shell/shell/src/config.rs
+@@ -1143,15 +1143,8 @@ impl Settings {
+         c.y = num("clockY").unwrap_or(72);
+         ws.push(c);
+         self.widgets = ws;
+-        let mut right = vec![];
+-        for &(m, k) in MODS {
+-            if flag(k).unwrap_or(true) {
+-                right.push(m.to_string());
+-            }
+-        }
+-        right.push("settings".into());
+-        right.push("power".into());
+-        self.bar_right = right;
++        let shown = MODS.iter().filter(|(_, k)| flag(k).unwrap_or(true)).map(|(m, _)| *m);
++        self.bar_right = shown.chain(["settings", "power"]).map(String::from).collect();
+         if flag("barTasks") == Some(false) {
+             self.bar_center.clear();
+         }
+@@ -1327,19 +1320,17 @@ mod tests {
+         assert!(s.changed_pairs().is_empty());
+         assert!(!s.reset_json_key("barPills"), "already the factory value");
+         assert!(!s.reset_json_key("noSuchKey"));
+-    }
+-    #[test]
+-    fn reset_page_touches_only_its_own_keys() {
+-        let mut s = Settings { clock12: true, dock_size: 64, night_temp: 3000, palette: "ash".into(), ..Settings::default() };
+-        let n = s.reset_page("dock");
+-        assert!(n >= 1);
+-        assert_eq!(s.dock_size, Settings::default().dock_size);
+-        assert!(s.clock12 && s.night_temp == 3000 && s.palette == "ash");
+-        assert_eq!(s.reset_page("dock"), 0);
+-        assert!(s.reset_page("region") >= 1);
+-        assert!(!s.clock12);
+-        assert_eq!(s.reset_page("keys"), 0);
+-        assert_eq!(s.night_temp, 3000);
++        assert!(!s.modified_set().contains("widgetRadius"));
++        assert!(Rc::ptr_eq(&s.modified_set(), &s.modified_set()), "unchanged settings are not serialized again");
++        s.widget_radius = 7;
++        s.widget_border = 2;
++        assert!(s.modified_set().contains("widgetRadius"));
++        assert!(s.reset_key("widget_radius"));
++        assert_eq!(s.widget_radius, -1);
++        assert_eq!(s.widget_border, 2, "the other setting stays");
++        assert!(!s.reset_key("widget_radius"), "already the default: nothing to do");
++        assert!(!s.reset_key("no_such_setting"));
++        assert_eq!(s.json_key("bar_split_gap").as_deref(), Some("barSplitGap"));
+     }
+     #[test]
+     fn the_readability_guard_sets_how_see_through_panels_may_be() {
+@@ -1374,12 +1365,12 @@ mod tests {
+         assert!(s.reset_page("comfort") >= 2);
+         assert_eq!(s.night_temp, Settings::default().night_temp, "its own keys go back");
+         assert!(s.dnd && s.caffeine_minutes == 45 && s.caffeine_auto && s.personality == "playful", "the others stay");
+-        // each lives on the page that draws it
+         assert!(s.reset_page("notif") >= 2);
+         assert!(!s.dnd && s.personality != "playful");
+         assert_eq!(s.caffeine_minutes, 45, "caffeine is on Power, not Notifications");
+         assert!(s.reset_page("power") >= 2);
+         assert_eq!(s.caffeine_minutes, Settings::default().caffeine_minutes);
++        assert_eq!((s.reset_page("power"), s.reset_page("keys")), (0, 0), "a second time and a page without keys change nothing");
+     }
+     fn load(raw: &str) -> Settings {
+         let mut s = Settings::lenient(raw);
+@@ -1429,21 +1420,6 @@ mod tests {
+         assert_eq!(d.to_json(), s.to_json(), "sanitize() must not change a default");
+     }
+     #[test]
+-    fn one_setting_can_be_marked_and_reset_without_touching_the_rest() {
+-        let mut s = Settings::default();
+-        assert!(!s.modified_set().contains("widgetRadius"));
+-        assert!(Rc::ptr_eq(&s.modified_set(), &s.modified_set()), "unchanged settings are not serialized again");
+-        s.widget_radius = 7;
+-        s.widget_border = 2;
+-        assert!(s.modified_set().contains("widgetRadius"));
+-        assert!(s.reset_key("widget_radius"));
+-        assert_eq!(s.widget_radius, -1);
+-        assert_eq!(s.widget_border, 2, "the other setting stays");
+-        assert!(!s.reset_key("widget_radius"), "already the default: nothing to do");
+-        assert!(!s.reset_key("no_such_setting"));
+-        assert_eq!(s.json_key("bar_split_gap").as_deref(), Some("barSplitGap"));
+-    }
+-    #[test]
+     fn a_custom_command_with_a_bad_key_is_unbound_not_deleted() {
+         let mut s = Settings::lenient(r#"{"customBinds": [{"key": "Mod+Shift+Ö", "cmd": "kitty -e btop"}]}"#);
+         s.sanitize();
+diff --git a/xcywm/shell/shell/src/displaymode.rs b/xcywm/shell/shell/src/displaymode.rs
+index b00a05d..8723b1f 100644
+--- a/xcywm/shell/shell/src/displaymode.rs
++++ b/xcywm/shell/shell/src/displaymode.rs
+@@ -141,7 +141,7 @@ impl App {
+         let now = mode_now(&outs, mirror);
+         let cur = MODES.iter().position(|(m, _)| Some(*m) == now).unwrap_or(2);
+         let profiles = crate::xcywm::display_profiles().unwrap_or_default();
+-        self.st.dm = Dm { outs, now, mirror_ok: crate::displays::has_mirror(), cur, profiles };
++        self.st.dm = Dm { outs, now, mirror_ok: xcywm_px::paths::find_exe("wl-mirror").is_some(), cur, profiles };
+     }
+     pub fn dm_profile(&mut self, name: &str) {
+         if self.st.disp.revert.is_some() {
+diff --git a/xcywm/shell/shell/src/displays.rs b/xcywm/shell/shell/src/displays.rs
+index 3f2b3ae..9389b81 100644
+--- a/xcywm/shell/shell/src/displays.rs
++++ b/xcywm/shell/shell/src/displays.rs
+@@ -828,9 +828,6 @@ pub fn mode_now(outs: &[Out], mirror: bool) -> Option<DMode> {
+         _ => DMode::Extend,
+     })
+ }
+-pub fn has_mirror() -> bool {
+-    xcywm_px::paths::find_exe("wl-mirror").is_some()
+-}
+ const MIRROR_TAG: &str = "--fullscreen-output";
+ pub fn mirroring() -> bool {
+     !xcywm_px::paths::pids("wl-mirror", MIRROR_TAG).is_empty()
+diff --git a/xcywm/shell/shell/src/fonttab.rs b/xcywm/shell/shell/src/fonttab.rs
+index 09555a7..d8b7b2b 100644
+--- a/xcywm/shell/shell/src/fonttab.rs
++++ b/xcywm/shell/shell/src/fonttab.rs
+@@ -74,10 +74,6 @@ fn known(key: &str) -> Vec<String> {
+     }
+ }
+ 
+-pub fn system_count() -> usize {
+-    installed().len()
+-}
+-
+ /// a typo does not silently replace the font; without fc-list the name is accepted
+ pub fn family_known(name: &str) -> bool {
+     family_in(listing().as_deref(), name)
+@@ -266,7 +262,7 @@ fn picker(ui: &mut Ui, st: &State, b: R, p: &FontPick) {
+         xcywm_px::states::empty_lines(ui, R::new(b.x, y, b.w, 70), "ничего не нашлось", Some("очистить поиск"));
+     }
+     y += list.len() as i32 * 26 + 6;
+-    let n = format!("{} {}", system_count(), crate::i18n::tr("семейств в системе"));
++    let n = format!("{} {}", installed().len(), crate::i18n::tr("семейств в системе"));
+     ui.wrap(crate::font::PX, R::new(b.x, y, b.w, 34), &n, t.text_faint, 2);
+ }
+ 
+@@ -320,6 +316,10 @@ mod tests {
+         assert!(family_in(Some(&l), "noto sans"));
+         assert!(!family_in(Some(&l), "Nope"));
+         assert!(family_in(Some(&l), "monospace"));
++        assert!(family_known(""));
++        assert!(family_known("sans"));
++        assert!(!family_known("definitely no such font family 42"));
++        assert_eq!(family_known("DejaVu Sans"), installed().iter().any(|f| f.eq_ignore_ascii_case("DejaVu Sans")));
+     }
+     #[test]
+     fn the_picker_offers_every_system_family_once() {
+@@ -333,6 +333,7 @@ mod tests {
+         for f in installed() {
+             assert!(all.iter().any(|(v, _)| v.eq_ignore_ascii_case(f)), "«{f}» is missing from the list");
+         }
++        assert!(choices("font_mono", "").iter().all(|(v, _)| v != "sans"));
+     }
+     /// the search is its own: "default"/"system" rows stay, families only the matching ones, case ignored
+     #[test]
+@@ -346,17 +347,4 @@ mod tests {
+         assert_eq!(v.len() - 2, hits, "only matching families, each once");
+         assert!(v[2..].iter().all(|(x, _)| xcywm_px::matchx::all_words_in(&x.to_lowercase(), &words)));
+     }
+-    /// a terminal is not offered "system": empty is Monocraft, and "sans" is no value there
+-    #[test]
+-    fn the_terminal_list_has_no_system_row() {
+-        assert!(choices("font_mono", "").iter().all(|(v, _)| v != "sans"));
+-    }
+-    /// a font that is absent is not known: `config set fontShell` does not replace it silently
+-    #[test]
+-    fn an_unknown_family_is_not_known() {
+-        assert!(family_known(""));
+-        assert!(family_known("sans"));
+-        assert!(!family_known("definitely no such font family 42"));
+-        assert_eq!(family_known("DejaVu Sans"), installed().iter().any(|f| f.eq_ignore_ascii_case("DejaVu Sans")));
+-    }
+ }
+diff --git a/xcywm/shell/shell/src/layouts.rs b/xcywm/shell/shell/src/layouts.rs
+index 3e9b2bb..dbe5a5e 100644
+--- a/xcywm/shell/shell/src/layouts.rs
++++ b/xcywm/shell/shell/src/layouts.rs
+@@ -84,7 +84,6 @@ pub fn invalidate() {
+ }
+ 
+ type Fields<'a> = ([(&'static str, &'a mut String); 10], [(&'static str, &'a mut bool); 4], [(&'static str, &'a mut i32); 2]);
+-/// the choices of a widget a layout keeps, by their key in its file
+ fn fields(w: &mut Widget) -> Fields<'_> {
+     (
+         [
+diff --git a/xcywm/shell/shell/src/mousetab.rs b/xcywm/shell/shell/src/mousetab.rs
+index f277e7a..cc14673 100644
+--- a/xcywm/shell/shell/src/mousetab.rs
++++ b/xcywm/shell/shell/src/mousetab.rs
+@@ -4,12 +4,9 @@ use crate::font::PX;
+ use crate::gfx::R;
+ use crate::settings::title;
+ use crate::ui::{Act, Ui};
+-fn speed_text(v: f32) -> String {
+-    if v.abs() < 0.05 {
+-        "0".into()
+-    } else {
+-        format!("{v:+.1}")
+-    }
++fn speed(ui: &mut Ui, r: R, v: f32, key: &'static str) {
++    let text = if v.abs() < 0.05 { "0".into() } else { format!("{v:+.1}") };
++    ui.slider(r, "скорость указателя", (v + 1.0) / 2.0, &text, 20, Act::SSlider(key, 0.0, 1.0, 20));
+ }
+ 
+ pub fn tab(ui: &mut Ui, st: &State, b: R) {
+@@ -18,26 +15,12 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
+     let half = (b.w - 20) / 2;
+     let x2 = b.x + half + 20;
+     let mut y = title(ui, b.x, b.y, b.w, "мышь");
+-    ui.slider(
+-        R::new(b.x, y, b.w, 40),
+-        "скорость указателя",
+-        (s.mouse_speed + 1.0) / 2.0,
+-        &speed_text(s.mouse_speed),
+-        20,
+-        Act::SSlider("mouse_speed", 0.0, 1.0, 20),
+-    );
++    speed(ui, R::new(b.x, y, b.w, 40), s.mouse_speed, "mouse_speed");
+     y += 50;
+     ui.toggle(R::new(b.x, y, b.w, 40), "ускорение указателя", "выключено: указатель движется ровно, как рука", s.mouse_accel, Act::SBool("mouse_accel"));
+     y += 54;
+     y = title(ui, b.x, y, b.w, "тачпад");
+-    ui.slider(
+-        R::new(b.x, y, b.w, 40),
+-        "скорость указателя",
+-        (s.touchpad_speed + 1.0) / 2.0,
+-        &speed_text(s.touchpad_speed),
+-        20,
+-        Act::SSlider("touchpad_speed", 0.0, 1.0, 20),
+-    );
++    speed(ui, R::new(b.x, y, b.w, 40), s.touchpad_speed, "touchpad_speed");
+     y += 50;
+     ui.toggle(R::new(b.x, y, half, 40), "ускорение указателя", "быстрее рука — дальше путь", s.touchpad_accel, Act::SBool("touchpad_accel"));
+     crate::schema::toggle(ui, st, R::new(x2, y, half, 40), "touchpad_tap", None);
+diff --git a/xcywm/shell/shell/src/schema.rs b/xcywm/shell/shell/src/schema.rs
+index ee28c49..7d39eaa 100644
+--- a/xcywm/shell/shell/src/schema.rs
++++ b/xcywm/shell/shell/src/schema.rs
+@@ -466,12 +466,6 @@ mod tests {
+         assert!(!set_int(&mut s, "game_vrr", 1.0), "a yes/no is not a number");
+         assert!(!set_int(&mut s, "nonsense", 1.0));
+     }
+-    #[test]
+-    fn the_rows_are_found_by_settings_search() {
+-        let hits = crate::setindex::search("proton");
+-        assert!(hits.iter().any(|e| e.label == "ntsync для Proton"), "a schema row is in the search");
+-        assert!(crate::setindex::tab_has_hit("games", "proton"), "and its tab lights up");
+-    }
+     /// defaults change on purpose: data/defaults.json records them
+     #[test]
+     fn a_default_changes_only_when_the_record_does() {
+diff --git a/xcywm/shell/shell/src/setclick.rs b/xcywm/shell/shell/src/setclick.rs
+index d419015..fbe0742 100644
+--- a/xcywm/shell/shell/src/setclick.rs
++++ b/xcywm/shell/shell/src/setclick.rs
+@@ -48,20 +48,14 @@ impl App {
+             }
+             Act::STplToggle(i) => {
+                 if let Some(f) = self.st.restyle.tpls.get(*i).map(|t| t.file.clone()) {
+-                    match s.templates_off.iter().position(|x| *x == f) {
+-                        Some(k) => drop(s.templates_off.remove(k)),
+-                        None => s.templates_off.push(f),
+-                    }
++                    flip(&mut s.templates_off, &f);
+                     self.save_now();
+                     self.templates_run(None);
+                 }
+             }
+             Act::SCtlTile(k) => {
+-                let l = &mut self.st.set.control_tiles;
+-                if let Some(i) = l.iter().position(|x| x == k) {
+-                    l.remove(i);
+-                } else if l.len() < crate::control::MAX {
+-                    l.push(k.to_string());
++                if s.control_tiles.len() < crate::control::MAX || s.control_tiles.iter().any(|x| x == k) {
++                    flip(&mut s.control_tiles, k);
+                 }
+                 self.settings_changed();
+             }
+@@ -76,17 +70,7 @@ impl App {
+                 }
+             }
+             Act::SThemeApp(id) => {
+-                let on = match s.theme_apps.iter().position(|a| a == id) {
+-                    Some(i) => {
+-                        s.theme_apps.remove(i);
+-                        false
+-                    }
+-                    None => {
+-                        s.theme_apps.push(id.to_string());
+-                        true
+-                    }
+-                };
+-                if on && *id == "kitty" {
++                if flip(&mut s.theme_apps, id) && *id == "kitty" {
+                     if let Err(e) = crate::prefs::kitty_attach() {
+                         self.toast_alert("kitty не настроен", &e);
+                     }
+@@ -319,10 +303,21 @@ impl App {
+                     }
+                     self.settings_changed();
+                 }
+-                "kb_apply" => {
+-                    let Some(v) = applied(&mut self.st, "kb_layout") else { return true };
+-                    self.st.set.kb_layout = v;
+-                    self.st.keys.lay.clear();
++                "kb_apply" | "game_apply" | "muted_apply" => {
++                    let field = match *k {
++                        "kb_apply" => "kb_layout",
++                        "game_apply" => "game_apps",
++                        _ => "notif_muted",
++                    };
++                    let Some(v) = applied(&mut self.st, field) else { return true };
++                    match field {
++                        "kb_layout" => {
++                            self.st.set.kb_layout = v;
++                            self.st.keys.lay.clear();
++                        }
++                        "game_apps" => self.st.set.game_apps = v,
++                        _ => self.st.set.notif_muted = v,
++                    }
+                     self.st.field_focus = None;
+                     self.settings_changed();
+                 }
+@@ -343,18 +338,6 @@ impl App {
+                         self.settings_changed();
+                     }
+                 }
+-                "game_apply" => {
+-                    let Some(v) = applied(&mut self.st, "game_apps") else { return true };
+-                    self.st.set.game_apps = v;
+-                    self.st.field_focus = None;
+-                    self.settings_changed();
+-                }
+-                "muted_apply" => {
+-                    let Some(v) = applied(&mut self.st, "notif_muted") else { return true };
+-                    self.st.set.notif_muted = v;
+-                    self.st.field_focus = None;
+-                    self.settings_changed();
+-                }
+                 "do_lock" => {
+                     self.close_modal();
+                     self.lock_now();
+@@ -669,6 +652,17 @@ impl App {
+     }
+ }
+ 
++/// takes `v` out of the list or puts it in; true: it is in now
++fn flip(l: &mut Vec<String>, v: &str) -> bool {
++    let n = l.len();
++    l.retain(|x| x != v);
++    let add = l.len() == n;
++    if add {
++        l.push(v.to_string());
++    }
++    add
++}
++
+ fn own_design(i: usize) -> Option<crate::barlib::BarDesign> {
+     i.checked_sub(crate::barlib::builtin().len()).and_then(|j| crate::barlib::mine().get(j).cloned())
+ }
+diff --git a/xcywm/shell/shell/src/setindex.rs b/xcywm/shell/shell/src/setindex.rs
+index 9d307c9..4299bca 100644
+--- a/xcywm/shell/shell/src/setindex.rs
++++ b/xcywm/shell/shell/src/setindex.rs
+@@ -129,10 +129,11 @@ pub fn draw_results(ui: &mut Ui, st: &State, b: R) {
+ mod tests {
+     use super::*;
+     #[test]
+-    fn no_label_is_listed_twice_on_a_tab() {
++    fn entries_are_listed_once_and_on_a_real_tab() {
+         let mut seen = std::collections::HashSet::new();
+         for e in all() {
+             assert!(seen.insert((e.tab, e.label)), "{} / {} is listed twice", e.tab, e.label);
++            assert!(crate::settings::find(e.tab).is_some(), "{}: no tab {}", e.label, e.tab);
+         }
+     }
+     #[test]
+@@ -231,12 +232,6 @@ mod tests {
+         assert!(dead.is_empty(), "index entries no page shows (remove them from setindex_data.rs): {dead:?}");
+     }
+     #[test]
+-    fn every_entry_points_at_a_real_tab() {
+-        for e in all() {
+-            assert!(crate::settings::find(e.tab).is_some(), "{}: no tab {}", e.label, e.tab);
+-        }
+-    }
+-    #[test]
+     fn people_find_things_by_the_words_they_use() {
+         let tab_of = |q: &str| search(q).first().map(|e| e.tab);
+         assert_eq!(tab_of("caffeine"), Some("power"));
+@@ -252,6 +247,7 @@ mod tests {
+         assert!(search("zzzz nothing").is_empty());
+         assert!(search("   ").is_empty());
+         assert!(Rc::ptr_eq(&hays(), &hays()), "the search text is built once, not on every frame");
++        assert!(search("proton").iter().any(|e| e.label == "ntsync для Proton") && tab_has_hit("games", "proton"), "a schema row, and its tab lights up");
+     }
+     fn fn_body<'a>(src: &'a str, name: &str) -> &'a str {
+         let start = src.find(&format!("fn {name}(")).unwrap_or_else(|| panic!("no fn {name}"));
+diff --git a/xcywm/shell/shell/src/settings.rs b/xcywm/shell/shell/src/settings.rs
+index eaf1dc9..48d73f0 100644
+--- a/xcywm/shell/shell/src/settings.rs
++++ b/xcywm/shell/shell/src/settings.rs
+@@ -510,25 +510,22 @@ impl App {
+                         if let Some((key, v)) = pick {
+                             self.font_choose(key, &v);
+                         }
+-                    } else if f == "hex" {
+-                        self.apply_hex();
+-                    } else if f == "bar_name" {
+-                        self.settings_click(&Act::SBarSave);
+-                    } else if f == "key_cmd" {
+-                        self.settings_click(&Act::KeyAdd);
+                     } else if f == "keys_q" {
+                         self.st.field_focus = None;
+                     } else {
+-                        self.settings_click(&Act::SCycle(match f {
+-                            "notif_muted" => "muted_apply",
+-                            "rec_dir" => "rec_dir_apply",
+-                            "shot_dir" => "shot_dir_apply",
+-                            "game_apps" => "game_apply",
+-                            "night_geo" => "geo_apply",
+-                            "weather_city" => "weather_apply",
+-                            "kb_layout" => "kb_apply",
+-                            _ => "wall_apply",
+-                        }));
++                        self.settings_click(&match f {
++                            "bar_name" => Act::SBarSave,
++                            "key_cmd" => Act::KeyAdd,
++                            "hex" => Act::SCycle("hex_apply"),
++                            "notif_muted" => Act::SCycle("muted_apply"),
++                            "rec_dir" => Act::SCycle("rec_dir_apply"),
++                            "shot_dir" => Act::SCycle("shot_dir_apply"),
++                            "game_apps" => Act::SCycle("game_apply"),
++                            "night_geo" => Act::SCycle("geo_apply"),
++                            "weather_city" => Act::SCycle("weather_apply"),
++                            "kb_layout" => Act::SCycle("kb_apply"),
++                            _ => Act::SCycle("wall_apply"),
++                        });
+                     }
+                 }
+                 _ => {
+@@ -573,11 +570,8 @@ impl App {
+                 let page = (body_rect(SIZE.0, SIZE.1, SIDE_W).h - 40) / WHEEL;
+                 self.settings_scroll(if e.keysym == Keysym::Page_Down { page } else { -page });
+             }
+-            Keysym::Home => {
+-                self.settings_scroll(-1000);
+-            }
+-            Keysym::End => {
+-                self.settings_scroll(1000);
++            Keysym::Home | Keysym::End => {
++                self.settings_scroll(if e.keysym == Keysym::Home { -1000 } else { 1000 });
+             }
+             _ => {}
+         }
+@@ -609,6 +603,9 @@ mod tests {
+         assert!(!tab_matches(system, "wallpaper"));
+         assert!(tab_matches(tab_of("games"), "proton"));
+         assert!(!tab_matches(tab_of("games"), "night"));
++        for tb in tabs() {
++            assert!(tab_matches(tb, tb.name), "{} is not found by its own name", tb.id);
++        }
+     }
+     #[test]
+     fn a_new_query_shows_both_lists_from_the_top() {
+@@ -619,12 +616,4 @@ mod tests {
+         st.field_edited("font_find");
+         assert_eq!((st.search_scroll, st.stab_scroll, st.keys.scroll, st.sscroll), (0, 0, 0, (0, "fonts")));
+     }
+-    /// search is never a dead end
+-    #[test]
+-    fn every_tab_can_be_found_by_its_own_name() {
+-        for tb in tabs() {
+-            assert!(tab_matches(tb, tb.name), "{} is not found by its own name", tb.id);
+-            assert!(tab_matches(tb, tb.id) || tab_matches(tb, tb.name), "{}", tb.id);
+-        }
+-    }
+ }
+diff --git a/xcywm/shell/shell/src/syntab.rs b/xcywm/shell/shell/src/syntab.rs
+index 1cc236f..bceb43c 100644
+--- a/xcywm/shell/shell/src/syntab.rs
++++ b/xcywm/shell/shell/src/syntab.rs
+@@ -349,6 +349,10 @@ mod tests {
+         assert_eq!(stepped(Kind::Int, &json!(300), &json!(20), false), json!(0));
+         assert_eq!(stepped(Kind::Int, &json!(24), &json!(10), false), json!(5));
+         assert_eq!(stepped(Kind::Int, &json!(24), &json!(10), true), json!(15));
++        assert_eq!(stepped(Kind::Float, &json!(0.3), &json!(0.3), true), json!(0.35));
++        assert_eq!(stepped(Kind::Float, &json!(12.0), &json!(12.0), false), json!(11.0));
++        assert_eq!(stepped(Kind::Int, &json!(4), &json!(4), true), json!(5));
++        assert_eq!(stepped(Kind::Int, &json!(300), &json!(300), true), json!(350));
+     }
+     #[test]
+     fn an_old_error_leaves_with_the_next_good_read() {
+@@ -376,13 +380,6 @@ mod tests {
+         assert!(may_act("reset", false));
+     }
+     #[test]
+-    fn numbers_step_by_their_size_without_float_tails() {
+-        assert_eq!(stepped(Kind::Float, &json!(0.3), &json!(0.3), true), json!(0.35));
+-        assert_eq!(stepped(Kind::Float, &json!(12.0), &json!(12.0), false), json!(11.0));
+-        assert_eq!(stepped(Kind::Int, &json!(4), &json!(4), true), json!(5));
+-        assert_eq!(stepped(Kind::Int, &json!(300), &json!(300), true), json!(350));
+-    }
+-    #[test]
+     fn the_schema_becomes_rows_without_bindings_or_tables() {
+         let schema = json!({"settings": [
+             {"key": "snap.gap", "section": "snap", "group": "", "kind": "float", "default": 12.0, "doc": "Gap."},
+diff --git a/xcywm/shell/shell/src/welcome.rs b/xcywm/shell/shell/src/welcome.rs
+index bb9f518..6a37ddf 100644
+--- a/xcywm/shell/shell/src/welcome.rs
++++ b/xcywm/shell/shell/src/welcome.rs
+@@ -181,11 +181,6 @@ fn marker() -> std::path::PathBuf {
+     xcywm_px::paths::state_dir().join("first-run")
+ }
+ 
+-fn has_steam() -> bool {
+-    let h = xcywm_px::paths::home();
+-    [".local/share/Steam", ".steam", ".var/app/com.valvesoftware.Steam"].iter().any(|d| h.join(d).is_dir()) || crate::proc::have("steam")
+-}
+-
+ fn probe_mods(mods: &mut [Module]) {
+     let here = Here::probe();
+     for m in mods.iter_mut() {
+@@ -382,7 +377,8 @@ impl App {
+         }
+         self.st.mods_here = Here::probe();
+         let here = self.st.mods_here;
+-        let steam = has_steam();
++        let home = xcywm_px::paths::home();
++        let steam = [".local/share/Steam", ".steam", ".var/app/com.valvesoftware.Steam"].iter().any(|d| home.join(d).is_dir()) || crate::proc::have("steam");
+         let tx = self.tx.clone();
+         let asked = at == "hardware";
+         std::thread::spawn(move || {
+@@ -521,12 +517,10 @@ impl App {
+                     w.ask = false;
+                 }
+             }
+-            Act::WLeave(1) => {
+-                self.close_modal();
+-                return true;
+-            }
+-            Act::WLeave(_) => {
+-                self.welcome_end();
++            Act::WLeave(n) => {
++                if *n != 1 {
++                    self.welcome_end();
++                }
+                 self.close_modal();
+                 return true;
+             }
+diff --git a/xcywm/shell/shell/src/wizpages.rs b/xcywm/shell/shell/src/wizpages.rs
+index 3b4292f..e6d32f0 100644
+--- a/xcywm/shell/shell/src/wizpages.rs
++++ b/xcywm/shell/shell/src/wizpages.rs
+@@ -537,18 +537,9 @@ pub fn set(app: &mut App, k: &str) {
+         s.bar_right = list(m.2);
+     };
+     match k {
+-        "bar_strip" => {
+-            s.bar_float = false;
+-            s.bar_width_pc = 100;
+-        }
+-        "bar_panel" => {
+-            s.bar_float = false;
+-            s.bar_width_pc = 70;
+-        }
+-        "bar_float" => {
+-            s.bar_float = true;
+-            s.bar_width_pc = 100;
+-        }
++        "bar_strip" => (s.bar_float, s.bar_width_pc) = (false, 100),
++        "bar_panel" => (s.bar_float, s.bar_width_pc) = (false, 70),
++        "bar_float" => (s.bar_float, s.bar_width_pc) = (true, 100),
+         "mods_full" => mods(s, MODS_FULL),
+         "mods_std" => mods(s, MODS_STD),
+         "mods_min" => mods(s, MODS_MIN),

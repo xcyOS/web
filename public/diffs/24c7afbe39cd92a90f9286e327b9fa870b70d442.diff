@@ -1,0 +1,112 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/games.rs b/xcywm/shell/shell/src/games.rs
+index 6a51b33..76de819 100644
+--- a/xcywm/shell/shell/src/games.rs
++++ b/xcywm/shell/shell/src/games.rs
+@@ -21,7 +21,9 @@ pub fn is_game(set: &crate::config::Settings, app_id: &str) -> bool {
+ pub struct GameMode {
+     pub game: bool,
+     pub fullscreen: bool,
+-    pub prof_before: Option<String>,
++    /// the profile to give back; in a file too, so a shell restarted during the game still knows it
++    prof_before: Option<String>,
++    recalled: bool,
+     pub boost: crate::gameboost::Boost,
+ }
+ 
+@@ -58,22 +60,61 @@ impl App {
+             return;
+         }
+         gm.game = game;
++        self.game_profile();
++    }
++    fn game_profile(&mut self) {
+         let st = &mut self.st;
+-        let want = game_profile_step(game, st.set.game_profile, &st.prof, &mut st.game.prof_before);
++        let was = st.game.prof_before.clone();
++        let want = game_profile_step(st.game.game, st.set.game_profile, &st.prof, &mut st.game.prof_before);
++        if st.game.prof_before != was {
++            remember(&before_path(), st.game.prof_before.as_deref());
++        }
+         if let Some(p) = want {
+             self.prof_set(p);
+         }
+     }
++    /// the daemon answered: what a shell before this one, or a silent daemon, could not give back
++    pub fn game_profile_back(&mut self) {
++        let st = &mut self.st;
++        if !st.prof.present {
++            return;
++        }
++        if !std::mem::replace(&mut st.game.recalled, true) && st.game.prof_before.is_none() {
++            st.game.prof_before = recall(&before_path(), &st.prof.active);
++        }
++        if !st.game.game && st.game.prof_before.is_some() {
++            self.game_profile();
++        }
++    }
+     /// notifications go only to the history now: do not disturb or a fullscreen game
+     pub fn quiet(&self) -> bool {
+         crate::notif::dnd_on(&self.st.set) || (self.st.set.game_dnd && (self.st.game.game || self.st.game.fullscreen))
+     }
+ }
+ 
+-/// taken back at game end even if the setting or daemon is gone, so "performance" never stays
++fn before_path() -> std::path::PathBuf {
++    crate::config::state_dir().join("game-profile")
++}
++fn remember(path: &std::path::Path, before: Option<&str>) {
++    let _ = match before {
++        Some(p) => crate::config::write_state(path, p, "the power profile to give back after the game"),
++        None => std::fs::remove_file(path).map_err(|e| e.to_string()),
++    };
++}
++/// only while "performance" is still on: another profile was chosen since by somebody else
++fn recall(path: &std::path::Path, active: &str) -> Option<String> {
++    let before = std::fs::read_to_string(path).ok()?;
++    if active != "performance" {
++        remember(path, None);
++        return None;
++    }
++    Some(before)
++}
++
++/// taken back at game end even if the setting is off, and once a silent daemon answers again, so "performance" never stays
+ fn game_profile_step(game: bool, enabled: bool, prof: &crate::profile::Prof, before: &mut Option<String>) -> Option<String> {
+     if !game {
+-        return before.take().filter(|_| prof.present);
++        return if prof.present { before.take() } else { None };
+     }
+     if !enabled || !prof.present || prof.active == "performance" || !prof.list.iter().any(|p| p == "performance") {
+         return None;
+@@ -280,7 +321,17 @@ mod tests {
+         assert_eq!(before, None);
+         let mut before = Some("balanced".to_string());
+         assert_eq!(game_profile_step(false, true, &prof("performance", false), &mut before), None, "no daemon: nothing to ask");
+-        assert_eq!(before, None, "and nothing stays remembered");
++        assert_eq!(game_profile_step(false, true, &prof("performance", true), &mut before), Some("balanced".into()), "it answers again");
++    }
++    #[test]
++    fn a_shell_restarted_during_a_game_still_gives_the_profile_back() {
++        let f = crate::testdir("xcywm-game-profile").join("game-profile");
++        remember(&f, Some("balanced"));
++        let mut before = recall(&f, "performance");
++        assert_eq!(game_profile_step(true, true, &prof("performance", true), &mut before), None, "still playing");
++        assert_eq!(game_profile_step(false, true, &prof("performance", true), &mut before), Some("balanced".into()));
++        assert_eq!(recall(&f, "power-saver"), None, "chosen by hand since");
++        assert!(!f.exists(), "and forgotten");
+     }
+     #[test]
+     fn a_game_starts_nothing_when_the_setting_is_off() {
+diff --git a/xcywm/shell/shell/src/profile.rs b/xcywm/shell/shell/src/profile.rs
+index 8e99b42..3990f4e 100644
+--- a/xcywm/shell/shell/src/profile.rs
++++ b/xcywm/shell/shell/src/profile.rs
+@@ -133,6 +133,7 @@ impl App {
+             self.dirty(&SKind::Bar);
+             self.dirty(&SKind::Popup);
+         }
++        self.game_profile_back();
+     }
+     pub fn prof_step(&mut self, d: i32) {
+         let ps: Vec<&str> = KINDS.iter().map(|k| k.0).filter(|k| self.st.prof.list.iter().any(|l| l == k)).collect();

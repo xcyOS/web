@@ -1,105 +1,105 @@
 {
- "at": "2026-12-26T08:26:27.328Z",
+ "at": "2026-12-26T17:31:54.184Z",
  "commits": [
   {
-   "sha": "49d4ae0af981684d1509426ec10b97aa3a93415f",
-   "date": "2026-12-26T08:23:36+00:00",
-   "subject": "Pin the new address in both templates (revision 50)"
+   "sha": "1da3460167e7aa9f4785018be7de4b69e17aab9f",
+   "date": "2026-12-26T19:19:54+02:00",
+   "subject": "Merge tokengraph-installer: the installer offers tokengraph"
   },
   {
-   "sha": "646beb0117ea1b465c079ffe317cb4907f9abee5",
-   "date": "2026-12-26T08:23:32+00:00",
-   "subject": "The repository is xcyOS/oxcy: every link, source address and picture says so, and the changed packages build again"
+   "sha": "e835b7603158725498229cb149c72fa7b1380aa5",
+   "date": "2026-12-26T17:17:44+00:00",
+   "subject": "A plus sign is no longer read as a hex or octal digit in colours, lab messages, archives and notifications"
   },
   {
-   "sha": "f480980ea744b126bb84f74cedef101cc6df101c",
-   "date": "2026-12-26T08:09:40+00:00",
-   "subject": "The public repositories get a banner and diagrams, drawn by the script that draws this README's"
+   "sha": "dfbd9896d250d173e93a22875a6095622164b54b",
+   "date": "2026-12-26T17:12:18+00:00",
+   "subject": "Names are found without their accents, pipes in the design folders no longer hang the shell, and the viewer's shortcuts follow the printed letter"
   },
   {
-   "sha": "954645b68cc0be397bb95db97600918cf4a4ee02",
-   "date": "2026-12-26T08:04:05+00:00",
-   "subject": "The public copy of the image builder says that the packages are not out yet"
+   "sha": "b2d12565ad0d9b7b66ab6b4cd0a7408828ebe4b3",
+   "date": "2026-12-26T17:05:32+00:00",
+   "subject": "The reference pictures follow the joined emoji and the media widget's times"
   },
   {
-   "sha": "045bf688f64c8212ac3351093b09a44fc2594f08",
-   "date": "2026-12-26T08:03:15+00:00",
-   "subject": "The picture script films the settings, the shortcuts, the apps and the widgets for the site"
+   "sha": "c44c1ba1b613fe3e1ebb7e3cbfa38d9f4ce57613",
+   "date": "2026-12-26T16:51:22+00:00",
+   "subject": "One changelog section for the apps and the login screen"
   },
   {
-   "sha": "ab117d756d3716bc5710fc620b9ec758ae26203f",
-   "date": "2026-12-26T08:00:09+00:00",
-   "subject": "The site picture of the desktop shows the real shell"
+   "sha": "eb68ae891f50fd97054591326576a4a8306360ee",
+   "date": "2026-12-26T18:48:12+02:00",
+   "subject": "The installer offers tokengraph, off unless picked"
   },
   {
-   "sha": "2bd7b9bb2e919648a678b799ffffc7af7b83fa95",
-   "date": "2026-12-26T07:57:40+00:00",
-   "subject": "The picture script makes the films and looks of the site too, and the sample folder of the file manager has English names"
+   "sha": "1bd02fdf502efcf077f649bb1f818cea187f1e7b",
+   "date": "2026-12-26T16:47:15+00:00",
+   "subject": "The changelog names what the quality pass changed for a user"
   },
   {
-   "sha": "d848d0b25d4c6bafd4bf020116677d80cdace030",
-   "date": "2026-12-26T08:00:55+00:00",
-   "subject": "Kernels, greetd, hardened_malloc and Claude Desktop build again after the rename: their inputs changed, so their revisions do"
+   "sha": "02da7c4d50a2a7ff8e93777c38f911d349348c8e",
+   "date": "2026-12-26T16:46:59+00:00",
+   "subject": "`oxcy nightlight` no longer writes defaults over a settings file it could not read"
   },
   {
-   "sha": "a3b30b386ad3c41a671e924126c40807e576f56a",
-   "date": "2026-12-26T07:45:43+00:00",
-   "subject": "Pin the lab fixes in both templates (revision 49)"
+   "sha": "1393d4ceb5ea6e03f5ebd0cae7635ae1487ce5d5",
+   "date": "2026-12-26T16:45:00+00:00",
+   "subject": "A new lab base no longer deletes the machines of a lab run that is still going, or of another checkout"
   },
   {
-   "sha": "b2b846f4cb08121735097ef9ecdd50f67a7c54c1",
-   "date": "2026-12-26T07:40:56+00:00",
-   "subject": "LAB.md: how long kernel-rollback takes, and its 21 checks"
+   "sha": "07355e0828e3684e5faa955086545df21bfdea36",
+   "date": "2026-12-26T16:38:33+00:00",
+   "subject": "Merge main"
   },
   {
-   "sha": "9d0ca4c0d41c34294db6479c1edb8c9174e5beed",
-   "date": "2026-12-26T07:40:55+00:00",
-   "subject": "The lab's picture of an installed desktop is taken once it has drawn, not on a black screen"
+   "sha": "026e803ea740ca63bcd48e747188ef17cf88450b",
+   "date": "2026-12-26T16:38:25+00:00",
+   "subject": "A stand-in on two monitors of different scale is no longer redrawn by the other one's frames"
   },
   {
-   "sha": "496c05e739fdb88f4a43e1503b3813311d7ae700",
-   "date": "2026-12-26T07:40:55+00:00",
-   "subject": "The lab's staged kernel keeps the old one in /boot as a real package does, and a gate holds the kernels to preserve=yes"
+   "sha": "8558cb7b231c6f7f83dff8c33e42f26ba882a99f",
+   "date": "2026-12-26T16:38:25+00:00",
+   "subject": "Merge lane t2 of round 2"
   },
   {
-   "sha": "8dddf245b90dc0d67beca20ad01bda25a8a5e5db",
-   "date": "2026-12-26T07:40:55+00:00",
-   "subject": "The installer's spinner shows no letters on the text console, whose font has no braille"
+   "sha": "93b8244806d2f3386d345e281a2b47b1943a3a77",
+   "date": "2026-12-26T16:38:17+00:00",
+   "subject": "Merge lane t1 of round 2"
   },
   {
-   "sha": "e0a18deb11e2710ab43516c4a85862a60fe4a0c2",
-   "date": "2026-12-26T07:40:54+00:00",
-   "subject": "The dock shows the icons of Files and the viewer from the first login on: an icon folder made after the first look-up is searched too"
+   "sha": "150146b8d945766ea40b1845e676ec97b920b30b",
+   "date": "2026-12-26T16:38:12+00:00",
+   "subject": "Merge lane r6 of round 2"
   },
   {
-   "sha": "d669d1066f5bc141ffc9cae76bf7fc93aed4e1f9",
-   "date": "2026-12-26T07:25:11+00:00",
-   "subject": "The site pictures of the README show the new names"
+   "sha": "933a9f2d05c644d9fcacfe35300513b9ef6db71c",
+   "date": "2026-12-26T16:38:07+00:00",
+   "subject": "Merge lane r10 of round 2"
   },
   {
-   "sha": "b565a182597a2e84cea73591d2cf299001eff791",
-   "date": "2026-12-26T07:19:29+00:00",
-   "subject": "Pin the renamed tree in both templates (revision 48)"
+   "sha": "3550013efa592609023dbd381130da7d0e96deee",
+   "date": "2026-12-26T16:38:07+00:00",
+   "subject": "Merge lane r9 of round 2"
   },
   {
-   "sha": "f2229e7d37add047b8dff67cfa6a10fb47645874",
-   "date": "2026-12-26T07:19:25+00:00",
-   "subject": "The picture script of the README is a known script"
+   "sha": "a17ab67cf5461207cba8b93dca90d9246a8c9618",
+   "date": "2026-12-26T16:38:07+00:00",
+   "subject": "Merge lane r4 of round 2"
   },
   {
-   "sha": "d0d9d18587f0e23606909679fc2831cf478fb150",
-   "date": "2026-12-26T07:07:21+00:00",
-   "subject": "The README moves: a tour of the desktop and its fifteen themes, with the dot grid and the new names"
+   "sha": "0e250274986de8f7537bf44084b937ea6a6dd5b8",
+   "date": "2026-12-26T16:38:07+00:00",
+   "subject": "Merge lane r8 of round 2"
   },
   {
-   "sha": "bd8aca30ec7af20c125337c1d081106c283bc55d",
-   "date": "2026-12-26T06:58:46+00:00",
-   "subject": "The tool is oxcy and the desktop oxcyde (ADR-X102)"
+   "sha": "08b1bec68a59aeebd7c4ebb194fa4892265cf09b",
+   "date": "2026-12-26T16:37:30+00:00",
+   "subject": "Merge lane r7 of round 2"
   },
   {
-   "sha": "f9e5fedda4c0f1a85c478135c4a2d10b269d606b",
-   "date": "2026-12-26T06:48:26+00:00",
-   "subject": "The dot grid over the wallpaper is visible in every theme, with spacing and strength settings"
+   "sha": "f0760a2ab5bf5c36044ff6f5fcf909286ac140a7",
+   "date": "2026-12-26T16:37:29+00:00",
+   "subject": "Merge lane r5 of round 2"
   }
  ],
  "ledger": {
@@ -392,50 +392,6 @@
     "deps": [],
     "cmds": [],
     "file": "oxcy-keyring-0.1.0_3.x86_64.xbps"
-   },
-   {
-    "name": "oxcy-labwc",
-    "ver": "0.1.0_1",
-    "size": 795,
-    "installed": 0,
-    "sha256": "2ad7d15e39a270ff545b8ce981c98f4e0365f7bef5df4f6798a3ecfac544e6c9",
-    "desc": "xcyOS labwc desktop flavor (light stacking Wayland, software-rendering fallback)",
-    "license": "BSD-2-Clause",
-    "src": "oxcy-labwc",
-    "deps": [
-     "labwc>=0",
-     "labwc-menu-generator>=0",
-     "Waybar>=0",
-     "swaylock>=0",
-     "swayidle>=0",
-     "swaybg>=0",
-     "fuzzel>=0",
-     "foot>=0",
-     "dunst>=0",
-     "grim>=0",
-     "slurp>=0",
-     "wl-clipboard>=0",
-     "cliphist>=0",
-     "wlsunset>=0",
-     "wlr-randr>=0",
-     "kanshi>=0",
-     "xdg-desktop-portal>=0",
-     "xdg-desktop-portal-gtk>=0",
-     "xdg-desktop-portal-wlr>=0",
-     "polkit-gnome>=0",
-     "brightnessctl>=0",
-     "playerctl>=0",
-     "libnotify>=0",
-     "qt6-wayland>=0",
-     "qt6ct>=0",
-     "adwaita-icon-theme>=0",
-     "gsettings-desktop-schemas>=0",
-     "dconf>=0",
-     "oxcy-defaults>=0.1.0_1",
-     "oxcy>=0.1.0"
-    ],
-    "cmds": [],
-    "file": "oxcy-labwc-0.1.0_1.x86_64.xbps"
    },
    {
     "name": "oxcyde",

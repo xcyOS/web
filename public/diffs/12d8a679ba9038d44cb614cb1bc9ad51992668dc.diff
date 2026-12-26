@@ -1,0 +1,231 @@
+left 1 cut 0
+diff --git a/tools/crates/oxcy-boot/src/bootmenu.rs b/tools/crates/oxcy-boot/src/bootmenu.rs
+index 657d2f0..dd3a1b9 100644
+--- a/tools/crates/oxcy-boot/src/bootmenu.rs
++++ b/tools/crates/oxcy-boot/src/bootmenu.rs
+@@ -1,12 +1,4 @@
+ //! bootmenu: the boot menu's choices (the Boot settings page, ADR-X26). A choice is written to boot.conf, then the menu is made again (boot.rs, snapmenu.rs).
+-//!
+-//!   oxcy boot `[status]`           the choices, the entries, the snapshots
+-//!   oxcy boot entries            the menu's entries (INDEX`<TAB>`title)
+-//!   oxcy boot default [INDEX|last]   (root) /etc/xcyos/boot.conf DEFAULT
+-//!   oxcy boot timeout `[SECONDS]`  (root) TIMEOUT, 0 to 30
+-//!   oxcy boot next `[BOOTNUM]`     (root) efibootmgr's BootNext, started once
+-//!   oxcy boot firmware           the firmware entries (BOOTNUM`<TAB>`label)
+-//!   oxcy boot snapshots          the snapshots the menu lists
+ 
+ use crate::loader::Loader;
+ use oxcy_common::{Error, PushFmt, Result, fsx, run};
+diff --git a/tools/crates/oxcy-disk/src/resize.rs b/tools/crates/oxcy-disk/src/resize.rs
+index dc2e801..9a2acdb 100644
+--- a/tools/crates/oxcy-disk/src/resize.rs
++++ b/tools/crates/oxcy-disk/src/resize.rs
+@@ -127,7 +127,6 @@ fn hibernated(place: &str) -> Error {
+     ))
+ }
+ 
+-/// The swap file of `node` that holds a hibernation image.
+ fn swap_image(node: &str, fs: Fs) -> Result<Option<String>> {
+     if fs == Fs::Ntfs {
+         return Ok(None);
+diff --git a/tools/crates/oxcy-install/src/dryrun/beside.rs b/tools/crates/oxcy-install/src/dryrun/beside.rs
+index cc472db..0a1f746 100644
+--- a/tools/crates/oxcy-install/src/dryrun/beside.rs
++++ b/tools/crates/oxcy-install/src/dryrun/beside.rs
+@@ -192,11 +192,6 @@ pub fn foreign_calls(run: &Run, before: &Before, shrunk: Option<&str>) -> Vec<St
+     bad
+ }
+ 
+-pub fn offered_region(disk: &str) -> (u64, u64) {
+-    let t = oxcy_disk::alongside::parse_table(&gpt::load(disk).expect("a table").sfdisk_json(disk)).expect("the table as sfdisk shows it");
+-    t.free_regions()[0]
+-}
+-
+ #[derive(Debug, Clone, Copy)]
+ pub enum Room {
+     Free,
+@@ -216,7 +211,10 @@ pub fn beside(tag: &str, machine: &Machine, room: Room, tweak: impl FnOnce(&mut
+     bench.with_partitions(&opts.disk, &parts);
+     match &shrunk {
+         Some(node) => opts.shrink = Some((node.clone(), ROOM_MIB)),
+-        None => opts.alongside = Some(offered_region(&opts.disk)),
++        None => {
++            let t = oxcy_disk::alongside::parse_table(&gpt::load(&opts.disk).expect("a table").sfdisk_json(&opts.disk)).expect("the table as sfdisk shows it");
++            opts.alongside = Some(t.free_regions()[0]);
++        }
+     }
+     (bench, opts, shrunk)
+ }
+diff --git a/tools/crates/oxcy-install/src/dryrun/table.rs b/tools/crates/oxcy-install/src/dryrun/table.rs
+index ed78a73..c7eb278 100644
+--- a/tools/crates/oxcy-install/src/dryrun/table.rs
++++ b/tools/crates/oxcy-install/src/dryrun/table.rs
+@@ -301,17 +301,12 @@ pub fn split_node(node: &str) -> Option<(String, u32)> {
+     let disk = match head.strip_suffix('p') {
+         Some(d) if d.ends_with(|c: char| c.is_ascii_digit()) => d,
+         // a whole disk whose name ends in a digit, not partition 1 of `/dev/nvme0n`
+-        _ if is_numbered_disk(head) => return None,
++        _ if ["nvme", "mmcblk", "loop", "nbd"].iter().any(|p| head.rsplit('/').next().is_some_and(|base| base.starts_with(p))) => return None,
+         _ => head,
+     };
+     Some((disk.to_owned(), number))
+ }
+ 
+-fn is_numbered_disk(head: &str) -> bool {
+-    let base = head.rsplit('/').next().unwrap_or(head);
+-    ["nvme", "mmcblk", "loop", "nbd"].iter().any(|p| base.starts_with(p))
+-}
+-
+ /// Inclusive sectors: start 0 is the first MiB of the largest free block, end 0 that block's end.
+ fn place(t: &Gpt, spec: &str) -> Option<(u64, u64)> {
+     let (start, end) = spec.split_once(':')?;
+diff --git a/tools/crates/oxcy-install/src/guided.rs b/tools/crates/oxcy-install/src/guided.rs
+index 2260aef..d47b86a 100644
+--- a/tools/crates/oxcy-install/src/guided.rs
++++ b/tools/crates/oxcy-install/src/guided.rs
+@@ -100,14 +100,10 @@ pub fn review(a: &Answers, graphics: &str) -> String {
+             _ => "text console, desktop starts on login",
+         },
+         if a.multilib { ", 32-bit libraries" } else { "" },
+-        layout_subvolumes(a.snapshots),
++        oxcy_boot::boot::subvolumes(a.snapshots).map(|(sv, _)| sv).collect::<Vec<_>>().join(" "),
+     )
+ }
+ 
+-fn layout_subvolumes(snapshots: bool) -> String {
+-    oxcy_boot::boot::subvolumes(snapshots).map(|(sv, _)| sv).collect::<Vec<_>>().join(" ")
+-}
+-
+ fn ask(prompt: &str, input: &mut impl BufRead) -> Option<String> {
+     print!("{prompt}");
+     std::io::stdout().flush().ok()?;
+@@ -252,16 +248,13 @@ pub fn native_res(sysfs: &std::path::Path) -> Option<(u32, u32)> {
+     dirs.iter().find_map(|d| {
+         let read = |file: &str| oxcy_common::sys::read_to_string_optional(d.join(file));
+         read("status").filter(|s| s.trim() == "connected")?;
+-        preferred_mode(&read("modes")?)
++        let modes = read("modes")?;
++        let (w, h) = modes.lines().next()?.split_once('x')?;
++        let h: String = h.chars().take_while(char::is_ascii_digit).collect();
++        Some((w.parse().ok()?, h.parse().ok()?))
+     })
+ }
+ 
+-fn preferred_mode(modes: &str) -> Option<(u32, u32)> {
+-    let (w, h) = modes.lines().next()?.split_once('x')?;
+-    let h: String = h.chars().take_while(char::is_ascii_digit).collect();
+-    Some((w.parse().ok()?, h.parse().ok()?))
+-}
+-
+ /// foot first: it needs no GL, and a live session in a VM often has none.
+ pub const TERMINALS: [&str; 5] = ["foot", "kitty", "ghostty", "alacritty", "xterm"];
+ /// The launcher inside a running desktop: the live user has passwordless sudo.
+diff --git a/tools/crates/oxcy-install/src/screens/model.rs b/tools/crates/oxcy-install/src/screens/model.rs
+index 9f4c2f8..66eadc2 100644
+--- a/tools/crates/oxcy-install/src/screens/model.rs
++++ b/tools/crates/oxcy-install/src/screens/model.rs
+@@ -278,7 +278,10 @@ impl Model {
+                 Item::new("sudo", "sudo", "the default: what most guides and scripts assume"),
+                 Item::new("doas", "doas (opendoas)", "small and simple; scripts that call sudo will not work"),
+             ],
+-            "login" => vec![Item::new("greetd", "greetd", "a text greeter that starts your desktop"), Item::new("tty", "Console autostart", "log in on tty1, the desktop starts")],
++            "login" => vec![
++                Item::new("greetd", "greetd", "a text greeter that starts your desktop"),
++                Item::new("tty", "Console autostart", "log in on tty1, the desktop starts"),
++            ],
+             "apps-bundle" => data::app_bundles(),
+             "gpu" => vec![
+                 Item::new("hybrid", "Hybrid (recommended)", "iGPU drives the desktop · NVIDIA on demand (oxcy gpu run)"),
+diff --git a/tools/crates/oxcy-live/src/browserram.rs b/tools/crates/oxcy-live/src/browserram.rs
+index 6dcfb35..7c53bf2 100644
+--- a/tools/crates/oxcy-live/src/browserram.rs
++++ b/tools/crates/oxcy-live/src/browserram.rs
+@@ -140,13 +140,12 @@ fn sync_one(run_dir: &Path, profile: &Path) -> Result<()> {
+     })
+ }
+ 
+-/// The timer's sync: hundreds of MB rewritten every quarter hour for a profile nothing touched wore the disk for
+-/// nothing. `off` and `sync` still copy, so a write that moved no time (a mapped file) is not left behind.
++/// The timer's sync copies only a changed profile (by what `cp -a` keeps): hundreds of MB every quarter hour wore the
++/// disk. `off` and `sync` copy all the same, so a write that moved no time (a mapped file) is not left behind.
+ fn sync_changed(run_dir: &Path, profile: &Path) -> Result<()> {
+     if same_tree(&ram_path(run_dir, profile), &disk_path(profile)).unwrap_or(false) { Ok(()) } else { sync_one(run_dir, profile) }
+ }
+ 
+-/// `cp -a` keeps types, sizes and times.
+ fn same_tree(a: &Path, b: &Path) -> std::io::Result<bool> {
+     let (x, y) = (a.symlink_metadata()?, b.symlink_metadata()?);
+     if x.file_type() != y.file_type() || x.modified()? != y.modified()? {
+diff --git a/tools/crates/oxcy-live/src/gpu.rs b/tools/crates/oxcy-live/src/gpu.rs
+index b14ae7c..f8ec865 100644
+--- a/tools/crates/oxcy-live/src/gpu.rs
++++ b/tools/crates/oxcy-live/src/gpu.rs
+@@ -121,7 +121,9 @@ fn apply_mode_here(root: &Path, m: oxcy_distro::gpumode::Mode, devs: &[hw::PciDe
+     let before = gpumode::read_mode(root);
+     let done = rebuild_for(root, m, devs);
+     // put back, so that `gpu status` and the next kernel update agree with what boots
+-    if done.is_err() && let Ok(old) = before {
++    if done.is_err()
++        && let Ok(old) = before
++    {
+         let _ = gpumode::apply_mode(root, old, devs).and_then(|()| oxcy_boot::cmdline::set_gpu_mode(root, old));
+     }
+     done
+diff --git a/tools/crates/oxcy-live/src/settingsio.rs b/tools/crates/oxcy-live/src/settingsio.rs
+index 38a7e7b..a54bb5d 100644
+--- a/tools/crates/oxcy-live/src/settingsio.rs
++++ b/tools/crates/oxcy-live/src/settingsio.rs
+@@ -444,7 +444,6 @@ mod tests {
+         home.link(&format!("{DIR}shell.conf"), home.join("dotfiles/shell.conf"));
+         home.link(".config/xcywm/config.toml", home.join("dotfiles/config.toml"));
+         assert_eq!(collect(&home).expect("collect"), [format!("{DIR}shell.conf"), ".config/xcywm/config.toml".to_owned()]);
+-        // an import writes through no linked folder, and a step that fails afterwards is not a success
+         home.dir("ssh").link(&format!("{DIR}keys"), home.join("ssh"));
+         refused(write(&home, &home.join("backup"), &[(format!("{DIR}keys/authorized_keys"), b"theirs".to_vec())]), "link");
+         assert!(!home.join("ssh/authorized_keys").exists());
+diff --git a/tools/crates/oxcy-live/src/shells.rs b/tools/crates/oxcy-live/src/shells.rs
+index 3e6fc0f..5525773 100644
+--- a/tools/crates/oxcy-live/src/shells.rs
++++ b/tools/crates/oxcy-live/src/shells.rs
+@@ -17,16 +17,13 @@ fn launch(compositor: &str) -> ExitCode {
+     crate::shellsup::supervise(&[NATIVE_SHELL])
+ }
+ 
+-fn supervisor_status() -> oxcy_common::Result<String> {
+-    let st = crate::shellsup::read_status()?;
+-    let alive = st.as_ref().is_some_and(|s| crate::shellsup::alive(s.pid));
+-    Ok(crate::shellsup::describe(st.as_ref(), alive))
+-}
+-
+ pub fn run(args: &[String]) -> ExitCode {
+     match (args.first().map_or("", String::as_str), args.get(1).map(String::as_str)) {
+         ("launch", Some(c)) => launch(c),
+-        ("status", None) => oxcy_common::term::finish("shell", supervisor_status()),
++        ("status", None) => oxcy_common::term::finish(
++            "shell",
++            crate::shellsup::read_status().map(|st| crate::shellsup::describe(st.as_ref(), st.as_ref().is_some_and(|s| crate::shellsup::alive(s.pid)))),
++        ),
+         _ => oxcy_common::term::fail("shell", &Error::invalid(USAGE)),
+     }
+ }
+diff --git a/tools/crates/oxcy-power/src/gpeguard.rs b/tools/crates/oxcy-power/src/gpeguard.rs
+index 12f159b..64fd935 100644
+--- a/tools/crates/oxcy-power/src/gpeguard.rs
++++ b/tools/crates/oxcy-power/src/gpeguard.rs
+@@ -4,14 +4,8 @@
+ //! The idea and the `mask`-not-`disable` detail come from d77void's acpi-gpe-guard (MIT, Copyright (c) Daniel Azevedo /
+ //! d77void; the d77void review, P1-1). This is a new implementation in Rust, not a translation.
+ //!
+-//! * 20 s after boot, then every 5 minutes: counters in /sys/firmware/acpi/interrupts/gpeXX, three reads 5 s apart.
+-//! * A GPE is a storm only when it fired at least 100 times a second in BOTH windows (a laptop's EC
+-//!   can burst briefly on a battery or lid event, never that long).
+-//! * A storm is masked by writing `mask` (`disable` does not hold: a stuck GPE re-enables itself) and recorded in
+-//!   /var/lib/xcyos/gpe-masked; the log says how to make it permanent (`acpi_mask_gpe=0xNN` on the cmdline).
+-//! * Never touched: the totals (`gpe_all`, `sci`, `sci_not`, `error`, the fixed events `ff_*`), a
+-//!   GPE without a handler (`invalid`), one already masked, and one enabled only as a wake source
+-//!   (`wake_enabled`: the user or the firmware chose it to wake the machine).
++//! A storm is 100 events a second in both windows: a laptop's EC bursts on a battery or lid event, never that long. It
++//! is masked, as `disable` does not hold (a stuck GPE re-enables itself). A wake-only GPE is left: someone chose it.
+ 
+ use oxcy_common::{Error, PushFmt, Result, fsx, sys, utc};
+ use std::path::Path;

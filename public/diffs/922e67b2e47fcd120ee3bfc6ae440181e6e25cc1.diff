@@ -1,0 +1,14 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/recolor_apps.rs b/xcywm/shell/shell/src/recolor_apps.rs
+index ea1875c..70351f8 100644
+--- a/xcywm/shell/shell/src/recolor_apps.rs
++++ b/xcywm/shell/shell/src/recolor_apps.rs
+@@ -1310,7 +1310,7 @@ pub(crate) fn icons_when_unset(cx: &Cx, light: bool) -> Option<String> {
+     // a theme picked in KDE or qt6ct counts too; Papirus there may be our own earlier write
+     let own = |(file, section, key): (&str, &str, &str)| {
+         let text = std::fs::read_to_string(cx.cfg.join(file)).unwrap_or_default();
+-        crate::icons::parse_ini(&text).iter().any(|(s, m)| s == section && m.get(key).is_some_and(|v| !v.starts_with("Papirus")))
++        crate::icons::parse_ini(&text).iter().any(|(s, m)| *s == section && m.get(key).is_some_and(|v| !v.starts_with("Papirus")))
+     };
+     let chosen = std::fs::read_to_string(cx.cfg.join("gtk-3.0/settings.ini")).is_ok_and(|t| t.lines().any(|l| ini_key(l) == Some("gtk-icon-theme-name")))
+         || [("kdeglobals", "Icons", "Theme"), ("qt6ct/qt6ct.conf", "Appearance", "icon_theme")].into_iter().any(own);

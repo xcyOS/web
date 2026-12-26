@@ -1,0 +1,106 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/dock.rs b/xcywm/shell/shell/src/dock.rs
+index acaa725..c7f5712 100644
+--- a/xcywm/shell/shell/src/dock.rs
++++ b/xcywm/shell/shell/src/dock.rs
+@@ -126,8 +126,8 @@ pub fn items(st: &State) -> Vec<Item> {
+ fn item(shown: Vec<Item>, apps: &[DApp], id: &str) -> Option<Item> {
+     shown.into_iter().find(|i| i.id == id).or_else(|| apps.iter().find(|a| a.id == id).map(|a| Item::new(id.into(), Some(a), String::new(), false)))
+ }
+-pub fn vertical(st: &State) -> bool {
+-    matches!(st.set.dock_side.as_str(), "left" | "right")
++pub fn vertical(s: &crate::config::Settings) -> bool {
++    matches!(s.dock_side.as_str(), "left" | "right")
+ }
+ fn cell(st: &State) -> i32 {
+     st.set.dock_size + 12
+@@ -140,7 +140,7 @@ pub fn size(st: &State) -> (i32, i32) {
+     let n = items(st).len();
+     let len = slots(st, n) * cell(st) + 16 + if st.set.dock_launcher { 9 } else { 0 } + if st.set.dock_trash { 9 } else { 0 };
+     let thick = st.set.dock_size + 24 + spare(st);
+-    if vertical(st) {
++    if vertical(&st.set) {
+         // room for the label to the right of the panel: a long program name is not cut by the surface edge
+         (thick + 300, len)
+     } else {
+@@ -167,7 +167,7 @@ fn bounce(st: &State, id: &str) -> i32 {
+ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
+     let t = ui.t;
+     let p = panel(st, w, h);
+-    let vert = vertical(st);
++    let vert = vertical(&st.set);
+     if !crate::bar::follow_plate(ui, st, p) {
+         ui.cv.pxbox(p.inset(0), &BoxStyle::new(t.glass_bg(), t.border).shadow(4));
+     }
+@@ -377,7 +377,6 @@ impl App {
+         let show = self.dock_shown(&out);
+         let (w, h) = size(&self.st);
+         let anchor = self.dock_anchor();
+-        let vert = vertical(&self.st);
+         let reserve = self.bar_reserve(&out);
+         let side = self.st.set.dock_side.clone();
+         let dock = self.find(&SKind::Dock).into_iter().next();
+@@ -418,7 +417,7 @@ impl App {
+                 self.close(id);
+             }
+             if self.find(&SKind::DockEdge).is_empty() {
+-                let (ew, eh) = if vert { (2, h) } else { (w, 2) };
++                let (ew, eh) = if vertical(&self.st.set) { (2, h) } else { (w, 2) };
+                 let edge_m = dock_place(&side, "", 0, 0, reserve).margin;
+                 self.mk(SKind::DockEdge, &out, Layer::Top, "xcywm-dock-edge", anchor, (ew, eh), edge_m, -1, KeyboardInteractivity::None);
+             }
+@@ -612,7 +611,7 @@ mod tests {
+     fn app(id: &str, name: &str, wm_class: &str) -> DApp {
+         DApp { id: id.into(), name: name.into(), wm_class: wm_class.into(), ..Default::default() }
+     }
+-    /// the dock rises 8 px into place, and stands on the other side in a right-to-left script
++    /// on any canvas: shifted while the dock rises, and mirrored
+     #[test]
+     fn the_scan_lines_lie_on_the_panel() {
+         let mut st = State::new(crate::config::Settings::default(), Default::default());
+diff --git a/xcywm/shell/shell/src/render.rs b/xcywm/shell/shell/src/render.rs
+index b6dc2d5..3350f05 100644
+--- a/xcywm/shell/shell/src/render.rs
++++ b/xcywm/shell/shell/src/render.rs
+@@ -69,8 +69,7 @@ impl App {
+         {
+             let mut ui = Ui::new(Canvas::scaled(buf, bw, bh, dev), &mut self.res.fonts, &mut self.res.icons, self.st.t, crate::i18n::tr);
+             (ui.ptr, ui.down, ui.blink) = (ptr, down, self.st.blink);
+-            // panels and menus mirror in right-to-left scripts; wallpaper, desk widgets, curtain and dimming do not
+-            ui.cv.mirror = xcywm_px::i18n::rtl() && mirrors(&s.kind);
++            ui.cv.mirror = xcywm_px::i18n::rtl() && mirrors(&s.kind) && !upright(&s.kind, &self.st.set);
+             ui.cv.clear(CLEAR);
+             let st = &self.st;
+             let group = anim_group(&s.kind);
+@@ -254,12 +253,29 @@ pub fn reveal_of(st: &State, s: &Surf, group: &str) -> (f32, bool) {
+     (k, t >= 1.0)
+ }
+ 
+-pub fn mirrors(k: &SKind) -> bool {
++/// a dock or a bar at a side holds to its edge in every script
++fn upright(k: &SKind, s: &crate::config::Settings) -> bool {
++    match k {
++        SKind::Dock => crate::dock::vertical(s),
++        SKind::Bar => crate::bar::vert(s),
++        _ => false,
++    }
++}
++
++/// panels and menus mirror in right-to-left scripts; wallpaper, desk widgets, curtain and dimming do not
++fn mirrors(k: &SKind) -> bool {
+     matches!(k, SKind::Bar | SKind::Modal | SKind::Popup | SKind::Menu | SKind::Notifs | SKind::Osd | SKind::Tip | SKind::Dock)
+ }
+ #[cfg(test)]
+ mod tests {
+-    use super::{hidden, SKind};
++    use super::{hidden, upright, SKind};
++    #[test]
++    fn a_dock_or_a_bar_at_a_side_is_not_mirrored_off_its_edge() {
++        let mut s = crate::config::Settings::default();
++        assert!(!upright(&SKind::Dock, &s) && !upright(&SKind::Bar, &s));
++        (s.dock_side, s.bar_pos) = ("left".into(), "right".into());
++        assert!(upright(&SKind::Dock, &s) && upright(&SKind::Bar, &s) && !upright(&SKind::Popup, &s));
++    }
+     #[test]
+     fn nothing_is_drawn_under_the_lock_screen() {
+         for k in [SKind::Bar, SKind::Popup, SKind::Widget(1), SKind::Notifs, SKind::Wall] {

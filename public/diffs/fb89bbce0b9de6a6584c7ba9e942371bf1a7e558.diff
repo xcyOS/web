@@ -1,0 +1,55 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/quotes.rs b/xcywm/shell/shell/src/quotes.rs
+index e51241c..7293563 100644
+--- a/xcywm/shell/shell/src/quotes.rs
++++ b/xcywm/shell/shell/src/quotes.rs
+@@ -195,9 +195,10 @@ fn quotes_from(read: std::io::Result<Vec<u8>>, previous: Option<&[Quote]>) -> Ve
+     }
+ }
+ 
+-pub fn all() -> Vec<Quote> {
++pub fn today() -> Quote {
++    let of = |v: &[Quote]| v[of_the_day(v.len(), day_number())].clone();
+     if MOCK_DAY.get().is_some() {
+-        return builtin();
++        return of(&builtin());
+     }
+     type QuoteCache = Option<(Option<std::time::SystemTime>, Vec<Quote>)>;
+     thread_local! {
+@@ -207,11 +208,11 @@ pub fn all() -> Vec<Quote> {
+     let mtime = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
+     CACHE.with(|c| {
+         let mut c = c.borrow_mut();
+-        if c.as_ref().is_none_or(|(m, _)| *m != mtime) {
+-            let mine = quotes_from(std::fs::read(&path), c.as_ref().map(|(_, v)| v.as_slice()));
+-            *c = Some((mtime, mine));
+-        }
+-        c.as_ref().map(|(_, v)| v.clone()).unwrap_or_default()
++        let kept = match c.take() {
++            Some((m, v)) if m == mtime => v,
++            old => quotes_from(std::fs::read(&path), old.as_ref().map(|(_, v)| v.as_slice())),
++        };
++        of(&c.insert((mtime, kept)).1)
+     })
+ }
+ 
+@@ -251,8 +252,7 @@ pub(crate) fn draw(ui: &mut Ui, st: &crate::app::State, w: &Widget, r: R, c: C)
+     match w.design.as_str() {
+         "washi" => washi(ui, w, r, c, pad),
+         "editorial" => {
+-            let qs = all();
+-            let q = &qs[of_the_day(qs.len(), day_number())];
++            let q = today();
+             ui.cv.fill(R::new(pad, pad, r.w - 2 * pad, 2), t.text_dim);
+             let y = pad + 8;
+             let face = if w.size == "s" { PX } else { font::px(24) };
+@@ -270,8 +270,7 @@ pub(crate) fn draw(ui: &mut Ui, st: &crate::app::State, w: &Widget, r: R, c: C)
+             ui.cv.fill(R::new(pad, r.h - pad - 4, r.w - 2 * pad, 1), t.border);
+         }
+         _ => {
+-            let qs = all();
+-            let q = &qs[of_the_day(qs.len(), day_number())];
++            let q = today();
+             // the font draws “ as slashes, so the marks are pixel blocks
+             let tx = pad + 30;
+             let tw = r.w - tx - pad;

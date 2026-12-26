@@ -1,0 +1,65 @@
+left 0 cut 0
+diff --git a/xcywm/compositor/src/render/shader_chunks.rs b/xcywm/compositor/src/render/shader_chunks.rs
+index 433c6fa..17b2bff 100644
+--- a/xcywm/compositor/src/render/shader_chunks.rs
++++ b/xcywm/compositor/src/render/shader_chunks.rs
+@@ -183,7 +183,6 @@ impl ShaderChunkCache {
+         }
+         Ok((tex, (fbo_px as u64) * (fbo_px as u64) * 4))
+     }
+-    /// The shader drawn live over `viewport`, as the uncached background draws it.
+     fn live_element<R: DriftRenderer>(&mut self, viewport: Rectangle<f64, Logical>, camera: Point<f64, Logical>, zoom: f64) -> OutputRenderElements<R> {
+         let area = Rectangle::from_size(Size::from((viewport.size.w as i32, viewport.size.h as i32)));
+         let u_camera = shader_camera(camera, self.period);
+@@ -314,7 +313,6 @@ impl ShaderChunkCache {
+             let (lod, cx, cy) = key;
+             let chunk_size = chunk_canvas_size(lod);
+             let origin = chunk_origin(cx, cy, chunk_size);
+-            // Cropped to the apron's interior.
+             let elem = view.place(
+                 self.chunk_elements.entry(key),
+                 &self.chunk_bg_shader,
+diff --git a/xcywm/compositor/src/render/tile_chunks.rs b/xcywm/compositor/src/render/tile_chunks.rs
+index debe988..abdc604 100644
+--- a/xcywm/compositor/src/render/tile_chunks.rs
++++ b/xcywm/compositor/src/render/tile_chunks.rs
+@@ -457,7 +457,6 @@ pub fn chunk_render_elements(
+         client.plot(tracy_client::plot_name!("bg_chunks.in_flight"), cache.in_flight.len() as f64);
+         client.plot(tracy_client::plot_name!("bg_chunks.target_lod"), target_lod as f64);
+     }
+-    // Per-tile resolve only across LODs strictly finer than coarsest; the coarsest is the fallback plane.
+     let mut to_render: HashSet<(u32, i32, i32, i64, i64)> = HashSet::new();
+     if target_lod < coarsest && cache.exact_span(viewport) {
+         let target_chunk_size = cache.chunk_canvas_size_at(target_lod);
+@@ -496,7 +495,6 @@ pub fn chunk_render_elements(
+         let elem = cache.chunk_elements.entry(key);
+         out.push(view.place(elem, &cache.chunk_bg_shader, tex, canvas_origin, (chunk_w, chunk_h), None));
+     }
+-    // `tile_bg.glsl` wraps by modulo sampling, so the cost is constant however many instances the viewport spans.
+     let canvas_w = (viewport.size.w as i32).max(1);
+     let canvas_h = (viewport.size.h as i32).max(1);
+     // At the rounded camera, where `tile_bg.glsl`'s exact `u_camera` mapping assumes it sits.
+@@ -539,7 +537,6 @@ pub(crate) fn chunk_actual_size(cx: i32, cy: i32, image_dims: (u32, u32), chunk_
+     (w, h)
+ }
+ 
+-/// All visible `(cx, cy, kx, ky)` keys for the viewport (see [`exact_chunk_span`]).
+ pub(crate) fn visibility_query(
+     viewport: Rectangle<f64, Logical>,
+     image_position: Point<i32, Logical>,
+@@ -678,7 +675,6 @@ mod tests {
+             ("half", 0.5, 1),
+             ("quarter", 0.25, 2),
+             ("an eighth", 0.125, 3),
+-            // Ceil semantics: at zoom 0.49 we're one power-of-2 step below LOD 1's native 0.5.
+             ("just below a power of two", 0.49, 2),
+             ("just above a power of two", 0.51, 1),
+             // n_lods=5, last=4 → fallback boundary at zoom 2^-3 = 0.125; skips the costly coarsest per-tile band.
+@@ -740,7 +736,6 @@ mod tests {
+         assert!(exact_chunk_span(at(0.0, 0.0), 0.0));
+         assert!(exact_chunk_span(at(-3e12, 3e12), 262_144.0));
+         assert!(exact_chunk_span(at(limit - 803.0, 1.0 - limit), 0.0));
+-        // The far edge reaches the limit.
+         assert!(!exact_chunk_span(at(limit - 802.0, 0.0), 0.0));
+         assert!(!exact_chunk_span(at(0.0, -limit), 0.0));
+         assert!(!exact_chunk_span(at(limit - 2000.0, 0.0), 2000.0));

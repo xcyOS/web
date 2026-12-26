@@ -1,0 +1,69 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/settings.rs b/xcywm/shell/shell/src/settings.rs
+index 5d15166..eaf1dc9 100644
+--- a/xcywm/shell/shell/src/settings.rs
++++ b/xcywm/shell/shell/src/settings.rs
+@@ -157,6 +157,15 @@ impl State {
+     pub(crate) fn search_edited(&mut self) {
+         (self.search_scroll, self.stab_scroll) = (0, 0);
+     }
++    /// the text of `field` changed: the list it searches starts from the top, not scrolled past its end
++    pub(crate) fn field_edited(&mut self, field: &str) {
++        match field {
++            "set_search" => self.search_edited(),
++            "keys_q" => self.keys.scroll = 0,
++            "font_find" => self.sscroll = (0, self.stab),
++            _ => {}
++        }
++    }
+ }
+ 
+ pub(crate) fn scrollbar(ui: &mut Ui, r: R, view: i32, full: i32, at: i32) {
+@@ -444,14 +453,8 @@ impl App {
+             let target = if self.st.font_pick.is_some() && self.st.stab == "fonts" { "font_find" } else { "set_search" };
+             self.st.field_focus = Some(target);
+             let mods = self.mods;
+-            if target == "font_find" {
+-                if let Some(p) = self.st.font_pick.as_mut() {
+-                    App::edit_field(&mut p.find, e, &mods);
+-                }
+-            } else {
+-                App::edit_field(&mut self.st.search_field, e, &mods);
+-                self.st.search_edited();
+-            }
++            App::edit_field(crate::setclick::text_field(&mut self.st, target).0, e, &mods);
++            self.st.field_edited(target);
+             self.dirty(&SKind::Modal);
+             return;
+         }
+@@ -530,10 +533,11 @@ impl App {
+                 }
+                 _ => {
+                     let mods = self.mods;
+-                    let before = if f == "set_search" { Some(self.st.search_field.text.clone()) } else { None };
+-                    App::edit_field(crate::setclick::text_field(&mut self.st, f).0, e, &mods);
+-                    if before.is_some_and(|b| b != self.st.search_field.text) {
+-                        self.st.search_scroll = 0;
++                    let field = crate::setclick::text_field(&mut self.st, f).0;
++                    let before = field.text.clone();
++                    App::edit_field(field, e, &mods);
++                    if before != crate::setclick::text_field(&mut self.st, f).0.text {
++                        self.st.field_edited(f);
+                     }
+                 }
+             }
+@@ -609,9 +613,11 @@ mod tests {
+     #[test]
+     fn a_new_query_shows_both_lists_from_the_top() {
+         let mut st = State::new(crate::config::Settings::default(), Default::default());
+-        (st.search_scroll, st.stab_scroll) = (260, 400);
+-        st.search_edited();
+-        assert_eq!((st.search_scroll, st.stab_scroll), (0, 0));
++        (st.search_scroll, st.stab_scroll, st.keys.scroll, st.stab, st.sscroll) = (260, 400, 300, "fonts", (500, "fonts"));
++        st.field_edited("set_search");
++        st.field_edited("keys_q");
++        st.field_edited("font_find");
++        assert_eq!((st.search_scroll, st.stab_scroll, st.keys.scroll, st.sscroll), (0, 0, 0, (0, "fonts")));
+     }
+     /// search is never a dead end
+     #[test]

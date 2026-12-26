@@ -1,0 +1,29 @@
+left 2 cut 0
+diff --git a/xcywm/shell/README.md b/xcywm/shell/README.md
+index d726e52..f1c4496 100644
+--- a/xcywm/shell/README.md
++++ b/xcywm/shell/README.md
+@@ -94,8 +94,8 @@ from `../apps` and `../login`. Its lineage (neri, yami) and licence (MIT) are in
+ - **Your fonts.** Settings → fonts: any font for the shell, separately for xcyfiles and
+   xcyview, for GTK/Qt apps (readable sans by default, or pixel everywhere) and the terminal.
+ - **Pixel motion.** Panels and windows dissolve in on a Bayer dither grid; four more patterns
+-  (scanlines, noise, diagonal, blocks), the cell size, an instant close and CRT scanlines are in
+-  settings → look.
++  (scanlines, noise, diagonal, blocks), the cell size and an instant close are in settings →
++  animations, CRT scanlines in settings → effects.
+ - **A launcher that does more.** Type `2+2*3` for an answer, an app or a window title, `vrr` to land
+   on that setting, `>cmd` to run a command, `/name` to find a file at home.
+ - **Your own bar modules.** Any script in `~/.config/xcywm/scripts/` that prints text or JSON
+diff --git a/xcywm/shell/shell/src/prefs.rs b/xcywm/shell/shell/src/prefs.rs
+index b5e6167..86f2222 100644
+--- a/xcywm/shell/shell/src/prefs.rs
++++ b/xcywm/shell/shell/src/prefs.rs
+@@ -19,7 +19,7 @@ pub fn write_style(s: &Settings) {
+ pub fn try_write_style(s: &Settings) -> Result<(), String> {
+     let mut v = s.style_value();
+     if let Some(o) = v.as_object_mut() {
+-        o.insert("_".into(), "written by xcysh (settings → look); what one module does differently goes to style.<module>.json".into());
++        o.insert("_".into(), "written by xcysh (settings → effects); what one module does differently goes to style.<module>.json".into());
+     }
+     let t = serde_json::to_string_pretty(&v).unwrap_or_default() + "\n";
+     config::write_state(&config::config_dir().join("xcywm/style.json"), &t, "the look file for modules")

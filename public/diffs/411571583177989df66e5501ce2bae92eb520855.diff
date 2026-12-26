@@ -1,0 +1,25 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/wall.rs b/xcywm/shell/shell/src/wall.rs
+index 0e44602..62e9171 100644
+--- a/xcywm/shell/shell/src/wall.rs
++++ b/xcywm/shell/shell/src/wall.rs
+@@ -820,7 +820,6 @@ fn marked_key(key: &str, mark: Option<&Mark>) -> String {
+     mark.map_or_else(|| format!("{key}|{v}"), |(t, font, k)| format!("{key}|{v}|mark|{font}|{:x}|{k}", t.text_hi.0))
+ }
+ 
+-/// the keys differ in their last part alone, the dots
+ fn dots_only(old: &str, new: &str) -> bool {
+     old != new && old.rsplit_once('|').zip(new.rsplit_once('|')).is_some_and(|(o, n)| o.0 == n.0)
+ }
+diff --git a/xcywm/shell/shell/src/widgets.rs b/xcywm/shell/shell/src/widgets.rs
+index d4903b7..1b43d69 100644
+--- a/xcywm/shell/shell/src/widgets.rs
++++ b/xcywm/shell/shell/src/widgets.rs
+@@ -1132,7 +1132,6 @@ pub const RISE: i32 = 16; // headroom for the rise (render.rs)
+ fn unplaced(w: &Widget) -> bool {
+     w.fy < 0.0 && (w.x < 0 || w.y < 0)
+ }
+-/// `size`: of the monitor the widget with this id stands on
+ fn match_places(ws: &mut [Widget], size: impl Fn(u32) -> (i32, i32)) {
+     for w in ws {
+         match_place(w, size(w.id));

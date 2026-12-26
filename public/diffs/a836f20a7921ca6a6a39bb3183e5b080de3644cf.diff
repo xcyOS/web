@@ -1,0 +1,441 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/agents.rs b/xcywm/shell/shell/src/agents.rs
+index 4d96d43..04481ed 100644
+--- a/xcywm/shell/shell/src/agents.rs
++++ b/xcywm/shell/shell/src/agents.rs
+@@ -6,8 +6,7 @@ use crate::settings::{step_in, title};
+ use crate::ui::{Act, Tone, Ui};
+ const PORTALS_HEAD: &str = "# xcywm: written by xcysh (settings → services); edit it there or in ~/.config/xcywm/shell.json";
+ /// a user portals file replaces /etc's whole; screen share stays wlr (xcywm has no Mutter ScreenCast)
+-pub fn xcywm_portals_conf(s: &Settings) -> String {
+-    let fc = if s.portal_files && crate::proc::have("xcyfiles") { "xcyfiles;gtk;" } else { "gtk;" };
++pub fn xcywm_portals_conf(fc: &str) -> String {
+     format!(
+         "{PORTALS_HEAD}\n# file dialogs come from xcyfiles; the rest as xcywm ships it\n[preferred]\ndefault=gtk\norg.freedesktop.impl.portal.FileChooser={fc}\norg.freedesktop.impl.portal.ScreenCast=wlr\norg.freedesktop.impl.portal.Screenshot=wlr\norg.freedesktop.impl.portal.Secret=[hidden]
+     )
+@@ -38,7 +37,7 @@ pub fn write_portals(s: &Settings) -> std::io::Result<()> {
+         // our old file would shadow the system one
+         return set_portals(&p, None);
+     }
+-    set_portals(&p, Some(&xcywm_portals_conf(s)))
++    set_portals(&p, Some(&xcywm_portals_conf(fc)))
+ }
+ 
+ fn set_portals(p: &std::path::Path, conf: Option<&str>) -> std::io::Result<()> {
+@@ -247,7 +246,7 @@ mod tests {
+     }
+     #[test]
+     fn xcywm_portals_keep_wlr_screencast_and_never_pick_xcywm_agents() {
+-        let c = super::xcywm_portals_conf(&super::Settings::default());
++        let c = super::xcywm_portals_conf("xcyfiles;gtk;");
+         assert!(c.starts_with(super::PORTALS_HEAD), "marked as ours, so later writes may replace it");
+         assert!(c.contains("ScreenCast=wlr\n") && c.contains("Screenshot=wlr"));
+         assert!(!c.contains("xcywm-agents") && !c.contains("gnome;"), "xcywm has no Mutter ScreenCast for xcywm-agents or gnome");
+@@ -255,7 +254,7 @@ mod tests {
+     }
+     #[test]
+     fn a_portal_file_of_ours_is_taken_over_and_a_foreign_one_is_not() {
+-        assert!(is_ours(&xcywm_portals_conf(&Settings::default())));
++        assert!(is_ours(&xcywm_portals_conf("gtk;")));
+         assert!(!is_ours("[preferred]\ndefault=gtk;\n"), "the person's own file has no mark");
+         assert!(!is_ours("# my portals\n# xcywm: mentioned later\n"), "only the first line counts");
+         assert!(!is_ours(""));
+diff --git a/xcywm/shell/shell/src/bartab.rs b/xcywm/shell/shell/src/bartab.rs
+index 7f5d10b..086988e 100644
+--- a/xcywm/shell/shell/src/bartab.rs
++++ b/xcywm/shell/shell/src/bartab.rs
+@@ -120,16 +120,13 @@ pub(crate) fn tab_bar(ui: &mut Ui, st: &State, b: R) {
+         px -= 6;
+     }
+     if ed.designs {
+-        tab_bar_designs(ui, st, b);
+-        return;
++        return tab_bar_designs(ui, st, b);
+     }
+     if ed.notch {
+-        tab_bar_notch(ui, st, b);
+-        return;
++        return tab_bar_notch(ui, st, b);
+     }
+     if ed.look {
+-        tab_bar_look(ui, st, b);
+-        return;
++        return tab_bar_look(ui, st, b);
+     }
+     let mut y = title(ui, b.x, b.y + 24, b.w, "модули бара — тащи мышкой, × убрать");
+     let notch_on = s.bar_notch || s.bar_shape == "notch";
+diff --git a/xcywm/shell/shell/src/bundle.rs b/xcywm/shell/shell/src/bundle.rs
+index 3987a13..9698143 100644
+--- a/xcywm/shell/shell/src/bundle.rs
++++ b/xcywm/shell/shell/src/bundle.rs
+@@ -144,6 +144,14 @@ fn bundle(theme: bool, with_wall: bool) -> Value {
+     b
+ }
+ 
++fn what(theme: bool) -> String {
++    if theme {
++        crate::tf!("тема", "theme", "tema")
++    } else {
++        crate::tf!("все настройки", "every setting", "todas as configurações")
++    }
++}
++
+ pub fn export(y: &Sty, file: &str, theme: bool) -> i32 {
+     let b = bundle(theme, true);
+     let text = serde_json::to_string_pretty(&b).unwrap_or_default() + "\n";
+@@ -151,9 +159,7 @@ pub fn export(y: &Sty, file: &str, theme: bool) -> i32 {
+         eprintln!(" {} {}", y.bad("✕"), crate::tf!("не могу записать {}", "cannot write {}", "não foi possível gravar {}", file));
+         return 1;
+     }
+-    let what =
+-        if theme { crate::tf!("тема", "theme", "tema") } else { crate::tf!("все настройки", "every setting", "todas as configurações") };
+-    println!(" {} {} → {}", y.ok("✓"), what, y.bold(file));
++    println!(" {} {} → {}", y.ok("✓"), what(theme), y.bold(file));
+     if let Some(w) = left_out_wallpaper(&b, &crate::config::Settings::load().wallpaper) {
+         eprintln!(" {} {w}", y.warn("!"));
+     }
+@@ -265,10 +271,9 @@ fn load(file: &Path) -> Result<Value, String> {
+     if std::fs::metadata(file).map(|m| m.len() > MAX_FILE).unwrap_or(false) {
+         return Err(crate::tf!("слишком большой файл: {}", "file too large: {}", "arquivo grande demais: {}", file.display()));
+     }
+-    let bytes = xcywm_px::paths::read_capped(file, MAX_FILE)
++    let b: Value = xcywm_px::paths::read_capped(file, MAX_FILE)
++        .and_then(|t| serde_json::from_slice(&t).ok())
+         .ok_or_else(|| crate::tf!("не читается: {}", "cannot read: {}", "não foi possível ler: {}", file.display()))?;
+-    let b: Value =
+-        serde_json::from_slice(&bytes).ok().ok_or_else(|| crate::tf!("не читается: {}", "cannot read: {}", "não foi possível ler: {}", file.display()))?;
+     if !b["format"].as_str().is_some_and(|f| f == FORMAT) {
+         return Err(crate::tf!("это не файл xcywm (export)", "not a xcywm file (export)", "não é um arquivo xcywm (export)"));
+     }
+@@ -308,16 +313,6 @@ struct Committed {
+     failed: Vec<String>,
+ }
+ 
+-struct CommitError {
+-    msg: String,
+-    backup: Option<PathBuf>,
+-}
+-impl CommitError {
+-    fn new(msg: String) -> Self {
+-        CommitError { msg, backup: None }
+-    }
+-}
+-
+ /// false: the entry is not in a form the program reads, or it could not be written
+ fn write_file(dst: &Path, rel: &str, v: &Value, yes: bool) -> bool {
+     match v {
+@@ -344,17 +339,18 @@ fn take_wall(w: &Value, set: &mut Map<String, Value>, failed: &mut Vec<String>)
+     }
+ }
+ 
+-/// copies the current first and returns that copy; y reports skipped foreign files
+-fn commit(b: &Value, p: Plan, yes: bool, y: Option<&Sty>) -> Result<Committed, CommitError> {
++/// copies the current first and returns that copy, with an error too when there is one; y reports skipped foreign files
++fn commit(b: &Value, p: Plan, yes: bool, y: Option<&Sty>) -> Result<Committed, (String, Option<PathBuf>)> {
+     let Plan { theme, mut set, .. } = p;
+     let mut failed: Vec<String> = vec![];
+     // `xcysh import COPY --yes` restores everything
+     let backup = backup().ok_or_else(|| {
+-        CommitError::new(crate::tf!(
++        let msg = crate::tf!(
+             "не могу сохранить копию текущих настроек — ничего не меняю",
+             "cannot save a copy of the current settings: nothing changed",
+             "não foi possível copiar as configurações atuais: nada foi alterado"
+-        ))
++        );
++        (msg, None)
+     })?;
+     if let Some(w) = b.get("wallpaper").filter(|w| w.is_object()) {
+         take_wall(w, &mut set, &mut failed);
+@@ -394,10 +390,7 @@ fn commit(b: &Value, p: Plan, yes: bool, y: Option<&Sty>) -> Result<Committed, C
+     let mut merged = crate::config::Settings::lenient(&raw);
+     merged.sanitize();
+     if write_atomic(&settings_path(), &merged.to_json()).is_err() {
+-        return Err(CommitError {
+-            msg: crate::tf!("не могу записать настройки", "cannot write the settings", "não foi possível salvar as configurações"),
+-            backup: Some(backup),
+-        });
++        return Err((crate::tf!("не могу записать настройки", "cannot write the settings", "não foi possível salvar as configurações"), Some(backup)));
+     }
+     Ok(Committed { backup, failed })
+ }
+@@ -421,11 +414,7 @@ fn import_value(y: &Sty, b: &Value, theme_only: bool, yes: bool, dry: bool) -> i
+             return 1;
+         }
+     };
+-    y.section(&if p.theme {
+-        crate::tf!("тема", "theme", "tema")
+-    } else {
+-        crate::tf!("все настройки", "every setting", "todas as configurações")
+-    });
++    y.section(&what(p.theme));
+     println!("   {} {}", y.dim(&crate::tf!("меняется:", "changes:", "alterações:")), if p.changed.is_empty() { "—".to_string() } else { p.changed.join(" ") });
+     if let Some(w) = b.get("wallpaper").filter(|w| w.is_object()) {
+         println!("   {} {}", y.dim(&crate::tf!("обои:", "wallpaper:", "papel de parede:")), w["name"].as_str().unwrap_or(""));
+@@ -481,9 +470,9 @@ fn import_value(y: &Sty, b: &Value, theme_only: bool, yes: bool, dry: bool) -> i
+             undo(&done.backup);
+             1
+         }
+-        Err(e) => {
+-            eprintln!(" {} {}", y.bad("✕"), e.msg);
+-            if let Some(backup) = &e.backup {
++        Err((msg, backup)) => {
++            eprintln!(" {} {msg}", y.bad("✕"));
++            if let Some(backup) = &backup {
+                 undo(backup);
+             }
+             1
+@@ -624,7 +613,7 @@ pub fn apply(name: &str) -> Result<(), String> {
+         Some(p) => load(&p)?,
+         None => builtin(name).ok_or_else(|| crate::tf!("нет такой темы: {}", "no such theme: {}", "tema inexistente: {}", name))?,
+     };
+-    let done = commit(&b, plan(&b, true, false)?, false, None).map_err(|e| e.msg)?;
++    let done = commit(&b, plan(&b, true, false)?, false, None).map_err(|e| e.0)?;
+     match done.failed.first() {
+         Some(f) => Err(crate::tf!("не записано: {}", "not written: {}", "não gravado: {}", f)),
+         None => Ok(()),
+diff --git a/xcywm/shell/shell/src/health.rs b/xcywm/shell/shell/src/health.rs
+index 19c17f7..b854d31 100644
+--- a/xcywm/shell/shell/src/health.rs
++++ b/xcywm/shell/shell/src/health.rs
+@@ -285,7 +285,7 @@ pub fn probe() -> Probe {
+         }
+     }
+     // system services (/var/service) need root to read
+-    p.failed_units = crate::initsys::runit_failed(&crate::initsys::user_service_dir());
++    p.failed_units = crate::initsys::runit_failed(&xcywm_px::paths::config_dir().join("service"));
+     let home = xcywm_px::paths::home();
+     p.disk_free = [percent_free("/".as_ref()), percent_free(&home)].into_iter().flatten().min();
+     p.battery_health = crate::sys::battery().and_then(|b| b.health);
+diff --git a/xcywm/shell/shell/src/initsys.rs b/xcywm/shell/shell/src/initsys.rs
+index d57d96b..887c51c 100644
+--- a/xcywm/shell/shell/src/initsys.rs
++++ b/xcywm/shell/shell/src/initsys.rs
+@@ -1,6 +1,6 @@
+ //! Void's init: runit, elogind (`loginctl`) and Turnstile, never `systemctl`
+ 
+-use std::path::{Path, PathBuf};
++use std::path::Path;
+ /// suspend, reboot or poweroff through elogind's `loginctl` (polkit decides)
+ pub fn power(action: &str) -> Vec<String> {
+     vec!["loginctl".to_string(), action.to_string()]
+@@ -19,10 +19,6 @@ pub fn enable_hint(unit: &str) -> String {
+     format!("sudo ln -s /etc/sv/{} /var/service/", runit_name(unit))
+ }
+ 
+-pub fn user_service_dir() -> PathBuf {
+-    xcywm_px::paths::config_dir().join("service")
+-}
+-
+ /// failed: down with no `down` file (runsv's supervise/stat says so)
+ pub fn runit_failed_stat(stat: &str, wanted_down: bool) -> bool {
+     stat.trim() == "down" && !wanted_down
+diff --git a/xcywm/shell/shell/src/integrations.rs b/xcywm/shell/shell/src/integrations.rs
+index e92620e..06ceaf6 100644
+--- a/xcywm/shell/shell/src/integrations.rs
++++ b/xcywm/shell/shell/src/integrations.rs
+@@ -110,25 +110,16 @@ pub fn load_with(dirs: &[PathBuf], have: &dyn Fn(&str) -> bool) -> Registry {
+         for p in files.into_iter().take(MAX_FILES) {
+             let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+             // a manifest is at most 64 KB
+-            match std::fs::metadata(&p) {
+-                Ok(m) if m.is_file() && m.len() <= 65536 => {}
++            let text = match std::fs::metadata(&p) {
+                 // a fifo would stop the UI thread in read_to_string
+-                Ok(m) if !m.is_file() => {
+-                    reg.problems.push(format!("{name}: not a file"));
+-                    continue;
+-                }
+-                Ok(_) => {
+-                    reg.problems.push(format!("{name}: larger than 64 KB"));
+-                    continue;
+-                }
+-                Err(e) => {
+-                    reg.problems.push(format!("{name}: {e}"));
+-                    continue;
+-                }
+-            }
+-            match std::fs::read_to_string(&p) {
++                Ok(m) if !m.is_file() => Err("not a file".to_string()),
++                Ok(m) if m.len() > 65536 => Err("larger than 64 KB".to_string()),
++                Ok(_) => std::fs::read_to_string(&p).map_err(|e| format!("cannot read: {e}")),
++                Err(e) => Err(e.to_string()),
++            };
++            match text {
+                 Ok(text) => take(&name, &text, false, &mut reg),
+-                Err(e) => reg.problems.push(format!("{name}: cannot read: {e}")),
++                Err(e) => reg.problems.push(format!("{name}: {e}")),
+             }
+         }
+     }
+diff --git a/xcywm/shell/shell/src/island.rs b/xcywm/shell/shell/src/island.rs
+index 69b71fe..0c5e312 100644
+--- a/xcywm/shell/shell/src/island.rs
++++ b/xcywm/shell/shell/src/island.rs
+@@ -114,10 +114,6 @@ pub fn debug_state(st: &State) -> String {
+     }
+ }
+ 
+-fn pill_remember(id: u32, start: i32, cur: i32) {
+-    LAST.with(|l| l.set(Some((id, start, cur, std::time::Instant::now()))));
+-}
+-
+ pub fn line(n: &Note) -> String {
+     let mut s = format!("{} · {}", if n.app.is_empty() { crate::i18n::tr("система").to_string() } else { n.app.to_lowercase() }, n.summary);
+     if !n.body.is_empty() && !rich(n) {
+@@ -164,7 +160,7 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, bar_h: i32, span: (i32, i32)) {
+             // opening: from the previous pill's width (or 45%) to full; leaving: shrinking and fading
+             let start = pill_start(n.id, full);
+             let cur = if gone > 0.0 { leave_width(full, gone) } else { (start as f32 + (full - start) as f32 * e).round() as i32 };
+-            pill_remember(n.id, start, cur);
++            LAST.with(|l| l.set(Some((n.id, start, cur, std::time::Instant::now()))));
+             LEAVE_MIN.with(|m| {
+                 m.set(if gone > 0.0 {
+                     if m.get() < 0 {
+diff --git a/xcywm/shell/shell/src/net.rs b/xcywm/shell/shell/src/net.rs
+index 89636b7..3e3c3d8 100644
+--- a/xcywm/shell/shell/src/net.rs
++++ b/xcywm/shell/shell/src/net.rs
+@@ -196,11 +196,6 @@ fn nm_err(e: &str) -> String {
+     l.chars().take(60).collect()
+ }
+ 
+-/// missing secret: [hidden] not saved, held by an agent (KWallet of a live session) or wrong
+-fn needs_secret(e: &str) -> bool {
+-    ["Secrets were required", "no-secrets", "No secrets", "802-11-wireless-security", "password"].iter().any(|k| e.contains(k))
+-}
+-
+ fn begin(cur: NetState, msg: &str, tx: &Sender<Msg>) {
+     let _ = tx.send(Msg::Net(NetState { busy: true, op: true, msg: msg.into(), ask: String::new(), ..cur }));
+ }
+@@ -338,7 +333,8 @@ pub fn wifi_connect(n: WifiNet, pass: Option<String>, tx: Sender<Msg>, cur: NetS
+         }
+         let Err((told, raw)) = nm_run(&["-w", "40", "connection", "up", "uuid", &uuid]) else { return done(String::new(), false) };
+         forget_new();
+-        if needs_secret(&raw) {
++        // password not saved, held by an agent (KWallet of a live session) or wrong
++        if ["Secrets were required", "no-secrets", "No secrets", "802-11-wireless-security", "password"].iter().any(|k| raw.contains(k)) {
+             done(if pass.0.is_some() { "неверный пароль" } else { "нужен пароль" }.into(), true)
+         } else {
+             done(told, false)
+diff --git a/xcywm/shell/shell/src/phone.rs b/xcywm/shell/shell/src/phone.rs
+index b8a06e6..202ba79 100644
+--- a/xcywm/shell/shell/src/phone.rs
++++ b/xcywm/shell/shell/src/phone.rs
+@@ -85,15 +85,7 @@ pub fn command(id: &str, what: &str) {
+         "pair" => "--pair",
+         _ => return,
+     };
+-    // a dropped Child stayed a zombie per click
+-    match Command::new("kdeconnect-cli").args(["-d", id, flag]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
+-        Ok(mut c) => {
+-            std::thread::spawn(move || {
+-                let _ = c.wait();
+-            });
+-        }
+-        Err(e) => eprintln!("xcywm: kdeconnect-cli could not start: {e}"),
+-    }
++    crate::app::App::spawn(&["kdeconnect-cli", "-d", id, flag].map(String::from));
+ }
+ 
+ pub fn tab(ui: &mut Ui, st: &State, b: R) {
+diff --git a/xcywm/shell/shell/src/prefs.rs b/xcywm/shell/shell/src/prefs.rs
+index b5e6167..e315300 100644
+--- a/xcywm/shell/shell/src/prefs.rs
++++ b/xcywm/shell/shell/src/prefs.rs
+@@ -91,7 +91,7 @@ impl App {
+             self.recolor_later(flags);
+         }
+         if let Err(m) = style {
+-            self.alert_write(&m);
++            self.alert_unsaved("файл не записан", &m);
+         }
+     }
+     /// remembers what is on disk; the state before it goes to the undo history (except after undo itself, and never twice in a row)
+@@ -122,9 +122,6 @@ impl App {
+         }
+     }
+     /// a failed write of a file the settings depend on, told at most once a minute (sliders write on every step)
+-    pub(crate) fn alert_write(&mut self, m: &str) {
+-        self.alert_unsaved("файл не записан", m);
+-    }
+     fn alert_unsaved(&mut self, title: &'static str, m: &str) {
+         if self.save_alert_at.is_none_or(|t| t.elapsed().as_secs() >= 60) {
+             self.save_alert_at = Some(std::time::Instant::now());
+@@ -135,6 +132,7 @@ impl App {
+         let j = self.st.set.to_json();
+         if j != self.set_saved && self.persist_settings(&j) {
+             self.remember_saved(j);
++            self.set_mtime = std::fs::metadata(config::settings_path()).and_then(|m| m.modified()).ok();
+         }
+     }
+     pub fn settings_undo(&mut self) -> Option<Vec<&'static str>> {
+@@ -175,11 +173,7 @@ impl App {
+             return;
+         }
+         self.set_seen = self.st.set.clone();
+-        let j = self.st.set.to_json();
+-        if j != self.set_saved && self.persist_settings(&j) {
+-            self.remember_saved(j);
+-            self.set_mtime = std::fs::metadata(config::settings_path()).and_then(|m| m.modified()).ok();
+-        }
++        self.save_now();
+     }
+     pub(crate) fn check_settings_file(&mut self) {
+         let m = std::fs::metadata(config::settings_path()).and_then(|m| m.modified()).ok();
+@@ -224,7 +218,7 @@ impl App {
+         let changed = std::fs::read_to_string(&p).map(|t| t != j).unwrap_or(true);
+         // remembered only when written: a failure retries with the next change, and recolor never reads a stale file
+         if let Err(m) = config::write_state(&p, &j, "the palette") {
+-            self.alert_write(&m);
++            self.alert_unsaved("файл не записан", &m);
+             return;
+         }
+         self.palette_written = j;
+diff --git a/xcywm/shell/shell/src/updpage.rs b/xcywm/shell/shell/src/updpage.rs
+index c30d50a..ad3d483 100644
+--- a/xcywm/shell/shell/src/updpage.rs
++++ b/xcywm/shell/shell/src/updpage.rs
+@@ -144,7 +144,6 @@ impl App {
+         self.dirty(&SKind::Modal);
+     }
+     pub fn on_ups(&mut self, r: Result<UpdState, String>) {
+-        let before = self.st.ups.state.clone();
+         let u = &mut self.st.ups;
+         u.checked();
+         match r {
+@@ -152,7 +151,9 @@ impl App {
+                 let last: u64 = std::fs::read_to_string(noted_path()).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0).max(u.noted_at);
+                 let t = xcywm_px::time::unix_now();
+                 let page_open = self.st.modal == Some(crate::app::Modal::Settings) && self.st.stab == "updates";
+-                if !page_open && worth_a_note(before.as_ref(), &s, last, t) {
++                let (note, total) = (!page_open && worth_a_note(u.state.as_ref(), &s, last, t), s.summary.total);
++                (u.state, u.err) = (Some(s), None);
++                if note {
+                     // spectra:ignore SPEC-050283 until:2027-06-21 reason: on_ups is a UI handler: the error is logged and the once-a-day limit still holds in memory
+                     if let Err(e) = save_noted(&noted_path(), t) {
+                         eprintln!("xcywm: the updates card time was not saved: {e}");
+@@ -162,7 +163,7 @@ impl App {
+                         id: NOTE_ID,
+                         app: "xcywm-update".into(),
+                         icon: String::new(),
+-                        summary: crate::tf!("готово обновлений: {}", "{} updates are ready", "{} atualizações prontas", s.summary.total),
++                        summary: crate::tf!("готово обновлений: {}", "{} updates are ready", "{} atualizações prontas", total),
+                         body: String::new(),
+                         actions: vec![("default".into(), crate::i18n::tr("подробнее").to_string())],
+                         urgency: 1,
+@@ -170,14 +171,8 @@ impl App {
+                         timeout: -1,
+                         progress: None,
+                     };
+-                    self.st.ups.state = Some(s);
+-                    self.st.ups.err = None;
+                     self.on_notif(n);
+-                    self.dirty(&SKind::Modal);
+-                    return;
+                 }
+-                u.state = Some(s);
+-                u.err = None;
+             }
+             Err(e) => u.err = Some(e),
+         }

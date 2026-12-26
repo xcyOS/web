@@ -1,0 +1,49 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-live/src/apps.rs b/tools/crates/oxcy-live/src/apps.rs
+index 3b16b83..a92a2dc 100644
+--- a/tools/crates/oxcy-live/src/apps.rs
++++ b/tools/crates/oxcy-live/src/apps.rs
+@@ -172,15 +172,23 @@ fn record_role(role: &str, app: Option<&str>) -> Result<()> {
+ fn store(s: Scope, r: &Role, app: Option<&App>) -> Result<String> {
+     let path = path_in(s, apps::SYSTEM_CONF, apps::USER_CONF)?;
+     let mut picks = read_conf(&path)?;
+-    let prev = match app {
+-        Some(a) => picks.insert(r.id.to_owned(), a.id.to_owned()),
+-        None => picks.remove(r.id),
+-    };
++    let undo = pick(&mut picks, r.id, app.map(|a| a.id));
+     fsx::write_atomic_mkdir(&path, apps::render_conf(&picks))?;
+-    fsx::write_atomic_mkdir(undo_path(s)?, format!("{}={}\n", r.id, prev.unwrap_or_default()))?;
++    if let Some(record) = undo {
++        fsx::write_atomic_mkdir(undo_path(s)?, record)?;
++    }
+     apply_mime(s, r, app, &picks)
+ }
+ 
++/// The undo record; none when nothing changed, or a repeated `set` would make `undo` a no-op.
++fn pick(picks: &mut BTreeMap<String, String>, role: &str, app: Option<&str>) -> Option<String> {
++    let prev = match app {
++        Some(a) => picks.insert(role.to_owned(), a.to_owned()),
++        None => picks.remove(role),
++    };
++    (prev.as_deref() != app).then(|| format!("{role}={}\n", prev.unwrap_or_default()))
++}
++
+ pub fn set(role: &str, app: &str, install: bool) -> Result<String> {
+     if install {
+         install_apps(&[app_of(role_of(role)?, app)?])?;
+@@ -419,6 +427,14 @@ pub fn preferred_terminal() -> Option<String> {
+ mod tests {
+     use super::*;
+     #[test]
++    fn setting_the_same_app_again_keeps_the_undo_record() {
++        let mut picks = BTreeMap::from([("browser".to_owned(), "chromium".to_owned())]);
++        assert_eq!(pick(&mut picks, "browser", Some("firefox")).as_deref(), Some("browser=chromium\n"));
++        assert_eq!(pick(&mut picks, "browser", Some("firefox")), None);
++        assert_eq!(pick(&mut picks, "browser", None).as_deref(), Some("browser=firefox\n"));
++        assert_eq!(pick(&mut picks, "browser", None), None);
++    }
++    #[test]
+     fn a_bundle_installs_in_one_transaction() {
+         for b in apps::BUNDLES {
+             let list: Vec<&App> = b.picks.iter().map(|(r, a)| app_of(role_of(r).expect("role"), a).expect("app")).collect();

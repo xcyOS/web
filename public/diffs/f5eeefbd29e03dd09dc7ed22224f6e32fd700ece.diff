@@ -1,0 +1,14 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/widgetlib.rs b/xcywm/shell/shell/src/widgetlib.rs
+index 9f4301d..b00e052 100644
+--- a/xcywm/shell/shell/src/widgetlib.rs
++++ b/xcywm/shell/shell/src/widgetlib.rs
+@@ -137,7 +137,7 @@ pub fn import_in(dir: &Path, text: &str, source: &str) -> Result<Design, String>
+     if !d.widget.panel.is_empty() && !crate::widgetpanel::valid_style(&d.widget.panel) {
+         return Err(format!("unknown background style «{}»", d.widget.panel));
+     }
+-    if !(0..=4000).contains(&d.widget.cw) || !(0..=4000).contains(&d.widget.ch) {
++    if ![d.widget.cw, d.widget.ch].iter().all(|v| (0..=crate::widgets::LONGEST).contains(v)) {
+         return Err("an impossible size".into());
+     }
+     if d.name.trim().is_empty() {

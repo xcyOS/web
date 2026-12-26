@@ -1,0 +1,31 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/layouts.rs b/xcywm/shell/shell/src/layouts.rs
+index 23138f7..271e132 100644
+--- a/xcywm/shell/shell/src/layouts.rs
++++ b/xcywm/shell/shell/src/layouts.rs
+@@ -159,7 +159,8 @@ pub fn snapshot_json(name: &str, s: &Settings, ow: i32, oh: i32) -> String {
+             let (mut w, mut stock) = (w.clone(), Widget::default());
+             let ((texts, flags, sizes), (plain, ..)) = (fields(&mut w), fields(&mut stock));
+             for ((key, val), (_, def)) in texts.into_iter().zip(plain) {
+-                if val != def {
++                // a layout is a file people share: what a note says stays with its owner
++                if val != def && key != "text" {
+                     m.insert(key.into(), val.clone().into());
+                 }
+             }
+@@ -213,6 +214,7 @@ mod tests {
+         let mut s = Settings::default();
+         let mut c = Widget::new(3, "clock");
+         (c.on, c.hours, c.font, c.ink, c.panel, c.cw, c.ch) = (true, "24".into(), "Iosevka".into(), "#ff0000".into(), "glass".into(), 200, 120);
++        c.text = "private".into();
+         c.x = -crate::widgets::MARGIN;
+         let mut g = Widget::new(1, "graph");
+         (g.on, g.x, g.y, g.source, g.style, g.frame) = (true, 960, 540, "ram".into(), "wave".into(), true);
+@@ -221,6 +223,7 @@ mod tests {
+         let [c, g] = &build(&l, 1920, 1080, 5)[..] else { panic!("both come back") };
+         assert_eq!((c.hours.as_str(), c.font.as_str(), c.ink.as_str(), c.panel.as_str(), c.cw, c.ch), ("24", "Iosevka", "#ff0000", "glass", 200, 120));
+         assert_eq!((c.fx * 1920.0).round() as i32, -crate::widgets::MARGIN, "flush left stays flush left");
++        assert_eq!(c.text, "", "a shared file does not carry what a note says");
+         assert_eq!((g.kind.as_str(), g.source.as_str(), g.style.as_str(), g.x, g.y, g.frame), ("graph", "ram", "wave", 960, 540, true));
+     }
+ }

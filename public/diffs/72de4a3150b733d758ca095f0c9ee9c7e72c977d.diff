@@ -1,0 +1,139 @@
+left 0 cut 0
+diff --git a/xcywm/apps/shot/i18n/pairs.tsv b/xcywm/apps/shot/i18n/pairs.tsv
+index f529f50..36a7f30 100644
+--- a/xcywm/apps/shot/i18n/pairs.tsv
++++ b/xcywm/apps/shot/i18n/pairs.tsv
+@@ -57,3 +57,4 @@ QR-код не найден	no QR code found
+ щёлкни или enter — весь монитор · esc — отмена	click or enter for the whole monitor · esc to cancel
+ щёлкни по окну · enter — окно под курсором · esc — отмена	click a window · enter for the one under the cursor · esc to cancel
+ экран	screen
++без системного звука (pactl не нашёл выход)	no system sound (pactl found no output)
+diff --git a/xcywm/apps/shot/i18n/pt_br.tsv b/xcywm/apps/shot/i18n/pt_br.tsv
+index 400fd9a..1b56f48 100644
+--- a/xcywm/apps/shot/i18n/pt_br.tsv
++++ b/xcywm/apps/shot/i18n/pt_br.tsv
+@@ -58,3 +58,4 @@ text to clipboard (tesseract)	texto para a área de transferência (tesseract)
+ thickness · wheel	espessura · roda do mouse
+ undo · ctrl+z	desfazer · ctrl+z
+ window	janela
++no system sound (pactl found no output)	sem o som do sistema (o pactl não encontrou a saída)
+diff --git a/xcywm/apps/shot/src/app.rs b/xcywm/apps/shot/src/app.rs
+index e76b016..93480dd 100644
+--- a/xcywm/apps/shot/src/app.rs
++++ b/xcywm/apps/shot/src/app.rs
+@@ -82,7 +82,7 @@ pub struct App {
+ }
+ 
+ /// focused monitor: xcywm knows exactly; other compositors get the first
+-fn focused_output() -> Option<String> {
++pub(crate) fn focused_output() -> Option<String> {
+     xcywm_ipc::client::state().and_then(|st| xcywm_ipc::client::active_output(&st).map(str::to_string))
+ }
+ 
+diff --git a/xcywm/apps/shot/src/record.rs b/xcywm/apps/shot/src/record.rs
+index de15c21..eea485d 100644
+--- a/xcywm/apps/shot/src/record.rs
++++ b/xcywm/apps/shot/src/record.rs
+@@ -36,12 +36,40 @@ fn out_dir(cfg: &Cfg) -> PathBuf {
+ }
+ 
+ /// monitor of the default output (what plays): the sink name from pactl + ".monitor"
+-fn default_monitor() -> Option<String> {
+-    let o = Command::new("pactl").arg("get-default-sink").output().ok()?;
++fn default_monitor(mut pactl: Command, limit: std::time::Duration) -> Option<String> {
++    let o = xcywm_px::proc::output_within(pactl.arg("get-default-sink").stderr(Stdio::null()), limit).ok()?;
+     let s = String::from_utf8_lossy(&o.stdout).trim().to_string();
+     (o.status.success() && !s.is_empty()).then(|| format!("{s}.monitor"))
+ }
+ 
++/// the recorder's sound and picture arguments; true: the system sound asked for cannot be had
++fn options(
++    audio: bool,
++    setting: &str,
++    monitor: impl FnOnce() -> Option<String>,
++    geom: Option<&str>,
++    output: impl FnOnce() -> Option<String>,
++) -> (Vec<String>, bool) {
++    let mut v = vec![];
++    let mut silent = false;
++    // the --audio flag or the recordAudio setting (mic: the default source, system: the monitor of the default output)
++    match (audio, setting) {
++        // never the microphone in its place: the person asked for the computer's sound only
++        (_, "system") => match monitor() {
++            Some(d) => v.push(format!("--audio={d}")),
++            None => silent = true,
++        },
++        (true, _) | (_, "mic") => v.push("--audio".into()),
++        _ => {}
++    }
++    // with several monitors and neither, wf-recorder asks which one on its standard input and gives up
++    match geom {
++        Some(g) => v.extend(["-g".into(), g.into()]),
++        None => v.extend(output().into_iter().flat_map(|o| ["-o".into(), o])),
++    }
++    (v, silent)
++}
++
+ fn usage(msg: &str) -> i32 {
+     eprintln!("xcyshot record: {msg}");
+     2
+@@ -164,27 +192,9 @@ pub fn run(args: &[String], cfg: &Cfg) -> i32 {
+     if cfg.record_fps > 0 {
+         c.args(["-r", &cfg.record_fps.to_string()]);
+     }
+-    // sound: the --audio flag or the recordAudio setting (mic: the default source, system: the monitor of the default output)
+-    match (audio, cfg.record_audio.as_str()) {
+-        (_, "system") => match default_monitor() {
+-            Some(d) => {
+-                c.arg(format!("--audio={d}"));
+-            }
+-            None => {
+-                c.arg("--audio");
+-            }
+-        },
+-        (true, _) | (_, "mic") => {
+-            c.arg("--audio");
+-        }
+-        _ => {}
+-    }
+-    if let Some(g) = &geom {
+-        c.args(["-g", g]);
+-    } else if let Some(o) = &output {
+-        c.args(["-o", o]);
+-    }
+-    c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
++    let pactl = || default_monitor(Command::new("pactl"), std::time::Duration::from_secs(3));
++    let (more, silent) = options(audio, &cfg.record_audio, pactl, geom.as_deref(), || output.or_else(crate::app::focused_output));
++    c.args(more).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+     match c.spawn() {
+         Ok(mut child) => {
+             if let Err(e) = started(&mut child) {
+@@ -198,7 +208,8 @@ pub fn run(args: &[String], cfg: &Cfg) -> i32 {
+                 say(select("запись не началась", "recording did not start"), &format!("{}: {e}", xcywm_px::paths::record_pid().display()));
+                 return 1;
+             }
+-            say(select("запись идёт", "recording"), select("тот же жест — остановить", "run the same shortcut to stop"));
++            let no_sound = select("без системного звука (pactl не нашёл выход)", "no system sound (pactl found no output)");
++            say(select("запись идёт", "recording"), if silent { no_sound } else { select("тот же жест — остановить", "run the same shortcut to stop") });
+             0
+         }
+         Err(e) => {
+@@ -246,6 +257,18 @@ mod tests {
+         let _ = std::fs::remove_dir_all(&d);
+     }
+     #[test]
++    fn the_recorder_is_told_the_monitor_and_never_the_microphone_for_system_sound() {
++        let focused = || Some("DP-2".to_string());
++        assert_eq!(options(false, "system", || None, None, focused), (vec!["-o".into(), "DP-2".into()], true));
++        assert_eq!(options(true, "system", || Some("a.monitor".into()), Some("0,0 8x8"), focused).0, ["--audio=a.monitor", "-g", "0,0 8x8"]);
++        assert_eq!(options(true, "none", || None, None, || None), (vec!["--audio".into()], false));
++        let mut hung = Command::new("sh");
++        hung.args(["-c", "exec sleep 30", "sh"]);
++        let t = std::time::Instant::now();
++        assert_eq!(default_monitor(hung, std::time::Duration::from_millis(200)), None);
++        assert!(t.elapsed() < std::time::Duration::from_secs(20));
++    }
++    #[test]
+     fn record_flags_need_their_values() {
+         let cfg = Cfg::default();
+         let w = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();

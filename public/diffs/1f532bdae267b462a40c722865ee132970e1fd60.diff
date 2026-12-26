@@ -1,0 +1,75 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/iconsets.rs b/xcywm/shell/shell/src/iconsets.rs
+index 570e249..43fbc08 100644
+--- a/xcywm/shell/shell/src/iconsets.rs
++++ b/xcywm/shell/shell/src/iconsets.rs
+@@ -566,7 +566,17 @@ impl App {
+     }
+ }
+ 
+-/// xcysh icons [NAME|auto|add PATH] and xcysh cursor [NAME|xcywm|system|size N|add PATH]
++/// what `[name]` stores; oxcyde is the name on screen of the built-in cursor, whose stored id stays xcywm
++fn set_value<'a>(cursor: bool, name: &'a str, all: &[Found]) -> Option<&'a str> {
++    match name {
++        "oxcyde" | "xcywm" if cursor => Some("xcywm"),
++        "system" if cursor => Some(name),
++        "auto" if !cursor => Some(""),
++        _ => all.iter().any(|f| (if cursor { f.cursors } else { f.icons }) && f.name == name).then_some(name),
++    }
++}
++
++/// xcysh icons [NAME|auto|add PATH] and xcysh cursor [NAME|oxcyde|system|size N|add PATH]
+ pub fn cli(y: &crate::cmd::Sty, cursor: bool, args: &[&str]) -> i32 {
+     let s = crate::config::Settings::load();
+     let all = installed();
+@@ -649,14 +659,10 @@ pub fn cli(y: &crate::cmd::Sty, cursor: bool, args: &[&str]) -> i32 {
+                 2
+             }
+         },
+-        [name] => {
+-            let name = *name;
+-            let ok = if cursor {
+-                matches!(name, "xcywm" | "system") || all.iter().any(|f| f.cursors && f.name == name)
+-            } else {
+-                name == "auto" || all.iter().any(|f| f.icons && f.name == name)
+-            };
+-            if !ok {
++        [name] => match set_value(cursor, name, &all) {
++            Some(v) if cursor => save("cursor", v.into(), "--cursor"),
++            Some(v) => save("iconTheme", v.into(), "--icons"),
++            None => {
+                 eprintln!(
+                     " {} {}",
+                     y.bad("✕"),
+@@ -667,17 +673,12 @@ pub fn cli(y: &crate::cmd::Sty, cursor: bool, args: &[&str]) -> i32 {
+                         name
+                     )
+                 );
+-                return 1;
+-            }
+-            if cursor {
+-                save("cursor", name.into(), "--cursor")
+-            } else {
+-                save("iconTheme", if name == "auto" { "" } else { name }.into(), "--icons")
++                1
+             }
+-        }
++        },
+         _ => {
+             eprintln!(
+-                " {} oxcyde {} [{}]",
++                " {} xcysh {} [{}]",
+                 y.bad("✕"),
+                 if cursor { "cursor" } else { "icons" },
+                 if cursor { "NAME | oxcyde | system | size N | add PATH" } else { "NAME | auto | add PATH" }
+@@ -690,6 +691,10 @@ pub fn cli(y: &crate::cmd::Sty, cursor: bool, args: &[&str]) -> i32 {
+ mod tests {
+     use super::*;
+     #[test]
++    fn the_documented_cursor_name_is_accepted_and_stored_as_its_id() {
++        assert_eq!(set_value(true, "oxcyde", &[]), Some("xcywm"));
++    }
++    #[test]
+     fn a_set_split_over_two_roots_points_at_the_folder_with_the_cursors() {
+         let f = |dir: &str, icons, cursors| Found { name: "X".into(), title: "X".into(), dir: dir.into(), icons, cursors };
+         let mut a = f("/usr/share/icons/X", true, false);

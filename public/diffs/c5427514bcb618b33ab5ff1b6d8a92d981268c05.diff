@@ -1,0 +1,136 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/widgets.rs b/xcywm/shell/shell/src/widgets.rs
+index 48a495c..9af24af 100644
+--- a/xcywm/shell/shell/src/widgets.rs
++++ b/xcywm/shell/shell/src/widgets.rs
+@@ -1167,6 +1167,15 @@ pub const RISE: i32 = 16; // headroom for the rise (render.rs)
+ fn unplaced(w: &Widget) -> bool {
+     w.fy < 0.0 && (w.x < 0 || w.y < 0)
+ }
++/// `size`: of the monitor the widget with this id stands on
++fn match_places(ws: &mut [Widget], size: impl Fn(u32) -> (i32, i32)) {
++    for w in ws {
++        let (ow, oh) = size(w.id);
++        if ow > 0 && oh > 0 {
++            match_place(w, ow as f32, oh as f32);
++        }
++    }
++}
+ /// old widgets (x, y only) get fractions once; pixels follow from them, so a mode or scale change keeps the place
+ fn match_place(w: &mut Widget, ow: f32, oh: f32) {
+     if w.fy >= 0.0 {
+@@ -1274,12 +1283,11 @@ pub fn layout_backup_exists() -> bool {
+ impl App {
+     /// which bare widgets stand on light wallpaper; hysteresis so one on the boundary does not flicker
+     pub fn widget_contrast(&mut self) {
+-        let out = self.focus_out();
+-        let (ow, oh) = self.output_size(&out);
+         let mut res = std::collections::HashMap::new();
+         for s in self.surfs.values() {
+             let SKind::Widget(id) = s.kind else { continue };
+             let r = R::new(s.margin.0, s.margin.1, s.w, s.h);
++            let (ow, oh) = self.output_size(&s.output);
+             let luma = match &self.st.wall {
+                 Some(img) => wall_luma(img, ow, oh, r),
+                 None => Some(if self.st.t.light { 0.9 } else { 0.1 }),
+@@ -1299,14 +1307,12 @@ impl App {
+         }
+     }
+     pub fn sync_widgets(&mut self) {
+-        let out = self.focus_out();
+-        if out.is_empty() {
++        if self.focus_out().is_empty() {
+             return;
+         }
+-        let (ow0, oh0) = self.output_size(&out);
+-        if ow0 > 0 && oh0 > 0 {
+-            self.st.set.widgets.iter_mut().for_each(|w| match_place(w, ow0 as f32, oh0 as f32));
+-        }
++        let mut placed = std::mem::take(&mut self.st.set.widgets);
++        match_places(&mut placed, |id| self.output_size(&self.widget_out(id)));
++        self.st.set.widgets = placed;
+         let want: Vec<Widget> = self.st.set.widgets.iter().filter(|w| w.on && !self.st.locked).cloned().collect();
+         let have: Vec<(u32, u32)> =
+             self.surfs.iter().filter(|(_, s)| !s.closing).filter_map(|(sid, s)| if let SKind::Widget(id) = s.kind { Some((*sid, id)) } else { None }).collect();
+@@ -1315,14 +1321,14 @@ impl App {
+                 self.close(*sid);
+             }
+         }
+-        let (top, _, _, left) = self.bar_reserve(&out);
+-        let mut auto_y = top + 40;
++        let mut auto_y = 40;
+         for w in want {
++            let out = self.widget_out(w.id);
+             let (ww, wh) = size_of(&w);
+             let (mut x, mut y) = (w.x, w.y);
+             if unplaced(&w) {
+-                x = left + 48;
+-                y = auto_y;
++                let (top, _, _, left) = self.bar_reserve(&out);
++                (x, y) = (left + 48, top + auto_y);
+                 auto_y += wh + 16;
+             }
+             let (x0, x1, y0, y1) = self.widget_bounds(&out, ww, wh);
+@@ -1362,6 +1368,10 @@ impl App {
+         }
+         self.widget_contrast();
+     }
++    /// where the widget stands; a new one comes to the focused monitor
++    fn widget_out(&self, id: u32) -> String {
++        self.surfs.values().find(|s| s.kind == SKind::Widget(id) && !s.closing).map_or_else(|| self.focus_out(), |s| s.output.clone())
++    }
+     /// between the bars, inside the monitor; the headroom may go under the top bar
+     pub fn widget_bounds(&self, out: &str, ww: i32, wh: i32) -> (i32, i32, i32, i32) {
+         let (ow, oh) = self.output_size(out);
+@@ -1443,21 +1453,17 @@ impl App {
+         self.settings_changed();
+     }
+     pub fn save_layout(&mut self) {
+-        let out = self.focus_out();
+-        if out.is_empty() {
+-            return;
+-        }
+-        let (ow, oh) = self.output_size(&out);
+-        let dir = crate::layouts::user_dir();
+-        let n = (1..1000).find(|n| !dir.join(format!("my-layout-{n}.json")).exists()).unwrap_or(1000);
+-        let mut shown = self.st.set.clone();
+-        shown.widgets = as_shown(&shown.widgets, |id| self.surfs.values().find(|s| s.kind == SKind::Widget(id) && !s.closing).map(|s| s.margin));
+-        if shown.widgets.is_empty() {
++        let Some(first) = self.st.set.widgets.iter().find(|w| w.on).map(|w| w.id) else {
+             return self.toast_alert(
+                 "раскладка не сохранена",
+                 &crate::tf!("на столе нет виджетов", "no widgets on the desktop", "não há widgets na área de trabalho"),
+             );
+-        }
++        };
++        let (ow, oh) = self.output_size(&self.widget_out(first));
++        let dir = crate::layouts::user_dir();
++        let n = (1..1000).find(|n| !dir.join(format!("my-layout-{n}.json")).exists()).unwrap_or(1000);
++        let mut shown = self.st.set.clone();
++        shown.widgets = as_shown(&shown.widgets, |id| self.surfs.values().find(|s| s.kind == SKind::Widget(id) && !s.closing).map(|s| s.margin));
+         let json = crate::layouts::snapshot_json(&format!("My layout {n}"), &shown, ow, oh);
+         match crate::config::write_state(&dir.join(format!("my-layout-{n}.json")), &json, "the layout") {
+             Ok(()) => crate::layouts::invalidate(),
+@@ -1503,7 +1509,7 @@ impl App {
+         let Some(w) = self.st.set.widgets.iter().find(|w| w.id == id).cloned() else { return };
+         let (x, y) = self.surfs.values().find(|s| s.kind == SKind::Widget(id)).map(|s| s.margin).unwrap_or((100, 100));
+         let (ww, _) = size_of(&w);
+-        let out = self.focus_out();
++        let out = self.widget_out(id);
+         let title = crate::tf!("виджет: {}", "widget: {}", "widget: {}", crate::i18n::tr(crate::widgetkind::name(&w.kind)));
+         self.open_menu(MenuState::new(&out, x + ww - 30, y + 30, &title, widget_menu(&w)));
+     }
+@@ -1525,6 +1531,13 @@ mod tests {
+         assert!(!on_layout(&[w("", false)]) && !on_layout(&[]));
+     }
+     #[test]
++    fn a_widget_is_placed_by_the_monitor_it_stands_on() {
++        let at = |id| Widget { id, x: 5, y: 5, fx: 0.5, fy: 0.25, ..Default::default() };
++        let mut ws = [at(1), at(2), at(3)];
++        match_places(&mut ws, |id| [(1920, 1080), (3840, 2160), (0, 0)][id as usize - 1]);
++        assert_eq!(ws.map(|w| (w.x, w.y)), [(960, 270), (1920, 540), (5, 5)]);
++    }
++    #[test]
+     fn removing_the_selected_widget_moves_the_selection() {
+         let mut st = crate::app::State::new(crate::config::Settings::default(), Default::default());
+         st.set.widgets = [1, 2].map(|id| crate::config::Widget { id, ..Default::default() }).to_vec();

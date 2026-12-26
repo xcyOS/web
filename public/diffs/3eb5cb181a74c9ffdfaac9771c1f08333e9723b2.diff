@@ -1,0 +1,49 @@
+left 0 cut 0
+diff --git a/system/srcpkgs/oxcy/template b/system/srcpkgs/oxcy/template
+index e96353d..37c4782 100644
+--- a/system/srcpkgs/oxcy/template
++++ b/system/srcpkgs/oxcy/template
+@@ -9,8 +9,8 @@
+ # xcyOS tags releases; `oxcy build oxcy` packs the checkout instead.
+ pkgname=oxcy
+ version=0.1.0
+-revision=57
+-_commit=00b3e89a3d37191fa0c9b6b177fd8c73c26c0f88
++revision=58
++_commit=32f5190be1b8c6551f97a04618bab8e6f52a966e
+ build_style=cargo
+ # the Cargo workspace lives in tools/ of the repository tarball
+ build_wrksrc=tools
+@@ -25,7 +25,7 @@ license="GPL-3.0-or-later"
+ homepage="https://os.xcy.cx"
+ wrksrc="oxcy-${_commit}"
+ distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+-checksum=8c24ad3f02a6771f59753f36b47b7ec009945cf1be2dee4eb174bdf2429ec688
++checksum=491332ac1d15d0fdf909b0e45891889eae4cc1a13ea92093a55b790f73b1a940
+ # ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/oxcy/template
+ 
+ post_install() {
+diff --git a/system/srcpkgs/xcywm/template b/system/srcpkgs/xcywm/template
+index 24482d5..db155da 100644
+--- a/system/srcpkgs/xcywm/template
++++ b/system/srcpkgs/xcywm/template
+@@ -31,8 +31,8 @@
+ #     checks both.
+ pkgname=xcywm
+ version=0.1.0
+-revision=57
+-_commit=00b3e89a3d37191fa0c9b6b177fd8c73c26c0f88
++revision=58
++_commit=32f5190be1b8c6551f97a04618bab8e6f52a966e
+ build_style=cargo
+ build_wrksrc=xcywm
+ build_helper="qemu"
+@@ -49,7 +49,7 @@ license="GPL-3.0-or-later, MIT"
+ homepage="https://os.xcy.cx"
+ wrksrc="oxcy-${_commit}"
+ distfiles="https://github.com/xcyOS/oxcy/archive/${_commit}.tar.gz>${pkgname}-${version}.tar.gz"
+-checksum=8c24ad3f02a6771f59753f36b47b7ec009945cf1be2dee4eb174bdf2429ec688
++checksum=491332ac1d15d0fdf909b0e45891889eae4cc1a13ea92093a55b790f73b1a940
+ # ^ VERIFY-AT-BUILD: refresh with xgensum -i srcpkgs/xcywm/template
+ 
+ _programs="xcysh xcywm-agents xcywm-updates xcywm-game

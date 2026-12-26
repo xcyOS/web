@@ -1,0 +1,81 @@
+left 0 cut 0
+diff --git a/xcywm/apps/files/src/cmds.rs b/xcywm/apps/files/src/cmds.rs
+index c6e02fb..39d6e63 100644
+--- a/xcywm/apps/files/src/cmds.rs
++++ b/xcywm/apps/files/src/cmds.rs
+@@ -416,7 +416,7 @@ impl Fm {
+                 match kind {
+                     ops::Kind::Move if !undo_moved.is_empty() => self.undo.push(Undo::Moved(undo_moved)),
+                     ops::Kind::Trash if !pairs.is_empty() => {
+-                        self.undo.push(Undo::Trashed(pairs.clone()));
++                        self.undo.push(Undo::Trashed(pairs.iter().map(|(o, t)| (o.clone(), t.clone(), crate::trash::record(t))).collect()));
+                         self.toast(crate::tf!(
+                             "в корзине: {} · ctrl+z — вернуть",
+                             "moved to trash: {} · ctrl+z to undo",
+@@ -514,8 +514,14 @@ impl Fm {
+             Undo::Trashed(pairs) => {
+                 let mut n = 0;
+                 let mut failed = vec![];
+-                for (orig, t) in pairs {
+-                    match crate::trash::restore_to(&t, &orig) {
++                for (orig, t, was) in pairs {
++                    // the trash was emptied elsewhere and another file took the name since: not ours to bring back
++                    let back = if crate::trash::record(&t) == was {
++                        crate::trash::restore_to(&t, &orig)
++                    } else {
++                        Err(crate::tf!("в корзине его уже нет", "it is no longer in the trash", "já não está na lixeira"))
++                    };
++                    match back {
+                         Ok(_) => n += 1,
+                         Err(e) => failed.push(format!("{}: {e}", orig.display())),
+                     }
+@@ -608,6 +614,19 @@ mod tests {
+         assert!(fm.toast.is_some() && fm.clip.is_none());
+     }
+     #[test]
++    fn undo_does_not_bring_back_a_later_file_of_the_same_trash_name() {
++        let d = crate::testdir("undo-trash-name");
++        let (orig, t) = (d.join("a"), d.join("Trash/files/a"));
++        crate::put(&d, &[("Trash/files/a", "mine"), ("Trash/info/a.trashinfo", "deleted then")]);
++        let mut fm = crate::fm::Fm::new(crate::look::Look::load("files"), Default::default(), vec![], None);
++        let (pairs, merged) = (vec![(orig.clone(), t.clone())], vec![]);
++        fm.on_op(crate::ops::Ev::Done { id: 1, kind: crate::ops::Kind::Trash, errors: vec![], pairs, merged });
++        // the trash is emptied by another program, and another file of that name goes in
++        crate::put(&d, &[("Trash/files/a", "another"), ("Trash/info/a.trashinfo", "deleted later")]);
++        fm.undo();
++        assert!(!orig.exists() && t.exists(), "{:?}", fm.toast);
++    }
++    #[test]
+     fn closing_during_an_operation_asks_for_a_second_close() {
+         let mut fm = crate::fm::Fm::new(crate::look::Look::load("files"), Default::default(), vec![], None);
+         assert!(fm.may_close());
+diff --git a/xcywm/apps/files/src/fm.rs b/xcywm/apps/files/src/fm.rs
+index ef7f9eb..96716b7 100644
+--- a/xcywm/apps/files/src/fm.rs
++++ b/xcywm/apps/files/src/fm.rs
+@@ -390,7 +390,8 @@ pub struct Job {
+ 
+ pub enum Undo {
+     Moved(Vec<(PathBuf, PathBuf)>),
+-    Trashed(Vec<(PathBuf, PathBuf)>),
++    /// from, in the trash, the trash record as it was then
++    Trashed(Vec<(PathBuf, PathBuf, Option<Vec<u8>>)>),
+     Created(Vec<PathBuf>),
+     Renamed(PathBuf, PathBuf),
+     /// a batch rename: (was, became), in one folder
+diff --git a/xcywm/apps/files/src/trash.rs b/xcywm/apps/files/src/trash.rs
+index 74d9268..23c5450 100644
+--- a/xcywm/apps/files/src/trash.rs
++++ b/xcywm/apps/files/src/trash.rs
+@@ -156,6 +156,11 @@ pub fn restore_to(trashed: &Path, orig: &Path) -> Result<PathBuf, String> {
+     Ok(dst)
+ }
+ 
++/// what tells the item in the trash from a later one that takes its name
++pub fn record(p: &Path) -> Option<Vec<u8>> {
++    std::fs::read(info_of(p)).ok()
++}
++
+ pub fn forget(p: &Path) {
+     let _ = std::fs::remove_file(info_of(p));
+ }

@@ -1,0 +1,118 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/click.rs b/xcywm/shell/shell/src/click.rs
+index d130a6d..0386426 100644
+--- a/xcywm/shell/shell/src/click.rs
++++ b/xcywm/shell/shell/src/click.rs
+@@ -49,7 +49,6 @@ impl App {
+             self.close_menu();
+             return;
+         }
+-        // right click on a settings row restores its default
+         if button == 0x111 && kind == Some(SKind::Modal) && self.st.modal == Some(Modal::Settings) {
+             if let Some(k) = a.setting_key() {
+                 if self.st.set.reset_key(k) {
+@@ -62,7 +61,6 @@ impl App {
+         if self.settings_click(&a) {
+             return;
+         }
+-        // Y4: right click opens a tile's settings; left runs it and waits for the result
+         if let Act::Tile(k) = a {
+             if button == RMB {
+                 let target = match crate::control::settings_of(k) {
+diff --git a/xcywm/shell/shell/src/dbus.rs b/xcywm/shell/shell/src/dbus.rs
+index a312b8e..0a41330 100644
+--- a/xcywm/shell/shell/src/dbus.rs
++++ b/xcywm/shell/shell/src/dbus.rs
+@@ -488,7 +488,6 @@ fn pixmap(v: Option<OwnedValue>) -> Option<Img> {
+ 
+ fn item_state(bus: &str, path: &str) -> Option<TrayEv> {
+     let c = CONN.get()?;
+-    // one call with the 5 s limit; a caching proxy adds a match rule and asks again for each property the item lacks
+     let mut all: HashMap<String, OwnedValue> =
+         match c.call_method(Some(bus), path, Some("org.freedesktop.DBus.Properties"), "GetAll", &("org.kde.StatusNotifierItem",)) {
+             Ok(m) => m.body().deserialize().ok()?,
+diff --git a/xcywm/shell/shell/src/night.rs b/xcywm/shell/shell/src/night.rs
+index 8b34061..7003ac8 100644
+--- a/xcywm/shell/shell/src/night.rs
++++ b/xcywm/shell/shell/src/night.rs
+@@ -1,5 +1,4 @@
+-// Night light: evening colours warmer. xcywm's gamma LUT does the work; the shell only hands the switch over (to `oxcy nightlight`, whose settings file is the
+-// single record). The `night` bar module shows and toggles it.
++// Night light. xcywm's gamma LUT does the work; the shell only hands the switch over, to `oxcy nightlight` where there is one (its file is the record).
+ // i18n: inline pairs
+ use crate::app::{App, SKind};
+ use crate::config::Settings;
+@@ -31,7 +30,6 @@ pub fn geo(s: &str) -> Option<(f64, f64)> {
+     ((-90.0..=90.0).contains(&lat) && (-180.0..=180.0).contains(&lon)).then_some((lat, lon))
+ }
+ 
+-/// through `oxcy nightlight` where there is one: its settings are the single record
+ pub fn native() -> bool {
+     crate::xcywm::active()
+ }
+diff --git a/xcywm/shell/shell/src/prefs.rs b/xcywm/shell/shell/src/prefs.rs
+index 3da9d4d..b5e6167 100644
+--- a/xcywm/shell/shell/src/prefs.rs
++++ b/xcywm/shell/shell/src/prefs.rs
+@@ -94,8 +94,7 @@ impl App {
+             self.alert_write(&m);
+         }
+     }
+-    /// settings were written: remember them as "on disk" and the previous state in the undo history (except undo itself); identical ones in a row are not piled
+-    /// up
++    /// remembers what is on disk; the state before it goes to the undo history (except after undo itself, and never twice in a row)
+     pub(crate) fn remember_saved(&mut self, j: String) {
+         if j == self.set_saved {
+             return;
+@@ -246,7 +245,6 @@ impl App {
+             let _ = tx.send(Msg::Theme);
+         });
+     }
+-    /// one notch, for the wheel and the arrow keys
+     pub fn slider_notch(&mut self, key: &str, from: f32, to: f32, segs: i32, up: bool) {
+         self.slider_set(key, notch(&self.st.set, key, from, to, segs, up));
+     }
+@@ -315,7 +313,6 @@ fn save_failed_body(why: String, safe: bool) -> String {
+     )
+ }
+ 
+-// from the stored value in its own units, not the 0..1 where the knob is drawn
+ fn notch(s: &Settings, key: &str, from: f32, to: f32, segs: i32, up: bool) -> f32 {
+     let step = (to - from) / segs.max(1) as f32;
+     (settings_get_f32(s, key) + if up { step } else { -step }).clamp(from, to)
+diff --git a/xcywm/shell/shell/src/pulsesub.rs b/xcywm/shell/shell/src/pulsesub.rs
+index 290be05..63d7764 100644
+--- a/xcywm/shell/shell/src/pulsesub.rs
++++ b/xcywm/shell/shell/src/pulsesub.rs
+@@ -197,7 +197,6 @@ mod tests {
+         }
+         sub.s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+         let e = sub.next();
+-        // put the volume back before anything can panic: the person's sink must not be left 1 % louder
+         let _ = std::process::Command::new("pactl").args(["set-sink-volume", "@DEFAULT_SINK@", "-1%"]).status();
+         assert_eq!(e.expect("an event within 5 s").facility, SINK);
+     }
+diff --git a/xcywm/shell/shell/src/recolor.rs b/xcywm/shell/shell/src/recolor.rs
+index 927028e..d5facf2 100644
+--- a/xcywm/shell/shell/src/recolor.rs
++++ b/xcywm/shell/shell/src/recolor.rs
+@@ -354,7 +354,6 @@ pub fn run(args: &[String]) -> i32 {
+             return 1;
+         }
+     };
+-    // the other steps still run, and the caller hears that one failed
+     let failed = std::cell::Cell::new(false);
+     let report = |what: &str, r: Res| {
+         if let Err(e) = r {
+diff --git a/xcywm/shell/shell/src/recolor_before.rs b/xcywm/shell/shell/src/recolor_before.rs
+index 184574c..d5f98c9 100644
+--- a/xcywm/shell/shell/src/recolor_before.rs
++++ b/xcywm/shell/shell/src/recolor_before.rs
+@@ -180,7 +180,6 @@ fn keep_current(dir: &Path, path: &Path, key: &str) -> io::Result<()> {
+     let to = dir.with_file_name(REPLACED);
+     std::fs::create_dir_all(&to)?;
+     let to = to.join(saved_name(key));
+-    // the copy of an earlier restore may be read-only, as its file was
+     let _ = std::fs::remove_file(&to);
+     std::fs::copy(path, to).map(drop)
+ }

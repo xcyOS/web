@@ -1,0 +1,234 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/skwd.rs b/xcywm/shell/shell/src/skwd.rs
+index 534d370..48882f9 100644
+--- a/xcywm/shell/shell/src/skwd.rs
++++ b/xcywm/shell/shell/src/skwd.rs
+@@ -161,13 +161,15 @@ impl App {
+         self.ensure_output_surfaces();
+     }
+     pub fn skwd_colors(&mut self) {
+-        let s = &mut self.st.set;
++        let s = &self.st.set;
+         let Some((a, light)) = self.st.skwd.colors.filter(|_| s.wall_skwd && s.wall_skwd_colors) else { return };
+-        let hex = format!("#{a:06x}");
++        self.wear_accent(a, light);
++    }
++    pub(crate) fn wear_accent(&mut self, a: u32, light: bool) {
++        let (s, hex) = (&mut self.st.set, format!("#{a:06x}"));
+         if hex != s.accent || light != s.light {
+-            s.accent = hex.clone();
+-            s.light = light;
+             self.st.hex.set(&hex);
++            (s.accent, s.light) = (hex, light);
+             self.settings_changed();
+         }
+     }
+@@ -188,7 +190,6 @@ mod tests {
+         assert_eq!(p.0, img);
+         let p = super::parse_pick(&json!({"type": "video", "path": d.join("v.mp4"), "thumb": th}).to_string()).unwrap();
+         assert_eq!((p.0, p.1.as_str()), (th.clone(), "video"));
+-        // gif is unreadable: the preview frame
+         assert_eq!(super::parse_pick(&json!({"type": "static", "path": d.join("a.gif"), "thumb": th}).to_string()).unwrap().0, th);
+         assert!(super::parse_pick(&json!({"type": "we", "path": "", "thumb": ""}).to_string()).is_none());
+         assert!(super::parse_pick(&json!({"type": "static", "path": "rel.png"}).to_string()).is_none());
+diff --git a/xcywm/shell/shell/src/wall.rs b/xcywm/shell/shell/src/wall.rs
+index 8168690..fe6faf2 100644
+--- a/xcywm/shell/shell/src/wall.rs
++++ b/xcywm/shell/shell/src/wall.rs
+@@ -93,7 +93,6 @@ pub fn source(st: &State) -> Option<PathBuf> {
+     }
+ }
+ 
+-/// unless skwd-wall drives the palette
+ fn accent_from_image(s: &Settings) -> bool {
+     s.wall_accent && !(s.wall_skwd && s.wall_skwd_colors)
+ }
+@@ -818,8 +817,7 @@ fn dots_only(old: &str, new: &str) -> bool {
+     old != new && old.rsplit_once('|').zip(new.rsplit_once('|')).is_some_and(|(o, n)| o.0 == n.0)
+ }
+ 
+-/// one picture serves every monitor, so it is made for the largest: made for the focused one, it would be read, baked and faded over at each step between
+-/// two that differ
++/// one picture serves every monitor: made for the focused one, it would be baked and faded over at each step to one of another size
+ fn bake_size(outs: impl Iterator<Item = (i32, i32)>) -> (i32, i32) {
+     outs.max_by_key(|&(w, h)| (i64::from(w) * i64::from(h), w)).unwrap_or((1920, 1080))
+ }
+@@ -963,14 +961,8 @@ impl App {
+         if previewing && accent_from_image(&self.st.set) {
+             self.preview_accent(accent);
+         }
+-        let s = &mut self.st.set;
+-        if let (Some(a), true, false) = (accent, accent_from_image(s), previewing) {
+-            let hex = format!("#{a:06x}");
+-            if hex != s.accent {
+-                s.accent = hex.clone();
+-                self.st.hex.set(&hex);
+-                self.settings_changed();
+-            }
++        if let (Some(a), true, false) = (accent, accent_from_image(&self.st.set), previewing) {
++            self.wear_accent(a, self.st.set.light);
+         }
+     }
+     /// the accent on the whole desktop without writing anything; None restores the saved one
+@@ -1093,8 +1085,7 @@ mod tests {
+     }
+     #[test]
+     fn an_older_wallpaper_job_does_not_hand_off() {
+-        use std::sync::atomic::AtomicU64;
+-        let newest = AtomicU64::new(2);
++        let newest = std::sync::atomic::AtomicU64::new(2);
+         assert!(!super::handoff_due(&newest, 1), "job 1 finished after job 2 started");
+         assert!(super::handoff_due(&newest, 2));
+     }
+@@ -1288,8 +1279,6 @@ mod tests {
+     }
+     #[test]
+     fn xcywm_gets_the_baked_file_and_the_dots() {
+-        use super::{xcywm_changes, xcywm_file, Dots};
+-        use std::path::Path;
+         let s = crate::config::Settings::default();
+         let t = s.theme_in(false);
+         let dots = Dots::new(&s, &t, None);
+@@ -1324,8 +1313,6 @@ mod tests {
+     }
+     #[test]
+     fn the_old_default_wallpaper_falls_back_to_the_palette_wall() {
+-        use super::{own_with, Settings, OLD_DEFAULT_WALLS};
+-        use std::path::PathBuf;
+         let mut s = Settings::default();
+         assert!(s.wallpaper.is_empty(), "the default is the palette wall");
+         assert_eq!(own_with(&s, |_| true), None);
+diff --git a/xcywm/shell/shell/src/walls.rs b/xcywm/shell/shell/src/walls.rs
+index 750a1dd..c799049 100644
+--- a/xcywm/shell/shell/src/walls.rs
++++ b/xcywm/shell/shell/src/walls.rs
+@@ -58,7 +58,6 @@ pub struct Walls {
+     pub opened: Option<std::time::Instant>,
+     pub leaving: Option<std::time::Instant>,
+     pub cur: usize,
+-    pub top: usize,
+     pub back: bool,
+     pub more: usize,
+     pub skipped: usize,             // unread formats: not in the deck, counted in the header
+@@ -537,7 +536,6 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
+             let cr = R::new(pic.x + k as i32 * cw, ly + 22, cw - 2, 12);
+             ui.cv.fill(cr, *c);
+             ui.cv.outline(cr, th.border, 1);
+-            // only if they fit whole
+             let hex = format!("{:06x}", c.0 & 0xffffff);
+             if front && ui.f.width(PX, &hex) <= cw {
+                 ui.cv.text_in(ui.f, PX, R::new(cr.x, cr.bottom() + 2, cw, 16), &hex, th.text_dim);
+@@ -555,8 +553,7 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
+ impl App {
+     pub fn walls_open(&mut self, back: bool) {
+         if self.st.modal == Some(Modal::Walls) {
+-            self.walls_back();
+-            return;
++            return self.walls_back();
+         }
+         self.walls_start(back);
+     }
+@@ -589,8 +586,7 @@ impl App {
+         let tiles: Arc<[PathBuf]> = std::iter::once(crate::wall::generated()).chain(files).collect();
+         let own = crate::wall::own(&self.st.set);
+         let cur = own.and_then(|p| tiles.iter().skip(1).position(|t| *t == p).map(|i| i + 1)).unwrap_or(0);
+-        let top = cur;
+-        let q = Arc::new((Mutex::new(Q { top, have: vec![false; tiles.len()], stop: false }), Condvar::new()));
++        let q = Arc::new((Mutex::new(Q { top: cur, have: vec![false; tiles.len()], stop: false }), Condvar::new()));
+         let tx = self.tx.clone();
+         spawn(tiles.clone(), q.clone(), move |i, img| tx.send(Msg::WallThumb(gen, i, img)).is_ok());
+         self.st.walls = Walls {
+@@ -598,7 +594,6 @@ impl App {
+             dir,
+             tiles,
+             cur,
+-            top,
+             more,
+             skipped,
+             read_error,
+@@ -645,12 +640,12 @@ impl App {
+             return;
+         }
+         // the same ring as the thread's window: a grid check dropped the left cards, which were remade ≈100 ms CPU each
+-        if ring(wl.top, wl.tiles.len(), HAND + SPARE).contains(&i) {
++        if ring(wl.cur, wl.tiles.len(), HAND + SPARE).contains(&i) {
+             if let Some(im) = &img {
+                 wl.accents.insert(i, crate::wall::accent_of_thumb(im, &self.st.set.wall_scheme));
+             }
+             wl.thumbs.insert(i, img.map(Rc::new));
+-            if ring(wl.top, wl.tiles.len(), HAND).contains(&i) {
++            if ring(wl.cur, wl.tiles.len(), HAND).contains(&i) {
+                 self.dirty(&SKind::Modal);
+             }
+         } else if let Some(w) = &wl.worker {
+@@ -662,14 +657,14 @@ impl App {
+     }
+     fn walls_sync(&mut self) {
+         let wl = &mut self.st.walls;
+-        let win = ring(wl.top, wl.tiles.len(), HAND + SPARE);
++        let win = ring(wl.cur, wl.tiles.len(), HAND + SPARE);
+         let gone: Vec<usize> = wl.thumbs.keys().copied().filter(|i| !win.contains(i)).collect();
+         for i in &gone {
+             wl.thumbs.remove(i);
+         }
+         if let Some(w) = &wl.worker {
+             if let Ok(mut q) = w.0 .0.lock() {
+-                q.top = wl.top;
++                q.top = wl.cur;
+                 for i in gone {
+                     q.have[i] = false;
+                 }
+@@ -704,10 +699,8 @@ impl App {
+         }
+         self.st.walls.cur = i;
+         self.st.walls.peek = false;
+-        self.st.walls.top = i;
+         self.walls_sync();
+         self.walls_preview(i);
+-        self.dirty(&SKind::Modal);
+     }
+     /// "set" and a short celebration, then the deck closes (at once without animations)
+     pub fn walls_choose(&mut self, i: usize) {
+@@ -935,23 +928,10 @@ pub fn mock(st: &mut State) {
+         }
+         // the front card full-screen, as the wallpaper layer shows the trial
+         if let Ok(full) = image::open(&tiles[cur]) {
+-            let f = crate::wall::upright(full, crate::wall::orientation_of(&tiles[cur])).thumbnail(1920, 1920).into_rgba8();
+-            let px = f.pixels().map(|p| 0xff00_0000 | (p.0[0] as u32) << 16 | (p.0[1] as u32) << 8 | p.0[2] as u32).collect();
+-            st.wall = Some(Rc::new(Img { w: f.width() as i32, h: f.height() as i32, px }));
++            let f = crate::wall::upright(full, crate::wall::orientation_of(&tiles[cur])).thumbnail(1920, 1920);
++            st.wall = Some(Rc::new(crate::icons::from_rgba(&f.into_rgba8())));
+         }
+-        st.walls = Walls {
+-            gen: 1,
+-            dir: d,
+-            tiles,
+-            thumbs,
+-            accents,
+-            cur,
+-            top: cur.saturating_sub(HAND),
+-            back: true,
+-            pick: true,
+-            previewing: Some(cur),
+-            ..Default::default()
+-        };
++        st.walls = Walls { gen: 1, dir: d, tiles, thumbs, accents, cur, back: true, pick: true, previewing: Some(cur), ..Default::default() };
+         return;
+     }
+     // walls-accent: suns of different colours so the palette strips differ (DH1)
+@@ -1046,7 +1026,6 @@ mod tests {
+         std::fs::write(d.join(".hidden.png"), b"x").unwrap();
+         std::fs::write(d.join("notes.txt"), b"x").unwrap();
+         std::fs::write(d.join("broken.png"), b"not a png").unwrap();
+-        // unread formats are counted; hidden files and texts are not
+         std::fs::write(d.join("photo.avif"), b"x").unwrap();
+         std::fs::write(d.join("scan.TIFF"), b"x").unwrap();
+         std::fs::write(d.join(".hidden.heic"), b"x").unwrap();
+@@ -1056,7 +1035,6 @@ mod tests {
+         let names: Vec<String> = v.iter().map(|p| file_name(p)).collect();
+         assert_eq!(names, ["A1.png", "b2.jpg", "b10.png", "broken.png"]);
+         assert_eq!(more, 0);
+-        // a broken one is None
+         for p in &v[..3] {
+             let img = make(p).unwrap();
+             assert_eq!((img.w, img.h), (TW - 6, TH - 6), "{}", p.display());

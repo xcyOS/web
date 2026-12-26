@@ -1,0 +1,54 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/cfgsnap.rs b/xcywm/shell/shell/src/cfgsnap.rs
+index 309c431..f99ca36 100644
+--- a/xcywm/shell/shell/src/cfgsnap.rs
++++ b/xcywm/shell/shell/src/cfgsnap.rs
+@@ -75,7 +75,8 @@ pub fn before_write() {
+ fn before_write_in(d: &Path, file: &Path, at: u64) {
+     // the running shell may write over a hand edit it has not adopted
+     keep_broken_in(file, d, at);
+-    if list_in(d).first().is_none_or(|(t, _, _)| at.saturating_sub(*t) >= EVERY) {
++    // either side of `at`: one stamped before the clock was set back would else block every copy until it catches up
++    if list_in(d).iter().all(|(t, ..)| at.abs_diff(*t) >= EVERY) {
+         take_in(d, file, "auto", at);
+     }
+ }
+@@ -450,6 +451,12 @@ mod tests {
+         std::fs::write(&cfg, r#"{"n":"after"}"#).unwrap();
+         assert!(take_in(&snaps, &cfg, "auto", 5).unwrap().exists());
+         assert_eq!(list_in(&snaps).len(), KEEP);
++        // the throttle goes on working there: one copy at the new time, then none for a while
++        for (n, at) in [(1, 1000), (2, 1001)] {
++            std::fs::write(&cfg, format!(r#"{{"n":"later{n}"}}"#)).unwrap();
++            before_write_in(&snaps, &cfg, at);
++        }
++        assert_eq!(list_in(&snaps).iter().filter(|s| (1000..1100).contains(&s.0)).map(|s| s.0).collect::<Vec<_>>(), [1000]);
+         for i in 0..KEEP_BROKEN as u64 + 1 {
+             std::fs::write(&cfg, format!("{{ nope {i}")).unwrap();
+             assert!(keep_broken_in(&cfg, &snaps, 900 - i).unwrap().exists(), "{i}");
+@@ -464,6 +471,9 @@ mod tests {
+             std::thread::sleep(std::time::Duration::from_millis(30));
+         }
+         assert_eq!(list_in(&snaps)[0].1, "before_restore", "number 1 is the latest write");
++        std::fs::write(&cfg, r#"{"a":3}"#).unwrap();
++        take_in(&snaps, &cfg, "manual", 900).unwrap();
++        assert_eq!(list_in(&snaps).len(), 3, "the same second and reason does not overwrite");
+     }
+     #[test]
+     fn a_broken_file_is_never_snapshotted_and_is_kept_aside() {
+@@ -505,15 +515,6 @@ mod tests {
+         assert!(!unusable(&cfg) && !unusable(&root.join("absent.json")));
+     }
+     #[test]
+-    fn two_snapshots_of_one_second_and_reason_both_survive() {
+-        let (_root, snaps, cfg) = tmp("same-second");
+-        std::fs::write(&cfg, r#"{"a":1}"#).unwrap();
+-        take_in(&snaps, &cfg, "preset", 900).unwrap();
+-        std::fs::write(&cfg, r#"{"a":2}"#).unwrap();
+-        take_in(&snaps, &cfg, "preset", 900).unwrap();
+-        assert_eq!(list_in(&snaps).len(), 2);
+-    }
+-    #[test]
+     fn restoring_round_trips_and_keeps_what_was_there() {
+         let (_root, snaps, cfg) = tmp("restore");
+         std::fs::write(&cfg, r#"{"v":"old"}"#).unwrap();

@@ -1,0 +1,688 @@
+left 0 cut 0
+diff --git a/xcywm/apps/files/src/archive.rs b/xcywm/apps/files/src/archive.rs
+index 9fa7b34..504e063 100644
+--- a/xcywm/apps/files/src/archive.rs
++++ b/xcywm/apps/files/src/archive.rs
+@@ -131,17 +131,8 @@ mod tests {
+         assert_eq!(s.top, vec![("proj".to_string(), true), ("notes.txt".to_string(), false), ("other".to_string(), true)]);
+         assert_eq!(s.total, 5);
+         assert!(!s.more);
+-    }
+-    #[test]
+-    fn a_folder_missing_from_the_list_is_still_a_folder() {
+-        let s = summarize(&l(&["a/b/c.txt"]), true);
+-        assert_eq!(s.top, vec![("a".to_string(), true)]);
+-        assert!(s.more);
+-    }
+-    #[test]
+-    fn blank_lines_are_skipped() {
+-        let s = summarize(&l(&["", "x", "  "]), false);
+-        assert_eq!((s.top.len(), s.total), (1, 1));
++        let s = summarize(&l(&["", "a/b/c.txt", "  "]), true);
++        assert_eq!((s.top, s.total, s.more), (vec![("a".to_string(), true)], 1, true));
+     }
+     #[test]
+     fn a_real_archive_is_listed_without_blocking() {
+diff --git a/xcywm/apps/files/src/batch.rs b/xcywm/apps/files/src/batch.rs
+index 698c43e..98fb207 100644
+--- a/xcywm/apps/files/src/batch.rs
++++ b/xcywm/apps/files/src/batch.rs
+@@ -4,8 +4,9 @@ use std::collections::{HashMap, HashSet};
+ use std::ffi::{OsStr, OsString};
+ use std::io;
+ use std::path::{Path, PathBuf};
+-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
++#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+ pub enum Case {
++    #[default]
+     Keep,
+     Lower,
+     Upper,
+@@ -30,8 +31,9 @@ impl Case {
+     }
+ }
+ 
+-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
++#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+ pub enum Num {
++    #[default]
+     Off,
+     /// "name 01"
+     After,
+@@ -55,7 +57,7 @@ impl Num {
+     }
+ }
+ 
+-#[derive(Clone, Debug)]
++#[derive(Clone, Debug, Default)]
+ pub struct Rule {
+     pub find: String,
+     pub replace: String,
+@@ -70,11 +72,6 @@ impl Rule {
+         Rule { find: f[0].text.clone(), replace: f[1].text.clone(), prefix: f[2].text.clone(), suffix: f[3].text.clone(), case, num }
+     }
+ }
+-impl Default for Rule {
+-    fn default() -> Rule {
+-        Rule { find: String::new(), replace: String::new(), prefix: String::new(), suffix: String::new(), case: Case::Keep, num: Num::Off }
+-    }
+-}
+ 
+ fn title_case(s: &str) -> String {
+     let mut out = String::with_capacity(s.len());
+diff --git a/xcywm/apps/files/src/cmds.rs b/xcywm/apps/files/src/cmds.rs
+index 39d6e63..40841e1 100644
+--- a/xcywm/apps/files/src/cmds.rs
++++ b/xcywm/apps/files/src/cmds.rs
+@@ -97,8 +97,7 @@ impl Fm {
+                 }
+                 let t = self.v().targets();
+                 if self.cfg.confirm_trash && !t.is_empty() {
+-                    self.dlg =
+-                        Some((Dlg::Confirm { title: "в корзину".into(), text: count_text(&t), ok: "в корзину".into(), cmd: Cmd::TrashNow(t) }, Instant::now()));
++                    self.confirm("в корзину", count_text(&t), "в корзину", Cmd::TrashNow(t));
+                 } else {
+                     self.run(Cmd::TrashNow(t));
+                 }
+@@ -109,10 +108,7 @@ impl Fm {
+                 if t.is_empty() {
+                     return;
+                 }
+-                self.dlg = Some((
+-                    Dlg::Confirm { title: "удалить навсегда".into(), text: count_text(&t), ok: "удалить".into(), cmd: Cmd::DeleteNow(t) },
+-                    Instant::now(),
+-                ));
++                self.confirm("удалить навсегда", count_text(&t), "удалить", Cmd::DeleteNow(t));
+             }
+             Cmd::DeleteNow(t) => self.job(ops::Kind::Delete, t, PathBuf::new(), String::new()),
+             Cmd::Restore => {
+@@ -120,59 +116,24 @@ impl Fm {
+                 self.job(ops::Kind::Restore, t, PathBuf::new(), String::new());
+             }
+             Cmd::EmptyTrash => {
+-                self.dlg = Some((
+-                    Dlg::Confirm {
+-                        title: "очистить корзину".into(),
+-                        text: crate::tf!(
+-                            "файлов в корзине: {}. Вернуть их будет нельзя.",
+-                            "{} items in the trash. They cannot be restored.",
+-                            "{} itens na lixeira. Eles não poderão ser restaurados.",
+-                            self.trash_n
+-                        ),
+-                        ok: "очистить".into(),
+-                        cmd: Cmd::EmptyTrashNow,
+-                    },
+-                    Instant::now(),
+-                ));
++                let text = crate::tf!(
++                    "файлов в корзине: {}. Вернуть их будет нельзя.",
++                    "{} items in the trash. They cannot be restored.",
++                    "{} itens na lixeira. Eles não poderão ser restaurados.",
++                    self.trash_n
++                );
++                self.confirm("очистить корзину", text, "очистить", Cmd::EmptyTrashNow);
+             }
+             Cmd::EmptyTrashNow => match crate::trash::all_files() {
+                 Ok(all) => self.job(ops::Kind::Delete, all, PathBuf::new(), String::new()),
+                 Err(e) => self.toast(e),
+             },
+-            Cmd::NewFolder => {
+-                self.dlg = Some((
+-                    Dlg::Name {
+-                        kind: NameKind::NewFolder,
+-                        f: {
+-                            let mut f = Field::default();
+-                            f.set(crate::i18n::tr("новая папка"));
+-                            f
+-                        },
+-                        err: String::new(),
+-                    },
+-                    Instant::now(),
+-                ))
+-            }
+-            Cmd::NewFile => {
+-                self.dlg = Some((
+-                    Dlg::Name {
+-                        kind: NameKind::NewFile,
+-                        f: {
+-                            let mut f = Field::default();
+-                            f.set(crate::i18n::tr("новый файл.txt"));
+-                            f
+-                        },
+-                        err: String::new(),
+-                    },
+-                    Instant::now(),
+-                ))
+-            }
++            Cmd::NewFolder => self.ask_name(NameKind::NewFolder, crate::i18n::tr("новая папка")),
++            Cmd::NewFile => self.ask_name(NameKind::NewFile, crate::i18n::tr("новый файл.txt")),
+             Cmd::Compress(ext) => {
+                 let t = self.v().targets();
+                 let base = if t.len() == 1 { crate::fsx::file_label(&t[0]) } else { crate::i18n::tr("архив").to_string() };
+-                let mut f = Field::default();
+-                f.set(&format!("{base}.{ext}"));
+-                self.dlg = Some((Dlg::Name { kind: NameKind::Compress(t), f, err: String::new() }, Instant::now()));
++                self.ask_name(NameKind::Compress(t), &format!("{base}.{ext}"));
+             }
+             Cmd::Extract => {
+                 let t: Vec<PathBuf> = self.v().targets();
+@@ -378,6 +339,14 @@ impl Fm {
+             self.set_active(1 - self.tabv().active);
+         }
+     }
++    fn ask_name(&mut self, kind: NameKind, text: &str) {
++        let mut f = Field::default();
++        f.set(text);
++        self.dlg = Some((Dlg::Name { kind, f, err: String::new() }, Instant::now()));
++    }
++    fn confirm(&mut self, title: &str, text: String, ok: &str, cmd: Cmd) {
++        self.dlg = Some((Dlg::Confirm { title: title.into(), text, ok: ok.into(), cmd }, Instant::now()));
++    }
+     pub fn job(&mut self, kind: ops::Kind, srcs: Vec<PathBuf>, dst: PathBuf, name: impl Into<std::ffi::OsString>) {
+         if srcs.is_empty() {
+             return;
+@@ -621,7 +590,6 @@ mod tests {
+         let mut fm = crate::fm::Fm::new(crate::look::Look::load("files"), Default::default(), vec![], None);
+         let (pairs, merged) = (vec![(orig.clone(), t.clone())], vec![]);
+         fm.on_op(crate::ops::Ev::Done { id: 1, kind: crate::ops::Kind::Trash, errors: vec![], pairs, merged });
+-        // the trash is emptied by another program, and another file of that name goes in
+         crate::put(&d, &[("Trash/files/a", "another"), ("Trash/info/a.trashinfo", "deleted later")]);
+         fm.undo();
+         assert!(!orig.exists() && t.exists(), "{:?}", fm.toast);
+diff --git a/xcywm/apps/files/src/devices.rs b/xcywm/apps/files/src/devices.rs
+index f5c6aa6..4626a08 100644
+--- a/xcywm/apps/files/src/devices.rs
++++ b/xcywm/apps/files/src/devices.rs
+@@ -238,23 +238,20 @@ impl Fm {
+             ));
+         }
+         let Some(tx) = self.tx.clone() else { return };
++        if !on {
++            if d.mount.as_ref().is_some_and(|m| self.v().dir.starts_with(m)) {
++                self.go(crate::paths::home());
++            }
++            self.toast(crate::tf!("отключаю {}…", "unmounting {}…", "desmontando {}…", d.title()));
++        }
+         if d.kind != places::DevKind::Disk {
+             return self.mount_remote(d, on, tx);
+         }
+         if on && d.locked {
+             return self.unlock_dlg(&d.dev, d.title());
+         }
+-        self.toast(if on {
+-            crate::tf!("подключаю {}…", "mounting {}…", "montando {}…", d.title())
+-        } else {
+-            crate::tf!("отключаю {}…", "unmounting {}…", "desmontando {}…", d.title())
+-        });
+-        if !on {
+-            if let Some(m) = &d.mount {
+-                if self.v().dir.starts_with(m) {
+-                    self.go(crate::paths::home());
+-                }
+-            }
++        if on {
++            self.toast(crate::tf!("подключаю {}…", "mounting {}…", "montando {}…", d.title()));
+         }
+         let (disks, net, servers) = (self.cfg.devices, self.cfg.network, self.cfg.servers.clone());
+         std::thread::spawn(move || {
+@@ -298,12 +295,6 @@ impl Fm {
+             self.remote_mount(d.uri.clone(), crate::remote::Auth::default());
+             return;
+         }
+-        if let Some(m) = &d.mount {
+-            if self.v().dir.starts_with(m) {
+-                self.go(crate::paths::home());
+-            }
+-        }
+-        self.toast(crate::tf!("отключаю {}…", "unmounting {}…", "desmontando {}…", d.title()));
+         let (disks, net, servers) = (self.cfg.devices, self.cfg.network, self.cfg.servers.clone());
+         std::thread::spawn(move || {
+             let err = crate::remote::unmount(&d).err();
+diff --git a/xcywm/apps/files/src/dialogs.rs b/xcywm/apps/files/src/dialogs.rs
+index d8396b4..0be04f6 100644
+--- a/xcywm/apps/files/src/dialogs.rs
++++ b/xcywm/apps/files/src/dialogs.rs
+@@ -29,13 +29,6 @@ pub(crate) fn dlg_frame(ui: &mut Ui, fm: &Fm, born: Instant, (w, h): (i32, i32),
+     r
+ }
+ 
+-fn dissolve_dlg(ui: &mut Ui, fm: &Fm, born: Instant, r: R) {
+-    let k = fm.look.ease(born, 220.0);
+-    if k < 1.0 {
+-        ui.cv.dissolve_rect(R::new(r.x, r.y, r.w + 6, r.h + 6), k, 2);
+-    }
+-}
+-
+ pub(crate) fn buttons(ui: &mut Ui, r: R, list: &[(&str, &'static str, Tone)]) {
+     let mut x = r.right() - 14;
+     for (label, act, tone) in list.iter().rev() {
+@@ -319,7 +312,7 @@ pub(crate) fn dialog(ui: &mut Ui, fm: &Fm, d: &Dlg, born: Instant, w: i32, h: i3
+                     sep_drawn = true;
+                 }
+                 if y + rh >= lr.y && y <= lr.bottom() {
+-                    if let Some(a) = fm.apps_ref().and_then(|ap| ap.all.get(*idx)) {
++                    if let Some(a) = fm.apps.as_ref().and_then(|ap| ap.all.get(*idx)) {
+                         let row = R::new(lr.x, y, lr.w, rh - 2);
+                         let hov = ui.hover(row);
+                         if n == *sel {
+@@ -349,7 +342,10 @@ pub(crate) fn dialog(ui: &mut Ui, fm: &Fm, d: &Dlg, born: Instant, w: i32, h: i3
+         }
+         Dlg::Settings => settings(ui, fm, born, w, h),
+     };
+-    dissolve_dlg(ui, fm, born, r);
++    let k = fm.look.ease(born, 220.0);
++    if k < 1.0 {
++        ui.cv.dissolve_rect(R::new(r.x, r.y, r.w + 6, r.h + 6), k, 2);
++    }
+ }
+ 
+ /// the size row of the properties: a total that missed unreadable places says so, never passes as final
+@@ -411,7 +407,8 @@ fn props(
+     kv(ui, "размер", &size);
+     if let Some(e) = &e {
+         kv(ui, "где", &e.path.parent().map(fsx::pretty).unwrap_or_default());
+-        kv(ui, "изменён", &fsx::full_time(e.mtime));
++        let a = xcywm_px::time::local_tm(e.mtime);
++        kv(ui, "изменён", &format!("{:02}.{:02}.{} {:02}:{:02}", a.day, a.mon, a.year, a.hour, a.min));
+         kv(ui, "владелец", owner);
+         if e.link {
+             if let Ok(tg) = std::fs::read_link(&e.path) {
+diff --git a/xcywm/apps/files/src/fm.rs b/xcywm/apps/files/src/fm.rs
+index 96716b7..eb00157 100644
+--- a/xcywm/apps/files/src/fm.rs
++++ b/xcywm/apps/files/src/fm.rs
+@@ -382,7 +382,6 @@ pub struct Job {
+     pub done: u64,
+     pub total: u64,
+     pub name: String,
+-    /// its sources and destination
+     pub at: Vec<PathBuf>,
+     pub stop: Arc<AtomicBool>,
+     pub pause: Arc<AtomicBool>,
+@@ -390,7 +389,6 @@ pub struct Job {
+ 
+ pub enum Undo {
+     Moved(Vec<(PathBuf, PathBuf)>),
+-    /// from, in the trash, the trash record as it was then
+     Trashed(Vec<(PathBuf, PathBuf, Option<Vec<u8>>)>),
+     Created(Vec<PathBuf>),
+     Renamed(PathBuf, PathBuf),
+@@ -460,7 +458,6 @@ pub struct Fm {
+     pub(crate) apps: Option<Apps>,
+     pub thumbs: HashMap<(PathBuf, i32), Thumb>,
+     pub thumb_bytes: usize,
+-    /// frame number (for evicting thumbnails)
+     pub frame: u32,
+     pub want: RefCell<Vec<crate::thumbs::Req>>,
+     pub worker: Option<crate::thumbs::Thumbs>,
+@@ -518,7 +515,6 @@ impl Fm {
+     pub fn recount_thumbs(&mut self) {
+         self.thumb_bytes = self.thumbs.values().map(|t| if let Thumb::Ready(i, _) = t { i.px.len() * 4 } else { 0 }).sum();
+     }
+-    /// over budget, evicts down to half
+     pub fn trim_thumbs(&mut self) {
+         if self.thumb_bytes <= THUMB_BUDGET {
+             return;
+@@ -624,9 +620,6 @@ impl Fm {
+     pub fn apps(&mut self) -> &mut Apps {
+         self.apps.get_or_insert_with(Apps::load)
+     }
+-    pub fn apps_ref(&self) -> Option<&Apps> {
+-        self.apps.as_ref()
+-    }
+     pub fn refresh_open_list(&mut self) {
+         let l = self.open_with_list();
+         if let Some((Dlg::OpenWith { sel, .. }, _)) = &mut self.dlg {
+@@ -657,9 +650,6 @@ impl Fm {
+     pub fn pane_m(&mut self, p: usize) -> Option<&mut View> {
+         self.tabs[self.tab].panes.get_mut(p)
+     }
+-    pub(crate) fn view_by_id(&mut self, id: u32) -> Option<&mut View> {
+-        self.tabs.iter_mut().flat_map(|t| t.panes.iter_mut()).find(|v| v.id == id)
+-    }
+     pub fn mode(&self) -> Mode {
+         if self.cfg.view == "list" {
+             Mode::List
+@@ -760,7 +750,7 @@ impl Fm {
+     pub fn on_listed(&mut self, id: u32, gen: u32, res: Result<Vec<Entry>, String>, free: Option<(u64, u64)>) {
+         let cfg = self.cfg.clone();
+         let pickf = self.pick_filter();
+-        let Some(v) = self.view_by_id(id) else { return };
++        let Some(v) = self.tabs.iter_mut().flat_map(|t| t.panes.iter_mut()).find(|v| v.id == id) else { return };
+         if v.gen != gen {
+             return;
+         }
+diff --git a/xcywm/apps/files/src/fsx.rs b/xcywm/apps/files/src/fsx.rs
+index 9ab374e..384d92a 100644
+--- a/xcywm/apps/files/src/fsx.rs
++++ b/xcywm/apps/files/src/fsx.rs
+@@ -210,7 +210,7 @@ pub fn when(t: i64) -> String {
+     if (a.year == n.year && a.yday + 1 == n.yday) || (a.year + 1 == n.year && n.yday == 0 && a.mon == 12 && a.day == 31) {
+         return crate::tf!("вчера {}", "yesterday {}", "ontem {}", hm);
+     }
+-    let m = crate::i18n::month_short(a.mon);
++    let m = crate::i18n::month_in(crate::i18n::code(), a.mon);
+     if a.year == n.year {
+         format!("{} {} {}", a.day, m, hm)
+     } else {
+@@ -218,11 +218,6 @@ pub fn when(t: i64) -> String {
+     }
+ }
+ 
+-pub fn full_time(t: i64) -> String {
+-    let a = local_tm(t);
+-    format!("{:02}.{:02}.{} {:02}:{:02}", a.day, a.mon, a.year, a.hour, a.min)
+-}
+-
+ pub fn perm_str(mode: u32) -> String {
+     let mut s = String::new();
+     for sh in [6, 3, 0] {
+@@ -258,7 +253,6 @@ pub fn absent(p: &Path) -> bool {
+     matches!(std::fs::symlink_metadata(p), Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+ }
+ 
+-/// a free name: "file (2).txt", "folder (3)"
+ pub fn free_name(dir: &Path, name: impl AsRef<OsStr>) -> PathBuf {
+     let name = name.as_ref().as_bytes();
+     let p = dir.join(OsStr::from_bytes(name));
+diff --git a/xcywm/apps/files/src/i18n.rs b/xcywm/apps/files/src/i18n.rs
+index d63acc1..bf3fa45 100644
+--- a/xcywm/apps/files/src/i18n.rs
++++ b/xcywm/apps/files/src/i18n.rs
+@@ -9,12 +9,8 @@ const MON_ES: [&str; 12] = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ag
+ const MON_PT: [&str; 12] = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+ const MON_UK: [&str; 12] = ["січ", "лют", "бер", "квіт", "трав", "черв", "лип", "серп", "вер", "жовт", "лист", "груд"];
+ const MON_PL: [&str; 12] = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
+-/// the month in a short date in the interface language; languages without a table use English
+-pub fn month_short(m: u32) -> &'static str {
+-    month_in(code(), m)
+-}
+-
+-fn month_in(lang: &str, m: u32) -> &'static str {
++/// the month in a short date; languages without a table use English
++pub fn month_in(lang: &str, m: u32) -> &'static str {
+     let i = m.saturating_sub(1).min(11) as usize;
+     match lang {
+         "ru" => MON[i],
+diff --git a/xcywm/apps/files/src/main.rs b/xcywm/apps/files/src/main.rs
+index ea8ff67..7475418 100644
+--- a/xcywm/apps/files/src/main.rs
++++ b/xcywm/apps/files/src/main.rs
+@@ -140,13 +140,6 @@ fn open_targets(targets: &[PathBuf]) -> (Vec<PathBuf>, Vec<PathBuf>) {
+ }
+ 
+ /// Picked paths as lines (a name with a newline is skipped, it would slip in a path); --null: filter number, raw paths, \0 ended.
+-fn put_picked(v: &[PathBuf], filter: usize, null: bool) {
+-    let mut o = std::io::stdout().lock();
+-    if let Err(e) = write_picked(&mut o, v, filter, null) {
+-        eprintln!("xcyfiles: cannot write the picked paths: {e}");
+-    }
+-}
+-
+ /// paths go out as the raw bytes they are: `Path::display` would turn a name that is not UTF-8 into another path
+ fn write_picked(o: &mut impl std::io::Write, v: &[PathBuf], filter: usize, null: bool) -> std::io::Result<()> {
+     use std::os::unix::ffi::OsStrExt;
+@@ -251,7 +244,9 @@ fn main() {
+                     v[0].parent().map(|d| d.to_path_buf()).unwrap_or_default()
+                 };
+                 let _ = std::fs::write(&last, dir.as_os_str().as_bytes());
+-                put_picked(&v, filter, null);
++                if let Err(e) = write_picked(&mut std::io::stdout().lock(), &v, filter, null) {
++                    eprintln!("xcyfiles: cannot write the picked paths: {e}");
++                }
+                 std::process::exit(0);
+             }
+             _ => std::process::exit(1),
+diff --git a/xcywm/apps/files/src/ops.rs b/xcywm/apps/files/src/ops.rs
+index fb4ef92..147f9c8 100644
+--- a/xcywm/apps/files/src/ops.rs
++++ b/xcywm/apps/files/src/ops.rs
+@@ -691,7 +691,10 @@ fn run_with(job: Job, send: &dyn Fn(Ev), sys: Sys) {
+                 if c.stopped() {
+                     break;
+                 }
+-                match (c.sys.trash)(s).map_err(|e| crate::trash::put_err(&e)) {
++                match (c.sys.trash)(s).map_err(|e| match &e {
++                    xcywm_px::trash::PutErr::NoTrash => crate::i18n::tr("корзина недоступна").to_string(),
++                    xcywm_px::trash::PutErr::Io(e) => crate::fsx::err_text(e),
++                }) {
+                     Ok(t) => pairs.push((s.clone(), t)),
+                     Err(e) => c.errors.push(format!("{}: {e}", s.display())),
+                 }
+@@ -1164,13 +1167,6 @@ mod tests {
+         assert_eq!(std::fs::read(dir.join("b/x").join(odd)).unwrap(), b"latin-1");
+     }
+     #[test]
+-    fn a_temporary_name_fits_name_max_in_bytes() {
+-        let name = "ж".repeat(127);
+-        let t = temp_name(Path::new("/x"), &name);
+-        assert!(t.file_name().unwrap().len() <= 255, "{}", t.file_name().unwrap().len());
+-        assert!(t.to_str().is_some(), "cut on a character boundary");
+-    }
+-    #[test]
+     fn two_jobs_replacing_one_name_never_share_a_temporary() {
+         let dir = crate::testdir("ops-two-jobs");
+         put(&dir, &[("a/f", "a"), ("b/f", "b"), ("c/f", "c")]);
+@@ -1197,7 +1193,6 @@ mod tests {
+         let dir = crate::testdir("ops-merge-up");
+         let p = dir.join("p");
+         put(&dir, &[("p/x/x/f", "outer"), ("p/x/x/x/f", "inner"), ("p/y/a/keep", "outer"), ("p/y/a/y/b", "inner"), ("elsewhere/f", "")]);
+-        // in the second shape a link stands where the way down goes through a folder: replacing it takes the source along
+         std::os::unix::fs::symlink(dir.join("elsewhere"), p.join("y/a/y/a")).unwrap();
+         for (src, outer, inner) in [("x/x", "x/x/f", "x/x/x/f"), ("y/a/y", "y/a/keep", "y/a/y/b")] {
+             for kind in [Kind::Move, Kind::Copy] {
+@@ -1428,23 +1423,16 @@ mod tests {
+         assert_eq!(pairs, vec![(x, b.join("x")), (f, b.join("f"))]);
+     }
+     #[test]
+-    fn a_failed_sync_keeps_the_sources() {
+-        let dir = crate::testdir("ops-sync-fails");
+-        let (x, f, b) = something_to_move(&dir);
+-        let (errors, pairs) = move_across(vec![x.clone(), f.clone()], &b, sync_fails, &[]);
+-        assert_eq!(errors.len(), 1, "{errors:?}");
+-        assert!(pairs.is_empty(), "{pairs:?}");
+-        assert_eq!(std::fs::read(x.join("deep/g")).unwrap(), b"nested");
+-        assert_eq!(std::fs::read_link(x.join("ln")).unwrap(), Path::new("deep/g"));
+-        assert_eq!(std::fs::read(&f).unwrap(), b"a file");
+-    }
+-    #[test]
+-    fn cancel_while_the_disk_is_written_keeps_the_sources() {
+-        let dir = crate::testdir("ops-sync-cancel");
+-        let (x, f, b) = something_to_move(&dir);
+-        let (_, pairs) = move_across(vec![x.clone(), f.clone()], &b, sync_cancels, &[]);
+-        assert!(pairs.is_empty(), "{pairs:?}");
+-        assert!(x.join("deep/g").exists() && f.exists());
++    fn a_failed_sync_or_a_cancel_during_it_keeps_the_sources() {
++        for (sync, said) in [(sync_fails as fn(&std::fs::File) -> std::io::Result<()>, 1), (sync_cancels, 0)] {
++            let dir = crate::testdir("ops-sync-fails");
++            let (x, f, b) = something_to_move(&dir);
++            let (errors, pairs) = move_across(vec![x.clone(), f.clone()], &b, sync, &[]);
++            assert_eq!((errors.len(), pairs.len()), (said, 0), "{errors:?} {pairs:?}");
++            assert_eq!(std::fs::read(x.join("deep/g")).unwrap(), b"nested");
++            assert_eq!(std::fs::read_link(x.join("ln")).unwrap(), Path::new("deep/g"));
++            assert_eq!(std::fs::read(&f).unwrap(), b"a file");
++        }
+     }
+     #[test]
+     fn cancel_moves_only_what_was_copied_whole() {
+@@ -1561,7 +1549,9 @@ mod tests {
+         assert_eq!(errors.len(), 1, "{errors:?}");
+     }
+     #[test]
+-    fn a_leftover_temporary_of_the_same_process_id_is_not_reused() {
++    fn a_temporary_name_fits_name_max_and_is_never_a_leftover() {
++        let t = temp_name(Path::new("/x"), &"ж".repeat(127));
++        assert!(t.file_name().unwrap().len() <= 255 && t.to_str().is_some(), "cut in bytes, on a character boundary: {t:?}");
+         let dir = crate::testdir("ops-orphan");
+         let next = SEQ.load(Ordering::Relaxed);
+         let left: Vec<String> = (next..next + 256).map(|n| format!(".f.xcywm-part-{}-{n}", std::process::id())).collect();
+diff --git a/xcywm/apps/files/src/portal.rs b/xcywm/apps/files/src/portal.rs
+index a3d5d94..a0b8b66 100644
+--- a/xcywm/apps/files/src/portal.rs
++++ b/xcywm/apps/files/src/portal.rs
+@@ -97,18 +97,14 @@ fn batch_targets(dir: &std::path::Path, names: &[String]) -> Vec<std::path::Path
+         let mut k = 0;
+         while out.contains(&p) && k < 10_000 {
+             k += 1;
+-            p = crate::fsx::free_name(dir, with_number(n, k + 1));
++            let cut = n.rfind('.').filter(|&i| i > 0).unwrap_or(n.len());
++            p = crate::fsx::free_name(dir, format!("{} ({}){}", &n[..cut], k + 1, &n[cut..]));
+         }
+         out.push(p);
+     }
+     out
+ }
+ 
+-fn with_number(name: &str, n: usize) -> String {
+-    let cut = name.rfind('.').filter(|&i| i > 0).unwrap_or(name.len());
+-    format!("{} ({n}){}", &name[..cut], &name[cut..])
+-}
+-
+ fn filter_arg(f: &Filter) -> String {
+     // 0 is a pattern (*.png), 1 is a MIME (image/png): xcyfiles tells them apart by "/"
+     let pats: Vec<&str> = f.1.iter().map(|(_, p)| p.as_str()).collect();
+@@ -417,12 +413,9 @@ mod tests {
+         assert_eq!(safe_name(".."), "");
+         assert_eq!(safe_name("a/"), "");
+         assert_eq!(safe_name("x\u{0}"), "x");
+-    }
+-    #[test]
+-    fn a_long_non_ascii_name_is_capped_in_bytes() {
+-        let n = super::safe_name(&"я".repeat(200));
+-        assert!(n.len() <= 255 && n.chars().all(|c| c == 'я'), "{} bytes", n.len());
+-        assert_eq!(super::safe_name(&"a".repeat(300)).len(), 255);
++        let n = safe_name(&"я".repeat(200));
++        assert!(n.len() <= 255 && n.chars().all(|c| c == 'я'), "capped in bytes: {}", n.len());
++        assert_eq!(safe_name(&"a".repeat(300)).len(), 255);
+     }
+     #[test]
+     fn equal_names_in_one_batch_get_different_targets() {
+diff --git a/xcywm/apps/files/src/remote.rs b/xcywm/apps/files/src/remote.rs
+index 39aaa31..2575cc2 100644
+--- a/xcywm/apps/files/src/remote.rs
++++ b/xcywm/apps/files/src/remote.rs
+@@ -66,7 +66,6 @@ pub(crate) struct Answer {
+     pub err: String,
+ }
+ 
+-/// runs c and collects what it says, killing it at `limit`
+ pub(crate) fn run_bounded(c: &mut Command, limit: Duration) -> std::io::Result<Answer> {
+     let ran = xcywm_px::proc::run_within(c, limit, Duration::from_secs(2))?;
+     let Some(status) = ran.status.filter(|s| s.code().is_some()) else { return Err(std::io::Error::new(std::io::ErrorKind::TimedOut, "no answer, stopped")) };
+@@ -237,7 +236,10 @@ pub fn gvfs_devices() -> Vec<Dev> {
+         let label = if kind == DevKind::Net { title_of(uri) } else { name.clone() };
+         out.push(Dev { uri: uri.clone(), label, mount: local_path(uri), removable: true, kind, ..Default::default() });
+     }
+-    out.extend(usb_phones_without_backend());
++    // phones and cameras on USB that gvfs does not see for lack of a backend: a hint row
++    if !phone_backends() {
++        out.extend(usb_phones(Path::new("/sys/bus/usb/devices")));
++    }
+     out
+ }
+ 
+@@ -455,14 +457,6 @@ fn gio_err(e: &str) -> String {
+     }
+ }
+ 
+-/// phones and cameras on USB that gvfs does not see for lack of a backend: a hint row
+-pub fn usb_phones_without_backend() -> Vec<Dev> {
+-    if phone_backends() {
+-        return vec![];
+-    }
+-    usb_phones(Path::new("/sys/bus/usb/devices"))
+-}
+-
+ fn usb_phones(bus: &Path) -> Vec<Dev> {
+     let Ok(rd) = std::fs::read_dir(bus) else { return vec![] };
+     let rf = |p: &Path, f: &str| std::fs::read_to_string(p.join(f)).map(|s| s.trim().to_string()).unwrap_or_default();
+@@ -599,9 +593,6 @@ mod t {
+             assert_eq!(split_secret(uri), (kept.to_string(), pass.map(str::to_string)), "{uri}");
+         }
+     }
+-}
+-#[cfg(test)]
+-mod sysfs_tests {
+     #[test]
+     fn a_camera_behind_a_sysfs_link_is_found() {
+         let d = crate::testdir("usb-sysfs");
+@@ -611,6 +602,6 @@ mod sysfs_tests {
+         std::fs::write(d.join("devices/1-2/idVendor"), "04a9").unwrap();
+         std::fs::write(iface.join("bInterfaceClass"), "06").unwrap();
+         std::os::unix::fs::symlink(&iface, d.join("bus/1-2:1.0")).unwrap();
+-        assert_eq!(super::usb_phones(&d.join("bus")).len(), 1);
++        assert_eq!(usb_phones(&d.join("bus")).len(), 1);
+     }
+ }
+diff --git a/xcywm/apps/files/src/storage.rs b/xcywm/apps/files/src/storage.rs
+index 81435d9..c5f78d4 100644
+--- a/xcywm/apps/files/src/storage.rs
++++ b/xcywm/apps/files/src/storage.rs
+@@ -91,16 +91,13 @@ mod tests {
+         assert_eq!(got[0], ("folder".to_string(), 6000, true));
+     }
+     #[test]
+-    fn a_stopped_scan_does_not_report_a_finished_list() {
++    fn a_stopped_scan_reports_nothing_and_an_unreadable_folder_an_incomplete_list() {
+         let d = crate::testdir("storage-stop");
+         std::fs::write(d.join("a"), "x").unwrap();
+         let stop = AtomicBool::new(true);
+         let mut called = false;
+         scan(&d, &stop, |_, _, _| called = true);
+         assert!(!called);
+-    }
+-    #[test]
+-    fn an_unreadable_folder_reports_an_empty_finished_but_incomplete_list() {
+         let mut got = None;
+         scan(Path::new("/nonexistent-dir-xyz"), &AtomicBool::new(false), |i, done, incomplete| got = Some((i.len(), done, incomplete)));
+         assert_eq!(got, Some((0, true, true)));
+diff --git a/xcywm/apps/files/src/trash.rs b/xcywm/apps/files/src/trash.rs
+index 23c5450..07db0eb 100644
+--- a/xcywm/apps/files/src/trash.rs
++++ b/xcywm/apps/files/src/trash.rs
+@@ -36,13 +36,6 @@ fn parse_stamp(s: &str) -> i64 {
+     unsafe { libc::mktime(&mut tm) as i64 }
+ }
+ 
+-pub fn put_err(e: &xcywm_px::trash::PutErr) -> String {
+-    match e {
+-        xcywm_px::trash::PutErr::NoTrash => crate::i18n::tr("корзина недоступна").to_string(),
+-        xcywm_px::trash::PutErr::Io(e) => crate::fsx::err_text(e),
+-    }
+-}
+-
+ /// the disk's file system (its own .Trash-UID exists only on such ones)
+ fn local_fs(fs: &str) -> bool {
+     matches!(
+diff --git a/xcywm/apps/files/src/wayland.rs b/xcywm/apps/files/src/wayland.rs
+index 5559711..a044d0d 100644
+--- a/xcywm/apps/files/src/wayland.rs
++++ b/xcywm/apps/files/src/wayland.rs
+@@ -192,11 +192,13 @@ mod tests {
+         unsafe { (std::fs::File::from_raw_fd(fds[0]), std::fs::File::from_raw_fd(fds[1])) }
+     }
+     #[test]
+-    fn a_receiver_that_never_reads_times_out_instead_of_blocking() {
++    fn a_receiver_that_never_reads_or_is_gone_is_an_error_not_a_block() {
+         let (_r, mut w) = pipe();
+         let big = vec![7u8; 1 << 20];
+         let err = write_bounded(&mut w, &big, std::time::Duration::from_millis(200)).unwrap_err();
+         assert_eq!(err.kind(), std::io::ErrorKind::TimedOut);
++        drop(_r);
++        assert!(write_bounded(&mut w, b"x", std::time::Duration::from_secs(1)).is_err());
+     }
+     #[test]
+     fn a_reading_receiver_gets_everything() {
+@@ -218,12 +220,6 @@ mod tests {
+             assert_eq!(t.join().unwrap().is_ok(), fits, "the sender of too much is cut off");
+         }
+     }
+-    #[test]
+-    fn a_closed_receiver_is_an_error() {
+-        let (r, mut w) = pipe();
+-        drop(r);
+-        assert!(write_bounded(&mut w, b"x", std::time::Duration::from_secs(1)).is_err());
+-    }
+ }
+ impl DataSourceHandler for App {
+     fn accept_mime(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &WlDataSource, _: Option<String>) {}

@@ -1,0 +1,22 @@
+left 2 cut 0
+diff --git a/tools/crates/oxcy-boot/src/snapmenu.rs b/tools/crates/oxcy-boot/src/snapmenu.rs
+index f297ced..21f93ce 100644
+--- a/tools/crates/oxcy-boot/src/snapmenu.rs
++++ b/tools/crates/oxcy-boot/src/snapmenu.rs
+@@ -31,15 +31,10 @@ pub fn parse_info(xml: &str) -> Option<Snap> {
+         num: tag(xml, "num")?.trim().parse().ok()?,
+         kind: tag(xml, "type").unwrap_or("single").trim().to_owned(),
+         date: tag(xml, "date").unwrap_or("").trim().to_owned(),
+-        description: unescape(tag(xml, "description").unwrap_or("").trim()),
++        description: oxcy_common::plist::xml_unescape(tag(xml, "description").unwrap_or("").trim()),
+     })
+ }
+ 
+-/// `&amp;` last, so `&amp;lt;` stays `&lt;`.
+-fn unescape(text: &str) -> String {
+-    text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
+-}
+-
+ pub fn list(root: &Path) -> Vec<Snap> {
+     let dir = root.join(".snapshots");
+     let mut out: Vec<Snap> = oxcy_common::sys::dir_entries(&dir)

@@ -1,0 +1,73 @@
+left 0 cut 0
+diff --git a/xcywm/apps/files/src/dialogs.rs b/xcywm/apps/files/src/dialogs.rs
+index 0be04f6..d815e95 100644
+--- a/xcywm/apps/files/src/dialogs.rs
++++ b/xcywm/apps/files/src/dialogs.rs
+@@ -132,7 +132,7 @@ pub(crate) fn dialog(ui: &mut Ui, fm: &Fm, d: &Dlg, born: Instant, w: i32, h: i3
+                 }
+                 ui.cv.icon(if *is_dir { "folder" } else { "copy" }, row.x + 4, row.y + 5, 1, t.text_faint);
+                 let nw = 200;
+-                let nm = ui.f.elide(PX, name, nw);
++                let nm = ui.f.elide(PX, &name.to_string_lossy(), nw);
+                 raw(ui, PX, R::new(row.x + 24, row.y + 4, nw, 18), &nm, t.text);
+                 let bx = row.x + 24 + nw + 8;
+                 let bw = iw - 24 - nw - 8 - 86;
+diff --git a/xcywm/apps/files/src/storage.rs b/xcywm/apps/files/src/storage.rs
+index c5f78d4..eae16d6 100644
+--- a/xcywm/apps/files/src/storage.rs
++++ b/xcywm/apps/files/src/storage.rs
+@@ -3,7 +3,7 @@ use std::path::Path;
+ use std::sync::atomic::{AtomicBool, Ordering};
+ use std::time::{Duration, Instant};
+ /// name, size in bytes, is it a folder
+-pub type Item = (String, u64, bool);
++pub type Item = (std::ffi::OsString, u64, bool);
+ /// Sizes of `dir`'s children, largest first: `report(list, done, incomplete)` at most every 120 ms and once at the end.
+ /// `incomplete`: sizes are lower bounds. Stopped: returns without a last report.
+ pub fn scan(dir: &Path, stop: &AtomicBool, mut report: impl FnMut(&[Item], bool, bool)) {
+@@ -25,7 +25,7 @@ pub fn scan(dir: &Path, stop: &AtomicBool, mut report: impl FnMut(&[Item], bool,
+             incomplete = true;
+             continue;
+         };
+-        let name = e.file_name().to_string_lossy().to_string();
++        let name = e.file_name();
+         let Ok(m) = e.metadata() else {
+             incomplete = true;
+             continue;
+@@ -54,7 +54,7 @@ pub fn scan(dir: &Path, stop: &AtomicBool, mut report: impl FnMut(&[Item], bool,
+ }
+ 
+ pub fn sort(items: &mut [Item]) {
+-    items.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.to_lowercase().cmp(&b.0.to_lowercase())));
++    items.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.to_string_lossy().to_lowercase().cmp(&b.0.to_string_lossy().to_lowercase())));
+ }
+ 
+ pub fn share(size: u64, max: u64) -> f32 {
+@@ -72,9 +72,11 @@ mod tests {
+         let d = crate::testdir("storage-test");
+         std::fs::write(d.join("small.txt"), vec![0u8; 10]).unwrap();
+         std::fs::write(d.join("big.bin"), vec![0u8; 5000]).unwrap();
+-        std::fs::create_dir_all(d.join("folder/inner")).unwrap();
+-        std::fs::write(d.join("folder/a"), vec![0u8; 2000]).unwrap();
+-        std::fs::write(d.join("folder/inner/b"), vec![0u8; 4000]).unwrap();
++        // latin-1, as on an old disk: a row is opened by its name, which must stay the bytes it is
++        let odd: std::ffi::OsString = std::os::unix::ffi::OsStringExt::from_vec(b"caf\xe9".to_vec());
++        std::fs::create_dir_all(d.join(&odd).join("inner")).unwrap();
++        std::fs::write(d.join(&odd).join("a"), vec![0u8; 2000]).unwrap();
++        std::fs::write(d.join(&odd).join("inner/b"), vec![0u8; 4000]).unwrap();
+         std::os::unix::fs::symlink(d.join("big.bin"), d.join("link")).unwrap();
+         let stop = AtomicBool::new(false);
+         let mut got: Vec<Item> = vec![];
+@@ -86,9 +88,9 @@ mod tests {
+             partial = incomplete;
+         });
+         assert!(finished && !partial);
+-        let names: Vec<&str> = got.iter().map(|x| x.0.as_str()).collect();
+-        assert_eq!(names, ["folder", "big.bin", "small.txt", "link"], "6000, 5000, 10, and a link counts nothing");
+-        assert_eq!(got[0], ("folder".to_string(), 6000, true));
++        let names: Vec<_> = got.iter().map(|x| x.0.clone()).collect();
++        assert_eq!(names, [odd.clone(), "big.bin".into(), "small.txt".into(), "link".into()], "6000, 5000, 10, and a link counts nothing");
++        assert_eq!(got[0], (odd, 6000, true));
+     }
+     #[test]
+     fn a_stopped_scan_reports_nothing_and_an_unreadable_folder_an_incomplete_list() {

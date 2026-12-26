@@ -1,0 +1,261 @@
+left 1 cut 0
+diff --git a/xcywm/apps/files/src/fm.rs b/xcywm/apps/files/src/fm.rs
+index eb00157..5099619 100644
+--- a/xcywm/apps/files/src/fm.rs
++++ b/xcywm/apps/files/src/fm.rs
+@@ -864,7 +864,7 @@ pub(crate) fn count_text(t: &[PathBuf]) -> String {
+ pub fn refilter(v: &mut View, cfg: &Cfg, pick: Option<&Vec<Pat>>) {
+     fsx::sort(&mut v.all, Sort::from_id(&cfg.sort), cfg.desc, cfg.folders_first);
+     let (kinds, text) = crate::kinds::parse_query(&v.filter);
+-    let q = text.to_lowercase();
++    let q = xcywm_px::matchx::fold(&text);
+     v.items = (0..v.all.len())
+         .filter(|&i| {
+             let e = &v.all[i];
+diff --git a/xcywm/apps/files/src/keys.rs b/xcywm/apps/files/src/keys.rs
+index 6f66fce..bd064af 100644
+--- a/xcywm/apps/files/src/keys.rs
++++ b/xcywm/apps/files/src/keys.rs
+@@ -4,6 +4,7 @@ use crate::ui::Field;
+ use smithay_client_toolkit::seat::keyboard::Keysym;
+ use std::path::PathBuf;
+ use std::time::Instant;
++use xcywm_px::matchx::fold;
+ pub struct Key {
+     pub sym: Keysym,
+     pub raw: u32,
+@@ -295,13 +296,13 @@ impl Fm {
+                     if self.typeahead.1.elapsed().as_millis() > 900 {
+                         self.typeahead.0.clear();
+                     }
+-                    self.typeahead.0.push_str(&ch.to_lowercase());
++                    self.typeahead.0.push_str(&ch);
+                     self.typeahead.1 = Instant::now();
+-                    let q = self.typeahead.0.clone();
++                    let q = fold(&self.typeahead.0);
+                     let v = self.v();
+                     let start = v.cur.map(|c| if q.chars().count() == 1 { c + 1 } else { c }).unwrap_or(0);
+                     let n = v.items.len();
+-                    let hit = (0..n).map(|i| (start + i) % n.max(1)).find(|&i| v.item(i).map(|e| e.name.to_lowercase().starts_with(&q)).unwrap_or(false));
++                    let hit = (0..n).map(|i| (start + i) % n.max(1)).find(|&i| v.item(i).map(|e| fold(&e.name).starts_with(&q)).unwrap_or(false));
+                     if let Some(i) = hit {
+                         self.select_only(i);
+                         self.reveal_cursor();
+diff --git a/xcywm/apps/files/src/kinds.rs b/xcywm/apps/files/src/kinds.rs
+index 356e4fb..b1dcc3f 100644
+--- a/xcywm/apps/files/src/kinds.rs
++++ b/xcywm/apps/files/src/kinds.rs
+@@ -99,12 +99,21 @@ pub fn is_kind(kind: &str, e: &Entry) -> bool {
+     }
+ }
+ 
+-pub fn matches(e: &Entry, kinds: &[&str], text_lower: &str) -> bool {
+-    (kinds.is_empty() || kinds.iter().any(|k| is_kind(k, e))) && (text_lower.is_empty() || e.name.to_lowercase().contains(text_lower))
++pub fn matches(e: &Entry, kinds: &[&str], folded: &str) -> bool {
++    (kinds.is_empty() || kinds.iter().any(|k| is_kind(k, e))) && (folded.is_empty() || xcywm_px::matchx::fold(&e.name).contains(folded))
+ }
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    #[test]
++    fn a_name_is_found_without_its_accents() {
++        let named = Entry { name: "Résumé Ёлка.pdf".into(), ..Default::default() }; // i18n-ok
++        for typed in ["resume", "RÉSUMÉ", "елка"] {
++            // i18n-ok
++            assert!(matches(&named, &[], &xcywm_px::matchx::fold(typed)), "{typed}");
++        }
++        assert!(!matches(&named, &[], "resumen"));
++    }
+     fn e(name: &str, dir: bool, mime: &'static str) -> Entry {
+         Entry { name: name.into(), path: name.into(), dir, mime, ..Entry::default() }
+     }
+diff --git a/xcywm/apps/files/src/open.rs b/xcywm/apps/files/src/open.rs
+index dd7ce76..6e0aa7e 100644
+--- a/xcywm/apps/files/src/open.rs
++++ b/xcywm/apps/files/src/open.rs
+@@ -4,6 +4,7 @@ use crate::mime::{self, Kind};
+ use crate::ui::Field;
+ use std::path::PathBuf;
+ use std::time::Instant;
++use xcywm_px::matchx::fold;
+ impl Fm {
+     pub fn pick_filter(&self) -> Option<Vec<Pat>> {
+         let p = self.pick.as_ref()?;
+@@ -60,7 +61,7 @@ impl Fm {
+     /// programs for the "open with" window: suitable ones on top, then the rest
+     pub fn open_with_list(&mut self) -> Vec<(usize, bool)> {
+         let (m, q) = match &self.dlg {
+-            Some((Dlg::OpenWith { mime, f, .. }, _)) => (*mime, f.text.to_lowercase()),
++            Some((Dlg::OpenWith { mime, f, .. }, _)) => (*mime, fold(&f.text)),
+             _ => return vec![],
+         };
+         let apps = self.apps();
+@@ -79,7 +80,7 @@ impl Fm {
+         if !q.is_empty() {
+             out.retain(|(i, _)| {
+                 let a = &apps.all[*i];
+-                a.name.to_lowercase().contains(&q) || a.id.to_lowercase().contains(&q) || a.generic.to_lowercase().contains(&q)
++                [&a.name, &a.id, &a.generic].iter().any(|s| fold(s).contains(&q))
+             });
+         }
+         out
+diff --git a/xcywm/apps/view/src/app.rs b/xcywm/apps/view/src/app.rs
+index e213546..720cdec 100644
+--- a/xcywm/apps/view/src/app.rs
++++ b/xcywm/apps/view/src/app.rs
+@@ -316,26 +316,22 @@ impl App {
+             Keysym::Delete => v.btn("trash"),
+             Keysym::plus | Keysym::equal | Keysym::KP_Add => v.zoom_at(1.25, cx, cy),
+             Keysym::minus | Keysym::KP_Subtract => v.zoom_at(0.8, cx, cy),
+-            _ => match e.raw_code {
+-                // by physical keys, so the Russian layout works too
+-                11 => v.btn("fit"),              // 0
+-                2 => v.btn("one"),               // 1
+-                3 => v.set_zoom(2.0),            // 2
+-                19 if s => v.btn("rotl"),        // shift+r
+-                19 => v.btn("rotr"),             // r
+-                35 => v.btn("fliph"),            // h
+-                47 if !c => v.btn("flipv"),      // v
+-                46 if c => v.btn("copy"),        // ctrl+c
+-                46 => v.btn("crop"),             // c
+-                31 if c && s => v.btn("saveas"), // ctrl+shift+s
+-                31 if c => v.btn("save"),        // ctrl+s
+-                44 if c => v.undo(),             // ctrl+z
+-                33 => v.btn("full"),             // f
+-                23 => v.btn("info"),             // i
+-                48 => v.btn("bg"),               // b
+-                17 => v.btn("wall"),             // w
+-                18 => v.btn("folder"),           // e
+-                16 if c => v.close(),            // ctrl+q
++            _ => match (xcywm_px::ui::latin_of(e.keysym.raw(), e.raw_code), e.raw_code) {
++                (_, 11) => v.btn("fit"),   // 0
++                (_, 2) => v.btn("one"),    // 1
++                (_, 3) => v.set_zoom(2.0), // 2
++                (Some('R'), _) => v.btn(if s { "rotl" } else { "rotr" }),
++                (Some('H'), _) => v.btn("fliph"),
++                (Some('V'), _) if !c => v.btn("flipv"),
++                (Some('C'), _) => v.btn(if c { "copy" } else { "crop" }),
++                (Some('S'), _) if c => v.btn(if s { "saveas" } else { "save" }),
++                (Some('Z'), _) if c => v.undo(),
++                (Some('F'), _) => v.btn("full"),
++                (Some('I'), _) => v.btn("info"),
++                (Some('B'), _) => v.btn("bg"),
++                (Some('W'), _) => v.btn("wall"),
++                (Some('E'), _) => v.btn("folder"),
++                (Some('Q'), _) if c => v.close(),
+                 _ => {}
+             },
+         }
+diff --git a/xcywm/shell/shell/agents/src/automount.rs b/xcywm/shell/shell/agents/src/automount.rs
+index 0af0ae8..8fdd47f 100644
+--- a/xcywm/shell/shell/agents/src/automount.rs
++++ b/xcywm/shell/shell/agents/src/automount.rs
+@@ -216,7 +216,7 @@ fn logind_locked() -> Option<bool> {
+         }
+         *guard = None;
+     }
+-    let c = zbus::blocking::Connection::system().ok()?;
++    let c = zbus::blocking::connection::Builder::system().ok()?.method_timeout(Duration::from_secs(5)).build().ok()?;
+     let res = query(&c);
+     if res.is_some() {
+         *guard = Some(c);
+diff --git a/xcywm/shell/shell/src/cfgsnap.rs b/xcywm/shell/shell/src/cfgsnap.rs
+index 7733dc8..ce2ff72 100644
+--- a/xcywm/shell/shell/src/cfgsnap.rs
++++ b/xcywm/shell/shell/src/cfgsnap.rs
+@@ -1,6 +1,7 @@
+ // a settings file the shell cannot read is kept aside, never lost
+ use crate::config::Settings;
+ use serde_json::{Map, Value};
++use std::io::Write as _;
+ use std::path::{Path, PathBuf};
+ use xcywm_px::time::unix_now;
+ const KEEP: usize = 30;
+@@ -192,7 +193,7 @@ pub fn keep_broken_in(file: &Path, d: &Path, at: u64) -> Option<PathBuf> {
+     let p = numbered(d, &format!("broken-{at}"), '-', "json", |p| !p.exists())?;
+     let tmp = d.join(format!(".broken-{at}.tmp~{}", std::process::id()));
+     let kept = match &bytes {
+-        Some(bytes) => std::fs::write(&tmp, bytes).and_then(|_| std::fs::rename(&tmp, &p)),
++        Some(bytes) => std::fs::File::create(&tmp).and_then(|mut f| f.write_all(bytes).and_then(|()| f.sync_all())).and_then(|()| std::fs::rename(&tmp, &p)),
+         // unreadable: nothing to copy, so the file itself moves aside before a save replaces it
+         None => std::fs::rename(file, &p),
+     };
+diff --git a/xcywm/shell/shell/src/displays.rs b/xcywm/shell/shell/src/displays.rs
+index 9389b81..1eb9283 100644
+--- a/xcywm/shell/shell/src/displays.rs
++++ b/xcywm/shell/shell/src/displays.rs
+@@ -842,12 +842,11 @@ impl App {
+     /// the revert waits for "keep"; duplicate is wl-mirror on each external screen
+     pub fn apply_mode(&mut self, outs: &[Out], m: DMode) -> bool {
+         let Some((v, changes)) = switch(outs, m) else { return false };
+-        mirror_stop();
+-        self.st.disp.mirror = false;
+         let sent = (!changes.is_empty()).then(|| self.disp_apply_changes(changes));
+         if !take_switch(&mut self.st.disp, v, sent) {
+             return false;
+         }
++        mirror_stop();
+         let mut mirrored = false;
+         if m == DMode::Duplicate {
+             // the built-in screen (the source) fullscreen on each external one
+diff --git a/xcywm/shell/shell/src/launcher.rs b/xcywm/shell/shell/src/launcher.rs
+index 5560ee1..52c453a 100644
+--- a/xcywm/shell/shell/src/launcher.rs
++++ b/xcywm/shell/shell/src/launcher.rs
+@@ -1307,8 +1307,8 @@ fn action_items(it: &Item, apps: &[DApp]) -> Vec<Item> {
+ 
+ /// every word of the query is somewhere in the text (any order, any case); an empty query matches all
+ pub(crate) fn all_words(text: &str, q: &str) -> bool {
+-    let t = text.to_lowercase();
+-    q.split_whitespace().all(|w| t.contains(&w.to_lowercase()))
++    let (t, q) = (xcywm_px::matchx::fold(text), xcywm_px::matchx::fold(q));
++    q.split_whitespace().all(|w| t.contains(w))
+ }
+ 
+ /// the Russian text is the translation key
+diff --git a/xcywm/shell/shell/src/layouts.rs b/xcywm/shell/shell/src/layouts.rs
+index 271e132..9fc81f2 100644
+--- a/xcywm/shell/shell/src/layouts.rs
++++ b/xcywm/shell/shell/src/layouts.rs
+@@ -64,7 +64,7 @@ fn load_all() -> Vec<Layout> {
+         files.sort();
+         for p in files {
+             let id = p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+-            if let Some(l) = std::fs::read_to_string(&p).ok().and_then(|t| parse(&id, &t, true)) {
++            if let Some(l) = xcywm_px::paths::read_capped(&p, 1 << 20).and_then(|t| parse(&id, std::str::from_utf8(&t).ok()?, true)) {
+                 // an own file named like a shipped layout replaces it
+                 v.retain(|o| o.id != l.id);
+                 v.push(l);
+diff --git a/xcywm/shell/shell/src/widgetlib.rs b/xcywm/shell/shell/src/widgetlib.rs
+index 35c3637..a2b48f6 100644
+--- a/xcywm/shell/shell/src/widgetlib.rs
++++ b/xcywm/shell/shell/src/widgetlib.rs
+@@ -63,7 +63,9 @@ fn scan(dir: &Path) -> std::io::Result<(Vec<Design>, Vec<String>)> {
+     files.sort();
+     let (mut designs, mut unreadable) = (vec![], vec![]);
+     for p in files {
+-        let text = match std::fs::read_to_string(&p) {
++        // a named pipe would hold the page for ever
++        let plain = std::fs::metadata(&p).and_then(|m| if m.is_file() { Ok(()) } else { Err(std::io::Error::other("not a file")) });
++        let text = match plain.and_then(|()| std::fs::read_to_string(&p)) {
+             Ok(t) => t,
+             Err(e) => {
+                 unreadable.push(format!("{}: {e}", p.file_name().unwrap_or_default().to_string_lossy()));
+@@ -166,6 +168,17 @@ pub fn cli(args: &[&str]) -> i32 {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    #[test]
++    fn a_fifo_among_the_designs_does_not_hang_the_gallery() {
++        let d = tmp("fifo");
++        std::fs::create_dir_all(&d).unwrap();
++        assert!(std::process::Command::new("mkfifo").arg(d.join("pipe.json")).status().unwrap().success());
++        let (tx, rx) = std::sync::mpsc::channel();
++        let dir = d.to_path_buf();
++        std::thread::spawn(move || tx.send(scan(&dir).unwrap().1));
++        let unreadable = rx.recv_timeout(std::time::Duration::from_secs(10)).expect("the gallery hangs on the fifo");
++        assert_eq!(unreadable, ["pipe.json: not a file"]);
++    }
+     use crate::designfile::rename_in;
+     fn tmp(tag: &str) -> crate::TestDir {
+         crate::testpath(&format!("xcywm-widgetlib-{tag}"))

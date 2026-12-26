@@ -1,0 +1,261 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/launcher.rs b/xcywm/shell/shell/src/launcher.rs
+index fbc7c41..5560ee1 100644
+--- a/xcywm/shell/shell/src/launcher.rs
++++ b/xcywm/shell/shell/src/launcher.rs
+@@ -279,13 +279,6 @@ impl LState {
+         self.acts = crate::integrations::load().actions;
+         self.refresh(apps, wins);
+     }
+-    pub fn set_mode(&mut self, clip: bool, apps: &[DApp], wins: &[Win]) {
+-        self.clip = clip;
+-        self.actions_of = None;
+-        self.cur = 0;
+-        self.scroll = 0;
+-        self.refresh(apps, wins);
+-    }
+     pub fn keep_visible(&mut self) {
+         if self.cur < self.scroll {
+             self.scroll = self.cur;
+@@ -399,6 +392,9 @@ impl LState {
+             }
+         } else if let Some(items) = self.prefixed(&q) {
+             return items;
++        } else if let Some(n) = ws_query(&q) {
++            let ids = n.checked_sub(1).and_then(|i| self.desks.get(i)).map_or(&[][..], Vec::as_slice);
++            return wins.iter().filter(|w| ids.contains(&w.id)).map(Item::window).collect();
+         } else {
+             let n = Needle::new(&q);
+             let mut scored: Vec<(f32, usize)> = vec![];
+@@ -414,10 +410,6 @@ impl LState {
+                 }
+             }
+             scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal).then(apps[a.1].name.cmp(&apps[b.1].name)));
+-            if let Some(n) = ws_query(&q) {
+-                let ids = n.checked_sub(1).and_then(|i| self.desks.get(i)).cloned().unwrap_or_default();
+-                return wins.iter().filter(|w| ids.contains(&w.id)).map(Item::window).collect();
+-            }
+             // "why?": everything unusual now, what and why, the row leads to where it is changed (Y7)
+             if crate::why::WORDS.contains(&q.as_str()) {
+                 if self.why.is_empty() {
+@@ -749,16 +741,11 @@ fn piped(mut cmd: std::process::Command, input: &str) -> Option<Vec<u8>> {
+         c.wait_with_output()
+     });
+     match out {
+-        Ok(o) if o.status.success() => Some(o.stdout),
+-        Ok(o) => {
+-            failed(&o.status);
+-            None
+-        }
+-        Err(e) => {
+-            failed(&e);
+-            None
+-        }
++        Ok(o) if o.status.success() => return Some(o.stdout),
++        Ok(o) => failed(&o.status),
++        Err(e) => failed(&e),
+     }
++    None
+ }
+ 
+ fn bounded(secs: &str, program: &str) -> std::process::Command {
+@@ -884,7 +871,6 @@ impl App {
+     }
+     pub fn launcher_run(&mut self, i: usize) {
+         let Some(it) = self.st.launcher.items.get(i).cloned() else { return };
+-        // a row pick (not a program) is remembered with the same counter as program launches (WH7)
+         if let Some(key) = pick_key(&it.kind, &self.st.launcher.acts).filter(|_| !matches!(it.kind, Kind::Act(_))) {
+             self.st.launcher.bump_in(&config::state_dir(), key, unix_now());
+         }
+@@ -1056,19 +1042,13 @@ impl App {
+     }
+     pub fn launcher_key(&mut self, e: &KeyEvent) {
+         let l = &mut self.st.launcher;
+-        let n = l.items.len();
++        let (c, last) = (l.cur, l.items.len().saturating_sub(1));
+         match e.keysym {
+-            Keysym::Escape if l.actions_of.is_some() => {
+-                l.set_mode(l.clip, &self.st.apps, &self.st.wm.wins);
+-            }
++            Keysym::Escape if l.actions_of.is_some() => self.launcher_typed(),
+             Keysym::Escape => self.close_modal(),
+             k if l.clip && self.mods.alt && digit(k).is_some() => self.launcher_run(digit(k).unwrap_or(0)),
+-            Keysym::Return | Keysym::KP_Enter if self.mods.alt && !l.clip && l.actions_of.is_none() => {
+-                let c = l.cur;
+-                l.show_actions(c, &self.st.apps);
+-            }
++            Keysym::Return | Keysym::KP_Enter if self.mods.alt && !l.clip && l.actions_of.is_none() => l.show_actions(c, &self.st.apps),
+             Keysym::Return | Keysym::KP_Enter => {
+-                let c = l.cur;
+                 if self.mods.ctrl {
+                     if let Some(Kind::File(p)) = l.items.get(c).map(|i| i.kind.clone()) {
+                         App::spawn(&["xdg-open".into(), p.parent().unwrap_or(&p).to_string_lossy().to_string()]);
+@@ -1078,24 +1058,18 @@ impl App {
+                 }
+                 self.launcher_run(c);
+             }
+-            Keysym::Down => l.cur = (l.cur + 1).min(n.saturating_sub(1)),
+-            Keysym::Up => l.cur = l.cur.saturating_sub(1),
+-            Keysym::Page_Down => l.cur = (l.cur + 10).min(n.saturating_sub(1)),
+-            Keysym::Page_Up => l.cur = l.cur.saturating_sub(10),
++            Keysym::Down => l.cur = (c + 1).min(last),
++            Keysym::Up => l.cur = c.saturating_sub(1),
++            Keysym::Page_Down => l.cur = (c + 10).min(last),
++            Keysym::Page_Up => l.cur = c.saturating_sub(10),
+             Keysym::Tab | Keysym::ISO_Left_Tab => {
+                 let clip = !l.clip;
+                 self.launcher_tab(clip);
+             }
+-            Keysym::Delete if l.clip && l.field.cur == l.field.text.chars().count() => {
+-                let c = l.cur;
+-                self.launcher_del(c);
+-            }
+-            _ if self.mods.ctrl && l.clip && crate::keys::latin_letter(e) == Some('P') => {
+-                let c = l.cur;
+-                self.launcher_pin(c);
+-            }
++            Keysym::Delete if l.clip && l.field.cur == l.field.text.chars().count() => self.launcher_del(c),
++            _ if self.mods.ctrl && l.clip && crate::keys::latin_letter(e) == Some('P') => self.launcher_pin(c),
+             _ if self.mods.ctrl && crate::keys::latin_letter(e) == Some('C') => {
+-                let text = l.field.selected().map(String::from).or_else(|| match l.items.get(l.cur).map(|i| &i.kind) {
++                let text = l.field.selected().map(String::from).or_else(|| match l.items.get(c).map(|i| &i.kind) {
+                     Some(Kind::Calc(s)) => Some(s.clone()),
+                     _ => None,
+                 });
+@@ -1367,10 +1341,8 @@ pub(crate) fn pick_key(k: &Kind, acts: &[crate::integrations::Action]) -> Option
+     })
+ }
+ 
+-/// count (at most 40) times freshness: 3 days 1.0, 2 weeks 0.7, 2 months 0.45, else 0.25
+ pub(crate) fn frecency(count: u32, last: Option<u64>, now: u64) -> f32 {
+-    let age_days = last.map(|l| now.saturating_sub(l) / 86400);
+-    let k = match age_days {
++    let k = match last.map(|l| now.saturating_sub(l) / 86400) {
+         Some(d) if d <= 3 => 1.0,
+         Some(d) if d <= 14 => 0.7,
+         Some(d) if d <= 60 => 0.45,
+@@ -1384,19 +1356,17 @@ fn digit(k: Keysym) -> Option<usize> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    use super::{clip_payload, frecency, pin_in, piped, unpin_in, LState, Pin};
+-    use super::{in_term_of, term_of};
+     fn score(hay: &str, q: &str) -> i32 {
+-        super::Needle::new(q).score(hay)
++        Needle::new(q).score(hay)
+     }
+     #[test]
+     fn alt_and_a_digit_pick_a_row_counted_from_one() {
+-        assert_eq!([Keysym::_1, Keysym::_9, Keysym::_0, Keysym::a].map(super::digit), [Some(0), Some(8), None, None]);
++        assert_eq!([Keysym::_1, Keysym::_9, Keysym::_0, Keysym::a].map(digit), [Some(0), Some(8), None, None]);
+     }
+     #[test]
+     fn a_command_ending_in_a_comment_or_ampersand_still_waits_for_enter() {
+         for cmd in ["true # note", "true &"] {
+-            let line = super::held_open(cmd);
++            let line = held_open(cmd);
+             let out = std::process::Command::new("sh").args(["-c", &line]).stdin(std::process::Stdio::null()).output().unwrap();
+             assert!(String::from_utf8_lossy(&out.stdout).contains("[Enter]"), "{cmd}: {out:?}");
+         }
+@@ -1467,18 +1437,16 @@ mod tests {
+     fn a_slow_clipboard_history_does_not_hold_the_caller() {
+         let (go, wait) = std::sync::mpsc::channel::<()>();
+         let (tx, rx) = calloop::channel::channel();
+-        super::copy_clip(move || wait.recv_timeout(std::time::Duration::from_secs(10)).ok().and(None), tx);
++        copy_clip(move || wait.recv_timeout(std::time::Duration::from_secs(10)).ok().and(None), tx);
+         assert!(rx.try_recv().is_err(), "returned while the decode still ran");
+         go.send(()).unwrap();
+         assert!(matches!(rx.recv(), Ok(crate::app::Msg::ClipFailed)), "and a failed decode is told");
+-        for (op, verb, out) in [
+-            (super::ClipOp::Pin("7\ta".into()), "decode", None),
+-            (super::ClipOp::Delete("7\ta".into()), "delete", Some(vec![])),
+-            (super::ClipOp::Wipe, "wipe", Some(vec![])),
+-        ] {
++        for (op, verb, out) in
++            [(ClipOp::Pin("7\ta".into()), "decode", None), (ClipOp::Delete("7\ta".into()), "delete", Some(vec![])), (ClipOp::Wipe, "wipe", Some(vec![]))]
++        {
+             let (go, wait) = std::sync::mpsc::channel::<()>();
+             let (tx, rx) = calloop::channel::channel();
+-            super::clip_run(op.clone(), move |a, _| wait.recv_timeout(std::time::Duration::from_secs(10)).ok().filter(|()| a == [verb]).map(|()| vec![]), tx);
++            clip_run(op.clone(), move |a, _| wait.recv_timeout(std::time::Duration::from_secs(10)).ok().filter(|()| a == [verb]).map(|()| vec![]), tx);
+             assert!(rx.try_recv().is_err(), "{verb} held the caller");
+             go.send(()).unwrap();
+             assert!(
+@@ -1498,15 +1466,10 @@ mod tests {
+     }
+     #[test]
+     fn the_ranking_is_pinned() {
+-        let prefix = score("Firefox", "fire");
+-        let word = score("Mozilla Firefox", "fire");
+-        let acronym = score("Visual Studio Code", "vsc");
+-        let inner = score("Telegram Desktop", "gram");
+-        let fuzzy = score("Telegram Desktop", "tgd");
+-        assert_eq!((prefix, word, acronym, inner, fuzzy), (100, 80, 70, 60, 20));
+-        assert!(prefix > word && word > acronym && acronym > inner && inner > fuzzy && fuzzy > 0);
+-        assert_eq!(score("Firefox", "zzz"), 0);
+-        assert_eq!((score("FIREFOX", "fire"), score("anything", "")), (100, 1), "case and the empty query");
++        assert_eq!([score("Firefox", "fire"), score("Mozilla Firefox", "fire")], [100, 80], "the start of the name, of a word");
++        assert_eq!(score("Visual Studio Code", "vsc"), 70, "initials");
++        assert_eq!([score("Telegram Desktop", "gram"), score("Telegram Desktop", "tgd")], [60, 20], "inside a word, scattered");
++        assert_eq!([score("FIREFOX", "fire"), score("anything", ""), score("Firefox", "zzz")], [100, 1, 0], "case, the empty query, nothing");
+     }
+     #[test]
+     fn acronyms_need_two_letters_and_follow_word_order() {
+@@ -1582,13 +1545,13 @@ mod tests {
+     }
+     #[test]
+     fn an_actions_list_survives_late_results_and_ends_with_the_mode() {
+-        let file = Item { kind: Kind::File(PathBuf::from("/h/a.txt")), name: "a.txt".into(), sub: String::new(), icon: String::new() };
++        let file = Item::new(Kind::File(PathBuf::from("/h/a.txt")), "a.txt", "", "");
+         let mut l = LState { items: vec![file.clone()], ..Default::default() };
+         l.show_actions(0, &[]);
+         l.refresh(&[], &[]);
+         assert_eq!((l.actions_of.as_deref(), l.items.len()), (Some("a.txt"), 2));
+-        l.set_mode(false, &[], &[]);
+-        assert_eq!(l.actions_of, None, "Tab");
++        l.renew(&[], &[]);
++        assert_eq!(l.actions_of, None, "a new list of programs");
+         l.items = vec![file];
+         l.show_actions(0, &[]);
+         l.open(false, &[], &[]);
+@@ -1597,7 +1560,7 @@ mod tests {
+     #[test]
+     fn a_new_list_of_programs_ends_an_actions_list_of_the_old_one() {
+         let app = |id: &str| DApp { id: id.into(), name: id.into(), actions: vec![("New".into(), id.into())], ..Default::default() };
+-        let mut l = LState { items: vec![Item { kind: Kind::App(0), name: "b".into(), sub: String::new(), icon: String::new() }], ..Default::default() };
++        let mut l = LState { items: vec![Item::new(Kind::App(0), "b", "", "")], ..Default::default() };
+         l.show_actions(0, &[app("b")]);
+         assert!(matches!(l.items[0].kind, Kind::DAct(0, 0)));
+         l.renew(&[app("a"), app("b")], &[]);
+@@ -1605,11 +1568,11 @@ mod tests {
+     }
+     #[test]
+     fn alt_enter_offers_the_folder_and_the_path_of_a_file() {
+-        let it = Item { kind: Kind::File(PathBuf::from("/h/docs/a.txt")), name: "a.txt".into(), sub: String::new(), icon: String::new() };
++        let it = Item::new(Kind::File(PathBuf::from("/h/docs/a.txt")), "a.txt", "", "");
+         let v = action_items(&it, &[]);
+         assert!(matches!(&v[0].kind, Kind::File(d) if d == Path::new("/h/docs")));
+         assert!(matches!(&v[1].kind, Kind::Calc(s) if s == "/h/docs/a.txt"));
+-        let sys = Item { kind: Kind::Sys("lock"), name: String::new(), sub: String::new(), icon: String::new() };
++        let sys = Item::new(Kind::Sys("lock"), "", "", "");
+         assert!(action_items(&sys, &[]).is_empty());
+     }
+     #[test]
+@@ -1626,7 +1589,7 @@ mod tests {
+         std::fs::write(d.join("report.pdf"), "").unwrap();
+         std::fs::write(d.join(".cache/report.tmp"), "").unwrap();
+         let lines = format!("{0}/report.pdf\n{0}/.cache/report.tmp\n/etc/report.conf\n{0}/gone-report.txt\n", d.display());
+-        let hits = super::index_hits(&lines, "report", &d);
++        let hits = index_hits(&lines, "report", &d);
+         assert_eq!(hits.iter().map(|(_, p)| p.file_name().unwrap().to_string_lossy().into_owned()).collect::<Vec<_>>(), ["report.pdf"]);
+     }
+     #[test]
+@@ -1682,7 +1645,7 @@ mod tests {
+     #[test]
+     fn a_long_clip_is_counted_without_a_plural() {
+         for n in [91, 92, 95] {
+-            let tag = super::clip_tag(&"a".repeat(n));
++            let tag = clip_tag(&"a".repeat(n));
+             let words = ["симв.", "chars", "caracteres"]; // i18n-ok
+             assert!(words.iter().any(|w| tag == format!("{n} {w}")), "{tag}");
+         }

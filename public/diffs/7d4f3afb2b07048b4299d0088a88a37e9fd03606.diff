@@ -1,0 +1,51 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/input.rs b/xcywm/shell/shell/src/input.rs
+index 9caa0d4..5550e2d 100644
+--- a/xcywm/shell/shell/src/input.rs
++++ b/xcywm/shell/shell/src/input.rs
+@@ -153,7 +153,7 @@ impl App {
+                 self.mark(sid);
+             }
+             PointerEventKind::Release { button, .. } => {
+-                let p = self.press.take();
++                let p = let_go(&mut self.press, button);
+                 self.mark(sid);
+                 if let Some(p) = p {
+                     if p.act.is_drag() {
+@@ -163,7 +163,7 @@ impl App {
+                         }
+                     }
+                     let z = self.zone_at(sid, x, y);
+-                    if z.map(|z| z.act == p.act).unwrap_or(false) && p.button == button {
++                    if z.map(|z| z.act == p.act).unwrap_or(false) {
+                         let double = matches!(&self.last_click, Some((a, t)) if *a == p.act && t.elapsed() < Duration::from_millis(350));
+                         self.last_click = Some((p.act.clone(), Instant::now()));
+                         self.on_click(p.act, button, sid, p.zone, double);
+@@ -436,13 +436,25 @@ impl App {
+     }
+ }
+ 
++/// the other button, let go under a held one, ends neither its drag nor its click
++fn let_go(held: &mut Option<Press>, button: u32) -> Option<Press> {
++    held.take_if(|p| p.button == button)
++}
++
+ /// `(v + n/2) / n * n` rounds toward zero on negatives, laying the grid differently left of zero
+ fn snap_to(v: i32, n: i32) -> i32 {
+     (v + n / 2).div_euclid(n) * n
+ }
+ #[cfg(test)]
+-mod snap_tests {
+-    use super::snap_to;
++mod tests {
++    use super::*;
++    #[test]
++    fn a_press_ends_with_its_own_button() {
++        let (x, y, zone) = (5.0, 5.0, crate::gfx::R::new(0, 0, 9, 9));
++        let mut held = Some(Press { sid: 1, act: Act::MediaPrev, button: 0x110, x, y, zone, ax: x, ay: y, moved: true, origin: (0, 0), size0: (9, 9) });
++        assert!(let_go(&mut held, 0x111).is_none() && held.is_some(), "the right one was pressed before the left");
++        assert!(let_go(&mut held, 0x110).is_some_and(|p| p.moved) && held.is_none());
++    }
+     #[test]
+     fn the_grid_is_the_same_on_both_sides_of_zero() {
+         for (v, want) in [(0, 0), (1, 2), (2, 2), (3, 4), (-1, 0), (-2, -2), (-3, -2), (-4, -4), (-1900, -1900)] {

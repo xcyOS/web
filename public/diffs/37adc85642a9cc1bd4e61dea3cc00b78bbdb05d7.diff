@@ -1,0 +1,59 @@
+left 0 cut 0
+diff --git a/xcywm/compositor/src/render/tile_chunks.rs b/xcywm/compositor/src/render/tile_chunks.rs
+index abdc604..989ea27 100644
+--- a/xcywm/compositor/src/render/tile_chunks.rs
++++ b/xcywm/compositor/src/render/tile_chunks.rs
+@@ -210,27 +210,16 @@ impl BgChunkCache {
+             return uploaded;
+         }
+         let target_lod = self.lod_in_budget(viewport, pick_lod(zoom, self.n_lods()));
+-        let target_chunk_size = self.chunk_canvas_size_at(target_lod);
+-        // Stamp coarser-LOD ancestors so eviction can't drop the cover while the fine LOD loads (it would flash blank);
+-        // the coarsest is the always-resident fallback plane, never in `chunks`.
++        // Coarser LODs are stamped too, so eviction can't drop the cover while the fine one loads (it would flash blank); the coarsest is the
++        // always-resident fallback plane, never in `chunks`.
+         let coarsest = self.n_lods() - 1;
+-        for (cx_t, cy_t) in self.visible_tiles(viewport, target_lod) {
+-            let canvas_x = cx_t * target_chunk_size;
+-            let canvas_y = cy_t * target_chunk_size;
+-            for try_lod in target_lod..coarsest {
+-                let try_size = self.chunk_canvas_size_at(try_lod);
+-                let try_cx = canvas_x.div_euclid(try_size);
+-                let try_cy = canvas_y.div_euclid(try_size);
+-                self.chunks.touch(&(try_lod, try_cx, try_cy), frame);
+-            }
+-        }
+         // Coarse-first: a coarse LOD covers a wide area in 1-4 tiles, so every fine chunk gets a sharper-than-fallback overlay while it waits.
+         let mut enqueued = 0usize;
+         for lod in (target_lod..coarsest).rev() {
+             let aggregation = self.aggregation_at(lod);
+             for (cx, cy) in self.visible_tiles(viewport, lod) {
+                 let key = (lod, cx, cy);
+-                if self.chunks.contains(&key) || self.in_flight.contains(&key) || self.failed.contains(&key) {
++                if self.chunks.touch(&key, frame) || self.in_flight.contains(&key) || self.failed.contains(&key) {
+                     continue;
+                 }
+                 let Ok(cx_u) = u32::try_from(cx) else { continue };
+@@ -712,19 +701,10 @@ mod tests {
+         let agg = compute_aggregations(raw, 2048, 1024);
+         raw.iter().zip(agg).map(|(r, a)| r * a as i32).collect()
+     }
++    /// The fallback's `div_euclid` lookup needs them.
+     #[test]
+-    fn aggregations_final_sizes_monotonic_integer_ratios() {
+-        // Ratios must be integer powers of 2 for the fallback's `div_euclid` lookup.
+-        let sizes = final_sizes(&[256, 512, 1024, 2048, 4096, 8192]);
+-        assert_eq!(sizes, vec![1024, 2048, 2048, 2048, 4096, 8192]);
+-        for i in 1..sizes.len() {
+-            let ratio = sizes[i] as f64 / sizes[i - 1] as f64;
+-            assert!(ratio == 1.0 || ratio == 2.0 || ratio == 4.0 || ratio == 8.0, "LOD {i} ratio {ratio}: no power of 2");
+-            assert!(sizes[i] % sizes[i - 1] == 0, "LOD {i} ({}) not divisible by LOD {} ({})", sizes[i], i - 1, sizes[i - 1]);
+-        }
+-    }
+-    #[test]
+-    fn a_tile_width_off_the_power_of_two_keeps_integer_lod_ratios() {
++    fn final_sizes_keep_integer_lod_ratios() {
++        assert_eq!(final_sizes(&[256, 512, 1024, 2048, 4096, 8192]), [1024, 2048, 2048, 2048, 4096, 8192]);
+         let sizes = final_sizes(&[304, 608, 1216, 2432]);
+         assert!(sizes.windows(2).all(|w| w[1] >= w[0] && w[1] % w[0] == 0), "{sizes:?}");
+     }

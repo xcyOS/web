@@ -1,0 +1,13 @@
+left 2 cut 0
+diff --git a/xcywm/compositor/src/config/types.rs b/xcywm/compositor/src/config/types.rs
+index cfb190f..66971c3 100644
+--- a/xcywm/compositor/src/config/types.rs
++++ b/xcywm/compositor/src/config/types.rs
+@@ -462,6 +462,7 @@ pub struct TrackpadSettings {
+     pub tap_and_drag: bool,
+     pub accel_speed: f64,
+     pub accel_profile: AccelProfile,
++    /// `None` is the device's own.
+     pub click_method: Option<ClickMethod>,
+     pub disable_while_typing: bool,
+     pub send_events: SendEvents,

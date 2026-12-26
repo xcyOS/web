@@ -1,0 +1,46 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/session.rs b/xcywm/shell/shell/src/session.rs
+index adc5674..f25f93e 100644
+--- a/xcywm/shell/shell/src/session.rs
++++ b/xcywm/shell/shell/src/session.rs
+@@ -21,6 +21,14 @@ pub struct Session {
+     tried: bool,
+ }
+ 
++impl Session {
++    /// not while restored programs still start: a second login or a crash then would find only those already up
++    fn due(&mut self) -> bool {
++        self.pending.retain(|p| p.1.elapsed() < Duration::from_secs(90));
++        self.pending.is_empty() && std::mem::take(&mut self.dirty)
++    }
++}
++
+ fn path() -> std::path::PathBuf {
+     crate::config::state_dir().join("session.json")
+ }
+@@ -51,8 +59,7 @@ impl App {
+         if !self.st.set.session_restore {
+             return;
+         }
+-        self.st.session.pending.retain(|p| p.1.elapsed() < Duration::from_secs(90));
+-        if !std::mem::take(&mut self.st.session.dirty) {
++        if !self.st.session.due() {
+             return;
+         }
+         let now = self.session_now();
+@@ -96,3 +103,15 @@ impl App {
+         }
+     }
+ }
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn the_list_is_not_written_while_restored_programs_start() {
++        let e = Entry { app_id: "firefox".into(), pos: None };
++        let mut s = Session { dirty: true, pending: vec![(e, Instant::now())], ..Default::default() };
++        assert!(!s.due() && s.dirty, "half of the programs would be forgotten");
++        s.pending.clear();
++        assert!(s.due() && !s.due(), "once for each change");
++    }
++}

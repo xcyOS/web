@@ -1,0 +1,118 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/media.rs b/xcywm/shell/shell/src/media.rs
+index e1c6a95..8289f80 100644
+--- a/xcywm/shell/shell/src/media.rs
++++ b/xcywm/shell/shell/src/media.rs
+@@ -62,9 +62,6 @@ fn playerctl(inst: &str, args: Vec<String>) {
+     });
+ }
+ 
+-pub fn ctl(inst: &str, cmd: &str) {
+-    playerctl(inst, vec![cmd.into()]);
+-}
+ pub fn seek(inst: &str, secs: f64) {
+     playerctl(inst, vec!["position".into(), format!("{:.2}", secs.max(0.0))]);
+ }
+@@ -406,7 +403,7 @@ impl App {
+         self.dirty(&SKind::Popup);
+     }
+     pub fn media_ctl(&self, cmd: &str) {
+-        ctl(&self.st.media.inst, cmd);
++        playerctl(&self.st.media.inst, vec![cmd.into()]);
+     }
+     pub fn media_pick_sync(&mut self) {
+         let ps = &self.st.players;
+diff --git a/xcywm/shell/shell/src/notif.rs b/xcywm/shell/shell/src/notif.rs
+index 81c3156..2a8e609 100644
+--- a/xcywm/shell/shell/src/notif.rs
++++ b/xcywm/shell/shell/src/notif.rs
+@@ -266,10 +266,6 @@ pub fn pack_actions(widths: &[i32], avail: i32, gap: i32) -> Vec<Vec<usize>> {
+ }
+ const ACT_H: i32 = 22;
+ const ACT_GAP: i32 = 6;
+-fn action_widths(f: &mut font::Fonts, n: &Note) -> Vec<i32> {
+-    n.actions.iter().filter(|a| a.0 != "default").map(|a| f.width(PX, crate::i18n::tr(&a.1)) + 20).collect()
+-}
+-
+ fn card_h(ui_f: &mut font::Fonts, n: &Note) -> i32 {
+     let (iw, ih) = n.image.as_deref().map(img_size).unwrap_or((0, 0));
+     let tw = W - 24 - if iw > 0 { iw + 10 } else { 0 };
+@@ -282,7 +278,8 @@ fn card_h(ui_f: &mut font::Fonts, n: &Note) -> i32 {
+     if n.progress.is_some() {
+         h += 16;
+     }
+-    let rows = pack_actions(&action_widths(ui_f, n), W - 24, ACT_GAP).len() as i32;
++    let buttons: Vec<i32> = n.actions.iter().filter(|a| a.0 != "default").map(|a| ui_f.width(PX, crate::i18n::tr(&a.1)) + 20).collect();
++    let rows = pack_actions(&buttons, W - 24, ACT_GAP).len() as i32;
+     if rows > 0 {
+         h += 6 + rows * ACT_H + (rows - 1) * ACT_GAP;
+     }
+diff --git a/xcywm/shell/shell/src/widgetlib.rs b/xcywm/shell/shell/src/widgetlib.rs
+index e1cb619..35c3637 100644
+--- a/xcywm/shell/shell/src/widgetlib.rs
++++ b/xcywm/shell/shell/src/widgetlib.rs
+@@ -134,12 +134,6 @@ pub fn import_in(dir: &Path, text: &str, source: &str) -> Result<Design, String>
+     store_in(dir, d)
+ }
+ 
+-pub fn import(text: &str, source: &str) -> Result<Design, String> {
+-    import_in(&dir(), text, source)
+-}
+-pub fn save_new(w: &Widget, name: &str) -> Result<Design, String> {
+-    save_new_in(&dir(), w, name)
+-}
+ pub fn delete(id: &str) -> bool {
+     delete_in(&dir(), id)
+ }
+@@ -156,7 +150,7 @@ pub fn cli(args: &[&str]) -> i32 {
+         designfile::Listed { json: serde_json::to_string_pretty(&d).unwrap_or_default(), line: d.name + &from, id: d.id }
+     };
+     let import = |text: &str, src: &str| {
+-        import(text, src).map(|d| {
++        import_in(&dir(), text, src).map(|d| {
+             format!(
+                 "installed «{}» ({}) — author: {}, licence: {}, from {}",
+                 d.name,
+@@ -260,7 +254,8 @@ mod tests {
+     #[test]
+     fn importing_a_design_checks_it_and_keeps_its_credits() {
+         let d = tmp("import");
+-        let ok = r#"{"schema":1,"name":"Moon dark","author":"A. Person","licence":"MIT","widget":{"kind":"moon","design":"washi","size":"l"}}"#;
++        let ok =
++            r#"{"schema":1,"name":"Moon dark","author":"A. Person","licence":"MIT","widget":{"kind":"moon","design":"washi","size":"l","cw":8192,"ch":96}}"#;
+         let a = import_in(&d, ok, "https://example.org/moon.json").unwrap();
+         assert_eq!((a.author.as_str(), a.licence.as_str(), a.source.as_str()), ("A. Person", "MIT", "https://example.org/moon.json"));
+         let b = import_in(&d, ok, "x").unwrap();
+diff --git a/xcywm/shell/shell/src/widgets.rs b/xcywm/shell/shell/src/widgets.rs
+index 695f426..d4903b7 100644
+--- a/xcywm/shell/shell/src/widgets.rs
++++ b/xcywm/shell/shell/src/widgets.rs
+@@ -760,10 +760,6 @@ pub(crate) fn with_family<R>(ui: &mut Ui, family: &str, f: impl FnOnce(&mut Ui)
+     r
+ }
+ 
+-fn fills_card(kind: &str) -> bool {
+-    matches!(kind, "graph" | "net" | "cal" | "script")
+-}
+-
+ /// content drawn at the nearest set's size, then scaled uniformly and centred, its hit zones with it; the backing stays sharp
+ fn draw_scaled(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
+     let Some(k) = crate::widgetkind::get(&w.kind) else { return };
+@@ -878,7 +874,7 @@ fn draw_widget(ui: &mut Ui, st: &State, w: &Widget, sw: i32, sh: i32) {
+     }
+     let body = |ui: &mut Ui| {
+         if let Some(k) = crate::widgetkind::get(&w.kind) {
+-            if w.cw > 0 && w.ch > 0 && !fills_card(&w.kind) {
++            if w.cw > 0 && w.ch > 0 && !matches!(w.kind.as_str(), "graph" | "net" | "cal" | "script") {
+                 draw_scaled(ui, st, w, r, c);
+             } else if w.cw > 0 && w.ch > 0 {
+                 // these fill any rectangle: nearest class, layout by the real sides
+@@ -1361,7 +1357,7 @@ impl App {
+             .unwrap_or_default();
+         let base = if design.is_empty() { kind } else { format!("{kind} · {design}") };
+         let name = format!("{base} — {}", crate::i18n::tr("моя версия"));
+-        match crate::widgetlib::save_new(&w, &name) {
++        match crate::widgetlib::save_new_in(&crate::widgetlib::dir(), &w, &name) {
+             Ok(d) => self.toast_note(crate::i18n::tr("дизайн сохранён"), &d.name),
+             Err(e) => self.toast_note(crate::i18n::tr("не вышло сохранить дизайн"), &e),
+         }

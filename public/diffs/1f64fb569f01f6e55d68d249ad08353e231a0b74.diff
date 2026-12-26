@@ -1,0 +1,103 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/game/src/install.rs b/xcywm/shell/shell/game/src/install.rs
+index 5cdcf5e..8a88a82 100644
+--- a/xcywm/shell/shell/game/src/install.rs
++++ b/xcywm/shell/shell/game/src/install.rs
+@@ -225,6 +225,8 @@ pub fn bwrap_argv(s: &Sandbox) -> Vec<String> {
+     let mut v: Vec<String> = [
+         "bwrap",
+         "--die-with-parent",
++        // or the installer could type into the terminal it was started from
++        "--new-session",
+         "--unshare-pid",
+         "--unshare-ipc",
+         "--unshare-uts",
+@@ -443,6 +445,7 @@ mod tests {
+         let a = bwrap_argv(&s);
+         let j = a.join(" ");
+         assert!(j.contains("--unshare-net"), "the network is off by default");
++        assert!(j.contains("--new-session"), "no access to the caller's terminal");
+         assert!(j.contains(&format!("--tmpfs {}", home.display())), "an empty home");
+         assert!(j.contains(&format!("--bind {} {}", prefix.display(), prefix.display())), "the prefix is writable");
+         assert!(j.contains(&format!("--ro-bind {} {}", src.display(), src.display())), "the installer's folder is read-only");
+diff --git a/xcywm/shell/shell/game/src/main.rs b/xcywm/shell/shell/game/src/main.rs
+index 6c08106..c1ed933 100644
+--- a/xcywm/shell/shell/game/src/main.rs
++++ b/xcywm/shell/shell/game/src/main.rs
+@@ -493,6 +493,7 @@ fn record_cmd(rest: &[&str], h: &Path) -> ExitCode {
+     let sent = |op, done: &str| record::send(&rt, op).map_or_else(fail, |()| said(done));
+     match rest {
+         ["start", secs @ ..] => {
++            let Some(_starting) = record::start_lock(&rt) else { return fail("another recording is starting".into()) };
+             if record::running(&rt).is_some() {
+                 return fail("a recording is already running".into());
+             }
+@@ -555,6 +556,11 @@ fn record_cmd(rest: &[&str], h: &Path) -> ExitCode {
+     }
+ }
+ 
++/// without it the sandbox installs into its own empty home, which is thrown away
++fn make_prefix(prefix: &Path) -> Result<(), String> {
++    std::fs::create_dir_all(prefix).map_err(|e| format!("cannot make the program's folder {}: {e}", prefix.display()))
++}
++
+ /// an empty id would make the writable folder the parent of every prefix
+ fn installee(h: &Path, name: &str, setup: &Path) -> (Game, PathBuf) {
+     let mut g = Game::new(name, Kind::Windows);
+@@ -618,7 +624,9 @@ fn install_cmd(all: &[&str], h: &Path) -> ExitCode {
+             return ExitCode::from(1);
+         }
+     };
+-    let _ = std::fs::create_dir_all(&prefix);
++    if let Err(e) = make_prefix(&prefix) {
++        return failed(1, e);
++    }
+     set_vars(&mut extra, [("WINEPREFIX".into(), prefix.to_string_lossy().to_string())]);
+     let report = xcywm_gpu::scan(Path::new("/"));
+     let mut env = env_for(&g, &report, None);
+@@ -698,6 +706,14 @@ mod tests {
+         }
+     }
+     #[test]
++    fn a_prefix_that_cannot_be_made_stops_the_install() {
++        let d = xcywm_px::paths::private_tmp("xcywm-game-prefix").unwrap();
++        std::fs::write(d.join("file"), "x").unwrap();
++        assert!(make_prefix(&d.join("file/p")).unwrap_err().contains("folder"));
++        assert!(make_prefix(&d.join("p")).is_ok());
++        let _ = std::fs::remove_dir_all(&d);
++    }
++    #[test]
+     fn a_bare_program_name_has_no_working_folder_and_a_path_has_its_folder() {
+         assert_eq!(cwd_of(Path::new("game.exe")), None, "the parent of a bare name is the empty path, which is no folder");
+         assert_eq!(cwd_of(Path::new("/g/game.exe")), Some(PathBuf::from("/g")));
+diff --git a/xcywm/shell/shell/game/src/record.rs b/xcywm/shell/shell/game/src/record.rs
+index 9c71b73..8237bc2 100644
+--- a/xcywm/shell/shell/game/src/record.rs
++++ b/xcywm/shell/shell/game/src/record.rs
+@@ -95,6 +95,12 @@ pub fn running(runtime: &Path) -> Option<(i32, Backend, String)> {
+     state(runtime).filter(|(pid, b, _)| recorder_alive(*pid, *b))
+ }
+ 
++/// held from the check to the state file: a second start would hide the first recorder from stop and the shell
++pub fn start_lock(runtime: &Path) -> Option<std::fs::File> {
++    let f = std::fs::File::create(runtime.join("xcywm-game-record.lock")).ok()?;
++    f.try_lock().is_ok().then_some(f)
++}
++
+ fn alive(pid: i32) -> bool {
+     // SAFETY: signal 0 only asks whether the process exists
+     pid > 1 && unsafe { libc::kill(pid, 0) } == 0
+@@ -241,6 +247,13 @@ mod tests {
+         let _ = std::fs::remove_dir_all(&rt);
+     }
+     #[test]
++    fn one_recording_starts_at_a_time() {
++        let rt = xcywm_px::paths::private_tmp("xcywm-rec-lock").unwrap();
++        let first = start_lock(&rt);
++        assert!(first.is_some() && start_lock(&rt).is_none());
++        let _ = std::fs::remove_dir_all(&rt);
++    }
++    #[test]
+     fn a_recording_needs_a_folder_and_a_recorder_that_stays() {
+         let d = xcywm_px::paths::private_tmp("xcywm-rec-spawn").unwrap();
+         std::fs::write(d.join("file"), "x").unwrap();

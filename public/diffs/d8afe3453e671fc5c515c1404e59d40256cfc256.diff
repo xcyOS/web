@@ -1,0 +1,75 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-live/src/browserram.rs b/tools/crates/oxcy-live/src/browserram.rs
+index 4ec1a39..6dcfb35 100644
+--- a/tools/crates/oxcy-live/src/browserram.rs
++++ b/tools/crates/oxcy-live/src/browserram.rs
+@@ -140,6 +140,37 @@ fn sync_one(run_dir: &Path, profile: &Path) -> Result<()> {
+     })
+ }
+ 
++/// The timer's sync: hundreds of MB rewritten every quarter hour for a profile nothing touched wore the disk for
++/// nothing. `off` and `sync` still copy, so a write that moved no time (a mapped file) is not left behind.
++fn sync_changed(run_dir: &Path, profile: &Path) -> Result<()> {
++    if same_tree(&ram_path(run_dir, profile), &disk_path(profile)).unwrap_or(false) { Ok(()) } else { sync_one(run_dir, profile) }
++}
++
++/// `cp -a` keeps types, sizes and times.
++fn same_tree(a: &Path, b: &Path) -> std::io::Result<bool> {
++    let (x, y) = (a.symlink_metadata()?, b.symlink_metadata()?);
++    if x.file_type() != y.file_type() || x.modified()? != y.modified()? {
++        return Ok(false);
++    }
++    if x.is_symlink() {
++        return Ok(std::fs::read_link(a)? == std::fs::read_link(b)?);
++    }
++    if !x.is_dir() {
++        return Ok(x.len() == y.len());
++    }
++    if std::fs::read_dir(a)?.count() != std::fs::read_dir(b)?.count() {
++        return Ok(false);
++    }
++    // a name `b` lacks is an error here, which the caller takes as changed
++    for entry in std::fs::read_dir(a)? {
++        let name = entry?.file_name();
++        if !same_tree(&a.join(&name), &b.join(&name))? {
++            return Ok(false);
++        }
++    }
++    Ok(true)
++}
++
+ /// A failed second rename puts the old copy back, so `disk` is never left empty.
+ fn swap_in(fresh: &Path, disk: &Path, old: &Path) -> Result<()> {
+     std::fs::rename(disk, old).map_err(|e| Error::io("rename", disk, e))?;
+@@ -270,7 +301,7 @@ fn service() -> Result<String> {
+         since_sync += nap;
+         if since_sync >= SYNC_EVERY {
+             since_sync = Duration::ZERO;
+-            if let Err(e) = each(sync_one) {
++            if let Err(e) = each(sync_changed) {
+                 eprintln!("oxcy browser-ram: sync: {e}");
+             }
+         }
+@@ -385,6 +416,22 @@ mod tests {
+     const NONE: fn() -> Result<bool> = || Ok(false);
+     #[cfg(unix)]
+     #[test]
++    fn the_timer_writes_only_a_changed_profile() {
++        use std::os::unix::fs::MetadataExt;
++        let root = oxcy_common::testutil::scratch("browserram-same");
++        let (run_dir, profile) = (root.join("run"), root.join("home/p.default"));
++        root.dir("run").file("home/p.default/db/places", "x").link("home/p.default/lock", Path::new("127.0.0.1:+1"));
++        into_ram_unless(&run_dir, &profile, NONE).expect("on");
++        let disk_file = || std::fs::metadata(disk_path(&profile).join("db/places")).expect("disk").ino();
++        let before = disk_file();
++        sync_changed(&run_dir, &profile).expect("nothing new");
++        assert_eq!(disk_file(), before, "an untouched profile was written again");
++        std::fs::write(profile.join("db/places"), "newer").unwrap();
++        sync_changed(&run_dir, &profile).expect("synced");
++        assert_eq!(std::fs::read_to_string(disk_path(&profile).join("db/places")).unwrap(), "newer");
++    }
++    #[cfg(unix)]
++    #[test]
+     fn a_browser_started_during_the_copy_keeps_the_profile_on_disk() {
+         let root = oxcy_common::testutil::scratch("browserram-raced");
+         let (run_dir, profile) = (root.join("run"), root.join("home/p.default"));

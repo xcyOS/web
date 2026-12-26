@@ -1,0 +1,34 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/curtain.rs b/xcywm/shell/shell/src/curtain.rs
+index eb29e7e..4c9b53c 100644
+--- a/xcywm/shell/shell/src/curtain.rs
++++ b/xcywm/shell/shell/src/curtain.rs
+@@ -6,6 +6,7 @@ use crate::ui::{Act, Cur, Ui};
+ use smithay_client_toolkit::shell::wlr_layer::{Anchor, KeyboardInteractivity, Layer};
+ use std::collections::HashMap;
+ use std::rc::Rc;
++use xcywm_px::scale::resized;
+ pub const STYLES: &[(&str, &str)] = &[("blur", "размытие"), ("pixels", "пиксели"), ("wall", "обои")];
+ pub const NS: &str = "xcywm-curtain";
+ pub const BADGE_NS: &str = "xcywm-curtain-badge";
+@@ -32,10 +33,10 @@ pub fn cover_of(src: &Img, style: &str, cell: i32) -> Option<Img> {
+     let (w, h) = (src.w as u32, src.h as u32);
+     let out = if style == "pixels" {
+         let c = cell.clamp(4, 96) as u32;
+-        image::imageops::resize(&img, (w / c).max(1), (h / c).max(1), image::imageops::FilterType::Triangle)
++        resized(&img, (0, 0, w, h), (w / c).max(1), (h / c).max(1))
+     } else {
+         // blur: strong downscale, soft upscale
+-        let small = image::imageops::resize(&img, (w / 32).max(1), (h / 32).max(1), image::imageops::FilterType::Triangle);
++        let small = resized(&img, (0, 0, w, h), (w / 32).max(1), (h / 32).max(1));
+         image::imageops::resize(&small, (w / 4).max(1), (h / 4).max(1), image::imageops::FilterType::CatmullRom)
+     };
+     drop(img);
+@@ -79,7 +80,6 @@ impl App {
+         if !on {
+             // the curtain layer is not drawn on the monitor: nothing to close with animation, remove at once
+             let old = self.st.curtain.take().map(|c| c.old).unwrap_or_default();
+-            self.curtain_wanted = 0;
+             for id in self.find(&SKind::Curtain).into_iter().chain(old) {
+                 self.destroy(id);
+             }

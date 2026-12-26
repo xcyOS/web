@@ -1,0 +1,56 @@
+left 0 cut 0
+diff --git a/xcywm/apps/view/src/view.rs b/xcywm/apps/view/src/view.rs
+index 446a2b1..09f2955 100644
+--- a/xcywm/apps/view/src/view.rs
++++ b/xcywm/apps/view/src/view.rs
+@@ -181,13 +181,16 @@ impl V {
+             "edições não salvas: feche de novo para descartá-las"
+         );
+         let warned = self.toast.as_ref().is_some_and(|(s, t)| *s == warning && t.elapsed().as_millis() < TOAST_MS);
+-        let unsaved = self.cache.values().any(|p| p.edited && !self.copied.iter().any(|c| std::ptr::eq(c.as_ptr(), Rc::as_ptr(p))));
+-        if unsaved && !warned {
++        if self.cache.values().any(|p| self.unsaved(p)) && !warned {
+             self.toast(warning);
+         } else {
+             self.fx.push(Fx::Close);
+         }
+     }
++    /// edited, and no copy of it was written
++    fn unsaved(&self, p: &Rc<Pic>) -> bool {
++        p.edited && !self.copied.iter().any(|c| std::ptr::eq(c.as_ptr(), Rc::as_ptr(p)))
++    }
+     /// only the first frame of the current picture is here: an edit would be lost or, saved, cut the animation to it
+     fn loading(&self) -> bool {
+         self.pic().is_some() && self.path().is_some_and(|p| self.pending.contains(p))
+@@ -239,13 +242,16 @@ impl V {
+     }
+     /// "save as" wrote `p`, whose decoded copy, if any, is the file it replaced
+     pub fn saved(&mut self, p: PathBuf, one: Option<std::rc::Weak<Pic>>) {
++        self.copied.extend(one);
+         self.list = pic::siblings(&p);
++        // edited pictures of the folder left behind stay reachable, to be saved
++        let left: Vec<PathBuf> = self.cache.iter().filter(|(x, pic)| self.unsaved(pic) && !self.list.contains(x)).map(|(x, _)| x.clone()).collect();
++        self.list.extend(left);
+         // a name without a picture extension is not listed: still show what was saved, not a neighbour
+         self.idx = self.list.iter().position(|x| x == &p).unwrap_or_else(|| {
+             self.list.push(p.clone());
+             self.list.len() - 1
+         });
+-        self.copied.extend(one);
+         // a decode of it under way read the old file: ask again, the later answer wins
+         self.pending.retain(|x| x != &p);
+         self.cache.remove(&p);
+@@ -1064,6 +1070,13 @@ mod tests {
+         let _ = std::fs::remove_dir_all(d);
+     }
+     #[test]
++    fn unsaved_edits_can_be_reached_after_a_save_into_another_folder() {
++        let (mut v, _) = checked(1);
++        v.edit(|i| i.clone());
++        v.saved(PathBuf::from("/nonexistent/other/b.png"), None);
++        assert!(v.list.contains(&PathBuf::from("/nonexistent/a.gif")) && v.path().is_some_and(|p| p.ends_with("b.png")), "{:?}", v.list);
++    }
++    #[test]
+     fn save_as_over_a_decoded_neighbour_shows_what_was_written() {
+         let d = xcywm_px::paths::private_tmp("view-saved").unwrap();
+         let (a, edit) = (d.join("a.png"), d.join("a-edit.png"));

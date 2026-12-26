@@ -1,0 +1,17 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/cheat.rs b/xcywm/shell/shell/src/cheat.rs
+index 827bb67..23e5965 100644
+--- a/xcywm/shell/shell/src/cheat.rs
++++ b/xcywm/shell/shell/src/cheat.rs
+@@ -151,8 +151,9 @@ mod tests {
+     #[test]
+     fn search_ignores_accents_and_yo() {
+         let mut s = st();
+-        s.set.custom_binds = vec![keys::Custom { key: "Mod+Y".into(), cmd: "ёлка café".into() }];
+-        assert!(rows(&s, "елка cafe").iter().any(|r| matches!(r, Row::Bind { .. })));
++        s.set.custom_binds = vec![keys::Custom { key: "Mod+Y".into(), cmd: "ёлка café".into() }]; // i18n-ok
++        let typed = "елка cafe"; // i18n-ok
++        assert!(rows(&s, typed).iter().any(|r| matches!(r, Row::Bind { .. })));
+     }
+     #[test]
+     fn binds_without_a_key_are_not_shown() {

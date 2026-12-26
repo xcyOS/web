@@ -1,0 +1,117 @@
+left 11 cut 0
+diff --git a/system/srcpkgs/oxcy/files/oxcy.1 b/system/srcpkgs/oxcy/files/oxcy.1
+index 9b49743..4c3ddbf 100644
+--- a/system/srcpkgs/oxcy/files/oxcy.1
++++ b/system/srcpkgs/oxcy/files/oxcy.1
+@@ -12,7 +12,7 @@ repository factory, the ISO pipeline (build / postsetup / verify / flash /
+ QA), post-boot verification, hardware inventory, system integrity audit,
+ runtime tuning, desktop defaults, reproducibility attestations, the
+ installer and the update orchestrator. The entire operating plane is
+-native Rust across a workspace of 22 crates (tools/Cargo.toml), every one named
++native Rust across one cargo workspace (tools/Cargo.toml), every crate named
+ oxcy or oxcy\-*,
+ deliberately std\-only (no external crates in the package; its build needs the crates.io index,
+ ADR\-X80; ADR\-002) and every pure function ships with unit tests. The
+@@ -271,8 +271,7 @@ desktop and the apps; --system sets the boot and greeter palette, unset
+ --system takes it back.
+ .TP
+ .BI "config engines | get <file> <key> | set <file> <key> <value>"
+-The INI config engine with comment-preserving surgical writes (foot,
+-fuzzel).
++The INI config engine with comment-preserving surgical writes (fuzzel).
+ .TP
+ .BI "svc list | status <n> | enable <n> | disable <n> | restart <n>"
+ runit service bindings with Void semantics (/etc/sv, /var/service,
+@@ -311,8 +310,9 @@ time zone, network and Wi-Fi, hardware, desktop and extra desktops,
+ browser, shell, file manager, login screen, software, disk and layout,
+ host name, accounts, encryption, then a review; nothing is written
+ before it. --guided asks the same essentials line by line. --session
+-runs the installer in cage + foot (the live ISO's launcher), sized to
+-the panel, and falls back to the console. --from-env installs from the
++is the live ISO's launcher: inside a Wayland session the installer opens
++in a terminal; otherwise it runs on the console, or in cage + foot, sized
++to the panel, where both are installed. --from-env installs from the
+ XCYOS_* hand-off the screens write and prints @@XCYOS_STEP progress.
+ --tui-snapshot prints every screen with sample data (--plain without colour).
+ .TP
+@@ -355,7 +355,7 @@ there. --explain names the file of every word.
+ .B "boot timeline [\-\-json] [last|\-N|BOOT] | explain [STEP] | diff [A] [B] | list"
+ How this machine booted, on runit: firmware and loader (ACPI FPDT, root), the kernel's hand\-over, runit stage 2, when each service's daemon started, the session and the desktop. The boot guard keeps one record per boot in /var/log/xcyos/boots (the newest 20) once the desktop is up; diff compares two boots, explain says what a step is.
+ .TP
+-.BI "update [--check] [--yes] [--snapshot | --no-snapshot]"
++.BI "update [--check] [--yes] [--snapshot | --no-snapshot] [--resume]"
+ The update orchestrator (root): lock, transcript, free-space check, a
+ snapper pre/post pair around the xbps transaction on btrfs (default;
+ off with --no-snapshot or /etc/xcyos/snapshots-disabled), post-update
+@@ -364,6 +364,9 @@ what still runs code the update replaced (a replaced file still mapped in
+ /proc/PID/maps): the runit services to restart, the sessions to log out of,
+ and a reboot when PID 1 or runit itself does; kept in /run/xcyos/stale.json.
+ .TP
++.B "update --resume"
++Finish an update that stopped, from the phase its state records.
++.TP
+ .B "update --stale [--json]"
+ The same question at any time (root sees every process).
+ .TP
+diff --git a/tools/crates/oxcy-desktop/src/config.rs b/tools/crates/oxcy-desktop/src/config.rs
+index 4d3a9dc..cd93faf 100644
+--- a/tools/crates/oxcy-desktop/src/config.rs
++++ b/tools/crates/oxcy-desktop/src/config.rs
+@@ -1,4 +1,4 @@
+-//! One `oxcy config` over per-format engines; writes keep comments, order and unknown keys.
++//! One `oxcy config` over INI files; writes keep comments, order and unknown keys.
+ 
+ use oxcy_common::conf::{KeyValueFile, parse_ini};
+ use oxcy_common::{Error, Result, fsx, sys};
+diff --git a/tools/crates/oxcy-install/src/guided.rs b/tools/crates/oxcy-install/src/guided.rs
+index 2260aef..17ed822 100644
+--- a/tools/crates/oxcy-install/src/guided.rs
++++ b/tools/crates/oxcy-install/src/guided.rs
+@@ -96,7 +96,7 @@ pub fn review(a: &Answers, graphics: &str) -> String {
+         if a.luks { "LUKS2 (argon2id)" } else { "off" },
+         if a.snapshots { "on (snapper, 10 kept)" } else { "off" },
+         match a.login.as_str() {
+-            "greetd" => "greetd + tuigreet",
++            "greetd" => "greetd + xcygreet",
+             _ => "text console, desktop starts on login",
+         },
+         if a.multilib { ", 32-bit libraries" } else { "" },
+diff --git a/tools/crates/oxcy-install/src/screens/data.rs b/tools/crates/oxcy-install/src/screens/data.rs
+index 1653d36..9c80513 100644
+--- a/tools/crates/oxcy-install/src/screens/data.rs
++++ b/tools/crates/oxcy-install/src/screens/data.rs
+@@ -322,7 +322,7 @@ pub fn privilege_tools() -> Vec<Item> {
+ }
+ 
+ pub fn login_managers() -> Vec<Item> {
+-    vec![Item::new("greetd", "greetd", "a text greeter that starts your desktop"), Item::new("tty", "Console autostart", "log in on tty1, the desktop starts")]
++    vec![Item::new("greetd", "greetd", "the xcyOS login screen, on greetd"), Item::new("tty", "Console autostart", "log in on tty1, the desktop starts")]
+ }
+ #[cfg(test)]
+ mod tests {
+diff --git a/tools/crates/oxcy-install/src/screens/i18n.tsv b/tools/crates/oxcy-install/src/screens/i18n.tsv
+index 1f61a6a..e831dcb 100644
+--- a/tools/crates/oxcy-install/src/screens/i18n.tsv
++++ b/tools/crates/oxcy-install/src/screens/i18n.tsv
+@@ -58,7 +58,7 @@ NVIDIA performance	NVIDIA-Leistung	Rendimiento NVIDIA	Performance NVIDIA
+ NVIDIA drives everything · more heat and battery	NVIDIA übernimmt alles · mehr Wärme und Akku	NVIDIA lo mueve todo · más calor y batería	NVIDIA gère tout · plus de chaleur et de batterie
+ iGPU + NVIDIA for a VM	iGPU + NVIDIA für eine VM	iGPU + NVIDIA para una VM	iGPU + NVIDIA pour une VM
+ NVIDIA reserved for VFIO passthrough	NVIDIA reserviert für VFIO-Passthrough	NVIDIA reservada para paso VFIO	NVIDIA réservé au passthrough VFIO
+-a text greeter that starts your desktop	ein Text-Greeter, der deinen Desktop startet	un greeter de texto que inicia tu escritorio	un greeter texte qui lance votre bureau
++the xcyOS login screen, on greetd	der xcyOS-Anmeldebildschirm, auf greetd	la pantalla de inicio de sesión de xcyOS, sobre greetd	l'écran de connexion de xcyOS, sur greetd
+ Console autostart	Konsolen-Autostart	Inicio desde consola	Démarrage en console
+ log in on tty1, the desktop starts	Anmeldung auf tty1, der Desktop startet	inicia sesión en tty1 y arranca el escritorio	connexion sur tty1, le bureau démarre
+ Install alongside	Daneben installieren	Instalar junto a lo existente	Installer à côté
+diff --git a/tools/crates/oxcy/src/doctor.rs b/tools/crates/oxcy/src/doctor.rs
+index d509d8c..efc2f87 100644
+--- a/tools/crates/oxcy/src/doctor.rs
++++ b/tools/crates/oxcy/src/doctor.rs
+@@ -997,7 +997,7 @@ fn check_boot_to_session(t: &mut Tally) {
+     };
+     let marker = run.join("oxcy-session-start");
+     match oxcy_common::sys::read_to_string_checked(&marker) {
+-        Ok(None) => t.skip("session", "boot-to-session", "marker not written (login predates v6?)"),
++        Ok(None) => t.skip("session", "boot-to-session", "marker not written (the login is older than the marker?)"),
+         Err(e) => t.skip("session", "boot-to-session", format!("marker cannot be read: {e}")),
+         Ok(Some(text)) => match session_start_uptime(&text) {
+             Some(up) => t.judge("session", "boot-to-session", boot_to_session_verdict(up), format!("{up:.1}s after boot")),

@@ -1,0 +1,50 @@
+left 0 cut 0
+diff --git a/xcywm/apps/files/src/ops.rs b/xcywm/apps/files/src/ops.rs
+index 4560ae0..fb4ef92 100644
+--- a/xcywm/apps/files/src/ops.rs
++++ b/xcywm/apps/files/src/ops.rs
+@@ -247,8 +247,16 @@ fn into_itself(src: &Path, dst: &Path) -> bool {
+ 
+ /// merging `s` into `d` above it writes into `s` itself where names repeat the way down: files being moved would be replaced
+ fn feeds_itself(s: &Path, d: &Path) -> bool {
+-    let (Ok(s), Ok(d)) = (std::fs::canonicalize(s), std::fs::canonicalize(d)) else { return false };
+-    s.strip_prefix(d).is_ok_and(|down| !down.as_os_str().is_empty() && !crate::fsx::absent(&s.join(down)))
++    let (Ok(mut at), Ok(d)) = (std::fs::canonicalize(s), std::fs::canonicalize(d)) else { return false };
++    let Ok(down) = at.strip_prefix(&d).map(Path::to_path_buf) else { return false };
++    for name in &down {
++        at.push(name);
++        // a link or a file where the way goes through a folder would replace that folder, and `s` with it
++        if !real_dir(&at) {
++            return !crate::fsx::absent(&at);
++        }
++    }
++    !down.as_os_str().is_empty()
+ }
+ 
+ /// jobs are threads of one process: the process id alone would give two of them the same temporary file
+@@ -1188,14 +1196,18 @@ mod tests {
+     fn a_folder_is_not_merged_into_its_own_parent_over_itself() {
+         let dir = crate::testdir("ops-merge-up");
+         let p = dir.join("p");
+-        put(&dir, &[("p/x/x/f", "outer"), ("p/x/x/x/f", "inner")]);
+-        for kind in [Kind::Move, Kind::Copy] {
+-            let (errors, pairs) = job_answering(kind, vec![p.join("x/x")], &p, BINNED, &[Resolve::Replace]);
+-            assert!(errors.len() == 1 && pairs.is_empty(), "{kind:?} {errors:?} {pairs:?}");
+-            assert_eq!(std::fs::read(p.join("x/x/f")).unwrap(), b"outer");
+-            assert_eq!(std::fs::read(p.join("x/x/x/f")).unwrap(), b"inner");
+-            assert!(!p.join("x/f").exists(), "nothing was written");
++        put(&dir, &[("p/x/x/f", "outer"), ("p/x/x/x/f", "inner"), ("p/y/a/keep", "outer"), ("p/y/a/y/b", "inner"), ("elsewhere/f", "")]);
++        // in the second shape a link stands where the way down goes through a folder: replacing it takes the source along
++        std::os::unix::fs::symlink(dir.join("elsewhere"), p.join("y/a/y/a")).unwrap();
++        for (src, outer, inner) in [("x/x", "x/x/f", "x/x/x/f"), ("y/a/y", "y/a/keep", "y/a/y/b")] {
++            for kind in [Kind::Move, Kind::Copy] {
++                let (errors, pairs) = job_answering(kind, vec![p.join(src)], &p, BINNED, &[Resolve::Replace]);
++                assert!(errors.len() == 1 && pairs.is_empty(), "{kind:?} {src} {errors:?} {pairs:?}");
++                assert_eq!(std::fs::read(p.join(outer)).ok().as_deref(), Some(&b"outer"[..]), "{src}");
++                assert_eq!(std::fs::read(p.join(inner)).ok().as_deref(), Some(&b"inner"[..]), "{src}");
++            }
+         }
++        assert!(!p.join("x/f").exists(), "nothing was written");
+     }
+     #[test]
+     fn a_copy_of_anothers_setuid_file_is_not_setuid_for_its_new_owner() {

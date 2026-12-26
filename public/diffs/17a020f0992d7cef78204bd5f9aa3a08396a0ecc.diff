@@ -1,0 +1,221 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/media.rs b/xcywm/shell/shell/src/media.rs
+index 06054c1..3bc76ef 100644
+--- a/xcywm/shell/shell/src/media.rs
++++ b/xcywm/shell/shell/src/media.rs
+@@ -603,7 +603,8 @@ mod tests {
+         assert!((s.length - 215.0).abs() < 0.01, "length in seconds: {}", s.length);
+         assert!((s.pos - 30.0).abs() < 0.01, "position in seconds: {}", s.pos);
+         assert_eq!(s.player, "fake");
+-        let proxied = |g: &[Msg]| g.iter().any(|m| matches!(m, Msg::Players(l) if l.iter().any(|p| p == PROXY)) || matches!(m, Msg::Media(s) if s.inst == PROXY));
++        let proxied =
++            |g: &[Msg]| g.iter().any(|m| matches!(m, Msg::Players(l) if l.iter().any(|p| p == PROXY)) || matches!(m, Msg::Media(s) if s.inst == PROXY));
+         assert!(!proxied(got));
+         inbox.got.clear();
+         let changed = (PLAYER_IFACE, HashMap::<&str, Value>::new(), Vec::<String>::new());
+diff --git a/xcywm/shell/shell/src/wall.rs b/xcywm/shell/shell/src/wall.rs
+index fe6faf2..0e44602 100644
+--- a/xcywm/shell/shell/src/wall.rs
++++ b/xcywm/shell/shell/src/wall.rs
+@@ -196,7 +196,7 @@ fn hand_dots(dots: Dots) {
+ 
+ /// Cells are grown back without smoothing so the pixel look survives xcywm's scaling; older bakes go.
+ /// One hand-off at a time, newest only: a slow decode must not overwrite or delete what xcywm already shows.
+-fn hand_to_xcywm(job: u64, img: Option<&Img>, key: &str, (w, h): (u32, u32), dots: &Dots, mark: Option<(Theme, String)>, endless: Option<Changes>) {
++fn hand_to_xcywm(job: u64, img: Option<&Img>, key: &str, (w, h): (u32, u32), dots: &Dots, mark: Option<Mark>, endless: Option<Changes>) {
+     static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+     let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+     if !handoff_due(&NEWEST_JOB, job) {
+@@ -246,14 +246,15 @@ fn cells(img: &Img, w: u32, h: u32) -> Option<image::RgbImage> {
+     image::RgbImage::from_raw(w, h, rgb)
+ }
+ 
++type Mark = (Theme, String, f32); // its colours, its font, the pixels to a point
+ /// a whole file is of this very picture: logins and locks do not encode 4K again
+-fn bake(dst: PathBuf, img: &Img, w: u32, h: u32, mark: Option<(Theme, String)>) -> Option<PathBuf> {
++fn bake(dst: PathBuf, img: &Img, w: u32, h: u32, mark: Option<Mark>) -> Option<PathBuf> {
+     if whole_png(&dst) {
+         return Some(dst);
+     }
+     let mut buf = cells(img, w, h)?;
+-    if let Some((t, family)) = &mark {
+-        stamp_mark(&mut buf, *t, family);
++    if let Some(mark) = &mark {
++        stamp_mark(&mut buf, mark);
+     }
+     let mut png = std::io::Cursor::new(Vec::new());
+     let encoded = buf.write_to(&mut png, image::ImageFormat::Png).map_err(std::io::Error::other);
+@@ -341,6 +342,10 @@ impl Job {
+             ramp: [t.bg.0, t.dim.0, t.blood.0, t.red.0, t.ember.0, t.text.0],
+         }
+     }
++    /// a cell keeps its size in points
++    fn scaled(self, k: f32) -> Job {
++        Job { cell: if self.cell > 1 { (self.cell as f32 * k).round() as u32 } else { 1 }, ..self }
++    }
+     pub fn key(&self) -> String {
+         let m = std::fs::metadata(&self.path).and_then(|m| m.modified()).ok();
+         // the accent from the same picture must be computed anew when switched on
+@@ -660,15 +665,18 @@ fn mark(ui: &mut Ui, w: i32, h: i32) {
+ }
+ 
+ /// under xcywm there is no wallpaper surface, so the mark goes into the picture; fonts loaded once and freed
+-fn stamp_mark(buf: &mut image::RgbImage, t: Theme, family: &str) {
++fn stamp_mark(buf: &mut image::RgbImage, (t, family, k): &Mark) {
++    let wide = (buf.width() as f32 / k).round() as i32;
++    let k = buf.width() as f32 / wide as f32;
+     // the rows the mark can reach: the whole picture once more would be 33 MB of 4K
+-    let (w, h) = (buf.width() as i32, buf.height().min(128) as i32);
++    let tall = ((buf.height() as f32 / k) as i32).min(128);
++    let (w, h) = crate::gfx::phys(wide, tall, k.into());
+     let from = buf.as_raw().len() - (w * h * 3) as usize;
+     let mut px: Vec<u32> =
+         buf.as_raw()[from..].as_chunks::<3>().0.iter().map(|p| 0xff00_0000 | (p[0] as u32) << 16 | (p[1] as u32) << 8 | p[2] as u32).collect();
+     let (mut fonts, mut icons) = (crate::font::Fonts::with(family), xcywm_px::icons::Icons::new(""));
+-    let mut ui = Ui::new(crate::gfx::Canvas::new(&mut px, w, h), &mut fonts, &mut icons, t, crate::i18n::tr);
+-    mark(&mut ui, w, h);
++    let mut ui = Ui::new(crate::gfx::Canvas::scaled(&mut px, wide, tall, k), &mut fonts, &mut icons, *t, crate::i18n::tr);
++    mark(&mut ui, wide, tall);
+     drop(ui);
+     for (dst, p) in buf.as_flat_samples_mut().samples[from..].as_chunks_mut::<3>().0.iter_mut().zip(px) {
+         *dst = [(p >> 16) as u8, (p >> 8) as u8, p as u8];
+@@ -805,11 +813,11 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
+     }
+ }
+ 
+-/// mark (its font, and the one colour of it `Job::key` lacks) and release make different files: xcywm does not reread a
++/// mark (its font, its size, and the one colour of it `Job::key` lacks) and release make different files: xcywm does not reread a
+ /// path, and a new release may draw differently
+-fn marked_key(key: &str, mark: Option<(&str, u32)>) -> String {
++fn marked_key(key: &str, mark: Option<&Mark>) -> String {
+     let v = env!("CARGO_PKG_VERSION");
+-    mark.map_or_else(|| format!("{key}|{v}"), |(font, hi)| format!("{key}|{v}|mark|{font}|{hi:x}"))
++    mark.map_or_else(|| format!("{key}|{v}"), |(t, font, k)| format!("{key}|{v}|mark|{font}|{:x}|{k}", t.text_hi.0))
+ }
+ 
+ /// the keys differ in their last part alone, the dots
+@@ -818,8 +826,13 @@ fn dots_only(old: &str, new: &str) -> bool {
+ }
+ 
+ /// one picture serves every monitor: made for the focused one, it would be baked and faded over at each step to one of another size
+-fn bake_size(outs: impl Iterator<Item = (i32, i32)>) -> (i32, i32) {
+-    outs.max_by_key(|&(w, h)| (i64::from(w) * i64::from(h), w)).unwrap_or((1920, 1080))
++/// `outs`: each one's size in points and its mode; returns pixels, or a photo would be blurred at 200 %, and how many make a point
++fn bake_size(outs: impl Iterator<Item = ((i32, i32), (i32, i32))>) -> ((i32, i32), f32) {
++    let pixels = |((w, h), (mw, mh)): ((i32, i32), (i32, i32))| {
++        let k = (mw.max(mh) as f32 / w.max(h).max(1) as f32).max(1.0);
++        (crate::gfx::phys(w, h, k.into()), k)
++    };
++    outs.map(pixels).max_by_key(|&((w, h), _)| (i64::from(w) * i64::from(h), w)).unwrap_or(((1920, 1080), 1.0))
+ }
+ 
+ impl App {
+@@ -832,16 +845,18 @@ impl App {
+             self.wall_kanji = self.st.set.wall_kanji;
+             self.dirty(&SKind::Wall);
+         }
+-        let (w, h) = bake_size(self.output_names().iter().map(|n| self.output_size(n)));
+-        let job = Job::new(&self.st.set, &self.st.t, w, h, source(&self.st));
++        let outs = self.outputs.outputs().filter_map(|o| self.outputs.info(&o));
++        let ((w, h), k) = bake_size(outs.filter_map(|i| Some((i.logical_size?, i.modes.iter().find(|m| m.current).map_or(i.logical_size?, |m| m.dimensions)))));
++        let (set, t) = (self.st.set.clone(), self.st.t);
++        let job_of = |src| Job::new(&set, &t, w, h, src).scaled(k);
++        let job = job_of(source(&self.st));
+         let key = job.key();
+         // recompute if the login look changed, even when the desktop's did not
+         let lmode = crate::login::wall_mode(&self.st.set);
+         let xcywm = xcywm_draws();
+-        let (set, t) = (self.st.set.clone(), self.st.t);
+         let dots = (set.wall_dots, set.wall_dots_step, set.wall_dots_alpha.to_bits());
+-        let mark = (xcywm && self.st.set.wall_kanji).then(|| (self.st.t, self.res.font.clone()));
+-        let mut file_key = marked_key(&key, mark.as_ref().map(|(t, font)| (font.as_str(), t.text_hi.0)));
++        let mark = (xcywm && self.st.set.wall_kanji).then(|| (t, self.res.font.clone(), k));
++        let mut file_key = marked_key(&key, mark.as_ref());
+         let full = format!("{file_key}|{lmode}|{}|{xcywm}|{dots:?}", self.st.set.greet_wall_file);
+         if full == self.wall_key {
+             return;
+@@ -866,11 +881,11 @@ impl App {
+         let (n, tx) = (self.wall_job, self.tx.clone());
+         NEWEST_JOB.store(n, std::sync::atomic::Ordering::SeqCst);
+         let ljob = match lmode {
+-            "pixel" => Some(Job::new(&self.st.set, &self.st.t, w, h, None)),
+-            "image" => Some(Job::new(&self.st.set, &self.st.t, w, h, crate::login::own_file(&self.st.set))),
++            "pixel" => Some(job_of(None)),
++            "image" => Some(job_of(crate::login::own_file(&set))),
+             _ => None,
+         };
+-        let fallback = Job::new(&self.st.set, &self.st.t, w, h, None);
++        let fallback = job_of(None);
+         let failed_path = job.own.then(|| job.path.to_string_lossy().to_string());
+         std::thread::spawn(move || {
+             // stepping through the picker starts a job per picture: one whole picture in memory at a time, the passed ones never read
+@@ -1072,9 +1087,23 @@ mod tests {
+     #[test]
+     fn the_monitor_in_focus_does_not_change_the_picture() {
+         let (small, large) = ((1920, 1080), (3840, 2160));
+-        assert_eq!([[small, large], [large, small]].map(|o| bake_size(o.into_iter())), [large; 2]);
+-        assert_eq!(bake_size([(1080, 1920), small].into_iter()), small, "of two alike the one that lies");
+-        assert_eq!(bake_size(std::iter::empty()), small);
++        assert_eq!([[(small, small), (large, large)], [(large, large), (small, small)]].map(|o| bake_size(o.into_iter())), [(large, 1.0); 2]);
++        assert_eq!(bake_size([((1080, 1920), small), (small, small)].into_iter()), (small, 1.0), "of two alike the one that lies");
++        assert_eq!(bake_size(std::iter::empty()), (small, 1.0));
++    }
++    #[test]
++    fn a_wallpaper_has_the_monitors_own_pixels_and_its_cells_their_size() {
++        let (points, mode) = ((1920, 1080), (3840, 2160));
++        assert_eq!(bake_size([(points, mode)].into_iter()), (mode, 2.0));
++        assert_eq!(bake_size([((1080, 1920), mode)].into_iter()), ((2160, 3840), 2.0), "a turned one: a mode is not");
++        let mut s = Settings::default();
++        let across = |s: &Settings, w, h, k| {
++            let j = Job::new(s, &s.theme_in(false), w, h, None).scaled(k);
++            j.w / j.cell
++        };
++        assert_eq!(across(&s, 3840, 2160, 2.0), 3840, "a photo");
++        s.wall_pixel = 4;
++        assert_eq!(across(&s, 3840, 2160, 2.0), across(&s, 1920, 1080, 1.0));
+     }
+     #[test]
+     fn a_change_of_the_dots_alone_is_no_new_wallpaper() {
+@@ -1165,10 +1194,12 @@ mod tests {
+         assert_eq!(rx.recv_timeout(std::time::Duration::from_secs(20)), Ok(true));
+     }
+     #[test]
+-    fn a_new_font_or_mark_colour_is_a_new_wallpaper_file() {
+-        assert_ne!(marked_key("k", None), marked_key("k", Some(("", 1))));
+-        assert_ne!(marked_key("k", Some(("Silkscreen", 1))), marked_key("k", Some(("Terminus", 1))));
+-        assert_ne!(marked_key("k", Some(("Terminus", 1))), marked_key("k", Some(("Terminus", 2))));
++    fn a_new_font_mark_colour_or_scale_is_a_new_wallpaper_file() {
++        let t = Settings::default().theme_in(false);
++        let other = Theme { text_hi: t.bg, ..t };
++        let marks = [(t, "Silkscreen".into(), 1.0), (t, "Terminus".into(), 1.0), (other, "Terminus".into(), 1.0), (t, "Terminus".into(), 2.0)];
++        let keys: std::collections::BTreeSet<String> = marks.iter().map(Some).chain([None]).map(|m| marked_key("k", m)).collect();
++        assert_eq!(keys.len(), 5);
+     }
+     #[test]
+     fn a_picture_already_baked_is_not_baked_again() {
+@@ -1256,14 +1287,17 @@ mod tests {
+         assert!(super::cells(&img, 8, 6).unwrap() == small, "a larger one stays");
+     }
+     #[test]
+-    fn the_mark_is_baked_into_the_corner_of_the_xcywm_picture() {
+-        let mut buf = image::RgbImage::from_pixel(640, 360, image::Rgb([0, 0, 0]));
+-        super::stamp_mark(&mut buf, crate::config::Settings::default().theme_in(false), "");
+-        let lit =
+-            |x0: u32, y0: u32| (x0..x0 + 320).flat_map(|x| (y0..y0 + 180).map(move |y| (x, y))).filter(|&(x, y)| buf.get_pixel(x, y).0 != [0, 0, 0]).count();
+-        assert!(lit(320, 180) > 50, "the mark sits in the bottom-right quarter");
+-        assert_eq!(lit(0, 0), 0, "and nowhere else");
+-        assert_eq!(lit(320, 53), 0, "it does not reach the first of the 128 rows that are converted");
++    fn the_mark_is_baked_into_the_corner_of_the_xcywm_picture_at_every_scale() {
++        let stamped = |k: f32| {
++            let (w, h) = crate::gfx::phys(640, 360, k.into());
++            let mut buf = image::RgbImage::new(w as u32, h as u32);
++            stamp_mark(&mut buf, &(Settings::default().theme_in(false), String::new(), k));
++            buf.enumerate_pixels().filter(|p| p.2 .0 != [0; 3]).map(|p| (p.0 as f32 / k, p.1 as f32 / k)).collect::<Vec<_>>()
++        };
++        let [one, more] = [1.0, 1.75].map(stamped);
++        assert!(one.len() > 50 && one.iter().chain(&more).all(|p| p.0 >= 320.0 && p.1 >= 233.0), "bottom right, below the first of the 128 rows");
++        let grown = more.len() as f32 / one.len() as f32;
++        assert!((2.5..3.6).contains(&grown), "at 175 % it covers {grown} times the pixels");
+     }
+     #[test]
+     fn the_dots_stand_out_from_a_dark_and_a_bright_picture() {

@@ -1,0 +1,76 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/bar.rs b/xcywm/shell/shell/src/bar.rs
+index 01c9864..5a7d2c3 100644
+--- a/xcywm/shell/shell/src/bar.rs
++++ b/xcywm/shell/shell/src/bar.rs
+@@ -1270,7 +1270,11 @@ fn module(ui: &mut Ui, st: &State, out: &str, m: &str, at: i32, measure: bool) -
+             }
+         }
+         "netspeed" | "cpu" | "ram" | "temp" | "gpu" | "disk" | "media" | "notch" | "notchdyn" | "clock" => {
+-            (if v { vmodule } else { hmodule })(ui, st, out, m, at, measure)
++            if v {
++                vmodule(ui, st, m, at, measure)
++            } else {
++                hmodule(ui, st, out, m, at, measure)
++            }
+         }
+         m if m.starts_with("x:") => {
+             let Some(p) = st.plugins.shown.get(m).filter(|p| !p.text.is_empty() || !p.icon.is_empty()) else { return 0 };
+@@ -1522,7 +1526,7 @@ pub fn rate3(b: f64) -> String {
+     }
+ }
+ 
+-fn vmodule(ui: &mut Ui, st: &State, out: &str, m: &str, y: i32, measure: bool) -> i32 {
++fn vmodule(ui: &mut Ui, st: &State, m: &str, y: i32, measure: bool) -> i32 {
+     let t = ui.t;
+     let (x0, cx) = (vx(st), vx(st) + W / 2);
+     // the strip under the mouse is on the desk side, like the clock underline of a top bar
+@@ -1603,8 +1607,7 @@ fn vmodule(ui: &mut Ui, st: &State, out: &str, m: &str, y: i32, measure: bool) -
+             }
+             14
+         }
+-        "notchdyn" => vmodule(ui, st, out, "clock", y, measure),
+-        "clock" => {
++        "clock" | "notchdyn" => {
+             let tm = local_now();
+             // stacked: digits in a row read as a column of numbers
+             let mut items: Vec<(String, u8)> = vec![(crate::clock::hour_text(&tm), 0), (format!("{:02}", tm.min), 0)];
+diff --git a/xcywm/shell/shell/src/barmods.rs b/xcywm/shell/shell/src/barmods.rs
+index 83d7089..725858f 100644
+--- a/xcywm/shell/shell/src/barmods.rs
++++ b/xcywm/shell/shell/src/barmods.rs
+@@ -57,11 +57,17 @@ mod tests {
+         let src = include_str!("bar.rs");
+         let body = |name: &str| src.split_once(&format!("\nfn {name}(")).and_then(|(_, s)| s.split_once("\n}\n")).map(|(b, _)| b).expect(name);
+         let draws = |b: &str, id: &str| b.contains(&format!("\"{id}\" =>")) || b.contains(&format!("\"{id}\" |")) || b.contains(&format!("| \"{id}\" =>"));
++        // what `module` does not draw itself it passes on: each bar has to draw that
++        let (above, below) = body("module").split_once(" => {\n            if v {\n                vmodule(").expect("the arm of the two bars");
++        let (above, passed) = above.rsplit_once('\n').expect("a line of its own");
+         // "tasks" stretches over the free space and has its own branch (tasks_width)
+-        for m in MODULES.iter().filter(|m| !matches!(m.id, "sep" | "tasks")) {
+-            for bar in ["module", "vmodule"].map(body) {
+-                assert!(draws(bar, m.id) || draws(body("cell"), m.id) && bar.contains("cell(&t, st, m)"), "module «{}» has no branch in one of the bars", m.id);
+-            }
++        for id in ids().filter(|id| !matches!(*id, "sep" | "tasks")) {
++            let drawn = if passed.contains(&format!("\"{id}\"")) {
++                ["hmodule", "vmodule"].iter().all(|bar| draws(body(bar), id))
++            } else {
++                draws(above, id) || draws(below, id) || draws(body("cell"), id) && below.contains("cell(&t, st, m)")
++            };
++            assert!(drawn, "module «{id}» has no branch in one of the bars");
+         }
+     }
+     #[test]
+diff --git a/xcywm/shell/shell/src/lock.rs b/xcywm/shell/shell/src/lock.rs
+index f1eea82..120a42c 100644
+--- a/xcywm/shell/shell/src/lock.rs
++++ b/xcywm/shell/shell/src/lock.rs
+@@ -428,7 +428,7 @@ mod redraw_tests {
+             |st| (st.lock_fails, st.lock_shake) = (2, Some(Instant::now())),
+             |st| (st.lock_fails, st.lock_left) = (9, 0),
+         ];
+-        let wall = std::rc::Rc::new(Img { w: 90, h: 60, px: (0..5400).map(|i| 0xff00_0000 | i * 3001).collect() });
++        let wall = std::rc::Rc::new(Img { w: 90, h: 60, px: (0..5400).map(|i| 0xff00_0000 | (i * 3001)).collect() });
+         for (style, scale, wall) in
+             [(Style::PIXEL, 1.0, None), (Style::MODERN, 1.25, Some(wall.clone())), (Style::PLAIN, 1.5, None), (Style::TERMINAL, 2.0, Some(wall))]
+         {

@@ -1,0 +1,281 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/dev/src/docs.rs b/xcywm/shell/shell/dev/src/docs.rs
+index a24f374..26156e8 100644
+--- a/xcywm/shell/shell/dev/src/docs.rs
++++ b/xcywm/shell/shell/dev/src/docs.rs
+@@ -63,10 +63,7 @@ fn blocks(text: &str) -> Vec<B> {
+     while i < lines.len() {
+         let ln = lines[i];
+         if let Some(info) = ln.strip_prefix("```") {
+-            let mut j = i + 1;
+-            while j < lines.len() && !lines[j].starts_with("```") {
+-                j += 1;
+-            }
++            let j = lines[i + 1..].iter().position(|l| l.starts_with("```")).map_or(lines.len(), |p| i + 1 + p);
+             out.push(B::Code(i + 1, info.trim().to_string(), lines[i + 1..j].iter().map(|s| s.to_string()).collect()));
+             i = j + 1;
+         } else if ln.trim().is_empty() {
+@@ -75,13 +72,9 @@ fn blocks(text: &str) -> Vec<B> {
+             out.push(B::Heading(i + 1, m[1].len(), m[2].trim().to_string()));
+             i += 1;
+         } else if ln.starts_with('|') {
+-            let start = i;
+-            let mut rows = vec![];
+-            while i < lines.len() && lines[i].starts_with('|') {
+-                rows.push(lines[i].to_string());
+-                i += 1;
+-            }
+-            out.push(B::Table(start + 1, rows));
++            let rows: Vec<String> = lines[i..].iter().take_while(|l| l.starts_with('|')).map(|l| l.to_string()).collect();
++            out.push(B::Table(i + 1, rows.clone()));
++            i += rows.len();
+         } else {
+             let start = i;
+             let mut buf = vec![ln];
+@@ -184,18 +177,6 @@ fn slugs(text: &str) -> HashSet<String> {
+     out
+ }
+ 
+-fn repr(s: &str) -> String {
+-    let e = s.replace('\\', "\\\\");
+-    if e.contains('\'') && !e.contains('"') {
+-        format!("\"{e}\"")
+-    } else {
+-        format!("'{}'", e.replace('\'', "\\'"))
+-    }
+-}
+-
+-fn list(v: &[String]) -> String {
+-    format!("[{}]", v.iter().map(|s| repr(s)).collect::<Vec<_>>().join(", "))
+-}
+ fn head90(s: &str) -> String {
+     s.chars().take(90).collect()
+ }
+@@ -211,16 +192,16 @@ impl Ck {
+     fn one(&mut self, at: &str, ta: &str, tb: &str) {
+         let (oa, ob) = span_diff(ta, tb);
+         if !oa.is_empty() || !ob.is_empty() {
+-            self.err(at, format!("`code` differs: only English {}, only Russian {}", list(&oa), list(&ob)));
++            self.err(at, format!("`code` differs: only English {oa:?}, only Russian {ob:?}"));
+         }
+         if links(ta) != links(tb) {
+-            self.err(at, format!("links differ: {} vs {}", list(&links(ta)), list(&links(tb))));
++            self.err(at, format!("links differ: {:?} vs {:?}", links(ta), links(tb)));
+         }
+         let en = english(tb);
+         if words(ta) >= 3 && !CYR.is_match(&prose(tb)) {
+-            self.err(at, format!("not translated: {}", repr(&head90(tb))));
++            self.err(at, format!("not translated: {:?}", head90(tb)));
+         } else if en.len() >= 2 {
+-            self.err(at, format!("English left in the Russian text ({}): {}", en.iter().take(6).cloned().collect::<Vec<_>>().join(" "), repr(&head90(tb))));
++            self.err(at, format!("English left in the Russian text ({}): {:?}", en.iter().take(6).cloned().collect::<Vec<_>>().join(" "), head90(tb)));
+         }
+     }
+     fn compare(&mut self, en_rel: &str, ru_rel: &str, en: &str, ru: &str) {
+@@ -235,14 +216,14 @@ impl Ck {
+                 (B::Heading(_, lva, ha), B::Heading(_, lvb, hb)) => self.heading(&at, *lva, ha, *lvb, hb),
+                 (B::Code(_, la, ca), B::Code(_, lb, cb)) => {
+                     if la != lb {
+-                        self.err(&at, format!("code block language {} vs {}", repr(la), repr(lb)));
++                        self.err(&at, format!("code block language {la:?} vs {lb:?}"));
+                     }
+                     let (ua, ub) = (uncomment(ca), uncomment(cb));
+                     let same = |p: &str, q: &str| p == q || (CYR.is_match(q) && skeleton(p) == skeleton(q));
+                     if ua.len() != ub.len() || !ua.iter().zip(ub.iter()).all(|(p, q)| same(p, q)) {
+                         let d = ua.iter().zip(ub.iter()).position(|(p, q)| !same(p, q)).unwrap_or(ua.len().min(ub.len()));
+                         let side = |v: &[String]| v.get(d).map_or("∅".to_string(), |s| s.clone());
+-                        self.err(&at, format!("code block differs (comments aside) at its line {}: {} vs {}", d + 1, repr(&side(&ua)), repr(&side(&ub))));
++                        self.err(&at, format!("code block differs (comments aside) at its line {}: {:?} vs {:?}", d + 1, side(&ua), side(&ub)));
+                     }
+                 }
+                 (B::Table(la, da), B::Table(lb, db)) => {
+@@ -287,7 +268,7 @@ impl Ck {
+         }
+         let (oa, ob) = span_diff(ha, hb);
+         if !oa.is_empty() || !ob.is_empty() {
+-            self.err(at, format!("code in heading differs: {} vs {}", list(&spans(ha)), list(&spans(hb))));
++            self.err(at, format!("code in heading differs: {:?} vs {:?}", spans(ha), spans(hb)));
+         }
+         if !(SAME.is_match(ha) || unreleased) && words(ha) > 0 && !CYR.is_match(&prose(hb)) {
+             self.err(at, format!("heading not translated: «{hb}»"));
+@@ -389,7 +370,7 @@ pub fn run(args: &[String]) -> i32 {
+             let t = own.replace_all(&t, " ");
+             let p = prose(&t);
+             if CYR.is_match(&p) {
+-                ck.err(&format!("{en_rel}:{ln}"), format!("Russian text in the English file: {}", repr(&head90(p.trim()))));
++                ck.err(&format!("{en_rel}:{ln}"), format!("Russian text in the English file: {:?}", head90(p.trim())));
+             }
+         }
+         if verbose {
+diff --git a/xcywm/shell/shell/dev/src/i18n.rs b/xcywm/shell/shell/dev/src/i18n.rs
+index 167aecd..0fb7ce4 100644
+--- a/xcywm/shell/shell/dev/src/i18n.rs
++++ b/xcywm/shell/shell/dev/src/i18n.rs
+@@ -54,10 +54,7 @@ fn lit(raw: &str) -> String {
+                 out.push(u32::from_str_radix(&hex, 16).ok().and_then(char::from_u32).unwrap_or('\u{FFFD}'));
+             }
+             Some(c @ ('\\' | '"' | '\'')) => out.push(c),
+-            Some(c) => {
+-                out.push('\\');
+-                out.push(c);
+-            }
++            Some(c) => out.extend(['\\', c]),
+             None => out.push('\\'),
+         }
+     }
+@@ -568,7 +565,7 @@ pub fn new_string(args: &[String]) -> i32 {
+         }
+     }
+     let [ru, en] = free[..] else {
+-        eprintln!("usage: xcywm-dev i18n-new RU EN --pt TEXT [--de TEXT --fr TEXT --es TEXT --uk TEXT --pl TEXT]");
++        eprintln!("usage: xcywm-dev i18n-new RU EN --pt TEXT [--de TEXT --fr TEXT --es TEXT --uk TEXT --pl TEXT --ar TEXT]");
+         return 2;
+     };
+     if !tr.iter().any(|(c, _)| *c == "pt") {
+@@ -621,11 +618,24 @@ mod tests {
+     fn the_shell_tree_has_every_translation_it_needs() {
+         assert_eq!(super::run(&[]), 0);
+     }
+-    fn scratch(name: &str) -> PathBuf {
++    /// removed with its test, also with a failing one; reads as the path the test works in
++    struct Tmp(PathBuf, PathBuf);
++    impl std::ops::Deref for Tmp {
++        type Target = Path;
++        fn deref(&self) -> &Path {
++            &self.1
++        }
++    }
++    impl Drop for Tmp {
++        fn drop(&mut self) {
++            let _ = std::fs::remove_dir_all(&self.0);
++        }
++    }
++    fn scratch(name: &str) -> Tmp {
+         let dir = std::env::temp_dir().join(format!("nv-i18n-{}-{name}", std::process::id()));
+         let _ = std::fs::remove_dir_all(&dir);
+         std::fs::create_dir_all(&dir).unwrap();
+-        dir
++        Tmp(dir.clone(), dir)
+     }
+     #[test]
+     fn a_table_that_cannot_be_read_is_a_problem_not_an_empty_table() {
+@@ -635,17 +645,17 @@ mod tests {
+         assert!(problems.is_empty(), "a missing file is not a problem");
+         assert_eq!(read_checked(&dir, &mut problems), "");
+         assert_eq!(problems.len(), 1, "a directory where a file should be is a problem");
+-        let _ = std::fs::remove_dir_all(&dir);
+     }
+-    fn program(name: &str, source: &str, files: &[(&str, &str)]) -> PathBuf {
+-        let dir = scratch(name);
++    fn program(name: &str, source: &str, files: &[(&str, &str)]) -> Tmp {
++        let mut dir = scratch(name);
+         std::fs::create_dir_all(dir.join("src")).unwrap();
+         std::fs::create_dir_all(dir.join("i18n")).unwrap();
+         std::fs::write(dir.join("src/main.rs"), source).unwrap();
+         for (file, text) in files {
+             std::fs::write(dir.join("i18n").join(file), text).unwrap();
+         }
+-        dir.join("src")
++        dir.1 = dir.join("src");
++        dir
+     }
+     fn problems_of(src: &Path) -> Vec<String> {
+         check_in(src, || {
+@@ -658,9 +668,6 @@ mod tests {
+     fn has(problems: &[String], needle: &str) -> bool {
+         problems.iter().any(|p| p.contains(needle))
+     }
+-    fn drop_scratch(src: &Path) {
+-        let _ = std::fs::remove_dir_all(src.parent().unwrap());
+-    }
+     #[test]
+     fn add_refuses_a_number_given_twice_so_the_table_gets_no_duplicate_key() {
+         let src = program("dup", "", &[("pt_br.tsv", "Alpha\tAlfa\nBeta\tBeta\n"), ("de.tsv", "")]);
+@@ -671,7 +678,6 @@ mod tests {
+         let table = std::fs::read_to_string(data(&src).join("de.tsv")).unwrap();
+         assert_eq!(table.matches("Alpha\t").count(), 1);
+         assert_eq!(table.matches("Beta\t").count(), 1);
+-        drop_scratch(&src);
+     }
+     #[test]
+     fn add_writes_lines_that_read_back_and_refuses_the_ones_the_check_would_flag() {
+@@ -686,7 +692,6 @@ mod tests {
+         assert!(problems.is_empty(), "what add wrote reads back: {problems:?}");
+         let rows: Vec<(&str, &str)> = rows.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+         assert_eq!(rows, [("Old", "Alt"), ("#Five", "Fünf"), ("One {}", "Eins {}\nzwei")]);
+-        drop_scratch(&src);
+     }
+     #[test]
+     fn a_broken_table_is_reported_line_by_line() {
+@@ -729,7 +734,6 @@ mod tests {
+             for n in not {
+                 assert!(!has(&problems, n), "{name}: {problems:?}");
+             }
+-            drop_scratch(&src);
+         }
+     }
+     #[test]
+@@ -743,7 +747,6 @@ mod tests {
+         assert!(has(&problems, "pt_br.tsv: placeholders differ for «files: {}»"), "{problems:?}");
+         let (partial_problems, _) = partial(&src, "de", &BTreeSet::new());
+         assert!(has(&partial_problems, "de.tsv: placeholders differ for «files: {}»"), "{partial_problems:?}");
+-        drop_scratch(&src);
+     }
+     #[test]
+     fn a_russian_string_in_the_code_without_a_pair_is_reported() {
+@@ -756,7 +759,6 @@ mod tests {
+         assert!(has(&problems, "main.rs:1: no translation for «нет перевода»"), "{problems:?}");
+         assert!(!has(&problems, "есть"), "{problems:?}");
+         assert!(!has(&problems, "кавычк"), "a key with a quote matches the literal that escapes it: {problems:?}");
+-        drop_scratch(&src);
+     }
+     #[test]
+     fn a_pair_on_two_lines_is_still_a_pair() {
+@@ -767,7 +769,6 @@ mod tests {
+         assert!(has(&problems, "main.rs:7: tf! placeholders differ"), "{problems:?}");
+         assert!(has(&problems, "main.rs:11: no translation for «нет»"), "{problems:?}");
+         assert!(!has(&problems, "no translation for «да»") && !has(&problems, "«раз"), "{problems:?}");
+-        drop_scratch(&src);
+     }
+     #[test]
+     fn a_table_line_no_text_uses_is_stale() {
+@@ -782,7 +783,6 @@ mod tests {
+         assert!(has(&problems, "de.tsv: «ghost» is used nowhere"), "{problems:?}");
+         assert!(has(&problems, "pt_br.tsv: «dead» is used nowhere"), "{problems:?}");
+         assert!(!has(&problems, "«живая»") && !has(&problems, "«alive»"), "{problems:?}");
+-        drop_scratch(&src);
+     }
+     #[test]
+     fn a_string_literal_reads_as_the_text_the_data_files_keep() {
+@@ -796,7 +796,7 @@ mod tests {
+         let made = std::process::Command::new("mkfifo").arg(&fifo).status();
+         assert!(made.is_ok_and(|s| s.success()), "mkfifo must make the test's FIFO");
+         let (done, finished) = std::sync::mpsc::channel();
+-        let walked = dir.clone();
++        let walked = dir.to_path_buf();
+         // in a thread: opening a FIFO without a writer waits forever
+         std::thread::spawn(move || {
+             let mut corpus = HashSet::new();
+@@ -806,7 +806,6 @@ mod tests {
+         });
+         let problems = finished.recv_timeout(std::time::Duration::from_secs(10)).expect("gather blocked on a FIFO");
+         assert_eq!(problems.len(), 1, "a FIFO named like a source is reported, not read and not skipped in silence");
+-        let _ = std::fs::remove_dir_all(&dir);
+     }
+     #[test]
+     fn a_source_that_cannot_be_read_is_a_problem_not_a_silent_skip() {
+@@ -819,7 +818,6 @@ mod tests {
+         assert!(corpus.contains("Привет"), "the readable source is still gathered");
+         assert_eq!(problems.len(), 1, "the dangling link is reported: {problems:?}");
+         assert!(problems[0].contains("gone.rs"), "the problem names the file: {problems:?}");
+-        let _ = std::fs::remove_dir_all(&dir);
+     }
+     #[test]
+     fn add_does_not_report_success_for_an_input_it_cannot_read() {
+@@ -827,6 +825,5 @@ mod tests {
+         let args: Vec<String> = ["de", src.join("missing.tsv").to_str().unwrap(), src.to_str().unwrap()].iter().map(|s| s.to_string()).collect();
+         assert_eq!(add(&args), 1);
+         assert_eq!(std::fs::read_to_string(data(&src).join("de.tsv")).unwrap(), "");
+-        drop_scratch(&src);
+     }
+ }

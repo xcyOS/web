@@ -1,0 +1,90 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/doctor.rs b/xcywm/shell/shell/src/doctor.rs
+index 5df67f4..e0df533 100644
+--- a/xcywm/shell/shell/src/doctor.rs
++++ b/xcywm/shell/shell/src/doctor.rs
+@@ -461,13 +461,7 @@ fn desktop_text(name: &str) -> Option<String> {
+ 
+ /// the default handler of a type; None when xdg-mime cannot be run or fails (that is not "nothing opens it")
+ fn default_for(mime: &str) -> Option<String> {
+-    let o = std::process::Command::new("xdg-mime")
+-        .args(["query", "default", mime])
+-        .stdin(std::process::Stdio::null())
+-        .stderr(std::process::Stdio::null())
+-        .output()
+-        .ok()?;
+-    o.status.success().then(|| String::from_utf8_lossy(&o.stdout).trim().to_string())
++    crate::recolor::output_of(&["xdg-mime", "query", "default", mime]).map(|o| o.trim().to_string())
+ }
+ 
+ fn handlers(y: &Sty, problems: &mut u32) {
+@@ -671,22 +665,28 @@ pub fn status(y: &Sty) {
+ 
+ /// whether system snapshots (snapper, timeshift, zfs) exist, and how to make them
+ fn snapshots(y: &Sty) {
+-    let fs = std::process::Command::new("findmnt")
+-        .args(["-no", "FSTYPE", "/"])
+-        .output()
+-        .ok()
+-        .filter(|o| o.status.success())
+-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+-        .unwrap_or_default();
++    let fs = crate::recolor::output_of(&["findmnt", "-no", "FSTYPE", "/"]).unwrap_or_default().trim().to_string();
+     if fs != "btrfs" && fs != "zfs" {
+         return;
+     }
+     sec(y, &crate::tf!("снимки системы", "system snapshots", "instantâneos do sistema"));
+     let tool = ["snapper", "timeshift", "zfs"].into_iter().find(|t| which(t));
+-    let make = match tool {
+-        Some("snapper") => "sudo snapper create -d 'before xcysh update'".to_string(),
+-        Some("timeshift") => "sudo timeshift --create --comments 'before xcysh update'".to_string(),
+-        Some(_) => crate::tf!("sudo zfs snapshot <пул>/ROOT@xcywm", "sudo zfs snapshot <pool>/ROOT@xcywm", "sudo zfs snapshot <pool>/ROOT@xcywm"),
++    let note = match tool {
++        Some("snapper") => crate::tf!(
++            "перед большим обновлением: sudo snapper create -d 'before xcysh update'",
++            "before a big update: sudo snapper create -d 'before xcysh update'",
++            "antes de uma atualização grande: sudo snapper create -d 'before xcysh update'"
++        ),
++        Some("timeshift") => crate::tf!(
++            "перед большим обновлением: sudo timeshift --create --comments 'before xcysh update'",
++            "before a big update: sudo timeshift --create --comments 'before xcysh update'",
++            "antes de uma atualização grande: sudo timeshift --create --comments 'before xcysh update'"
++        ),
++        Some(_) => crate::tf!(
++            "перед большим обновлением: sudo zfs snapshot <пул>/ROOT@xcywm",
++            "before a big update: sudo zfs snapshot <pool>/ROOT@xcywm",
++            "antes de uma atualização grande: sudo zfs snapshot <pool>/ROOT@xcywm"
++        ),
+         None => {
+             let note = crate::tf!(
+                 "корень на {}, но нет snapper или timeshift: систему откатить нечем",
+@@ -697,7 +697,7 @@ fn snapshots(y: &Sty) {
+             return line(y, &y.dim("·"), &fs, &note);
+         }
+     };
+-    line(y, &y.ok("✓"), &fs, &crate::tf!("перед большим обновлением: {}", "before a big update: {}", "antes de uma atualização grande: {}", make));
++    line(y, &y.ok("✓"), &fs, &note);
+ }
+ #[cfg(test)]
+ mod tests {
+diff --git a/xcywm/shell/shell/src/report.rs b/xcywm/shell/shell/src/report.rs
+index 3c81aae..33c0380 100644
+--- a/xcywm/shell/shell/src/report.rs
++++ b/xcywm/shell/shell/src/report.rs
+@@ -84,14 +84,8 @@ fn replace_bounded(s: &str, w: &str, with: &str, before: bool) -> String {
+ 
+ pub fn run(y: &Sty, args: &[&str]) -> i32 {
+     let home = crate::config::home();
+-    let stamp = Command::new("date")
+-        .arg("+%Y%m%d-%H%M%S")
+-        .output()
+-        .ok()
+-        .filter(|o| o.status.success())
+-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+-        .filter(|s| !s.is_empty())
+-        .unwrap_or_else(|| "report".into());
++    let stamp =
++        crate::recolor::output_of(&["date", "+%Y%m%d-%H%M%S"]).map(|o| o.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "report".into());
+     let target: PathBuf = match args.iter().position(|a| *a == "-o") {
+         Some(i) => match args.get(i + 1) {
+             Some(p) => PathBuf::from(p),

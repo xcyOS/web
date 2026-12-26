@@ -1,0 +1,35 @@
+left 0 cut 0
+diff --git a/xcywm/compositor/src/render/shaders.rs b/xcywm/compositor/src/render/shaders.rs
+index 4915127..5483a59 100644
+--- a/xcywm/compositor/src/render/shaders.rs
++++ b/xcywm/compositor/src/render/shaders.rs
+@@ -24,14 +24,7 @@ const fn uniform(name: &'static str, type_: UniformType) -> UniformName<'static>
+ ///
+ /// Every element of this program pushes all of them: GL keeps uniform values per program, shared by all outputs and the
+ /// canvas capture, so an omitted one would draw whatever was pushed last.
+-pub(super) const BG_UNIFORMS: &[UniformName<'static>] = &[
+-    uniform("u_camera", UniformType::_2f),
+-    uniform("u_time", UniformType::_1f),
+-    uniform("u_zoom", UniformType::_1f),
+-    uniform("u_camera_velocity", UniformType::_2f),
+-    uniform("u_zoom_velocity", UniformType::_1f),
+-    uniform("u_canvas_rect", UniformType::_4f),
+-];
++pub(super) const BG_UNIFORMS: &[UniformName<'static>] = BG_TEX_UNIFORMS.split_at(6).0;
+ 
+ /// The values of [`BG_UNIFORMS`]; the default is a still view at zoom 1 without a canvas rect.
+ #[derive(Clone, Copy)]
+@@ -424,11 +417,11 @@ pub(super) const BG_TEX_UNIFORMS: &[UniformName<'static>] = &[
+     uniform("u_camera", UniformType::_2f),
+     uniform("u_time", UniformType::_1f),
+     uniform("u_zoom", UniformType::_1f),
+-    uniform("u_output_size", UniformType::_2f),
+-    uniform("u_texture_size", UniformType::_2f),
+     uniform("u_camera_velocity", UniformType::_2f),
+     uniform("u_zoom_velocity", UniformType::_1f),
+     uniform("u_canvas_rect", UniformType::_4f),
++    uniform("u_output_size", UniformType::_2f),
++    uniform("u_texture_size", UniformType::_2f),
+ ];
+ 
+ pub(super) fn compile_textured_bg_shader(renderer: &mut GlesRenderer, src: &str) -> Result<GlesTexProgram, String> {

@@ -1,0 +1,220 @@
+left 0 cut 0
+diff --git a/xcywm/apps/shot/i18n/pairs.tsv b/xcywm/apps/shot/i18n/pairs.tsv
+index 36a7f30..a30c1d3 100644
+--- a/xcywm/apps/shot/i18n/pairs.tsv
++++ b/xcywm/apps/shot/i18n/pairs.tsv
+@@ -58,3 +58,4 @@ QR-код не найден	no QR code found
+ щёлкни по окну · enter — окно под курсором · esc — отмена	click a window · enter for the one under the cursor · esc to cancel
+ экран	screen
+ без системного звука (pactl не нашёл выход)	no system sound (pactl found no output)
++запись ещё дописывается	the recording is still being finished
+diff --git a/xcywm/apps/shot/i18n/pt_br.tsv b/xcywm/apps/shot/i18n/pt_br.tsv
+index 1b56f48..5a0e651 100644
+--- a/xcywm/apps/shot/i18n/pt_br.tsv
++++ b/xcywm/apps/shot/i18n/pt_br.tsv
+@@ -59,3 +59,4 @@ thickness · wheel	espessura · roda do mouse
+ undo · ctrl+z	desfazer · ctrl+z
+ window	janela
+ no system sound (pactl found no output)	sem o som do sistema (o pactl não encontrou a saída)
++the recording is still being finished	a gravação ainda está sendo finalizada
+diff --git a/xcywm/apps/shot/src/draw.rs b/xcywm/apps/shot/src/draw.rs
+index 6749a64..b5d37da 100644
+--- a/xcywm/apps/shot/src/draw.rs
++++ b/xcywm/apps/shot/src/draw.rs
+@@ -283,7 +283,6 @@ pub(crate) fn loupe(ui: &mut Ui, img: &Img, px: i32, py: i32, w: i32, h: i32) {
+     }
+     let fr = R::new(x - 4, y - 4, side + 8, side + 52);
+     ui.cv.pxbox(fr, &BoxStyle::new(t.panel.alpha(0.98), t.red).shadow(4));
+-    // snapshot-to-screen scale (HiDPI)
+     let k = img.w as f32 / w.max(1) as f32;
+     let (cx, cy) = ((px as f32 * k) as i32, (py as f32 * k) as i32);
+     loupe_cells(&mut ui.cv, img, (cx, cy), (x, y), (n, z));
+@@ -309,7 +308,6 @@ pub(crate) fn top_bar(ui: &mut Ui, sn: &Snap, w: i32) {
+         ui.button(br, label, icon, Tone::Ghost, sn.mode == *m, true, Act::Btn(act));
+     }
+     ui.button(R::new(r.right() - 40, r.y + 7, 32, 30), "", "timer", Tone::Ghost, false, true, Act::Btn("delay"));
+-    // recording: the selected area or the whole monitor; the button stops a running one
+     let on = crate::record::running().is_some();
+     let rr = R::new(r.right() - 40 - 8 - rec_w, r.y + 7, rec_w, 30);
+     let label = if on { crate::i18n::select("стоп", "stop") } else { crate::i18n::select("запись", "record") };
+@@ -384,7 +382,6 @@ pub(crate) fn toolbar(ui: &mut Ui, sn: &Snap, sel: R, w: i32, h: i32) {
+     ui.cv.fill(R::new(bx, by + 4, 1, bs - 8), t.border);
+     bx += 6;
+     let mut acts: Vec<(&str, &str, bool)> = vec![("left", "undo", !sn.marks.is_empty())];
+-    // recognise: text (tesseract) and QR (zbarimg), only when installed
+     if sn.ocr {
+         acts.push(("text", "ocr", true));
+     }
+diff --git a/xcywm/apps/shot/src/pick.rs b/xcywm/apps/shot/src/pick.rs
+index e709f15..ce826d0 100644
+--- a/xcywm/apps/shot/src/pick.rs
++++ b/xcywm/apps/shot/src/pick.rs
+@@ -53,7 +53,6 @@ fn file() -> PathBuf {
+ }
+ 
+ impl PickState {
+-    /// where the crosshair stands on output `out`: the arrows' point, else the mouse
+     pub fn point_on(&self, out: &str, mouse: Option<&(String, i32, i32)>) -> Option<(i32, i32)> {
+         self.at.as_ref().or(mouse).filter(|p| p.0 == out).map(|p| (p.1, p.2))
+     }
+diff --git a/xcywm/apps/shot/src/record.rs b/xcywm/apps/shot/src/record.rs
+index eea485d..dd7b79d 100644
+--- a/xcywm/apps/shot/src/record.rs
++++ b/xcywm/apps/shot/src/record.rs
+@@ -42,7 +42,6 @@ fn default_monitor(mut pactl: Command, limit: std::time::Duration) -> Option<Str
+     (o.status.success() && !s.is_empty()).then(|| format!("{s}.monitor"))
+ }
+ 
+-/// the recorder's sound and picture arguments; true: the system sound asked for cannot be had
+ fn options(
+     audio: bool,
+     setting: &str,
+@@ -52,7 +51,6 @@ fn options(
+ ) -> (Vec<String>, bool) {
+     let mut v = vec![];
+     let mut silent = false;
+-    // the --audio flag or the recordAudio setting (mic: the default source, system: the monitor of the default output)
+     match (audio, setting) {
+         // never the microphone in its place: the person asked for the computer's sound only
+         (_, "system") => match monitor() {
+diff --git a/xcywm/apps/shot/src/snap.rs b/xcywm/apps/shot/src/snap.rs
+index 5bbbd37..a3cbaae 100644
+--- a/xcywm/apps/shot/src/snap.rs
++++ b/xcywm/apps/shot/src/snap.rs
+@@ -97,7 +97,6 @@ impl Snap {
+             self.marks.push(m);
+         }
+     }
+-    /// a mark taken back must not return into a new selection
+     fn clear_marks(&mut self) {
+         self.marks.clear();
+         self.redo.clear();
+diff --git a/xcywm/apps/shot/src/winshot.rs b/xcywm/apps/shot/src/winshot.rs
+index 6f7099c..087bac1 100644
+--- a/xcywm/apps/shot/src/winshot.rs
++++ b/xcywm/apps/shot/src/winshot.rs
+@@ -34,7 +34,6 @@ pub fn run(cfg: &Cfg, lock: &mut Option<File>) -> Option<i32> {
+     Some(deliver(cfg, &png, lock, crate::snap::announce))
+ }
+ 
+-/// the taken shot goes to the clipboard, the folder and a notification
+ fn deliver(cfg: &Cfg, png: &[u8], lock: &mut Option<File>, announce: impl FnOnce(&str, &str, &Img, Option<PathBuf>)) -> i32 {
+     let copied = cfg.copy
+         && match xcywm_px::clip::copy_png(png) {
+diff --git a/xcywm/login/src/app.rs b/xcywm/login/src/app.rs
+index 3e42cc6..fc2df4b 100644
+--- a/xcywm/login/src/app.rs
++++ b/xcywm/login/src/app.rs
+@@ -429,7 +429,6 @@ impl App {
+         let g = &mut self.g;
+         let busy = matches!(g.phase, Phase::Busy | Phase::Done);
+         match a {
+-            // round: users, then "other" (the name is typed)
+             Act::UserPrev | Act::UserNext if !busy && g.can_pick() && matches!(g.phase, Phase::Pass | Phase::Name) => {
+                 let n = g.users.len() + 1;
+                 g.user = if (a == Act::UserPrev) != back { (g.user + n - 1) % n } else { (g.user + 1) % n };
+@@ -617,7 +616,6 @@ impl LayerShellHandler for App {
+ 
+ xcywm_px::frame_handlers!(App, layer);
+ 
+-/// how long until what was typed and left is wiped; None: nothing to wipe (a visible answer is no secret)
+ fn wipe_in(g: &G, idle: Duration) -> Option<Duration> {
+     let secret = [hidden] Phase::Pass | Phase::Name | Phase::Prompt { hidden: true });
+     (secret && !g.field.text.is_empty()).then(|| IDLE_WIPE.saturating_sub(idle))
+diff --git a/xcywm/login/src/draw.rs b/xcywm/login/src/draw.rs
+index f651bee..9ecfb06 100644
+--- a/xcywm/login/src/draw.rs
++++ b/xcywm/login/src/draw.rs
+@@ -99,7 +99,6 @@ impl G {
+             Phase::Pass
+         }
+     }
+-    /// selection arrows: the list is on and someone is in it (the last position is "other")
+     pub fn can_pick(&self) -> bool {
+         self.opts.list && !self.users.is_empty()
+     }
+diff --git a/xcywm/login/src/greetd.rs b/xcywm/login/src/greetd.rs
+index a74e912..e9327bb 100644
+--- a/xcywm/login/src/greetd.rs
++++ b/xcywm/login/src/greetd.rs
+@@ -268,7 +268,6 @@ fn login(c: &mut Conn, rx: &Receiver<Ask>, tx: &impl Fn(Ev), user: &str, pass: &
+ /// demo without greetd: the password "xcywm" lets in, no second question
+ pub fn spawn_demo(rx: Receiver<Ask>, tx: impl Fn(Ev) + Send + 'static) {
+     std::thread::spawn(move || {
+-        // each Ask wipes its password when dropped
+         while let Ok(a) = rx.recv() {
+             let res = match &a {
+                 Ask::Login { pass: None, .. } => Ev::Prompt { hidden: true, text: "Password:[hidden] },
+@@ -303,7 +302,6 @@ mod tests {
+         let (a, mut b) = UnixStream::pair().unwrap();
+         Conn { s: a }.start(&cmd, &[]).unwrap();
+         let words: Vec<String> = serde_json::from_value(read(&mut b)["cmd"].clone()).unwrap();
+-        // what greetd does with them
+         let out = std::process::Command::new("sh").args(["-c", &format!("printf '%s\\0' {}", words.join(" "))]).output().unwrap();
+         assert_eq!(out.stdout, cmd.iter().flat_map(|a| a.bytes().chain([0])).collect::<Vec<u8>>());
+         assert_eq!(words[1], "plain-1.sh", "a plain word is left as it is");
+diff --git a/xcywm/login/src/main.rs b/xcywm/login/src/main.rs
+index 1681385..fc9d841 100644
+--- a/xcywm/login/src/main.rs
++++ b/xcywm/login/src/main.rs
+@@ -132,12 +132,10 @@ fn fonts(look: &Look) -> Fonts {
+     }
+ }
+ 
+-/// the codes of an xkb layout list: "us,ru(phonetic)" is us and ru
+ fn codes(list: &str) -> Vec<String> {
+     list.split(',').map(|s| s.split('(').next().unwrap_or("").trim().to_string()).filter(|s| !s.is_empty()).collect()
+ }
+ 
+-/// `system`: the layouts of the login xcywm before the first session has written look.json
+ fn state(v: &serde_json::Value, demo: bool, system: Option<(String, String)>) -> G {
+     let look = Look::from_json(v, None);
+     i18n::set(&look.lang);
+diff --git a/xcywm/shell/shell/agents/src/app.rs b/xcywm/shell/shell/agents/src/app.rs
+index 4e21f55..78286ea 100644
+--- a/xcywm/shell/shell/agents/src/app.rs
++++ b/xcywm/shell/shell/agents/src/app.rs
+@@ -277,7 +277,6 @@ impl App {
+         if dim {
+             t.out.fill(self.look.theme.bg.alpha(0.45).premul());
+         } else {
+-            // text at the output's native resolution, laid out in logical coordinates
+             let (ptr, down) = self.aim.over(s.id);
+             let fonts = self.fonts.get_or_insert_with(|| Fonts::with(self.look.font("agents")));
+             let mut ui: Ui = xcywm_px::ui::Ui {
+diff --git a/xcywm/shell/shell/agents/src/automount.rs b/xcywm/shell/shell/agents/src/automount.rs
+index 48379e3..decc243 100644
+--- a/xcywm/shell/shell/agents/src/automount.rs
++++ b/xcywm/shell/shell/agents/src/automount.rs
+@@ -45,7 +45,6 @@ impl Am {
+     }
+ }
+ 
+-/// a scan that keeps failing is asked ever more rarely, not every 5 s for the whole session
+ fn retry_after(failed: u32) -> Duration {
+     Duration::from_secs((5u64 << failed.min(6)).min(300))
+ }
+diff --git a/xcywm/shell/shell/agents/src/cfg.rs b/xcywm/shell/shell/agents/src/cfg.rs
+index cdfa522..327769f 100644
+--- a/xcywm/shell/shell/agents/src/cfg.rs
++++ b/xcywm/shell/shell/agents/src/cfg.rs
+@@ -48,7 +48,6 @@ impl Cfg {
+         }
+         Ok(c)
+     }
+-    /// the file is left as it is
+     pub fn load() -> Cfg {
+         Cfg::try_load().unwrap_or_else(|e| {
+             eprintln!("xcywm-agents: settings not used, the defaults run: {e}");
+diff --git a/xcywm/shell/shell/agents/src/polkit.rs b/xcywm/shell/shell/agents/src/polkit.rs
+index 8a64098..4fddeb0 100644
+--- a/xcywm/shell/shell/agents/src/polkit.rs
++++ b/xcywm/shell/shell/agents/src/polkit.rs
+@@ -96,7 +96,6 @@ enum PkError {
+ struct Agent {
+     tx: Sender<Msg>,
+ }
+-/// the user themselves if listed, else the first (usually root)
+ fn pick(ids: &[(String, HashMap<String, OwnedValue>)]) -> Option<String> {
+     let me = xcywm_px::paths::uid();
+     let uids: Vec<u32> = ids

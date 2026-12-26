@@ -1,0 +1,74 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/app.rs b/xcywm/shell/shell/src/app.rs
+index a95735d..2dd3437 100644
+--- a/xcywm/shell/shell/src/app.rs
++++ b/xcywm/shell/shell/src/app.rs
+@@ -479,7 +479,7 @@ pub fn run() {
+     }
+     // no compositor (TTY, ssh, stale socket) is not a crash: end cleanly so the start loop stops
+     let Ok(conn) = Connection::connect_to_env() else {
+-        eprintln!("xcysh: no Wayland display (start it inside a oxcyde session, or set WAYLAND_DISPLAY)");
++        eprintln!("xcysh: no Wayland display (start it inside an oxcyde session, or set WAYLAND_DISPLAY)");
+         std::process::exit(0);
+     };
+     let Ok((globals, mut queue)) = registry_queue_init::<App>(&conn) else {
+diff --git a/xcywm/shell/shell/src/wayland.rs b/xcywm/shell/shell/src/wayland.rs
+index 0b3484b..18215fe 100644
+--- a/xcywm/shell/shell/src/wayland.rs
++++ b/xcywm/shell/shell/src/wayland.rs
+@@ -73,19 +73,38 @@ impl CompositorHandler for App {
+     fn surface_enter(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &wl_surface::WlSurface, _: &wl_output::WlOutput) {}
+     fn surface_leave(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &wl_surface::WlSurface, _: &wl_output::WlOutput) {}
+ }
++/// the open window that lists the screens, and how it reads them
++fn screen_list(st: &State) -> Option<fn(&mut App)> {
++    match st.modal {
++        Some(Modal::Displays) if st.disp.revert.is_none() => Some(App::dm_open),
++        Some(Modal::Settings) if st.stab == "screens" => Some(App::disp_open),
++        _ => None,
++    }
++}
++
++impl App {
++    fn screens_changed(&mut self) {
++        self.ensure_output_surfaces();
++        if let Some(read) = screen_list(&self.st) {
++            read(self);
++            self.dirty(&SKind::Modal);
++        }
++    }
++}
++
+ impl OutputHandler for App {
+     fn output_state(&mut self) -> &mut OutputState {
+         &mut self.outputs
+     }
+     fn new_output(&mut self, _: &Connection, _: &QueueHandle<Self>, _: wl_output::WlOutput) {
+-        self.ensure_output_surfaces();
++        self.screens_changed();
+     }
+     fn update_output(&mut self, _: &Connection, _: &QueueHandle<Self>, _: wl_output::WlOutput) {
+         self.ensure_output_surfaces();
+     }
+     fn output_destroyed(&mut self, _: &Connection, _: &QueueHandle<Self>, _: wl_output::WlOutput) {
+         // the list still names the output here: a bar made for it now would land on another monitor
+-        self.handle.insert_idle(App::ensure_output_surfaces);
++        self.handle.insert_idle(App::screens_changed);
+     }
+ }
+ impl LayerShellHandler for App {
+@@ -310,4 +329,14 @@ mod tests {
+         assert!(too_soon(t, t + Duration::from_millis(6)), "165 Hz");
+         assert!(!too_soon(t, t + Duration::from_millis(16)), "60 Hz");
+     }
++    #[test]
++    fn an_open_list_of_screens_is_read_again_when_one_is_plugged_in() {
++        let mut st = State::new(crate::config::Settings::default(), Default::default());
++        let mut read = |modal, tab| {
++            (st.modal, st.stab) = (modal, tab);
++            screen_list(&st).is_some()
++        };
++        assert!(read(Some(Modal::Displays), "") && read(Some(Modal::Settings), "screens"));
++        assert!(!read(Some(Modal::Settings), "about") && !read(Some(Modal::Launcher), "screens") && !read(None, "screens"));
++    }
+ }

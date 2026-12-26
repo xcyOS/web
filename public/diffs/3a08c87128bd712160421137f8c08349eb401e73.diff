@@ -1,0 +1,49 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-boot/src/efi.rs b/tools/crates/oxcy-boot/src/efi.rs
+index 3e9e974..09cb8b4 100644
+--- a/tools/crates/oxcy-boot/src/efi.rs
++++ b/tools/crates/oxcy-boot/src/efi.rs
+@@ -439,6 +439,12 @@ fn append_entry(text: &mut String, entry: &str) {
+     text.push_str(entry);
+ }
+ 
++fn checks(root: &Path, fix: bool, esp_uuid: Option<&str>, out: &mut String) -> Result<()> {
++    nvram(root, fix, esp_uuid, out)?;
++    // entries are gone from NVRAM by now: an error still says which
++    sibling_entries(root, fix, esp_uuid, out).map_err(|e| e.context(out.trim_end().to_owned()))
++}
++
+ pub fn run(fix: bool) -> Result<String> {
+     if !Path::new("/sys/firmware/efi").is_dir() {
+         return Ok("BIOS boot: no firmware boot entries".into());
+@@ -458,8 +464,7 @@ pub fn run(fix: bool) -> Result<String> {
+     {
+         out.push_fmt(format_args!("{repair}\n"));
+     }
+-    nvram(root, fix, esp_uuid.as_deref(), &mut out)?;
+-    sibling_entries(root, fix, esp_uuid.as_deref(), &mut out)?;
++    checks(root, fix, esp_uuid.as_deref(), &mut out)?;
+     if !fix && out.lines().any(|l| l.contains("stale") || l.contains("duplicate") || l.contains("not in the boot")) {
+         out.push_str(&oxcy_common::privilege::hint("`sudo oxcy boot efi --fix` repairs this"));
+     }
+@@ -634,14 +639,18 @@ Boot0005* Fedora\tHD(1,GPT,cccc-3,0x800,0x200000)/\\EFI\\fedora\\shimx64.efi0000
+         let root = oxcy_common::testutil::scratch("efi-refresh");
+         crate::loader::limine_root(&root).expect("fixture");
+         put(&root, "boot/EFI/Microsoft/Boot/bootmgfw.efi", "w");
++        put(&root, "boot/EFI/oxcy/BOOTX64.EFI", "l");
++        put(&root, "dev/disk/by-partuuid/aaaa", "");
+         let down = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
+         let fails = down.clone();
+         let _stage = Stage::enter(&*root, move |c| match c.program == "sync" && fails.load(Ordering::Relaxed) {
+             true => Reply::fail(1, "I/O error"),
+-            false => Reply::ok(),
++            false => Reply::out("Boot0001* xcyOS\tHD(1,GPT,aaaa,0x800,0x32000)/File(\\EFI\\oxcy\\BOOTX64.EFI)\n"),
+         })
+         .expect("stage");
+-        sibling_entries(&root, true, Some("aaaa"), &mut String::new()).expect_err("the refresh failed");
++        let mut said = "Boot0002 removed".to_owned();
++        let err = checks(&root, true, Some("aaaa"), &mut said).expect_err("the refresh failed");
++        assert!(err.to_string().contains("Boot0002 removed"), "{err}");
+         down.store(false, Ordering::Relaxed);
+         sibling_entries(&root, true, Some("aaaa"), &mut String::new()).expect("again");
+         let menu = read(&root, "boot/limine.conf");

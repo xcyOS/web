@@ -1,0 +1,390 @@
+left 1 cut 0
+diff --git a/xcywm/apps/files/src/app.rs b/xcywm/apps/files/src/app.rs
+index 431e089..1206133 100644
+--- a/xcywm/apps/files/src/app.rs
++++ b/xcywm/apps/files/src/app.rs
+@@ -499,16 +499,10 @@ impl App {
+         let (mut anim, mut blur) = (false, vec![]);
+         let Some(buffer) = self.surf.paint(&self.fr.shm, wl_shm::Format::Argb8888, |buf, w, h| {
+             let mut ui = Ui {
+-                cv: Canvas::new(buf, w, h),
+-                f: &mut self.fonts,
+-                ic: &mut self.icons,
+-                t: self.fm.look.theme,
+-                zones: vec![],
+                 ptr: self.ptr,
+                 down,
+-                anim: false,
+                 blink: self.blink,
+-                tr: crate::i18n::tr,
++                ..Ui::new(Canvas::new(buf, w, h), &mut self.fonts, &mut self.icons, self.fm.look.theme, crate::i18n::tr)
+             };
+             self.reader.begin();
+             draw::draw(&mut ui, &self.fm, w, h);
+diff --git a/xcywm/apps/files/src/draw.rs b/xcywm/apps/files/src/draw.rs
+index 0b3a4f3..344fc2c 100644
+--- a/xcywm/apps/files/src/draw.rs
++++ b/xcywm/apps/files/src/draw.rs
+@@ -993,18 +993,8 @@ mod tests {
+         (menu.born, menu.sub) = (old, menu.items.iter().position(|i| !i.sub.is_empty()).map(|i| (i, old)));
+         assert!(menu.sub.is_some());
+         let (mut fonts, mut icons, mut buf) = (crate::font::Fonts::new(), crate::icons::Icons::new(""), vec![0; 1060 * 660]);
+-        let mut ui = crate::act::Ui {
+-            cv: crate::gfx::Canvas::new(&mut buf, 1060, 660),
+-            f: &mut fonts,
+-            ic: &mut icons,
+-            t: look.theme,
+-            zones: vec![],
+-            ptr: None,
+-            down: false,
+-            anim: false,
+-            blink: true,
+-            tr: |s| s,
+-        };
++        let mut ui =
++            crate::act::Ui { blink: true, ..crate::act::Ui::new(crate::gfx::Canvas::new(&mut buf, 1060, 660), &mut fonts, &mut icons, look.theme, |s| s) };
+         super::draw(&mut ui, &fm, 1060, 660);
+         assert!(!ui.anim, "the folder is read and the menu is open");
+         let acts: Vec<&Act> = ui.zones.iter().map(|z| &z.act).collect();
+diff --git a/xcywm/apps/files/src/shot.rs b/xcywm/apps/files/src/shot.rs
+index 5a25cc5..026030f 100644
+--- a/xcywm/apps/files/src/shot.rs
++++ b/xcywm/apps/files/src/shot.rs
+@@ -344,18 +344,7 @@ fn shoot(args: &[String]) -> Result<Shots, String> {
+         }
+         let mut buf = vec![0u32; (w * h) as usize];
+         let mut pass = |fm: &Fm| {
+-            let mut ui = Ui {
+-                cv: Canvas::new(&mut buf, w, h),
+-                f: &mut fonts,
+-                ic: &mut icons,
+-                t: look.theme,
+-                zones: vec![],
+-                ptr: None,
+-                down: false,
+-                anim: false,
+-                blink: true,
+-                tr: crate::i18n::tr,
+-            };
++            let mut ui = Ui { blink: true, ..Ui::new(Canvas::new(&mut buf, w, h), &mut fonts, &mut icons, look.theme, crate::i18n::tr) };
+             // shot --fit looks only at the last pass
+             let _ = xcywm_px::gfx::take_text();
+             crate::draw::draw(&mut ui, fm, w, h);
+diff --git a/xcywm/apps/play/src/app.rs b/xcywm/apps/play/src/app.rs
+index 14da55c..2983363 100644
+--- a/xcywm/apps/play/src/app.rs
++++ b/xcywm/apps/play/src/app.rs
+@@ -374,16 +374,10 @@ impl App {
+                 t.out
+             };
+             let mut ui = Ui {
+-                cv: Canvas::new(buf, w, h),
+-                f: &mut self.fonts,
+-                ic: &mut self.icons,
+-                t: self.p.look.theme,
+-                zones: vec![],
+                 ptr: self.p.ptr,
+                 down: self.press_act.is_some(),
+-                anim: false,
+                 blink: true,
+-                tr: crate::i18n::tr,
++                ..Ui::new(Canvas::new(buf, w, h), &mut self.fonts, &mut self.icons, self.p.look.theme, crate::i18n::tr)
+             };
+             self.reader.begin();
+             drew = crate::play::draw(&mut ui, &self.p, w, h, !video);
+diff --git a/xcywm/apps/play/src/main.rs b/xcywm/apps/play/src/main.rs
+index 510ec59..f8ea447 100644
+--- a/xcywm/apps/play/src/main.rs
++++ b/xcywm/apps/play/src/main.rs
+@@ -119,18 +119,7 @@ fn shot(args: &[String]) -> Result<Shots, String> {
+             }
+         }
+         {
+-            let mut ui = play::Ui {
+-                cv: gfx::Canvas::new(&mut buf, w, h),
+-                f: &mut fonts,
+-                ic: &mut ic,
+-                t,
+-                zones: vec![],
+-                ptr: p.ptr,
+-                down: false,
+-                anim: false,
+-                blink: true,
+-                tr: i18n::tr,
+-            };
++            let mut ui = play::Ui { ptr: p.ptr, blink: true, ..play::Ui::new(gfx::Canvas::new(&mut buf, w, h), &mut fonts, &mut ic, t, i18n::tr) };
+             play::draw(&mut ui, &p, w, h, !p.video);
+         }
+         shots.save(target, &buf, (w, h), opaque);
+diff --git a/xcywm/apps/shot/src/app.rs b/xcywm/apps/shot/src/app.rs
+index e76b016..32a5893 100644
+--- a/xcywm/apps/shot/src/app.rs
++++ b/xcywm/apps/shot/src/app.rs
+@@ -313,16 +313,9 @@ impl App {
+         let Some(buffer) = s.surf.paint(&self.fr.shm, wl_shm::Format::Argb8888, |buf, w, h| {
+             buf.fill(0);
+             let mut ui: Ui = xcywm_px::ui::Ui {
+-                cv: Canvas::new(buf, w, h),
+-                f: &mut self.fonts,
+-                ic: &mut self.icons,
+-                t: self.look.theme,
+-                zones: vec![],
+                 ptr,
+                 down,
+-                anim: false,
+-                blink: false,
+-                tr: crate::i18n::tr,
++                ..xcywm_px::ui::Ui::new(Canvas::new(buf, w, h), &mut self.fonts, &mut self.icons, self.look.theme, crate::i18n::tr)
+             };
+             self.reader.begin();
+             draw::draw(&mut ui, sn, self.cfg.loupe, self.t0, &s.name, w, h);
+diff --git a/xcywm/apps/shot/src/main.rs b/xcywm/apps/shot/src/main.rs
+index d9f46e0..da8c668 100644
+--- a/xcywm/apps/shot/src/main.rs
++++ b/xcywm/apps/shot/src/main.rs
+@@ -158,18 +158,7 @@ fn shot(args: &[String]) -> Result<Shots, String> {
+             });
+         }
+         let mut buf = vec![0u32; (w * h) as usize];
+-        let mut ui = ui::Ui {
+-            cv: gfx::Canvas::new(&mut buf, w, h),
+-            f: &mut fonts,
+-            ic: &mut ic,
+-            t: look.theme,
+-            zones: vec![],
+-            ptr: None,
+-            down: false,
+-            anim: false,
+-            blink: false,
+-            tr: i18n::tr,
+-        };
++        let mut ui = ui::Ui::new(gfx::Canvas::new(&mut buf, w, h), &mut fonts, &mut ic, look.theme, i18n::tr);
+         draw::draw(&mut ui, &sn, true, t0, "", w, h);
+         drop(ui);
+         shots.save(name, &buf, (w, h), opaque);
+diff --git a/xcywm/apps/view/src/app.rs b/xcywm/apps/view/src/app.rs
+index dced4b1..3c7538a 100644
+--- a/xcywm/apps/view/src/app.rs
++++ b/xcywm/apps/view/src/app.rs
+@@ -249,16 +249,10 @@ impl App {
+         let mut anim = false;
+         let Some(buffer) = self.surf.paint(&self.fr.shm, wl_shm::Format::Argb8888, |buf, w, h| {
+             let mut ui = Ui {
+-                cv: Canvas::new(buf, w, h),
+-                f: &mut self.fonts,
+-                ic: &mut self.icons,
+-                t: self.v.look.theme,
+-                zones: vec![],
+                 ptr: self.v.ptr,
+                 down,
+-                anim: false,
+                 blink: true,
+-                tr: crate::i18n::tr,
++                ..Ui::new(Canvas::new(buf, w, h), &mut self.fonts, &mut self.icons, self.v.look.theme, crate::i18n::tr)
+             };
+             self.reader.begin();
+             crate::view::draw(&mut ui, &self.v, w, h);
+diff --git a/xcywm/apps/view/src/main.rs b/xcywm/apps/view/src/main.rs
+index 0c6b8c3..3d4b2e3 100644
+--- a/xcywm/apps/view/src/main.rs
++++ b/xcywm/apps/view/src/main.rs
+@@ -123,18 +123,7 @@ fn shot(args: &[String]) -> Result<Shots, String> {
+         let (w, h) = (v.w, v.h);
+         let mut buf = vec![0u32; (w * h) as usize];
+         {
+-            let mut ui = view::Ui {
+-                cv: gfx::Canvas::new(&mut buf, w, h),
+-                f: &mut fonts,
+-                ic: &mut ic,
+-                t: look.theme,
+-                zones: vec![],
+-                ptr: v.ptr,
+-                down: false,
+-                anim: false,
+-                blink: true,
+-                tr: i18n::tr,
+-            };
++            let mut ui = view::Ui { ptr: v.ptr, blink: true, ..view::Ui::new(gfx::Canvas::new(&mut buf, w, h), &mut fonts, &mut ic, look.theme, i18n::tr) };
+             view::draw(&mut ui, &v, w, h);
+         }
+         shots.save(target, &buf, (w, h), opaque);
+diff --git a/xcywm/login/src/app.rs b/xcywm/login/src/app.rs
+index 10667bf..e6d2f52 100644
+--- a/xcywm/login/src/app.rs
++++ b/xcywm/login/src/app.rs
+@@ -288,18 +288,7 @@ impl App {
+         let (fonts, icons, g) = (&mut self.fonts, &mut self.icons, &self.g);
+         let (mut zones, mut anim) = (vec![], false);
+         let painted = s.surf.paint(&self.fr.shm, wl_shm::Format::Argb8888, |buf, w, h| {
+-            let mut ui = Ui {
+-                cv: Canvas::new(buf, w, h),
+-                f: fonts,
+-                ic: icons,
+-                t: g.look.theme,
+-                zones: vec![],
+-                ptr,
+-                down,
+-                anim: false,
+-                blink: g.blink,
+-                tr: crate::i18n::tr,
+-            };
++            let mut ui = Ui { ptr, down, blink: g.blink, ..Ui::new(Canvas::new(buf, w, h), fonts, icons, g.look.theme, crate::i18n::tr) };
+             crate::draw::draw(&mut ui, g, w, h, main);
+             zones = std::mem::take(&mut ui.zones);
+             anim = ui.anim;
+@@ -640,18 +629,7 @@ mod tests {
+         let (w, h) = (1920, 1080);
+         let mut frame = |g: &G, (pw, ph): (i32, i32)| {
+             let mut px = vec![0u32; (w * h) as usize];
+-            let mut ui = Ui {
+-                cv: Canvas::new(&mut px, w, h),
+-                f: &mut fonts,
+-                ic: &mut icons,
+-                t: g.look.theme,
+-                zones: vec![],
+-                ptr: None,
+-                down: false,
+-                anim: false,
+-                blink: g.blink,
+-                tr: crate::i18n::tr,
+-            };
++            let mut ui = Ui { blink: g.blink, ..Ui::new(Canvas::new(&mut px, w, h), &mut fonts, &mut icons, g.look.theme, crate::i18n::tr) };
+             crate::draw::draw(&mut ui, g, w, h, true);
+             let mut out = vec![0u32; (pw * ph) as usize];
+             xcywm_px::gfx::upscale(&px, w, h, &mut out, pw, ph);
+diff --git a/xcywm/login/src/main.rs b/xcywm/login/src/main.rs
+index 0a7ee51..e1feabe 100644
+--- a/xcywm/login/src/main.rs
++++ b/xcywm/login/src/main.rs
+@@ -300,18 +300,7 @@ fn shot(o: &ShotArgs) -> Result<Shots, String> {
+         }
+         let mut buf = vec![0u32; (w * h) as usize];
+         {
+-            let mut ui = draw::Ui {
+-                cv: xcywm_px::gfx::Canvas::new(&mut buf, w, h),
+-                f: &mut fonts,
+-                ic: &mut ic,
+-                t: g.look.theme,
+-                zones: vec![],
+-                ptr: None,
+-                down: false,
+-                anim: false,
+-                blink: true,
+-                tr: i18n::tr,
+-            };
++            let mut ui = draw::Ui { blink: true, ..draw::Ui::new(xcywm_px::gfx::Canvas::new(&mut buf, w, h), &mut fonts, &mut ic, g.look.theme, i18n::tr) };
+             draw::draw(&mut ui, &g, w, h, target != "second");
+         }
+         shots.save(&format!("greet-{target}"), &buf, (w, h), opaque);
+diff --git a/xcywm/shell/shell/agents/src/app.rs b/xcywm/shell/shell/agents/src/app.rs
+index 4e21f55..c6e9524 100644
+--- a/xcywm/shell/shell/agents/src/app.rs
++++ b/xcywm/shell/shell/agents/src/app.rs
+@@ -281,16 +281,10 @@ impl App {
+             let (ptr, down) = self.aim.over(s.id);
+             let fonts = self.fonts.get_or_insert_with(|| Fonts::with(self.look.font("agents")));
+             let mut ui: Ui = xcywm_px::ui::Ui {
+-                cv: Canvas::scaled(t.out, w, h, scale as f32),
+-                f: fonts,
+-                ic: &mut self.icons,
+-                t: self.look.theme,
+-                zones: vec![],
+                 ptr,
+                 down,
+-                anim: false,
+                 blink: true,
+-                tr: crate::i18n::tr,
++                ..xcywm_px::ui::Ui::new(Canvas::scaled(t.out, w, h, scale as f32), fonts, &mut self.icons, self.look.theme, crate::i18n::tr)
+             };
+             if !self.auth.is_empty() {
+                 polkit::draw(&mut ui, &self.auth, w, h - 12);
+diff --git a/xcywm/shell/shell/agents/src/main.rs b/xcywm/shell/shell/agents/src/main.rs
+index c9dca34..579dd39 100644
+--- a/xcywm/shell/shell/agents/src/main.rs
++++ b/xcywm/shell/shell/agents/src/main.rs
+@@ -80,18 +80,7 @@ fn shot(args: &[String]) -> Result<Shots, String> {
+     let mut ic = icons::Icons::new("");
+     let (w, h) = polkit::SIZE;
+     let mut buf = vec![0u32; (w * h) as usize];
+-    let mut ui = xcywm_px::ui::Ui {
+-        cv: gfx::Canvas::new(&mut buf, w, h),
+-        f: &mut fonts,
+-        ic: &mut ic,
+-        t: look.theme,
+-        zones: vec![],
+-        ptr: None,
+-        down: false,
+-        anim: false,
+-        blink: false,
+-        tr: i18n::tr,
+-    };
++    let mut ui = xcywm_px::ui::Ui::new(gfx::Canvas::new(&mut buf, w, h), &mut fonts, &mut ic, look.theme, i18n::tr);
+     polkit::draw(&mut ui, &polkit::mock(), w, h);
+     drop(ui);
+     shots.save("auth", &buf, (w, h), straight);
+diff --git a/xcywm/shell/shell/px/src/ui.rs b/xcywm/shell/shell/px/src/ui.rs
+index 328cd4f..9436987 100644
+--- a/xcywm/shell/shell/px/src/ui.rs
++++ b/xcywm/shell/shell/px/src/ui.rs
+@@ -363,6 +363,12 @@ pub trait Action: Clone {
+     fn block() -> Self;
+ }
+ 
++impl<'a, 'b, A> Ui<'a, 'b, A> {
++    pub fn new(cv: Canvas<'b>, f: &'a mut Fonts, ic: &'a mut Icons, t: Theme, tr: fn(&str) -> &str) -> Self {
++        Ui { cv, f, ic, t, zones: vec![], ptr: None, down: false, anim: false, blink: false, tr }
++    }
++}
++
+ impl<'a, 'b, A: Action> Ui<'a, 'b, A> {
+     pub fn hover(&self, r: R) -> bool {
+         let r = self.cv.phys(r);
+diff --git a/xcywm/shell/shell/src/lock.rs b/xcywm/shell/shell/src/lock.rs
+index 340db75..30837d4 100644
+--- a/xcywm/shell/shell/src/lock.rs
++++ b/xcywm/shell/shell/src/lock.rs
+@@ -321,18 +321,8 @@ impl App {
+         (ls.dirty, ls.main) = (false, main);
+         let sid = LOCK_BASE + i as u32;
+         let ptr = self.ptr.filter(|p| p.0 == sid).map(|p| (p.1, p.2));
+-        let mut ui = Ui {
+-            cv: Canvas::scaled(buf, w, h, dev),
+-            f: &mut self.res.fonts,
+-            ic: &mut self.res.icons,
+-            t: self.st.t,
+-            zones: vec![],
+-            ptr,
+-            down: false,
+-            anim: false,
+-            blink: self.st.blink,
+-            tr: crate::i18n::tr,
+-        };
++        let mut ui =
++            Ui { ptr, blink: self.st.blink, ..Ui::new(Canvas::scaled(buf, w, h, dev), &mut self.res.fonts, &mut self.res.icons, self.st.t, crate::i18n::tr) };
+         crate::lock::draw(&mut ui, &self.st, w, h, main);
+         let anim = ui.anim;
+         ls.zones = std::mem::take(&mut ui.zones);
+diff --git a/xcywm/shell/shell/src/shot.rs b/xcywm/shell/shell/src/shot.rs
+index 274c30f..889f468 100644
+--- a/xcywm/shell/shell/src/shot.rs
++++ b/xcywm/shell/shell/src/shot.rs
+@@ -1336,18 +1336,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) -> Result<(),
+     let (pw, ph) = crate::gfx::phys(w, h, sc as f64);
+     let mut buf = vec![0u32; pw as usize * ph as usize];
+     {
+-        let mut ui = Ui {
+-            cv: Canvas::scaled(&mut buf, w, h, sc),
+-            f: &mut res.fonts,
+-            ic: &mut res.icons,
+-            t: st.t,
+-            zones: vec![],
+-            ptr: None,
+-            down: false,
+-            anim: false,
+-            blink: true,
+-            tr: crate::i18n::tr,
+-        };
++        let mut ui = Ui { blink: true, ..Ui::new(Canvas::scaled(&mut buf, w, h, sc), &mut res.fonts, &mut res.icons, st.t, crate::i18n::tr) };
+         if !CLEAR.load(std::sync::atomic::Ordering::Relaxed) {
+             ui.cv.clear(if st.t.light { C::hex(0xc4bdb8) } else { C::hex(0x2a2626) });
+         }

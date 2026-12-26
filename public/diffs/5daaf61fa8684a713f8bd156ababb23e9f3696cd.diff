@@ -1,0 +1,118 @@
+left 0 cut 0
+diff --git a/xcywm/apps/files/src/batch.rs b/xcywm/apps/files/src/batch.rs
+index ed6a851..698c43e 100644
+--- a/xcywm/apps/files/src/batch.rs
++++ b/xcywm/apps/files/src/batch.rs
+@@ -1,5 +1,6 @@
+ // Batch rename: extensions stay; temporary names let `a` and `b` swap; a failure puts everything back.
+ use crate::fsx;
++use std::collections::{HashMap, HashSet};
+ use std::ffi::{OsStr, OsString};
+ use std::io;
+ use std::path::{Path, PathBuf};
+@@ -139,6 +140,9 @@ impl Problem {
+ 
+ /// `exists`: whether the folder has the name (a file not among the selected)
+ pub fn check<S: AsRef<OsStr>>(old: &[S], new: &[S], exists: &dyn Fn(&str) -> bool) -> Vec<Option<Problem>> {
++    let was: HashSet<&OsStr> = old.iter().map(AsRef::as_ref).collect();
++    let mut times: HashMap<&OsStr, u32> = HashMap::new();
++    new.iter().for_each(|n| *times.entry(n.as_ref()).or_default() += 1);
+     (0..old.len())
+         .map(|i| {
+             if new[i].as_ref() == old[i].as_ref() {
+@@ -152,11 +156,11 @@ pub fn check<S: AsRef<OsStr>>(old: &[S], new: &[S], exists: &dyn Fn(&str) -> boo
+             if n.contains('/') {
+                 return Some(Problem::Slash);
+             }
+-            if (0..new.len()).any(|j| j != i && new[j].as_ref() == n) {
++            if times[new[i].as_ref()] > 1 {
+                 return Some(Problem::Duplicate);
+             }
+             // taken by a foreign file: one that is not selected (the selected leave their names)
+-            if exists(n) && !old.iter().any(|o| o.as_ref() == n) {
++            if exists(n) && !was.contains(new[i].as_ref()) {
+                 return Some(Problem::Exists);
+             }
+             None
+diff --git a/xcywm/apps/files/src/dialogs.rs b/xcywm/apps/files/src/dialogs.rs
+index d310625..d8396b4 100644
+--- a/xcywm/apps/files/src/dialogs.rs
++++ b/xcywm/apps/files/src/dialogs.rs
+@@ -128,9 +128,6 @@ pub(crate) fn dialog(ui: &mut Ui, fm: &Fm, d: &Dlg, born: Instant, w: i32, h: i3
+                 .map(|(f, _)| crate::tf!("  ·  свободно на диске {}", "  ·  {} free on the disk", "  ·  {} livres no disco", crate::fsx::human(f)))
+                 .unwrap_or_default();
+             raw(ui, PX, R::new(lx, r.y + 66, iw, 18), &format!("{sum}{free_s}"), t.text_dim);
+-            if !*done {
+-                ui.anim = true;
+-            }
+             let max = items.first().map(|i| i.1).unwrap_or(0);
+             let mut y = r.y + 96;
+             let rows = ((r.bottom() - 60 - y) / 28).max(0) as usize;
+@@ -411,9 +408,6 @@ fn props(
+         Some((u, done)) => size_line(u, *done),
+         None => crate::i18n::tr("считаю…").to_string(),
+     };
+-    if du.map(|d| !d.1).unwrap_or(true) {
+-        ui.anim = true;
+-    }
+     kv(ui, "размер", &size);
+     if let Some(e) = &e {
+         kv(ui, "где", &e.path.parent().map(fsx::pretty).unwrap_or_default());
+diff --git a/xcywm/apps/files/src/draw.rs b/xcywm/apps/files/src/draw.rs
+index 0b3a4f3..827e124 100644
+--- a/xcywm/apps/files/src/draw.rs
++++ b/xcywm/apps/files/src/draw.rs
+@@ -1028,6 +1028,11 @@ mod tests {
+         assert_eq!(crate::menus::for_items(&mut fm)[0].label, "выбрать", "a file dialog chooses");
+         fm.run(Cmd::Hidden);
+         assert_eq!(fm.v().items.len(), 2, "the hidden file shows at once");
++        (fm.menu, fm.toast) = (None, None);
++        let storage = crate::fm::Dlg::Storage { dir: d.to_path_buf(), gen: 0, items: vec![], done: false, incomplete: false, stop: Default::default(), free: None };
++        (fm.dlg, ui.anim) = (Some((storage, old)), false);
++        super::draw(&mut ui, &fm, 1060, 660);
++        assert!(!ui.anim, "a running count redraws on its messages, not on every frame");
+     }
+     #[test]
+     fn a_fifo_named_like_a_text_file_does_not_hang_the_preview() {
+diff --git a/xcywm/apps/files/src/fm.rs b/xcywm/apps/files/src/fm.rs
+index 3000f3f..2464323 100644
+--- a/xcywm/apps/files/src/fm.rs
++++ b/xcywm/apps/files/src/fm.rs
+@@ -142,7 +142,10 @@ impl View {
+         if self.sel.is_empty() {
+             return vec![];
+         }
+-        self.items.iter().map(|&k| &self.all[k]).filter(|e| self.sel.contains(&e.path)).collect()
++        // one selected file is the usual case, and a path hashes component by component: compare its bytes instead
++        let one = self.sel.iter().next().filter(|_| self.sel.len() == 1).map(|p| p.as_os_str());
++        let hit = |e: &&Entry| one.map_or_else(|| self.sel.contains(&e.path), |p| p == e.path.as_os_str());
++        self.items.iter().map(|&k| &self.all[k]).filter(hit).take(self.sel.len()).collect()
+     }
+     pub fn targets(&self) -> Vec<PathBuf> {
+         let s: Vec<PathBuf> = self.selected().iter().map(|e| e.path.clone()).collect();
+diff --git a/xcywm/apps/files/src/pane.rs b/xcywm/apps/files/src/pane.rs
+index 359c6cd..5314577 100644
+--- a/xcywm/apps/files/src/pane.rs
++++ b/xcywm/apps/files/src/pane.rs
+@@ -35,9 +35,9 @@ pub(crate) fn pane(ui: &mut Ui, fm: &Fm, pi: usize, r: R) {
+     let body = if mode == Mode::List { R::new(r.x, r.y + HEAD_H, r.w, r.h - HEAD_H) } else { r };
+     ui.cv.push_clip(body);
+     let now = Instant::now();
+-    let cut: Vec<std::path::PathBuf> = match &fm.clip {
+-        Some((p, true)) => p.clone(),
+-        _ => vec![],
++    let cut: std::collections::HashSet<&std::path::Path> = match &fm.clip {
++        Some((p, true)) => p.iter().map(|p| p.as_path()).collect(),
++        _ => Default::default(),
+     };
+     let (first, last) = match mode {
+         Mode::Grid => {
+@@ -64,7 +64,7 @@ pub(crate) fn pane(ui: &mut Ui, fm: &Fm, pi: usize, r: R) {
+         if renaming.is_some() {
+             rename_at = Some(ir);
+         }
+-        let is_cut = cut.contains(&e.path);
++        let is_cut = cut.contains(e.path.as_path());
+         let drop = matches!(fm.drop_hint, Some((p, Some(k))) if p == pi && k == i);
+         match mode {
+             Mode::Grid => grid_item(ui, fm, e, ir, sel, is_cur, hov, is_cut, drop, renaming),

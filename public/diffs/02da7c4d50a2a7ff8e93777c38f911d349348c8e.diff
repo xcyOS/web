@@ -1,0 +1,48 @@
+left 1 cut 0
+diff --git a/tools/crates/oxcy-live/src/nightlight.rs b/tools/crates/oxcy-live/src/nightlight.rs
+index e65c57e..e2e761e 100644
+--- a/tools/crates/oxcy-live/src/nightlight.rs
++++ b/tools/crates/oxcy-live/src/nightlight.rs
+@@ -3,7 +3,7 @@
+ 
+ use oxcy_common::json::esc;
+ use oxcy_common::{Error, Result, config, fsx, run, sys};
+-use std::path::PathBuf;
++use std::path::{Path, PathBuf};
+ use std::process::ExitCode;
+ use std::time::Duration;
+ pub const CONF: &str = ".config/xcyos/nightlight.conf";
+@@ -91,6 +91,10 @@ fn conf_path() -> Result<PathBuf> {
+ pub fn read_conf() -> Conf {
+     parse_conf(&conf_path().ok().and_then(sys::read_to_string_optional).unwrap_or_default())
+ }
++/// Unreadable is an error: read as empty, one change dropped every other setting.
++fn conf_to_change(path: &Path) -> Result<Conf> {
++    Ok(parse_conf(&fsx::read_optional(path)?.unwrap_or_default()))
++}
+ fn save(c: &Conf) -> Result<()> {
+     fsx::write_atomic_mkdir(conf_path()?, render_conf(c))
+ }
+@@ -291,7 +295,7 @@ fn status(json: bool) -> String {
+ }
+ 
+ fn change(verb: &str, value: Option<&str>) -> Result<String> {
+-    let mut c = read_conf();
++    let mut c = conf_to_change(&conf_path()?)?;
+     let before = c.mode.clone();
+     match (verb, value) {
+         ("mode", None) => return Ok(c.mode),
+@@ -354,6 +358,13 @@ pub fn run(args: &[String]) -> ExitCode {
+ mod tests {
+     use super::*;
+     #[test]
++    fn a_settings_file_that_cannot_be_read_is_not_written_over() {
++        let dir = oxcy_common::testutil::scratch_dir("nightlight-conf");
++        assert_eq!(conf_to_change(&dir.join("absent")).expect("defaults").mode, Conf::default().mode);
++        std::fs::write(dir.join("latin1"), b"mode=on\ntemp=3000\n#\xe9\n").expect("conf");
++        conf_to_change(&dir.join("latin1")).expect_err("no change without the settings beside it");
++    }
++    #[test]
+     fn the_xcywm_half_wakes_seldom_and_ends_with_its_compositor() {
+         assert!(XCYWM_LOOK >= Duration::from_secs(5 * 60));
+         assert!(XCYWM_RECHECK.as_secs().is_multiple_of(XCYWM_LOOK.as_secs()));

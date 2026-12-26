@@ -1,0 +1,155 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/displays.rs b/xcywm/shell/shell/src/displays.rs
+index 1a19e84..1579533 100644
+--- a/xcywm/shell/shell/src/displays.rs
++++ b/xcywm/shell/shell/src/displays.rs
+@@ -745,11 +745,10 @@ pub fn mock() -> Vec<Out> {
+ }
+ 
+ fn take_switch(d: &mut Disp, v: Vec<Out>, sent: Option<bool>) -> bool {
+-    if sent == Some(false) {
+-        return false;
+-    }
+-    if sent == Some(true) {
+-        d.orig = v.clone();
++    match sent {
++        Some(false) => return false,
++        Some(true) => d.orig = v.clone(),
++        None => {}
+     }
+     d.outs = v;
+     true
+diff --git a/xcywm/shell/shell/src/setclick.rs b/xcywm/shell/shell/src/setclick.rs
+index daa70ad..7e90074 100644
+--- a/xcywm/shell/shell/src/setclick.rs
++++ b/xcywm/shell/shell/src/setclick.rs
+@@ -165,10 +165,6 @@ impl App {
+                 s.cursor = name;
+                 self.settings_changed();
+             }
+-            Act::SCycle("font_pt") => {
+-                s.font_pt = cycle_of(&[0, 12, 13, 14, 10], s.font_pt);
+-                self.settings_changed();
+-            }
+             Act::SFontOpen(_) | Act::SFontPick(_) | Act::SFontClose => return self.font_click(a),
+             Act::SPlace(k, v) => {
+                 match *k {
+@@ -308,28 +304,12 @@ impl App {
+                     }
+                     self.settings_changed();
+                 }
+-                "kbd_idle" => {
+-                    s.kbd_idle_secs = crate::settings::step_in(&[10, 20, 30, 60, 120], s.kbd_idle_secs as i32) as u32;
+-                    self.settings_changed();
+-                }
+                 "hex_apply" => self.apply_hex(),
+-                "theme_dark" | "theme_light" => {
+-                    s.light = *k == "theme_light";
+-                    self.settings_changed();
+-                }
+-                "lang" => {
+-                    s.lang = xcywm_px::i18n::next(&s.lang).into();
+-                    self.settings_changed();
+-                }
+                 "wall_apply" => {
+                     if let Some(p) = applied(&mut self.st, "wall").filter(|p| !self.wall_dir_typed(p)) {
+                         self.set_wall(&p);
+                     }
+                 }
+-                "curtain_style" => {
+-                    s.curtain_style = crate::curtain::next_style(&s.curtain_style).into();
+-                    self.settings_changed();
+-                }
+                 "set_add" => self.sets_add(),
+                 "dock_side" | "dock_hide" => {
+                     crate::schema::cycle_field(s, k);
+@@ -347,10 +327,6 @@ impl App {
+                     self.st.field_focus = None;
+                     self.settings_changed();
+                 }
+-                "kb_switch" => {
+-                    self.st.set.kb_switch = cycle(crate::keys::SWITCHES, &self.st.set.kb_switch).into();
+-                    self.settings_changed();
+-                }
+                 "weather_apply" => {
+                     self.st.set.weather_city = self.st.weather_field.text.trim().chars().take(64).collect();
+                     self.st.field_focus = None;
+@@ -399,18 +375,6 @@ impl App {
+                     self.st.field_focus = None;
+                     self.shot_edit(|c| c.dir = p);
+                 }
+-                "radius" => {
+-                    s.radius = cycle_of(&[-1, 0, 4, 6, 8, 12, 16], s.radius);
+-                    self.settings_changed();
+-                }
+-                "font_size" => {
+-                    s.font_size = cycle_of(&[0, 16, 24, 32], s.font_size);
+-                    self.settings_changed();
+-                }
+-                "cursor_size" => {
+-                    s.cursor_size = cycle_of(&[24, 32, 48, 64], s.cursor_size);
+-                    self.settings_changed();
+-                }
+                 "bar_shape" => {
+                     s.bar_shape = cycle_of(&["", "hug", "notch"], s.bar_shape.as_str()).to_string();
+                     if s.bar_shape == "notch" && s.bar_notch_mods == ["notchdyn".to_string()] {
+@@ -718,6 +682,22 @@ fn own_design(i: usize) -> Option<crate::barlib::BarDesign> {
+ 
+ /// false: not a setting this button walks
+ fn cycle_value(s: &mut Settings, k: &str) -> bool {
++    match k {
++        "font_pt" => s.font_pt = cycle_of(&[0, 12, 13, 14, 10], s.font_pt),
++        "radius" => s.radius = cycle_of(&[-1, 0, 4, 6, 8, 12, 16], s.radius),
++        "font_size" => s.font_size = cycle_of(&[0, 16, 24, 32], s.font_size),
++        "cursor_size" => s.cursor_size = cycle_of(&[24, 32, 48, 64], s.cursor_size),
++        "kbd_idle" => s.kbd_idle_secs = crate::settings::step_in(&[10, 20, 30, 60, 120], s.kbd_idle_secs as i32) as u32,
++        "theme_dark" | "theme_light" => s.light = k == "theme_light",
++        "lang" => s.lang = xcywm_px::i18n::next(&s.lang).into(),
++        "curtain_style" => s.curtain_style = crate::curtain::next_style(&s.curtain_style).into(),
++        "kb_switch" => s.kb_switch = cycle(crate::keys::SWITCHES, &s.kb_switch).into(),
++        _ => return cycle_word(s, k),
++    }
++    true
++}
++
++fn cycle_word(s: &mut Settings, k: &str) -> bool {
+     let inks = || crate::widgetkind::INK_VALUES.iter().map(|v| v.0).collect();
+     let panels = || std::iter::once("").chain(crate::widgetpanel::STYLES.iter().map(|x| x.0)).collect();
+     let profiles = || vec!["", "power-saver", "balanced", "performance"];
+@@ -761,9 +741,8 @@ impl App {
+ 
+ /// What an apply button over `field` writes. None: nobody filled the field, which shows only a hint, so the saved value stays.
+ fn applied(st: &mut crate::app::State, field: &str) -> Option<String> {
+-    let focused = st.field_focus == Some(field);
+     let text = text_field(st, field).0.text.trim().to_string();
+-    (focused || !text.is_empty()).then_some(text)
++    (st.field_focus == Some(field) || !text.is_empty()).then_some(text)
+ }
+ 
+ /// The text field a settings field's name stands for, with the saved value an empty one is filled with on a click.
+diff --git a/xcywm/shell/shell/src/setindex.rs b/xcywm/shell/shell/src/setindex.rs
+index f882a82..9d307c9 100644
+--- a/xcywm/shell/shell/src/setindex.rs
++++ b/xcywm/shell/shell/src/setindex.rs
+@@ -31,15 +31,17 @@ pub fn all() -> &'static [Entry] {
+ }
+ pub use xcywm_px::matchx::{fold, spans, words};
+ fn hays() -> Rc<Vec<String>> {
+-    thread_local!(static BUILT: RefCell<Option<(&'static str, Rc<Vec<String>>)>> = const { RefCell::new(None) });
++    thread_local!(static BUILT: RefCell<(&'static str, Rc<Vec<String>>)> = Default::default());
+     let lang = crate::i18n::code();
+     let hay = |e: &Entry| {
+         let tab = crate::settings::find(e.tab).map(|t| format!("{} {}", t.name, crate::i18n::tr(t.name))).unwrap_or_default();
+         fold(&format!("{} {} {} {}", e.label, crate::i18n::tr(e.label), e.kw, tab))
+     };
+-    BUILT.with_borrow_mut(|built| match built {
+-        Some((of, hays)) if *of == lang => hays.clone(),
+-        _ => built.insert((lang, Rc::new(all().iter().map(hay).collect()))).1.clone(),
++    BUILT.with_borrow_mut(|built| {
++        if built.0 != lang {
++            *built = (lang, Rc::new(all().iter().map(hay).collect()));
++        }
++        built.1.clone()
+     })
+ }
+ 

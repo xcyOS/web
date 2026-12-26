@@ -1,0 +1,137 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/iconsets.rs b/xcywm/shell/shell/src/iconsets.rs
+index 570e249..335b7e8 100644
+--- a/xcywm/shell/shell/src/iconsets.rs
++++ b/xcywm/shell/shell/src/iconsets.rs
+@@ -31,14 +31,7 @@ fn good_name(n: &str) -> bool {
+         && !n.starts_with('.')
+         && !n.chars().any(|c| c.is_control() || "/\"\\'`$;,{}<>|&#=".contains(c))
+         && !matches!(n, "default" | "hicolor" | "locolor" | "xcywm-cursor")
+-        && !generated(n)
+-}
+-
+-/// the pixel cursor recolor draws in the palette: xcywm-<hash of its colours>[-l]
+-fn generated(n: &str) -> bool {
+-    let Some(rest) = n.strip_prefix("xcywm-") else { return false };
+-    let hex = rest.strip_suffix("-l").unwrap_or(rest);
+-    hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit())
++        && !crate::recolor_art::is_old_cursor(n)
+ }
+ 
+ pub fn installed() -> Vec<Found> {
+@@ -121,16 +114,12 @@ pub fn build(ramp: [u32; 5], pixel: bool, tint: bool) -> Sets {
+     cursors.extend(all.iter().filter(|f| f.cursors).map(|f| Card {
+         name: f.name.clone(),
+         title: f.title.clone(),
+-        imgs: cursor_img(&f.dir, 32).into_iter().collect(),
++        imgs: ["left_ptr", "default", "arrow"].iter().find_map(|n| xcursor(&f.dir.join("cursors").join(n), 32)).into_iter().collect(),
+     }));
+     cursors.push(Card { name: "system".into(), title: crate::tf!("не трогать", "leave alone", "não mexer"), imgs: vec![] });
+     Sets { icons, cursors }
+ }
+ 
+-pub fn cursor_img(dir: &Path, want: u32) -> Option<Img> {
+-    ["left_ptr", "default", "arrow"].iter().find_map(|n| xcursor(&dir.join("cursors").join(n), want))
+-}
+-
+ /// Xcursor: "Xcur" header, table of contents, premultiplied ARGB images
+ fn xcursor(p: &Path, want: u32) -> Option<Img> {
+     let d = xcywm_px::paths::read_capped(p, 8 << 20)?;
+@@ -279,13 +268,15 @@ fn run_capped(mut c: std::process::Command, root: &Path, max: u64) -> Result<(),
+             Ok(Some(st)) => break st,
+             Ok(None) if tree_bytes(root, max) > max => {
+                 let _ = child.kill();
+-                let _ = child.wait();
+-                return Err(crate::tf!("распакованный архив больше 512 МБ", "the unpacked archive is over 512 MB", "o arquivo descompactado passa de 512 MB"));
++                break child.wait().map_err(|e| e.to_string())?;
+             }
+             Ok(None) => {}
+             Err(e) => return Err(e.to_string()),
+         }
+     };
++    if tree_bytes(root, max) > max {
++        return Err(crate::tf!("распакованный архив больше 512 МБ", "the unpacked archive is over 512 MB", "o arquivo descompactado passa de 512 MB"));
++    }
+     if !status.success() {
+         // not join: the pipe's EOF also waits for grandchildren that inherited it
+         let text = err.recv_timeout(std::time::Duration::from_millis(500)).unwrap_or_default();
+@@ -319,29 +310,26 @@ fn tree_bytes(root: &Path, limit: u64) -> u64 {
+ fn unpack(src: &Path, to: &Path) -> Result<(), String> {
+     let abs = std::fs::canonicalize(src).unwrap_or_else(|_| src.to_path_buf());
+     let low = abs.to_string_lossy().to_lowercase();
+-    let c = if crate::proc::have("bsdtar") {
+-        let mut c = std::process::Command::new("bsdtar");
+-        c.arg("-xf").arg(&abs).arg("-C").arg(to);
+-        c
++    let (abs, to_s) = (abs.as_os_str(), to.as_os_str());
++    let (tool, args): (_, Vec<&std::ffi::OsStr>) = if crate::proc::have("bsdtar") {
++        ("bsdtar", vec!["-xf".as_ref(), abs, "-C".as_ref(), to_s])
+     } else if low.ends_with(".zip") {
+-        let mut c = std::process::Command::new("unzip");
+-        c.arg("-qq").arg("-o").arg("-d").arg(to).arg("--").arg(&abs);
+-        c
++        ("unzip", vec!["-qq".as_ref(), "-o".as_ref(), "-d".as_ref(), to_s, "--".as_ref(), abs])
+     } else {
+-        let mut c = std::process::Command::new("tar");
+-        c.arg("--force-local").arg("-xf").arg(&abs).arg("-C").arg(to).arg("--no-same-owner");
+-        c
++        ("tar", vec!["--force-local".as_ref(), "-xf".as_ref(), abs, "-C".as_ref(), to_s, "--no-same-owner".as_ref()])
+     };
++    let mut c = std::process::Command::new(tool);
++    c.args(args);
+     run_capped(c, to, MAX_UNPACKED)?;
+     sanitize_extracted(to)
+ }
+ const MAX_UNPACKED: u64 = 512 << 20;
+-/// a ceiling on files/size, and deleting symlinks pointing outside
++/// a ceiling on files, and deleting symlinks pointing outside
+ fn sanitize_extracted(root: &Path) -> Result<(), String> {
+     const MAX_FILES: usize = 30_000;
+     let canon_root = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+     let mut stack = vec![canon_root.clone()];
+-    let (mut files, mut bytes) = (0usize, 0u64);
++    let mut files = 0;
+     while let Some(d) = stack.pop() {
+         let Ok(rd) = std::fs::read_dir(&d) else { continue };
+         for e in rd.flatten() {
+@@ -358,15 +346,6 @@ fn sanitize_extracted(root: &Path) -> Result<(), String> {
+                 }
+             } else if m.is_dir() {
+                 stack.push(p);
+-            } else {
+-                bytes = bytes.saturating_add(m.len());
+-                if bytes > MAX_UNPACKED {
+-                    return Err(crate::tf!(
+-                        "распакованный архив больше 512 МБ",
+-                        "the unpacked archive is over 512 MB",
+-                        "o arquivo descompactado passa de 512 MB"
+-                    ));
+-                }
+             }
+         }
+     }
+@@ -452,23 +431,9 @@ fn cards(ui: &mut Ui, cards: &[Card], sel: &str, b: R, y: i32, act: fn(usize) ->
+ 
+ /// xcywm's pixel arrow (the same xcysh recolor draws) in cells of k px in r
+ pub fn xcywm_arrow(ui: &mut Ui, r: R, k: i32) {
+-    const ARROW: [&str; 12] = [
+-        "o...........",
+-        "oo..........",
+-        "obo.........",
+-        "oaao........",
+-        "oaaao.......",
+-        "oaaaao......",
+-        "oaaaaao.....",
+-        "oaaaaaao....",
+-        "oaaaoooo....",
+-        "oaoao.......",
+-        "oo.oao......",
+-        "o...oo......",
+-    ];
+     let t = ui.t;
+     let (ox, oy) = (r.x + (r.w - 8 * k) / 2, r.y + (r.h - 12 * k) / 2);
+-    for (j, row) in ARROW.iter().enumerate() {
++    for (j, row) in crate::recolor_data::CURSOR_ART[0].2.iter().enumerate() {
+         for (i, ch) in row.bytes().enumerate() {
+             let c = match ch {
+                 b'o' => t.bg.lerp(crate::gfx::C(0xff000000), 0.5),

@@ -1,0 +1,30 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-boot/src/bootmenu.rs b/tools/crates/oxcy-boot/src/bootmenu.rs
+index 8f3db74..657d2f0 100644
+--- a/tools/crates/oxcy-boot/src/bootmenu.rs
++++ b/tools/crates/oxcy-boot/src/bootmenu.rs
+@@ -137,9 +137,9 @@ pub fn remake(root: &Path) -> Result<String> {
+     })
+ }
+ 
+-/// grub-mkconfig (2.12) lists GRUB_TOP_LEVEL's kernel first; a path that is gone moves nothing.
++/// grub-mkconfig (2.12) lists GRUB_TOP_LEVEL's kernel first and sources the file: ours, last, wins over the administrator's.
+ pub fn grub_with_top_level(text: &str, top: Option<&str>) -> String {
+-    let ours = |l: &str| l.trim_start().starts_with("GRUB_TOP_LEVEL=") && (top.is_some() || l.contains("# oxcy "));
++    let ours = |l: &str| l.trim_start().starts_with("GRUB_TOP_LEVEL=") && l.contains("# oxcy ");
+     let mut out: String = text.lines().filter(|l| !ours(l)).map(|l| format!("{l}\n")).collect();
+     if let Some(t) = top {
+         out.push_fmt(format_args!("GRUB_TOP_LEVEL=\"{t}\" # oxcy kernel default (ADR-X31)\n"));
+@@ -335,9 +335,9 @@ mod tests {
+         assert_eq!(kernel_image(&names, "linux6.18"), None);
+         let grub = "GRUB_TIMEOUT=5\nGRUB_TOP_LEVEL=\"/boot/old\"\n";
+         let g = grub_with_top_level(grub, Some("/boot/vmlinuz-6.12.121_1"));
+-        assert!(g.starts_with("GRUB_TIMEOUT=5\nGRUB_TOP_LEVEL=\"/boot/vmlinuz-6.12.121_1\""));
+-        assert_eq!(g.matches("GRUB_TOP_LEVEL").count(), 1);
+-        assert_eq!(grub_with_top_level(&g, None), "GRUB_TIMEOUT=5\n");
++        assert!(g.starts_with(&format!("{grub}GRUB_TOP_LEVEL=\"/boot/vmlinuz-6.12.121_1\"")), "ours is the last: {g}");
++        assert_eq!(grub_with_top_level(&g, Some("/boot/vmlinuz-6.12.121_1")), g);
++        assert_eq!(grub_with_top_level(&g, None), grub, "the administrator's line is back");
+         assert_eq!(grub_with_top_level(grub, None), grub, "the administrator's line");
+     }
+     #[test]

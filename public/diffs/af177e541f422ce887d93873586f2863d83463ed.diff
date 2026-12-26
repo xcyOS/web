@@ -1,0 +1,48 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/night.rs b/xcywm/shell/shell/src/night.rs
+index 7003ac8..47f2c2f 100644
+--- a/xcywm/shell/shell/src/night.rs
++++ b/xcywm/shell/shell/src/night.rs
+@@ -138,11 +138,13 @@ fn unsent(plan: &[Vec<String>], sent: &[String]) -> Vec<Vec<String>> {
+ impl Night {
+     /// the record wins at start: writing the shell's copy back would undo `oxcy nightlight`
+     fn start(&mut self, s: &mut Settings, record: Option<Record>) {
+-        if let Some(r) = record {
+-            adopt(s, &r);
++        if let Some(r) = &record {
++            adopt(s, r);
+         }
+         self.args = key(&plan(s, true));
+-        self.sent.lock().unwrap_or_else(|e| e.into_inner()).clone_from(&self.args);
++        if record.is_some() {
++            self.sent.lock().unwrap_or_else(|e| e.into_inner()).clone_from(&self.args);
++        }
+         self.on = s.night;
+     }
+ }
+@@ -182,11 +184,12 @@ impl App {
+                     let ran =
+                         xcywm_px::proc::run_within(Command::new(&c[0]).args(&c[1..]), std::time::Duration::from_secs(15), std::time::Duration::from_secs(1));
+                     if !ran.as_ref().is_ok_and(|r| r.status.is_some_and(|st| st.success())) {
+-                        eprintln!(
+-                            "xcysh: night light: `{}` failed: {}",
+-                            c.join(" "),
+-                            ran.map_or_else(|e| e.to_string(), |r| String::from_utf8_lossy(&r.stderr).trim().to_string())
+-                        );
++                        let why = match ran {
++                            Ok(r) if r.status.is_none() => "no end within 15 s".to_string(),
++                            Ok(r) => String::from_utf8_lossy(&r.stderr).trim().to_string(),
++                            Err(e) => e.to_string(),
++                        };
++                        eprintln!("xcysh: night light: `{}` failed: {why}", c.join(" "));
+                         failed.store(true, Ordering::SeqCst);
+                         sent.clear();
+                         return;
+@@ -311,6 +314,7 @@ mod tests {
+         n.start(&mut s, read_record(|_| None));
+         assert!(s.night, "the settings stay");
+         assert_eq!(key(&plan(&s, true)), n.args);
++        assert!(n.sent.lock().unwrap().is_empty(), "no command went through: the next change has to send all of them");
+     }
+     #[test]
+     fn temp_presets_cycle_downwards() {

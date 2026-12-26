@@ -1,0 +1,342 @@
+left 0 cut 0
+diff --git a/xcywm/apps/play/src/main.rs b/xcywm/apps/play/src/main.rs
+index 1e45f8d..a7d6f32 100644
+--- a/xcywm/apps/play/src/main.rs
++++ b/xcywm/apps/play/src/main.rs
+@@ -49,11 +49,11 @@ fn main() {
+     } else {
+         match paths.len() {
+             0 => (vec![], 0),
+-            1 if paths[0].is_dir() => (play::siblings(&paths[0]), 0),
+             1 => {
+                 let l = play::siblings(&paths[0]);
+                 match l.iter().position(|x| x == &paths[0]) {
+                     Some(i) => (l, i),
++                    None if paths[0].is_dir() => (l, 0),
+                     None => (vec![paths[0].clone()], 0),
+                 }
+             }
+diff --git a/xcywm/apps/play/src/play.rs b/xcywm/apps/play/src/play.rs
+index e428293..47c7dc5 100644
+--- a/xcywm/apps/play/src/play.rs
++++ b/xcywm/apps/play/src/play.rs
+@@ -639,7 +639,6 @@ mod tests {
+         assert_ne!(explain_error("unrecognized file format"), explain_error("loading failed"));
+         assert_eq!(explain_error("something new"), "something new", "an unknown answer is shown as it is");
+     }
+-    /// every redraw renders the video again, so the strip follows the 40 ms tick and not the display's refresh
+     #[test]
+     fn a_buffering_stream_does_not_redraw_at_the_refresh_rate() {
+         let mut p = P::new(crate::look::Look::load_mode("play", Some(false)), vec![], 0);
+diff --git a/xcywm/apps/shot/src/app.rs b/xcywm/apps/shot/src/app.rs
+index ce9b62a..7714466 100644
+--- a/xcywm/apps/shot/src/app.rs
++++ b/xcywm/apps/shot/src/app.rs
+@@ -195,7 +195,6 @@ impl App {
+     pub fn focus_out(&self, outs: &[String]) -> String {
+         focused_output().filter(|f| outs.contains(f)).or_else(|| self.output_names().into_iter().find(|n| outs.contains(n))).unwrap_or_default()
+     }
+-    /// the output of one of our surfaces and its size
+     pub fn surf_of(&self, id: u32) -> Option<(String, i32, i32)> {
+         self.surfs.iter().find(|s| s.id == id).map(|s| (s.name.clone(), s.surf.w, s.surf.h))
+     }
+@@ -388,7 +387,6 @@ impl App {
+                 self.fr.set_cursor(shape);
+             }
+             PointerEventKind::Press { button: 0x110, .. } | PointerEventKind::Release { .. } => {
+-                // the button that went down is the one that has to come up, over the same control
+                 let zones = self.surfs.iter().find(|s| s.id == id).map_or(&[][..], |s| &s.zones);
+                 if let Some((Act::Btn(b), _)) = self.press.feed(id, e, zones).1 {
+                     self.snap_btn(b);
+diff --git a/xcywm/apps/shot/src/cfg.rs b/xcywm/apps/shot/src/cfg.rs
+index d5ec2cb..20d5479 100644
+--- a/xcywm/apps/shot/src/cfg.rs
++++ b/xcywm/apps/shot/src/cfg.rs
+@@ -51,13 +51,7 @@ impl Cfg {
+     }
+     /// false — the settings were not written (the reason goes to stderr); the caller may tell the person
+     pub fn save(&self) -> bool {
+-        match self.save_to(&path()) {
+-            Ok(()) => true,
+-            Err(e) => {
+-                eprintln!("xcyshot: settings not saved: {e}");
+-                false
+-            }
+-        }
++        self.save_to(&path()).inspect_err(|e| eprintln!("xcyshot: settings not saved: {e}")).is_ok()
+     }
+     fn save_to(&self, to: &std::path::Path) -> std::io::Result<()> {
+         let text = serde_json::to_string_pretty(self).map_err(std::io::Error::other)?;
+diff --git a/xcywm/apps/shot/src/ocr.rs b/xcywm/apps/shot/src/ocr.rs
+index b656a43..e78df2c 100644
+--- a/xcywm/apps/shot/src/ocr.rs
++++ b/xcywm/apps/shot/src/ocr.rs
+@@ -27,8 +27,7 @@ fn histogram(g: &GrayImage) -> [u64; 256] {
+     hist
+ }
+ 
+-/// the grey level that a share `q` of the pixels does not exceed
+-fn level(hist: &[u64; 256], q: f64) -> i32 {
++fn quantile(hist: &[u64; 256], q: f64) -> i32 {
+     let want = q * hist.iter().sum::<u64>() as f64;
+     let mut acc = 0;
+     hist.iter()
+@@ -47,7 +46,7 @@ fn prepare(img: &image::DynamicImage, up: u32) -> GrayImage {
+     let (w, h) = g.dimensions();
+     let hist = histogram(&g);
+     let n = (w as u64 * h as u64).max(1);
+-    let (lo, med, hi) = (level(&hist, 0.02), level(&hist, 0.5), level(&hist, 0.98));
++    let (lo, med, hi) = (quantile(&hist, 0.02), quantile(&hist, 0.5), quantile(&hist, 0.98));
+     // pixel font without smoothing: almost no mid-tones between background and letters, so upscale by cells
+     let span = (hi - lo).max(1) as f64;
+     let (mut mid, mut ink) = (0u64, 0u64);
+@@ -74,7 +73,7 @@ fn prepare(img: &image::DynamicImage, up: u32) -> GrayImage {
+         (true, false) => image::imageops::resize(&g, w * s, h * s, image::imageops::FilterType::CatmullRom),
+     };
+     let hist = histogram(&g);
+-    let (a, b) = (level(&hist, 0.01) as f32, level(&hist, 0.99) as f32);
++    let (a, b) = (quantile(&hist, 0.01) as f32, quantile(&hist, 0.99) as f32);
+     if b - a > 8.0 {
+         for p in g.pixels_mut() {
+             p[0] = (((p[0] as f32 - a) * 255.0 / (b - a)).clamp(0.0, 255.0)) as u8;
+diff --git a/xcywm/apps/shot/src/record.rs b/xcywm/apps/shot/src/record.rs
+index 868ec1a..cd84915 100644
+--- a/xcywm/apps/shot/src/record.rs
++++ b/xcywm/apps/shot/src/record.rs
+@@ -96,7 +96,6 @@ fn interrupt(pid: i32, pid_file: &Path) -> bool {
+     !alive(pid)
+ }
+ 
+-/// blocks until the process ends; false when the kernel cannot be asked
+ fn ended(pid: i32) -> bool {
+     // SAFETY: pidfd_open takes a pid and flags and returns a new descriptor or -1
+     let raw = unsafe { libc::syscall(libc::SYS_pidfd_open, pid as libc::c_long, 0 as libc::c_long) } as libc::c_int;
+diff --git a/xcywm/apps/shot/src/snap.rs b/xcywm/apps/shot/src/snap.rs
+index a23655c..22ea1b4 100644
+--- a/xcywm/apps/shot/src/snap.rs
++++ b/xcywm/apps/shot/src/snap.rs
+@@ -271,7 +271,6 @@ impl App {
+             sn.hint = Some((s.to_string(), Instant::now()));
+         }
+     }
+-    /// eyedropper of the overlay: the colour under the point goes to the clipboard
+     fn copy_pixel(&mut self, out: &str, x: i32, y: i32) {
+         let (w, h) = self.output_size(out);
+         let whole = |i: &&Rc<Img>| i.w > 0 && i.h > 0 && i.px.len() >= i.w as usize * i.h as usize;
+@@ -791,13 +790,12 @@ impl App {
+         let body = path.as_ref().map(|p| xcywm_px::paths::pretty(p)).unwrap_or_default();
+         self.work(move || announce(&summary, &body, &thumb, path));
+     }
+-    /// Close after the flash; a cursor in a corner waits (at most HOLD), or a move would open xcywm's overview (#15).
++    /// Close after the flash; a cursor in a corner waits (at most HOLD), or a move would open xcywm's overview (#15; the corner pixel, with a margin).
+     pub fn snap_tick(&mut self) {
+         let Some(sn) = &self.snap else { return };
+         let Some(ms) = sn.flash.map(|f| f.elapsed().as_millis()) else { return };
+         let cornered = sn.ptr.as_ref().is_some_and(|(o, x, y)| {
+             let (w, h) = self.output_size(o);
+-            // xcywm's hot corner is the corner pixel, taken with a margin
+             let near = |v: i32, max: i32| v <= 2 || v >= max - 3;
+             near(*x, w) && near(*y, h)
+         });
+diff --git a/xcywm/shell/shell/agents/src/automount.rs b/xcywm/shell/shell/agents/src/automount.rs
+index 7d5c10d..0af0ae8 100644
+--- a/xcywm/shell/shell/agents/src/automount.rs
++++ b/xcywm/shell/shell/agents/src/automount.rs
+@@ -245,11 +245,13 @@ fn mapped_of(ok: bool, stdout: &str, stderr: &str) -> Option<String> {
+ }
+ 
+ /// the password goes through stdin, never argv or disk
++fn device(p: &str) -> Result<(), String> {
++    let ok = p.starts_with("/dev/") && !p.contains("..") && !p.starts_with("/dev/-") && !p.chars().any(char::is_control);
++    ok.then_some(()).ok_or_else(|| crate::tf!("неверное устройство", "invalid device", "dispositivo inválido"))
++}
+ pub fn unlock(dev: &str, pass: &str) -> Result<String, String> {
+     use std::io::Write;
+-    if !dev.starts_with("/dev/") || dev.contains("..") || dev.starts_with("/dev/-") || dev.chars().any(char::is_control) {
+-        return Err(crate::tf!("неверное устройство", "invalid device", "dispositivo inválido"));
+-    }
++    device(dev)?;
+     let mut ch = Command::new("udisksctl")
+         .args(["unlock", "--no-user-interaction", "-b", dev, "--key-file", "/dev/stdin"])
+         .env("LC_ALL", "C")
+@@ -272,9 +274,7 @@ pub fn unlock(dev: &str, pass: &str) -> Result<String, String> {
+     let Some(mapped) = mapped_of(out.status.success(), &text, &err) else {
+         return Err(failure_text("udisksctl", &err, &out.status.to_string()));
+     };
+-    if !mapped.starts_with("/dev/") || mapped.contains("..") || mapped.starts_with("/dev/-") || mapped.chars().any(char::is_control) {
+-        return Err(crate::tf!("неверное устройство", "invalid device", "dispositivo inválido"));
+-    }
++    device(&mapped)?;
+     let mut c = Command::new("udisksctl");
+     c.args(["mount", "--no-user-interaction", "-b", &mapped]).env("LC_ALL", "C").stderr(Stdio::piped());
+     let m = proc::output_within(&mut c, UDISKS_DEADLINE).map_err(|e| format!("udisksctl: {e}"))?;
+diff --git a/xcywm/shell/shell/agents/src/polkit.rs b/xcywm/shell/shell/agents/src/polkit.rs
+index e02b68f..b00ae51 100644
+--- a/xcywm/shell/shell/agents/src/polkit.rs
++++ b/xcywm/shell/shell/agents/src/polkit.rs
+@@ -61,7 +61,6 @@ pub struct Req {
+     pub _guard: crate::reload::Busy,
+ }
+ impl Req {
+-    /// busy until polkit's helper asks for the password; a disk's request waits for the person from the start
+     pub fn new(cookie: String, message: String, action: String, user: String, unlock: Option<String>) -> Req {
+         let (busy, _guard) = (unlock.is_none(), crate::reload::Busy::take());
+         let (prompt, info, field) = Default::default();
+@@ -192,9 +191,7 @@ fn session(user: &str, cookie: &str, tx: &Sender<Msg>, rx: &mpsc::Receiver<Optio
+             }));
+         }
+         if cancelled.load(Ordering::SeqCst) {
+-            if let Some(f) = abort.lock().unwrap_or_else(|e| e.into_inner()).take() {
+-                f();
+-            }
++            run_abort(abort);
+             return Out::Cancel;
+         }
+         let mut w: Box<dyn Write> = Box::new(s);
+@@ -251,9 +248,7 @@ fn session(user: &str, cookie: &str, tx: &Sender<Msg>, rx: &mpsc::Receiver<Optio
+             unsafe { libc::kill(pid, libc::SIGKILL) };
+         }));
+         if cancelled.load(Ordering::SeqCst) {
+-            if let Some(f) = abort.lock().unwrap_or_else(|e| e.into_inner()).take() {
+-                f();
+-            }
++            run_abort(abort);
+             let _ = ch.wait();
+             return Out::Cancel;
+         }
+@@ -355,6 +350,13 @@ async fn from_polkit(hdr: &zbus::message::Header<'_>, conn: &zbus::Connection) -
+     dbus.get_name_owner(name).await.map(|o| o.as_str() == sender.as_str()).unwrap_or(false)
+ }
+ 
++/// the lock is held while the handler runs: the helper is not waited for before it is gone
++fn run_abort(abort: &AbortFn) {
++    if let Some(f) = abort.lock().unwrap_or_else(|e| e.into_inner()).take() {
++        f();
++    }
++}
++
+ pub fn reply(cookie: &str, mut pass: Option<String>) {
+     let is_cancel = pass.is_none();
+     let found = REPLY
+@@ -373,10 +375,7 @@ pub fn reply(cookie: &str, mut pass: Option<String>) {
+             p.abort.clone()
+         });
+     if let Some(abort) = found.filter(|_| is_cancel) {
+-        let mut callback = abort.lock().unwrap_or_else(|e| e.into_inner());
+-        if let Some(f) = callback.take() {
+-            f();
+-        }
++        run_abort(&abort);
+     }
+     if let Some(mut p) = pass {
+         xcywm_px::ui::wipe(&mut p);
+@@ -407,10 +406,9 @@ pub fn spawn(tx: Sender<Msg>) {
+         .ok();
+ }
+ 
+-/// a restarted polkitd knows no agent: register again each time the name gets an owner
++/// a restarted polkitd knows no agent: register again for each new owner, listening before the first try
+ fn keep_registered(c: &Connection, sid: &str) {
+     let changes = |d: zbus::blocking::fdo::DBusProxy| d.receive_name_owner_changed_with_args(&[(0, "org.freedesktop.PolicyKit1")]);
+-    // listen before the first try, so that no restart falls between the two
+     let Ok(changes) = zbus::blocking::fdo::DBusProxy::new(c).and_then(changes) else { return };
+     register(c, sid);
+     for s in changes {
+@@ -420,10 +418,9 @@ fn keep_registered(c: &Connection, sid: &str) {
+     }
+ }
+ 
+-/// a foreign agent already registered wins
++/// a foreign agent already registered wins; the retries are for one that is still leaving
+ fn register(c: &Connection, sid: &str) {
+     let locale = std::env::var("LANG").unwrap_or_else(|_| "en_US.UTF-8".into());
+-    // the previous shell or a foreign agent may still be leaving
+     for attempt in 0..12 {
+         let mut d: HashMap<&str, Value> = HashMap::new();
+         d.insert("session-id", Value::from(sid));
+diff --git a/xcywm/shell/shell/game/src/record.rs b/xcywm/shell/shell/game/src/record.rs
+index 8237bc2..6e3bcd5 100644
+--- a/xcywm/shell/shell/game/src/record.rs
++++ b/xcywm/shell/shell/game/src/record.rs
+@@ -9,13 +9,8 @@ pub enum Backend {
+ }
+ 
+ pub fn detect(on_path: &dyn Fn(&str) -> bool) -> Option<Backend> {
+-    if on_path("gpu-screen-recorder") {
+-        Some(Backend::GpuScreenRecorder)
+-    } else if on_path("wf-recorder") {
+-        Some(Backend::WfRecorder)
+-    } else {
+-        None
+-    }
++    let with = |name, b| on_path(name).then_some(b);
++    with("gpu-screen-recorder", Backend::GpuScreenRecorder).or_else(|| with("wf-recorder", Backend::WfRecorder))
+ }
+ 
+ /// A recorder that ends at once (no portal, no codec) is an error, not "recording".
+@@ -148,6 +143,7 @@ pub fn send(runtime: &Path, op: Op) -> Result<(), String> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    use std::os::unix::process::CommandExt;
+     use std::process::{Command, Stdio};
+     #[test]
+     fn a_pid_that_belongs_to_another_program_is_not_the_recorder() {
+@@ -202,17 +198,14 @@ mod tests {
+         // a test run from a background job or `nohup` inherits SIGINT ignored, and a shell cannot trap it: restore the default
+         let mut cmd = Command::new("sh");
+         cmd.args(["-c", &script]).stdin(Stdio::null());
+-        {
+-            use std::os::unix::process::CommandExt;
+-            cmd.arg0("gpu-screen-recorder");
+-            // SAFETY: between fork and exec only signal() is called
+-            unsafe {
+-                cmd.pre_exec(|| {
+-                    libc::signal(libc::SIGINT, libc::SIG_DFL);
+-                    Ok(())
+-                })
+-            };
+-        }
++        cmd.arg0("gpu-screen-recorder");
++        // SAFETY: between fork and exec only signal() is called
++        unsafe {
++            cmd.pre_exec(|| {
++                libc::signal(libc::SIGINT, libc::SIG_DFL);
++                Ok(())
++            })
++        };
+         let mut child = cmd.spawn().unwrap();
+         std::thread::sleep(std::time::Duration::from_millis(300));
+         std::fs::write(state_file(&rt), format!("{} gsr-replay /v", child.id())).unwrap();
+@@ -226,10 +219,7 @@ mod tests {
+         let got = std::fs::read_to_string(&mark).unwrap_or_default();
+         assert_eq!(got.lines().collect::<Vec<_>>(), ["save", "pause", "stop"], "each signal reached it, in order");
+         assert!(!state_file(&rt).exists(), "stop clears the state");
+-        let mut c2 = {
+-            use std::os::unix::process::CommandExt;
+-            Command::new("sleep").arg0("wf-recorder").arg("5").spawn().unwrap()
+-        };
++        let mut c2 = Command::new("sleep").arg0("wf-recorder").arg("5").spawn().unwrap();
+         // just after spawn the cmdline can still be empty
+         for _ in 0..200 {
+             if std::fs::read(format!("/proc/{}/cmdline", c2.id())).is_ok_and(|c| !c.is_empty()) {
+diff --git a/xcywm/shell/shell/game/src/tune.rs b/xcywm/shell/shell/game/src/tune.rs
+index 2f2c6a7..f1932ee 100644
+--- a/xcywm/shell/shell/game/src/tune.rs
++++ b/xcywm/shell/shell/game/src/tune.rs
+@@ -337,7 +337,6 @@ mod tests {
+     }
+     #[test]
+     fn a_frame_cap_that_lost_its_tool_moves_to_the_other_one_or_is_said() {
+-        // an overlay was asked for and MangoHud is missing
+         let mut g = game();
+         g.overlay = "fps".into();
+         g.fps = 30;
+@@ -347,7 +346,6 @@ mod tests {
+         g.fps = 0;
+         let l = build_launch(&g, &argv(), &none, Path::new("/c"));
+         assert!(l.notes.iter().all(|n| !n.contains("frame cap")), "{:?}", l.notes);
+-        // gamescope is missing
+         let mut g = game();
+         g.window = "fullscreen".into();
+         g.fps = 60;

@@ -1,0 +1,26 @@
+left 0 cut 0
+diff --git a/xcywm/Cargo.toml b/xcywm/Cargo.toml
+index e30d20e..b83c798 100644
+--- a/xcywm/Cargo.toml
++++ b/xcywm/Cargo.toml
+@@ -78,6 +78,20 @@ debug = "line-tables-only"
+ [profile.compositor.package."*"]
+ opt-level = 3
+ 
++# Start-up, config and the nested window only: no frame runs through these, so they are built small.
++[profile.compositor.package]
++clap_builder = { opt-level = "s" }
++regex-syntax = { opt-level = "s" }
++toml = { opt-level = "s" }
++toml_parser = { opt-level = "s" }
++winit-wayland = { opt-level = "s" }
++winit-x11 = { opt-level = "s" }
++smithay-client-toolkit = { opt-level = "s" }
++x11rb = { opt-level = "s" }
++x11rb-protocol = { opt-level = "s" }
++fontconfig-parser = { opt-level = "s" }
++roxmltree = { opt-level = "s" }
++
+ # The lab's test packages (`oxcy lab pkgs`, through hostdir/xcywm-profile): release without LTO and
+ # with 16 codegen units, so a desktop change costs minutes, not one fat-LTO link. Shipped builds never use it.
+ [profile.labtool]

@@ -1,0 +1,23 @@
+left 1 cut 0
+diff --git a/xcywm/shell/shell/src/bar.rs b/xcywm/shell/shell/src/bar.rs
+index ba48c29..2a2f3b9 100644
+--- a/xcywm/shell/shell/src/bar.rs
++++ b/xcywm/shell/shell/src/bar.rs
+@@ -420,7 +420,7 @@ fn notch_draw(ui: &mut Ui, st: &State, out: &str, w: i32, at: Option<i32>, measu
+     let event = dynamic && set.island && !matches!(crate::island::pick(st), crate::island::Pick::Nothing);
+     let mut want_w = if embedded || set.bar_notch_fit { cw + 2 * pad } else { (w * set.num("bar_width_pc") / 100).max(cw + 2 * pad) };
+     if event {
+-        want_w = want_w.max(cw + 2 * pad + 300);
++        want_w = want_w.max(cw + 2 * pad + if embedded { 316 } else { 300 });
+     }
+     let pw = if embedded { want_w.max(set.num("bar_notch_width")) } else { want_w.clamp(160, w - 2 * EAR) };
+     if measure {
+@@ -525,7 +525,7 @@ fn notch_draw(ui: &mut Ui, st: &State, out: &str, w: i32, at: Option<i32>, measu
+         ui.zone(R::new(cur_x, 0, cur_w, H), Act::BarBg, Cur::Default);
+     }
+     let rx = cur_x + (cur_w - (cw - chev)) / 2 - chev / 2;
+-    let free = (rx + cw - chev, cur_x + cur_w - pad - chev);
++    let free = (rx + cw - chev + if embedded { 8 } else { 0 }, cur_x + cur_w - pad - chev);
+     crate::island::set_span(out, free.0.min(free.1), free.1);
+     if event {
+         crate::island::draw(ui, st, w, H, free);

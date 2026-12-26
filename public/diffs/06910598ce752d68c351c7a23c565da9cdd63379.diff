@@ -1,0 +1,66 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/walls.rs b/xcywm/shell/shell/src/walls.rs
+index 10535f4..750a1dd 100644
+--- a/xcywm/shell/shell/src/walls.rs
++++ b/xcywm/shell/shell/src/walls.rs
+@@ -43,7 +43,8 @@ pub enum Target {
+ 
+ #[derive(Default)]
+ pub struct Walls {
+-    pub target: Target, // desk, login or both; survives reopening
++    pub target: Target, // desk, login or both
++    asking: bool,       // closed for the file or folder window: the choice goes to the same target
+     pub gen: u64,       // answers of an earlier opening are dropped
+     pub dir: PathBuf,
+     pub tiles: Arc<[PathBuf]>, // 0 = palette pixels, then the folder; empty while it is read
+@@ -71,6 +72,10 @@ fn reopened(old: &Walls) -> Walls {
+     Walls { gen: old.gen, back: old.back, target: old.target, pick: old.pick, ..Default::default() }
+ }
+ 
++fn freed(old: &Walls) -> Walls {
++    Walls { gen: old.gen, target: if old.asking { old.target } else { Target::default() }, ..Default::default() }
++}
++
+ /// wallDir, else Wallpapers, the current wallpaper's folder, Pictures, home. Touches disk (maybe network): thread only
+ fn dir(wall_dir: &str, cur: Option<&Path>) -> PathBuf {
+     let own = xcywm_px::paths::expand(wall_dir);
+@@ -631,8 +636,7 @@ impl App {
+             self.preview_accent(None);
+             self.sync_wall();
+         }
+-        let gen = self.st.walls.gen;
+-        self.st.walls = Walls { gen, ..Default::default() };
++        self.st.walls = freed(&self.st.walls);
+         xcywm_px::trim_heap();
+     }
+     pub fn walls_thumb(&mut self, gen: u64, i: usize, img: Option<Img>) {
+@@ -813,6 +817,7 @@ impl App {
+     pub fn walls_ask(&mut self, folder: bool) {
+         let back = self.st.walls.back;
+         let from = self.st.walls.dir.clone();
++        self.st.walls.asking = true;
+         self.close_modal();
+         let tx = self.tx.clone();
+         let title = crate::i18n::tr(if folder { "папка обоев" } else { "обои" }).to_string();
+@@ -868,6 +873,7 @@ impl App {
+             }
+             (false, Some(p)) => {
+                 self.walls_set(&p);
++                self.st.walls.target = Target::default();
+                 if back {
+                     self.open_settings_tab("wall");
+                 }
+@@ -1014,6 +1020,13 @@ mod tests {
+         assert!(w.back && w.pick && w.target == Target::Login && w.gen == 3 && w.cur == 0);
+     }
+     #[test]
++    fn a_picture_from_the_file_window_goes_where_the_picker_was_set_to() {
++        let mut old = Walls { gen: 3, target: Target::Login, ..Default::default() };
++        assert_eq!(freed(&old).target, Target::Desktop, "closed for good: the next opening is for the desktop");
++        old.asking = true;
++        assert_eq!((freed(&old).target, freed(&old).gen), (Target::Login, 3));
++    }
++    #[test]
+     fn an_unreadable_folder_is_reported_not_shown_as_empty() {
+         let d = tmp("unreadable");
+         let (v, more, skipped, error) = list(&d.join("missing"), "");

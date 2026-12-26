@@ -1,0 +1,281 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/px/src/brand.rs b/xcywm/shell/shell/px/src/brand.rs
+index 20bf8b4..7ad7acd 100644
+--- a/xcywm/shell/shell/px/src/brand.rs
++++ b/xcywm/shell/shell/px/src/brand.rs
+@@ -104,7 +104,6 @@ pub fn mark<A: Action>(ui: &mut Ui<A>, x: i32, y: i32, cell: i32, fade: f32) {
+     mark_frame(ui, x, y, cell, fade, None);
+ }
+ 
+-/// None: still
+ pub fn mark_frame<A: Action>(ui: &mut Ui<A>, x: i32, y: i32, cell: i32, fade: f32, frame: Option<u8>) {
+     let (side, k) = pick(cell);
+     CACHE.with(|c| {
+diff --git a/xcywm/shell/shell/px/src/damage.rs b/xcywm/shell/shell/px/src/damage.rs
+index bc45903..4bc8869 100644
+--- a/xcywm/shell/shell/px/src/damage.rs
++++ b/xcywm/shell/shell/px/src/damage.rs
+@@ -48,7 +48,6 @@ fn tile_hashes_phys(px: &[u32], (pw, ph): (i32, i32), (bw, bh): (i32, i32)) -> V
+     out
+ }
+ 
+-/// the tiles that `r` touches
+ fn hash_tiles(out: &mut [u64], px: &[u32], r: R, (pw, ph): (i32, i32), (bw, bh): (i32, i32)) {
+     let cols = (bw + TILE_W - 1) / TILE_W;
+     let (across, down) = (r.x / TILE_W..(r.right() - 1) / TILE_W + 1, r.y / TILE_H..(r.bottom() - 1) / TILE_H + 1);
+diff --git a/xcywm/shell/shell/px/src/face.rs b/xcywm/shell/shell/px/src/face.rs
+index 42dcdad..5ad80f8 100644
+--- a/xcywm/shell/shell/px/src/face.rs
++++ b/xcywm/shell/shell/px/src/face.rs
+@@ -87,7 +87,6 @@ pub fn kanji_frame<A: Action>(ui: &mut Ui<A>, w: i32, h: i32, frame: Option<u8>)
+ }
+ 
+ const LIFT: i32 = 1; // the head's way up when it breathes
+-/// all that the mark's frames paint
+ pub fn kanji_rect(w: i32, h: i32) -> R {
+     let (fw, fh) = crate::brand::mark_size(4);
+     R::new(w - fw - 28, h - fh - 28 - LIFT, fw, fh + LIFT)
+diff --git a/xcywm/shell/shell/px/src/frame.rs b/xcywm/shell/shell/px/src/frame.rs
+index a0ebfde..53c142a 100644
+--- a/xcywm/shell/shell/px/src/frame.rs
++++ b/xcywm/shell/shell/px/src/frame.rs
+@@ -590,7 +590,6 @@ impl Surf {
+         fill(t.scratch, t.out, (t.w, t.h), (t.pw, t.ph), draw);
+         Some(t.buffer)
+     }
+-    /// sent only when it changes
+     pub fn blur<D: FrameState>(&mut self, fr: &Frame<D>, rects: Vec<R>) {
+         if rects == self.blur {
+             return;
+diff --git a/xcywm/shell/shell/px/src/ui.rs b/xcywm/shell/shell/px/src/ui.rs
+index cbbcf16..f284a8b 100644
+--- a/xcywm/shell/shell/px/src/ui.rs
++++ b/xcywm/shell/shell/px/src/ui.rs
+@@ -95,7 +95,6 @@ impl Drop for Field {
+     }
+ }
+ impl Field {
+-    /// Editing keys of an input field; the clipboard is wl-copy/wl-paste.
+     pub fn key(&mut self, k: &KeyIn) -> Edited {
+         const BACKSPACE: u32 = 0xff08;
+         const DELETE: u32 = 0xffff;
+@@ -246,7 +245,6 @@ impl Field {
+     pub fn selected(&self) -> Option<&str> {
+         self.all.then_some(self.text.as_str())
+     }
+-    /// true: there was something to clear
+     fn take_all(&mut self) -> bool {
+         let all = self.all;
+         if all {
+@@ -672,7 +670,6 @@ impl<'a, 'b, A: Action> Ui<'a, 'b, A> {
+         self.field_text(R::new(r.x + 10, r.y, r.w - 20, r.h), f, placeholder, focused, masked);
+         self.zone(r, act, Cur::Text);
+     }
+-    /// the text of a field without its box
+     pub fn field_text(&mut self, inner: R, f: &Field, placeholder: &str, focused: bool, masked: bool) {
+         let t = self.t;
+         let face = font::PX;
+diff --git a/xcywm/shell/shell/src/app.rs b/xcywm/shell/shell/src/app.rs
+index 7621bd8..3478c25 100644
+--- a/xcywm/shell/shell/src/app.rs
++++ b/xcywm/shell/shell/src/app.rs
+@@ -526,7 +526,6 @@ pub fn run() {
+     crate::ipc::serve(tx.clone());
+     crate::launcher_entry::spawn(tx.clone());
+     dbus::spawn(tx.clone(), app.st.set.agent_notif, app.st.set.agent_tray);
+-    // closing the first setup clears the first-run mark
+     app.st.welcome_due = crate::config::state_dir().join("first-run").exists();
+     if crate::proc::have("xcywm-agents") {
+         App::spawn(&["xcywm-agents".to_string()]);
+diff --git a/xcywm/shell/shell/src/bar.rs b/xcywm/shell/shell/src/bar.rs
+index 5a7d2c3..42383a8 100644
+--- a/xcywm/shell/shell/src/bar.rs
++++ b/xcywm/shell/shell/src/bar.rs
+@@ -107,7 +107,6 @@ pub fn set_notch_state(open: bool, tab: usize) {
+     NOTCH_TAB.with(|t| t.set(tab.min(4)));
+ }
+ 
+-/// "hug", "notch" or empty; shapes work on a top bar only
+ pub fn shape(s: &Settings) -> &'static str {
+     ["hug", "notch"].into_iter().find(|k| s.bar_pos == "top" && s.bar_shape == *k).unwrap_or("")
+ }
+@@ -159,7 +158,6 @@ fn hug_plate(ui: &mut Ui, s: &Settings, w: i32) {
+     INPUT.with(|i| *i.borrow_mut() = Some(vec![R::new(0, 0, w, H + r)]));
+ }
+ 
+-/// three plates; a side bar stays a column
+ pub fn split(s: &Settings) -> bool {
+     s.bar_split && !vert(s) && shape(s).is_empty()
+ }
+@@ -222,7 +220,6 @@ pub(crate) fn as_panel(ui: &mut Ui, st: &State, f: impl FnOnce(&mut Ui)) {
+     }
+ }
+ 
+-/// a centred window has the bar's colors and font and its own density
+ pub(crate) fn as_window(ui: &mut Ui, st: &State, f: impl FnOnce(&mut Ui)) {
+     as_panel(ui, st, |ui| with_window_alpha(ui, &st.set, f));
+ }
+@@ -234,7 +231,6 @@ pub(crate) fn with_window_alpha(ui: &mut Ui, s: &Settings, f: impl FnOnce(&mut U
+     ui.t.glass = saved;
+ }
+ 
+-/// 0: the panel density
+ fn window_density(own: f32, panels: f32) -> f32 {
+     if own > 0.0 {
+         own
+@@ -253,7 +249,6 @@ pub(crate) fn window_plate(ui: &mut Ui, st: &State, r: R) -> bool {
+     plate_for(ui, st, r, true)
+ }
+ 
+-/// 0: as the theme sets it
+ fn plate_alpha(window: bool, popup: f32, bar: f32, glass: f32, guard: bool) -> f32 {
+     let floor = if guard { xcywm_px::theme::PLATE_FLOOR } else { 0.0 };
+     if window {
+@@ -703,7 +698,6 @@ fn plates(set: &Settings, w: i32, mid: i32, g: &Groups, middle: bool) -> Vec<R>
+         (outer.map(|s| span(wide(s))).collect(), spans_of(&g.middle, 1), (g.free.0 - mid + gap, g.free.1 + mid - gap))
+     } else {
+         let (l, r) = (g.ends.0.map(|e| e + PAD_IN), g.ends.1.map(|e| e - PAD_IN));
+-        // neighbouring plates keep at least bar_split_gap
+         let room = (l.map_or(i32::MIN, |l| l + gap), r.map_or(i32::MAX, |r| r - gap));
+         (l.map(|l| (0, l)).into_iter().chain(r.map(|r| (r, w))).map(span).collect(), vec![(0, g.middle_len)], room)
+     };
+@@ -756,7 +750,6 @@ fn draw_bar(ui: &mut Ui, st: &State, out: &str, w: i32, h: i32) {
+     };
+     // a split bar needs room for two plate margins and a gap between groups
+     let mid = if split(set) { set.num("bar_mid").max(2 * PAD_IN + set.bar_split_gap) } else { set.num("bar_mid") };
+-    // "hug": modules stay off the corner curves
+     let ins = if shape(set) == "hug" { EAR / 2 } else { 0 };
+     let (pad_l, pad_r) = (set.num("bar_pad_l") + ins, set.num("bar_pad_r") + ins);
+     let g = groups(ui, st, set, out, w, (pad_l, pad_r), mid);
+@@ -898,7 +891,6 @@ fn sep(ui: &mut Ui, st: &State, at: i32, len: i32) {
+ pub fn tray_icon(ui: &mut Ui, it: &crate::dbus::TrayItem, x: i32, y: i32, pixel: bool) {
+     let t = ui.t;
+     let name = &it.icon;
+-    // the grid is averaged by area, so it needs a larger source
+     let src = if pixel { 64 } else { 16 };
+     let img = it
+         .file
+@@ -1189,7 +1181,6 @@ fn corner_button(ui: &mut Ui, st: &State, m: &str, r: R) {
+ fn module(ui: &mut Ui, st: &State, out: &str, m: &str, at: i32, measure: bool) -> i32 {
+     let (t, v) = (ui.t, vert(&st.set));
+     let mid = W / 2 + if v { vx(st) } else { 0 };
+-    // `across` is from the bar's middle line
+     let square = |by: i32, across: i32, w: i32, h: i32| if v { R::new(mid + across, at + by, w, h) } else { R::new(at + by, mid + across, w, h) };
+     let span = |len: i32| if v { R::new(vx(st), at - 2, W, len + 4) } else { R::new(at - 2, 0, len + 4, W) };
+     let icon = |ui: &mut Ui, name: &str, c| ui.cv.icon(name, if v { mid - 7 } else { at }, if v { at } else { mid - 7 }, 2, c);
+@@ -1471,7 +1462,6 @@ fn hmodule(ui: &mut Ui, st: &State, out: &str, m: &str, x: i32, measure: bool) -
+     }
+ }
+ const W: i32 = H - 1; // content width (the desk-side line is outside it)
+-/// content x: the line is on the right of a left bar, on the left of a right one
+ fn vx(st: &State) -> i32 {
+     (st.set.bar_pos == "right") as i32
+ }
+@@ -1659,7 +1649,6 @@ fn vtasks_h(st: &State, out: &str, max: i32) -> i32 {
+     tasks_len(st, task_list(st, out).len() as i32, VTASK, max)
+ }
+ 
+-/// as many buttons of `size` as fit into `max`
+ fn tasks_len(st: &State, n: i32, size: i32, max: i32) -> i32 {
+     let tg = st.set.num("bar_task_gap");
+     let fit = (max.saturating_add(tg) / (size + tg)).clamp(0, n);
+diff --git a/xcywm/shell/shell/src/control.rs b/xcywm/shell/shell/src/control.rs
+index ce84ec6..4bb5a58 100644
+--- a/xcywm/shell/shell/src/control.rs
++++ b/xcywm/shell/shell/src/control.rs
+@@ -21,7 +21,6 @@ pub const TILES: &[(&str, &str, &str)] = &[
+     ("power", "питание", "power"),
+ ];
+ pub const MAX: usize = 6;
+-/// height of the clock with sliders, of the music row and of the bar row below
+ const TOP_H: i32 = 150;
+ const MEDIA_H: i32 = 46;
+ const FOOT_H: i32 = 26;
+diff --git a/xcywm/shell/shell/src/dock.rs b/xcywm/shell/shell/src/dock.rs
+index 4119031..acaa725 100644
+--- a/xcywm/shell/shell/src/dock.rs
++++ b/xcywm/shell/shell/src/dock.rs
+@@ -63,7 +63,6 @@ pub fn tip_rect(side: &str, p: R, r: R, w: i32, want: i32) -> R {
+     }
+ }
+ 
+-/// the program's LauncherEntry report first, else its notification count
+ fn badge_for(st: &State, it: &Item) -> (Option<String>, Option<f64>) {
+     let e = st.launcher_entries.get(&it.id.to_lowercase());
+     let progress = e.filter(|e| e.progress_visible).map(|e| e.progress);
+@@ -379,7 +378,6 @@ impl App {
+         let (w, h) = size(&self.st);
+         let anchor = self.dock_anchor();
+         let vert = vertical(&self.st);
+-        // clear the bar, which may be on any edge and float
+         let reserve = self.bar_reserve(&out);
+         let side = self.st.set.dock_side.clone();
+         let dock = self.find(&SKind::Dock).into_iter().next();
+@@ -478,7 +476,6 @@ impl App {
+     /// Unity keys (`msg dock N [new]`): launch or show the N-th program, counted from one
+     pub fn dock_nth(&mut self, n: usize, new: bool) {
+         let Some(it) = n.checked_sub(1).and_then(|i| items(&self.st).into_iter().nth(i)) else { return };
+-        // already focused: the next window of the same program, as in Unity
+         match if it.focused() { it.beside(1) } else { it.latest() }.filter(|_| !new) {
+             Some(id) => self.st.wm.act(crate::wm::Command::Focus(id)),
+             None => self.dock_launch(&it),
+@@ -518,7 +515,6 @@ impl App {
+         if !it.exec.is_empty() {
+             items.push(MItem::new("новое окно", "plus", MAct::Dock(id, "new")));
+         }
+-        // from .desktop: "new private window", "compose mail"
+         let actions = self.st.apps.iter().find(|a| a.id == it.id).map_or(&[][..], |a| &a.actions);
+         for (k, (name, _)) in actions.iter().enumerate().take(6) {
+             let op = crate::menu::intern(&format!("act:{k}"));
+diff --git a/xcywm/shell/shell/src/popups.rs b/xcywm/shell/shell/src/popups.rs
+index 88a1a20..1b2eb42 100644
+--- a/xcywm/shell/shell/src/popups.rs
++++ b/xcywm/shell/shell/src/popups.rs
+@@ -205,7 +205,6 @@ fn cal(ui: &mut Ui, st: &State, b: R) {
+     let n = st.notifs.history.len();
+     let sub = if n == 0 { String::new() } else { format!("{n}") };
+     ui.cv.icon(if crate::notif::dnd_on(&st.set) { "bellx" } else { "bell" }, nr.x, nr.y + 3, 2, t.red);
+-    // buttons sized to their labels; if the title does not fit, only the number remains
+     let (cw, dw) = (ui.w(PX, "очистить") + 16, ui.w(PX, "не беспокоить") + 16);
+     let (cx, dx) = (nr.right() - cw, nr.right() - cw - 4 - dw);
+     let title = crate::tf!("уведомления {sub}", "notifications {sub}", "notificações {sub}").trim_end().to_string();
+@@ -304,7 +303,6 @@ fn sound(ui: &mut Ui, st: &State, b: R) {
+     level(ui, y, "громкость", "speaker", a.volume, a.muted.then_some("тишина"), (Act::VolMute, Act::VolSlider));
+     y += 50;
+     y = devices(ui, st, b, y, "выход", &a.sinks, &a.sink, Act::Sink);
+-    // speakers or headphones: ports of the same output
+     if let Some(s) = sink_ports(st) {
+         let rows: Vec<(&str, String)> = s.ports.iter().map(|p| (p.name.as_str(), p.desc.clone())).collect();
+         y = pick(ui, b, y, "разъём", &rows, &s.port, |p| Act::SinkPort(s.name.clone(), p));
+diff --git a/xcywm/shell/shell/src/render.rs b/xcywm/shell/shell/src/render.rs
+index 0a6af3e..b6dc2d5 100644
+--- a/xcywm/shell/shell/src/render.rs
++++ b/xcywm/shell/shell/src/render.rs
+@@ -73,7 +73,6 @@ impl App {
+             ui.cv.mirror = xcywm_px::i18n::rtl() && mirrors(&s.kind);
+             ui.cv.clear(CLEAR);
+             let st = &self.st;
+-            // reveal by the group's pattern, plus rising
+             let group = anim_group(&s.kind);
+             let style = xcywm_px::gfx::Reveal::from_id(st.set.reveal_for(group, s.closing));
+             let (k, finished) = match s.kind {
+@@ -183,7 +182,6 @@ impl App {
+             }
+             Some(r)
+         };
+-        // window titles: only the visible pieces
+         if s.input != s.input_set {
+             match &s.input {
+                 None => surf.set_input_region(None),
+diff --git a/xcywm/shell/shell/src/tick.rs b/xcywm/shell/shell/src/tick.rs
+index 2a63b04..ca4ceb0 100644
+--- a/xcywm/shell/shell/src/tick.rs
++++ b/xcywm/shell/shell/src/tick.rs
+@@ -63,7 +63,6 @@ fn blink_wait_ms(elapsed_ms: u64) -> u64 {
+ 
+ fn busy_wait_ms(st: &State) -> Option<u64> {
+     let moving = st.osd.is_some() || st.walls.set_at.is_some() || st.walls.leaving.is_some() || st.dock_leave.is_some() || !st.dock_bounce.is_empty();
+-    // the look of these changes at a deadline
+     let timed = st.disp.revert.is_some() || st.disp.reload_at.is_some() || st.power_arm.is_some() || st.tile_pending.is_some();
+     let cards = st.notifs.wait_ms();
+     if moving || cards.is_some() {

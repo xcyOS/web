@@ -1,0 +1,36 @@
+left 0 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 04429f0..74ae5d1 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,10 @@ version for all of its parts (`xcywm/Cargo.toml`).
+ 
+ ## Unreleased
+ 
++* The installer's software step offers tokengraph, which shows what your AI coding
++  tools use in tokens and what that costs. It is off unless you pick it. The
++  package comes from the packages repository; its source is
++  xcyOS/tokengraph.
+ * Walls from endlessvoid show up in settings → wallpaper beside your pictures. Picking
+   one gives the desktop the endless wall itself (a pattern without seams, moving
+   ones too) instead of a still picture, and the shell no longer paints over a wall
+diff --git a/tools/crates/oxcy-distro/src/distro.rs b/tools/crates/oxcy-distro/src/distro.rs
+index 0a5cfb4..f3a5fad 100644
+--- a/tools/crates/oxcy-distro/src/distro.rs
++++ b/tools/crates/oxcy-distro/src/distro.rs
+@@ -106,7 +106,6 @@ pub const GAMING: &[&str] = &[
+     "libcurl-32bit",
+     "glu-32bit",
+ ];
+-
+ /// Optional software (id, description, packages), all on the offline repository; gaming turns on 32-bit.
+ pub const SOFTWARE_GROUPS: &[(&str, &str, &[&str])] = &[
+     ("office", "LibreOffice", &["libreoffice"]),
+@@ -116,6 +115,7 @@ pub const SOFTWARE_GROUPS: &[(&str, &str, &[&str])] = &[
+     ("flatpak", "Flatpak apps (Flathub is added once online)", &["flatpak"]),
+     // ADR-X27: offline, so a blind user's first boot speaks
+     ("accessibility", "screen reader and on-screen keyboard (Orca, espeak-ng, wvkbd)", &["orca", "speech-dispatcher", "espeak-ng", "at-spi2-core", "wvkbd"]),
++    ("tokengraph", "tokengraph: what your AI coding tools use in tokens, and what it costs", &["tokengraph"]),
+ ];
+ pub const FLATHUB: (&str, &str) = ("flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo");
+ pub fn software_packages(ids: &[String]) -> Vec<&'static str> {

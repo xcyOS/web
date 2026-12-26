@@ -1,0 +1,40 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-live/src/prefetch.rs b/tools/crates/oxcy-live/src/prefetch.rs
+index 8d74f6b..f7be7ba 100644
+--- a/tools/crates/oxcy-live/src/prefetch.rs
++++ b/tools/crates/oxcy-live/src/prefetch.rs
+@@ -49,7 +49,11 @@ pub fn aria2_input(jobs: &[Job]) -> String {
+     s
+ }
+ 
++/// aria2 gives a file its full length at once; the control file beside it says it is not all there.
+ fn size_of(p: &Path) -> Option<u64> {
++    if Path::new(&format!("{}.aria2", p.display())).exists() {
++        return None;
++    }
+     std::fs::metadata(p).ok().map(|m| m.len())
+ }
+ 
+@@ -98,8 +102,9 @@ fn sweep(cache: &Path, todo: &[Job]) -> Result<usize> {
+     let mut ok = 0;
+     for j in todo {
+         let p = cache.join(&j.file);
++        let whole = cached_ok(size_of(&p), j.size);
+         fsx::remove_file_if_present(PathBuf::from(format!("{}.aria2", p.display())))?;
+-        if cached_ok(size_of(&p), j.size) {
++        if whole {
+             ok += 1;
+         } else {
+             fsx::remove_file_if_present(&p)?;
+@@ -163,6 +168,11 @@ mod tests {
+         assert!(!cache.join("foo-1.0_1.x86_64.xbps").exists(), "the cut package stayed");
+         assert!(!cache.join("foo-1.0_1.x86_64.xbps.aria2").exists());
+         assert!(cache.join("foo-1.0_1.x86_64.xbps.sig2").exists());
++        // cut short after aria2 had given it the full length
++        std::fs::write(cache.join("foo-1.0_1.x86_64.xbps"), vec![0; 1000]).unwrap();
++        std::fs::write(cache.join("foo-1.0_1.x86_64.xbps.aria2"), "ctl").unwrap();
++        prefetch(&["-u"]).expect("planned");
++        assert!(!cache.join("foo-1.0_1.x86_64.xbps").exists(), "a half package of the right length stayed");
+         drop(stage);
+     }
+     #[test]

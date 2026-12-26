@@ -1,0 +1,158 @@
+left 0 cut 0
+diff --git a/xcywm/apps/shot/i18n/pairs.tsv b/xcywm/apps/shot/i18n/pairs.tsv
+index a30c1d3..b8d88f6 100644
+--- a/xcywm/apps/shot/i18n/pairs.tsv
++++ b/xcywm/apps/shot/i18n/pairs.tsv
+@@ -59,3 +59,4 @@ QR-код не найден	no QR code found
+ экран	screen
+ без системного звука (pactl не нашёл выход)	no system sound (pactl found no output)
+ запись ещё дописывается	the recording is still being finished
++запись оборвалась	the recording stopped by itself
+diff --git a/xcywm/apps/shot/i18n/pt_br.tsv b/xcywm/apps/shot/i18n/pt_br.tsv
+index 5a0e651..60285a2 100644
+--- a/xcywm/apps/shot/i18n/pt_br.tsv
++++ b/xcywm/apps/shot/i18n/pt_br.tsv
+@@ -60,3 +60,4 @@ undo · ctrl+z	desfazer · ctrl+z
+ window	janela
+ no system sound (pactl found no output)	sem o som do sistema (o pactl não encontrou a saída)
+ the recording is still being finished	a gravação ainda está sendo finalizada
++the recording stopped by itself	a gravação parou sozinha
+diff --git a/xcywm/apps/shot/src/record.rs b/xcywm/apps/shot/src/record.rs
+index dd7b79d..b5ce274 100644
+--- a/xcywm/apps/shot/src/record.rs
++++ b/xcywm/apps/shot/src/record.rs
+@@ -2,7 +2,7 @@
+ use crate::cfg::Cfg;
+ use crate::i18n::select;
+ use std::fs::File;
+-use std::os::fd::AsRawFd;
++use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+ use std::path::{Path, PathBuf};
+ use std::process::{Command, Stdio};
+ /// the pid may have passed to another process: only one that is still wf-recorder gets the signal
+@@ -79,7 +79,13 @@ fn start_lock(pid_file: &Path) -> Option<Option<File>> {
+     (unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0).then_some(Some(f))
+ }
+ 
+-fn interrupt(pid: i32) -> bool {
++/// names the pid a stop was asked of: its exit is no news to the watcher
++fn stop_mark(pid_file: &Path) -> PathBuf {
++    pid_file.with_file_name("xcywm-record.stop")
++}
++
++fn interrupt(pid: i32, pid_file: &Path) -> bool {
++    let _ = std::fs::write(stop_mark(pid_file), pid.to_string());
+     // SAFETY: a signal to a process confirmed to be wf-recorder
+     unsafe { libc::kill(pid, libc::SIGINT) };
+     for _ in 0..50 {
+@@ -91,6 +97,40 @@ fn interrupt(pid: i32) -> bool {
+     !alive(pid)
+ }
+ 
++/// blocks until the process ends; false when the kernel cannot be asked
++fn ended(pid: i32) -> bool {
++    // SAFETY: pidfd_open takes a pid and flags and returns a new descriptor or -1
++    let raw = unsafe { libc::syscall(libc::SYS_pidfd_open, pid as libc::c_long, 0 as libc::c_long) } as libc::c_int;
++    if raw < 0 {
++        return std::io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH);
++    }
++    // SAFETY: the descriptor is ours alone
++    let fd = unsafe { OwnedFd::from_raw_fd(raw) };
++    let mut p = libc::pollfd { fd: fd.as_raw_fd(), events: libc::POLLIN, revents: 0 };
++    // SAFETY: one pollfd on our stack, its descriptor open until the function returns
++    while unsafe { libc::poll(&mut p, 1, -1) } < 0 && std::io::Error::last_os_error().kind() == std::io::ErrorKind::Interrupted {}
++    p.revents != 0
++}
++
++fn broke_off(pid: i32, pid_file: &Path) -> Option<String> {
++    if !ended(pid) || std::fs::read_to_string(stop_mark(pid_file)).is_ok_and(|m| m == pid.to_string()) {
++        return None;
++    }
++    let state = std::fs::read_to_string(pid_file).ok()?;
++    let file = state.strip_prefix(&format!("{pid} "))?.to_string();
++    let _ = std::fs::remove_file(pid_file);
++    Some(file)
++}
++
++/// a process of its own waits out the recorder: a full disk or an unplugged monitor ends it without a word
++fn watch(pid: u32) {
++    let mut c = Command::new(xcywm_px::paths::self_exe());
++    c.args(["record", "--watch", &pid.to_string()]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
++    if let Err(e) = c.spawn() {
++        eprintln!("xcyshot record: a recording that breaks off will not be reported: {e}");
++    }
++}
++
+ fn started(child: &mut std::process::Child) -> std::io::Result<()> {
+     match xcywm_px::proc::wait_within(child, std::time::Duration::from_millis(300))? {
+         Some(status) => Err(std::io::Error::other(format!("wf-recorder: {status}"))),
+@@ -104,6 +144,14 @@ fn video_name(prefix: &str) -> PathBuf {
+ }
+ 
+ pub fn run(args: &[String], cfg: &Cfg) -> i32 {
++    if let [flag, pid] = args {
++        if flag == "--watch" {
++            if let Some(file) = pid.parse().ok().and_then(|pid| broke_off(pid, &xcywm_px::paths::record_pid())) {
++                say(select("запись оборвалась", "the recording stopped by itself"), &file);
++            }
++            return 0;
++        }
++    }
+     let mut area = false;
+     let mut audio = false;
+     let mut delay = 0u64;
+@@ -138,7 +186,7 @@ pub fn run(args: &[String], cfg: &Cfg) -> i32 {
+         }
+     }
+     if let Some((pid, file)) = running() {
+-        if !interrupt(pid) {
++        if !interrupt(pid, &xcywm_px::paths::record_pid()) {
+             say(select("запись ещё дописывается", "the recording is still being finished"), &file);
+             return 0;
+         }
+@@ -199,6 +247,7 @@ pub fn run(args: &[String], cfg: &Cfg) -> i32 {
+                 say(select("запись не началась", "recording did not start"), &e.to_string());
+                 return 1;
+             }
++            let _ = std::fs::remove_file(stop_mark(&xcywm_px::paths::record_pid()));
+             // without a pid file nothing can stop the recording: better not to start than to leave it running
+             if let Err(e) = xcywm_px::paths::write_atomic(&xcywm_px::paths::record_pid(), &format!("{} {}", child.id(), file.display())) {
+                 let _ = child.kill();
+@@ -206,6 +255,7 @@ pub fn run(args: &[String], cfg: &Cfg) -> i32 {
+                 say(select("запись не началась", "recording did not start"), &format!("{}: {e}", xcywm_px::paths::record_pid().display()));
+                 return 1;
+             }
++            watch(child.id());
+             let no_sound = select("без системного звука (pactl не нашёл выход)", "no system sound (pactl found no output)");
+             say(select("запись идёт", "recording"), if silent { no_sound } else { select("тот же жест — остановить", "run the same shortcut to stop") });
+             0
+@@ -250,11 +300,28 @@ mod tests {
+         while !d.join("wf-recorder.up").exists() {
+             std::thread::sleep(std::time::Duration::from_millis(10));
+         }
+-        assert!(!interrupt(child.id() as i32));
++        assert!(!interrupt(child.id() as i32, &d.join("r.pid")));
+         let _ = (child.kill(), child.wait());
+         let _ = std::fs::remove_dir_all(&d);
+     }
+     #[test]
++    fn a_recording_that_breaks_off_is_reported_and_a_stopped_one_is_not() {
++        let d = xcywm_px::paths::private_tmp("shot-watch").unwrap();
++        let pid_file = d.join("r.pid");
++        for stopped in [false, true] {
++            let mut child = Command::new("sleep").arg(if stopped { "8" } else { "0.1" }).spawn().unwrap();
++            let pid = child.id() as i32;
++            std::fs::write(&pid_file, format!("{pid} /v/a b.mp4")).unwrap();
++            if stopped {
++                assert!(interrupt(pid, &pid_file));
++            }
++            assert_eq!(broke_off(pid, &pid_file), (!stopped).then(|| "/v/a b.mp4".into()), "stopped: {stopped}");
++            assert_eq!(pid_file.exists(), stopped, "a dead recording leaves no state");
++            let _ = child.wait();
++        }
++        let _ = std::fs::remove_dir_all(&d);
++    }
++    #[test]
+     fn the_recorder_is_told_the_monitor_and_never_the_microphone_for_system_sound() {
+         let focused = || Some("DP-2".to_string());
+         assert_eq!(options(false, "system", || None, None, focused), (vec!["-o".into(), "DP-2".into()], true));

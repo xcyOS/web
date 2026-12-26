@@ -1,0 +1,26 @@
+left 0 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 710e3d4..65cd57c 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -92,6 +92,12 @@ version for all of its parts (`xcywm/Cargo.toml`).
+   * A notification inside the bar's notch no longer covers the end of the clock.
+   * The mark on the lock screen comes to rest with its eyes open, scan lines lie
+     on the dock, and a drag whose panel closed does not move something else later.
++  * The shell and the lock screen no longer end on some screens at a scale such as
++    115%, a Full HD one among them.
++  * In Arabic, Persian and Hebrew a dock or a bar at the side of the screen is drawn
++    on its edge and takes clicks, and the bar's notch takes them where it stands.
++  * Persian words and joined emoji no longer have holes in them.
++  * A tip grows with its text, and the menu of a dock beside a bar opens at its icon.
+ * Faster and lighter:
+   * The lock screen redraws only the mark and the password box: in its first
+     seconds the shell takes a 25th of the processor time on a 4K monitor.
+@@ -137,6 +143,7 @@ version for all of its parts (`xcywm/Cargo.toml`).
+     returns to the mode it left; `oxcy power status` works without
+     power-profiles-daemon.
+ * Fixed in the apps:
++  * One wrong byte in an app's settings file no longer resets its other settings.
+   * Files: what was trashed from /tmp shows in the Trash; Delete stops inside a
+     large folder when cancelled; a move to another disk keeps extended
+     attributes and the owner; a failed copy leaves nothing hidden behind.

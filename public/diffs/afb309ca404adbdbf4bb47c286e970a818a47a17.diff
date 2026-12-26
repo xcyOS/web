@@ -1,0 +1,67 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-boot/src/boot.rs b/tools/crates/oxcy-boot/src/boot.rs
+index 56cce78..e2d1bb6 100644
+--- a/tools/crates/oxcy-boot/src/boot.rs
++++ b/tools/crates/oxcy-boot/src/boot.rs
+@@ -445,7 +445,13 @@ pub fn snapper_root_config() -> String {
+ pub const SNAPSHOTS_DISABLED: &str = "etc/xcyos/snapshots-disabled";
+ pub fn run(args: &[String]) -> std::process::ExitCode {
+     let args = &oxcy_common::cli::verb_first(args, &["--root"]);
+-    let root = std::path::PathBuf::from(oxcy_common::cli::value_of(args, "--root").unwrap_or("/"));
++    let named = oxcy_common::cli::value_of(args, "--root");
++    let given = args.iter().any(|a| a == "--root" || a.starts_with("--root="));
++    // `--root "$MNT"` with MNT unset, or efi (the running system's NVRAM and ESP): never the live system instead
++    if given && (named.is_none() || args.first().is_some_and(|a| a == "efi")) {
++        return usage();
++    }
++    let root = std::path::PathBuf::from(named.unwrap_or("/"));
+     if let Some(out) = crate::bootmenu::run(args, &root) {
+         return oxcy_common::term::finish("boot", out);
+     }
+@@ -453,18 +459,20 @@ pub fn run(args: &[String]) -> std::process::ExitCode {
+     match args.first().map(String::as_str) {
+         Some("update") => oxcy_common::term::finish("boot update", crate::bootmenu::remake(&root)),
+         Some("cmdline") => oxcy_common::term::finish("boot cmdline", crate::cmdline::report(&root, flag("--explain"))),
+-        Some("efi") if oxcy_common::cli::value_of(args, "--root").is_none() => oxcy_common::term::finish("boot efi", crate::efi::run(flag("--fix"))),
+-        _ => {
+-            eprintln!(
+-                "usage: oxcy boot [status] | update [--root DIR] | cmdline [--explain] [--root DIR]\n\
+-                 \x20      | efi [--fix] | entries | default [N|last] | timeout [S] | next [BOOTNUM]\n\
+-                 \x20      | firmware | snapshots | timeline [--json] [last|-N|BOOT] | explain [STEP]\n\
+-                 \x20      | diff [A] [B] | list"
+-            );
+-            std::process::ExitCode::from(2)
+-        }
++        Some("efi") => oxcy_common::term::finish("boot efi", crate::efi::run(flag("--fix"))),
++        _ => usage(),
+     }
+ }
++
++fn usage() -> std::process::ExitCode {
++    eprintln!(
++        "usage: oxcy boot [status] | update [--root DIR] | cmdline [--explain] [--root DIR]\n\
++         \x20      | efi [--fix] | entries | default [N|last] | timeout [S] | next [BOOTNUM]\n\
++         \x20      | firmware | snapshots | timeline [--json] [last|-N|BOOT] | explain [STEP]\n\
++         \x20      | diff [A] [B] | list"
++    );
++    std::process::ExitCode::from(2)
++}
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+@@ -472,11 +480,12 @@ mod tests {
+     use oxcy_common::testutil::put;
+     use oxcy_common::world::{Reply, Stage};
+     #[test]
+-    fn boot_efi_refuses_a_root_it_would_ignore() {
++    fn a_root_that_would_be_ignored_is_refused() {
+         let root = oxcy_common::testutil::scratch("boot-efi-root");
+         let stage = Stage::enter(&*root, |_| Reply::ok()).expect("stage");
+-        let code = run(&words("efi --root /mnt"));
+-        assert_eq!(format!("{code:?}"), format!("{:?}", std::process::ExitCode::from(2)));
++        for line in ["efi --root /mnt", "update --root", "efi --fix --root="] {
++            assert_eq!(format!("{:?}", run(&words(line))), format!("{:?}", std::process::ExitCode::from(2)), "{line}");
++        }
+         assert!(stage.calls().is_empty(), "nothing was run on this machine");
+     }
+     #[test]

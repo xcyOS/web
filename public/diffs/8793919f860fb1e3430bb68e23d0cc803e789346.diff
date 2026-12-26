@@ -1,0 +1,78 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/distro_logo.rs b/xcywm/shell/shell/src/distro_logo.rs
+index 8b8d3af..17ec2a8 100644
+--- a/xcywm/shell/shell/src/distro_logo.rs
++++ b/xcywm/shell/shell/src/distro_logo.rs
+@@ -1,6 +1,6 @@
+ // distro mark for fastfetch: os-release LOGO reduced to big pixels in palette colors
+ use crate::recolor_math::{rgb, P};
+-use image::{ImageFormat, Rgba, RgbaImage};
++use image::{Rgba, RgbaImage};
+ use std::path::{Path, PathBuf};
+ pub fn logo_name(os_release: &str) -> Option<String> {
+     let v = os_release.lines().find_map(|l| l.strip_prefix("LOGO="))?;
+@@ -141,9 +141,7 @@ pub fn png(c: &Cells, scale: u32, p: &P) -> Vec<u8> {
+             }
+         }
+     }
+-    let mut out = std::io::Cursor::new(Vec::new());
+-    let _ = img.write_to(&mut out, ImageFormat::Png);
+-    out.into_inner()
++    crate::recolor_art::png(img)
+ }
+ 
+ /// half blocks (▀ ▄ █): two cells in height per row, palette tones; for other terminals
+diff --git a/xcywm/shell/shell/src/recolor_apps.rs b/xcywm/shell/shell/src/recolor_apps.rs
+index 3531d91..d9e319f 100644
+--- a/xcywm/shell/shell/src/recolor_apps.rs
++++ b/xcywm/shell/shell/src/recolor_apps.rs
+@@ -1055,14 +1055,11 @@ pub fn fastfetch(cx: &Cx, p: &P) -> Res {
+     };
+     let png_path = cx.cfg.join("fastfetch/xcywm-logo.png");
+     if image {
+-        let tmp = png_path.with_extension("png~");
+         let bytes = match &distro_img {
+             Some(c) => crate::distro_logo::png(c, 8, p),
+             None => crate::recolor_art::fish_png(p),
+         };
+-        if std::fs::write(&tmp, bytes).and_then(|_| std::fs::rename(&tmp, &png_path)).is_err() {
+-            let _ = std::fs::remove_file(&tmp);
+-        }
++        let _ = xcywm_px::paths::replace_file(&png_path, &bytes, None);
+     }
+     let (logo_rows, logo_cols) = if image {
+         if distro_img.is_some() {
+diff --git a/xcywm/shell/shell/src/recolor_art.rs b/xcywm/shell/shell/src/recolor_art.rs
+index 9a47d6f..83c6451 100644
+--- a/xcywm/shell/shell/src/recolor_art.rs
++++ b/xcywm/shell/shell/src/recolor_art.rs
+@@ -12,11 +12,15 @@ fn save_rgba(img: &RgbaImage, path: &Path) -> Res {
+     img.save_with_format(path, ImageFormat::Png).map_err(std::io::Error::other)
+ }
+ 
++pub fn png(img: impl Into<image::DynamicImage>) -> Vec<u8> {
++    let mut out = std::io::Cursor::new(Vec::new());
++    let _ = img.into().write_to(&mut out, ImageFormat::Png);
++    out.into_inner()
++}
++
+ pub fn wallpaper(cx: &Cx, p: &P) -> Res {
+     std::fs::create_dir_all(&cx.state)?;
+-    let tmp = cx.state.join("wallpaper.tmp.png");
+-    wallpaper_img(p, 480, 270).save_with_format(&tmp, ImageFormat::Png).map_err(std::io::Error::other)?;
+-    std::fs::rename(tmp, cx.state.join("wallpaper.png"))
++    xcywm_px::paths::replace_file(&cx.state.join("wallpaper.png"), &png(wallpaper_img(p, 480, 270)), None)
+ }
+ 
+ fn qt_box(d: &Path, name: &str, fill: &str, line: &str, bevel: bool, pressed: bool) -> Res {
+@@ -381,9 +385,7 @@ pub fn fish_png(p: &P) -> Vec<u8> {
+     for (i, a) in m.iter().enumerate() {
+         img.put_pixel(i as u32 % w, i as u32 / w, Rgba([r as u8, g as u8, b as u8, *a]));
+     }
+-    let mut out = std::io::Cursor::new(Vec::new());
+-    let _ = img.write_to(&mut out, ImageFormat::Png);
+-    out.into_inner()
++    png(img)
+ }
+ #[cfg(test)]
+ mod tests {

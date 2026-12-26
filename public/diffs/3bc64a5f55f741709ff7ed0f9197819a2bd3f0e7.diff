@@ -1,0 +1,54 @@
+left 0 cut 0
+diff --git a/xcywm/apps/shot/src/main.rs b/xcywm/apps/shot/src/main.rs
+index 9847cf2..caa1cfa 100644
+--- a/xcywm/apps/shot/src/main.rs
++++ b/xcywm/apps/shot/src/main.rs
+@@ -1,11 +1,5 @@
+ // xcyshot: screenshots for Wayland: freeze the screen, select, annotate, copy, save,
+ // read text or a QR. Self-contained, on any compositor with layer-shell and screencopy.
+-//
+-//   xcyshot [area|window|screen] [--delay SEC]
+-//   xcyshot pick                     colour picker (pick.rs)
+-//   xcyshot record [screen|area|stop] [--audio] [--delay SEC]  screen recording (a second call stops it)
+-//   xcyshot ocr FILE                 text from a picture
+-//   xcyshot shot [-o DIR] [--lang en]   overlay frames as PNG without Wayland
+ mod app;
+ mod cfg;
+ mod draw;
+diff --git a/xcywm/shell/shell/game/src/launch.rs b/xcywm/shell/shell/game/src/launch.rs
+index afc0af1..63935eb 100644
+--- a/xcywm/shell/shell/game/src/launch.rs
++++ b/xcywm/shell/shell/game/src/launch.rs
+@@ -179,7 +179,7 @@ impl Last {
+         })
+     }
+     pub fn from_outcome(o: &Outcome) -> Last {
+-        let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
++        let at = xcywm_px::time::unix_now();
+         Last { code: o.code, findings: o.findings.iter().map(|f| f.id.to_string()).collect(), at }
+     }
+ }
+diff --git a/xcywm/shell/shell/updates/src/main.rs b/xcywm/shell/shell/updates/src/main.rs
+index c0572d0..c8e07b9 100644
+--- a/xcywm/shell/shell/updates/src/main.rs
++++ b/xcywm/shell/shell/updates/src/main.rs
+@@ -13,10 +13,6 @@ fn state_path() -> Option<PathBuf> {
+     Some(base?.join("xcywm/updates.json"))
+ }
+ 
+-fn now() -> u64 {
+-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+-}
+-
+ /// no file is the default; an unreadable one is an error, or it would be written over as "never checked"
+ fn load_state(p: &Path) -> Result<State, String> {
+     match std::fs::read_to_string(p) {
+@@ -89,7 +85,7 @@ fn after_check(mut last: State, found: Result<Found, String>) -> State {
+     match found {
+         Ok((items, partial)) => {
+             let summary = summarize(&items);
+-            State { checked: now(), sentence: sentence(&summary), action: Some(action(&summary)), items, summary, error: None, partial }
++            State { checked: xcywm_px::time::unix_now(), sentence: sentence(&summary), action: Some(action(&summary)), items, summary, error: None, partial }
+         }
+         Err(e) => {
+             last.error = Some(e);

@@ -1,0 +1,22 @@
+left 0 cut 0
+diff --git a/tools/crates/oxcy-live/src/powerwatch.rs b/tools/crates/oxcy-live/src/powerwatch.rs
+index 29c6848..c174a75 100644
+--- a/tools/crates/oxcy-live/src/powerwatch.rs
++++ b/tools/crates/oxcy-live/src/powerwatch.rs
+@@ -75,6 +75,8 @@ mod linux {
+     }
+     pub fn watch() -> Result<()> {
+         let mut bus = Bus::connect(bus::SYSTEM_BUS)?;
++        // anyone may address a signal to this root daemon: its size must not be theirs to choose
++        bus.serve_untrusted(64 * 1024);
+         for (name, path, _) in PPD {
+             bus::reply_body(&bus.bus_call("AddMatch", vec![Value::s(match_rule(path))])?)?;
+             bus::reply_body(&bus.bus_call("AddMatch", vec![Value::s(owner_rule(name))])?)?;
+@@ -131,6 +133,7 @@ mod tests {
+     fn a_signal_names_no_profile_that_root_applies() {
+         let w = crate::testkit::body_of(include_str!("powerwatch.rs"), "pub fn watch()");
+         assert!(!w.contains(concat!("Some(p) = ", "changed_profile")), "signal-named profile applied as root (M8)");
++        assert!(w.contains("serve_untrusted("), "any user's 32 MiB signal is decoded by root");
+     }
+     use super::*;
+     use oxcy_gate::dbus::Value;

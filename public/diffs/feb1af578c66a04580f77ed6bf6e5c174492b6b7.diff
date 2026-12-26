@@ -1,0 +1,29 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/recolor_before.rs b/xcywm/shell/shell/src/recolor_before.rs
+index a63ad05..451556b 100644
+--- a/xcywm/shell/shell/src/recolor_before.rs
++++ b/xcywm/shell/shell/src/recolor_before.rs
+@@ -176,7 +176,11 @@ fn keep_current(dir: &Path, path: &Path, key: &str) -> io::Result<()> {
+         return Ok(());
+     }
+     let mode = std::fs::metadata(path)?.permissions();
+-    xcywm_px::paths::replace_file(&dir.with_file_name(REPLACED).join(saved_name(key)), &std::fs::read(path)?, Some(mode))
++    let (now, name) = (std::fs::read(path)?, saved_name(key));
++    // each restore keeps its own copy, at most a hundred of one file
++    let to = |n: u32| dir.with_file_name(REPLACED).join(if n == 0 { name.clone() } else { format!("{name}~{n}") });
++    let free = (0..99).map(to).find(|p| !p.exists() || std::fs::read(p).is_ok_and(|kept| kept == now));
++    xcywm_px::paths::replace_file(&free.unwrap_or_else(|| to(99)), &now, Some(mode))
+ }
+ 
+ fn restore_file(dir: &Path, target: &Path, saved: &str) -> io::Result<()> {
+@@ -283,6 +287,10 @@ mod tests {
+         let kept = |f: &Path| std::fs::read_to_string(t.join(REPLACED).join(saved_name(&encode(f)))).unwrap();
+         assert!(kept(&css).contains("margin: 0"), "the person's own rules in a file xcywm made");
+         assert!(kept(&ini).contains("mine=since"), "an edit made since the first recolor");
++        remember_file_in(&dir, &ini).unwrap();
++        std::fs::write(&ini, "second").unwrap();
++        restore_in(&dir, &|_, _| true).unwrap();
++        assert!(kept(&ini).contains("mine=since"), "a second restore keeps a copy of its own");
+     }
+     #[test]
+     fn two_paths_never_share_a_saved_name() {

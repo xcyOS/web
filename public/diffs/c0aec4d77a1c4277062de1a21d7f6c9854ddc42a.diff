@@ -1,0 +1,31 @@
+left 1 cut 0
+diff --git a/tools/crates/oxcy-install/src/screens/handoff.rs b/tools/crates/oxcy-install/src/screens/handoff.rs
+index 9c0feae..36a9e1d 100644
+--- a/tools/crates/oxcy-install/src/screens/handoff.rs
++++ b/tools/crates/oxcy-install/src/screens/handoff.rs
+@@ -130,7 +130,7 @@ const XKB: &[(&str, &str, &str)] = &[
+     ("fr_CH", "ch", "fr"),
+     ("hcesar", "pt", ""),
+     ("hu101", "hu", "qwerty"),
+-    ("kazakh", "oxcy", ""),
++    ("kazakh", "oxcy", ""),
+     ("koy", "de", "koy"),
+     ("ky", "kg", ""),
+     ("la", "latam", ""),
+@@ -156,7 +156,7 @@ const XKB: &[(&str, &str, &str)] = &[
+     ("us-acentos", "us", "intl"),
+     ("wangbe", "be", ""),
+ ];
+-const NON_LATIN: [&str; 14] = ["am", "bg", "by", "ge", "gr", "il", "ir", "kg", "oxcy", "mk", "rs", "ru", "tj", "ua"];
++const NON_LATIN: [&str; 14] = ["am", "bg", "by", "ge", "gr", "il", "ir", "kg", "oxcy", "mk", "rs", "ru", "tj", "ua"];
+ /// The desktop's layout and variant for a console keymap. A layout with no Latin letters comes after `us`: user names and passwords are typed in the first one.
+ pub fn xkb_layout(keymap: &str) -> (String, String) {
+     let keymap = keymap.strip_prefix("mac-").unwrap_or(keymap);
+@@ -399,6 +399,7 @@ mod tests {
+             ("ruwin_alt-UTF-8", "us,ru"),
+             ("ua-utf", "us,ua"),
+             ("gr-pc", "us,gr"),
++            ("kazakh", "us,oxcy"),
+             ("defkeymap", "us"),
+             ("mac-template", "us"),
+             // the boot asks for the disk's passphrase in the console keymap: US here would lock the disk

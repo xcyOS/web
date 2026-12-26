@@ -1,0 +1,24 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/audio.rs b/xcywm/shell/shell/src/audio.rs
+index 8a7662f..ffbfbbc 100644
+--- a/xcywm/shell/shell/src/audio.rs
++++ b/xcywm/shell/shell/src/audio.rs
+@@ -217,6 +217,9 @@ pub fn query() -> AudioState {
+ 
+ /// None: pactl did not answer, which is not "nobody"; monitor sources are the shell's own equalizer
+ pub fn recorders() -> Option<Vec<String>> {
++    let outputs = pactl_json(&["list", "source-outputs"])?;
++    let outputs = outputs.as_array().filter(|o| !o.is_empty());
++    let Some(outputs) = outputs else { return Some(vec![]) };
+     let short = String::from_utf8_lossy(&answer(Command::new("pactl").args(["list", "short", "sources"]), PACTL_LIMIT)?).into_owned();
+     let monitors: Vec<u64> = short
+         .lines()
+@@ -227,7 +230,7 @@ pub fn recorders() -> Option<Vec<String>> {
+         })
+         .collect();
+     let mut out: Vec<String> = vec![];
+-    for x in pactl_json(&["list", "source-outputs"])?.as_array().into_iter().flatten() {
++    for x in outputs {
+         let p = &x["properties"];
+         if x["source"].as_u64().is_some_and(|s| monitors.contains(&s)) || x["corked"].as_bool() == Some(true) || p["media.name"].as_str() == Some("Peak detect")
+         {

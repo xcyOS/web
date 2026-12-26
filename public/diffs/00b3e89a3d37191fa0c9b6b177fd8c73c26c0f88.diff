@@ -1,0 +1,168 @@
+left 1 cut 0
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index b1925de..37c7d70 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,10 @@ version for all of its parts (`xcywm/Cargo.toml`).
+ 
+ ## Unreleased
+ 
++* Walls from endlessvoid show up in settings → wallpaper beside your pictures. Picking
++  one gives the desktop the endless wall itself (a pattern without seams, moving
++  ones too) instead of a still picture, and the shell no longer paints over a wall
++  endlessvoid set.
+ * A new logo: the imp, a grinning head whose horns and tusks make an X, takes the
+   place of the jellyfish on the lock and login screens, in settings, in the first-run
+   wizard and in fastfetch.
+diff --git a/xcywm/shell/shell/src/wall.rs b/xcywm/shell/shell/src/wall.rs
+index 42d0af2..c363489 100644
+--- a/xcywm/shell/shell/src/wall.rs
++++ b/xcywm/shell/shell/src/wall.rs
+@@ -141,17 +141,33 @@ fn dots_ink(t: &Theme, img: Option<&Img>) -> C {
+     }
+ }
+ 
+-pub fn xcywm_changes(file: Option<&Path>, dots: &Dots) -> Vec<(String, Option<serde_json::Value>)> {
+-    let mut c = match file.map(Path::to_str) {
+-        Some(Some(f)) => {
++pub fn endless_walls() -> Vec<PathBuf> {
++    let rd = std::fs::read_dir(xcywm_px::paths::data_dir().join("endlessvoid/walls"));
++    let mut v: Vec<PathBuf> = rd.into_iter().flatten().flatten().map(|e| e.path().join("preview.png")).filter(|p| p.is_file()).collect();
++    v.sort();
++    v
++}
++
++pub type Changes = Vec<(String, Option<serde_json::Value>)>;
++pub fn endless(p: &Path) -> Option<Changes> {
++    let meta: serde_json::Value = serde_json::from_slice(&std::fs::read(p.with_file_name("wall.json")).ok().filter(|_| p.ends_with("preview.png"))?).ok()?;
++    let c: Option<Changes> =
++        meta.get("xcywm")?.as_array()?.iter().map(|c| Some((c.get("key")?.as_str()?.to_string(), c.get("value").filter(|v| !v.is_null()).cloned()))).collect();
++    c.filter(|c| !c.is_empty() && c.iter().all(|(k, _)| k.starts_with("background.") && !k.starts_with("background.dots")))
++}
++
++pub fn xcywm_changes(file: Option<&Path>, dots: &Dots, endless: Option<Changes>) -> Changes {
++    let mut c = match (endless, file.map(Path::to_str)) {
++        (Some(e), _) => e,
++        (None, Some(Some(f))) => {
+             vec![("background.type".to_string(), Some(serde_json::json!("wallpaper"))), ("background.path".to_string(), Some(serde_json::json!(f)))]
+         }
+         // a lossy copy would name no file: xcywm keeps what it shows
+-        Some(None) => {
++        (None, Some(None)) => {
+             eprintln!("xcysh: the cache path is not valid UTF-8, the wallpaper is not handed to xcywm");
+             vec![]
+         }
+-        None => vec![("background.type".to_string(), Some(serde_json::json!("none")))],
++        (None, None) => vec![("background.type".to_string(), Some(serde_json::json!("none")))],
+     };
+     c.extend([
+         ("background.dots".to_string(), Some(serde_json::json!(dots.on))),
+@@ -164,15 +180,15 @@ pub fn xcywm_changes(file: Option<&Path>, dots: &Dots) -> Vec<(String, Option<se
+ 
+ /// Cells are grown back without smoothing so the pixel look survives xcywm's scaling; older bakes go.
+ /// One hand-off at a time, newest only: a slow decode must not overwrite or delete what xcywm already shows.
+-fn hand_to_xcywm(job: u64, img: Option<&Img>, key: &str, w: u32, h: u32, dots: &Dots, mark: Option<(Theme, String)>) {
++fn hand_to_xcywm(job: u64, img: Option<&Img>, key: &str, (w, h): (u32, u32), dots: &Dots, mark: Option<(Theme, String)>, endless: Option<Changes>) {
+     static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+     let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+     if !handoff_due(&NEWEST_JOB, job) {
+         return;
+     }
+     let dir = config::state_dir();
+-    let file = img.and_then(|img| bake(xcywm_file(&dir, key), img, w, h, mark));
+-    if let Err(e) = crate::xcywm::apply(&xcywm_changes(file.as_deref(), dots)) {
++    let file = img.filter(|_| endless.is_none()).and_then(|img| bake(xcywm_file(&dir, key), img, w, h, mark));
++    if let Err(e) = crate::xcywm::apply(&xcywm_changes(file.as_deref(), dots, endless)) {
+         eprintln!("xcysh: xcywm did not take the wallpaper: {e}");
+         return;
+     }
+@@ -618,18 +634,7 @@ fn stamp_mark(buf: &mut image::RgbImage, t: Theme, family: &str) {
+     let (w, h) = (buf.width() as i32, buf.height() as i32);
+     let mut px: Vec<u32> = buf.pixels().map(|p| 0xff00_0000 | (p.0[0] as u32) << 16 | (p.0[1] as u32) << 8 | p.0[2] as u32).collect();
+     let (mut fonts, mut icons) = (crate::font::Fonts::with(family), xcywm_px::icons::Icons::new(""));
+-    let mut ui = Ui {
+-        cv: crate::gfx::Canvas::new(&mut px, w, h),
+-        f: &mut fonts,
+-        ic: &mut icons,
+-        t,
+-        zones: vec![],
+-        ptr: None,
+-        down: false,
+-        anim: false,
+-        blink: false,
+-        tr: crate::i18n::tr,
+-    };
++    let mut ui = Ui::new(crate::gfx::Canvas::new(&mut px, w, h), &mut fonts, &mut icons, t, crate::i18n::tr);
+     mark(&mut ui, w, h);
+     drop(ui);
+     for (dst, p) in buf.pixels_mut().zip(px) {
+@@ -844,7 +849,8 @@ impl App {
+                 }
+             }
+             if xcywm {
+-                hand_to_xcywm(n, img.as_ref(), &file_key, job.w, job.h, &Dots::new(&set, &t, img.as_ref()), mark);
++                let endless = job.own.then(|| endless(&job.path)).flatten();
++                hand_to_xcywm(n, img.as_ref(), &file_key, (job.w, job.h), &Dots::new(&set, &t, img.as_ref()), mark, endless);
+             }
+             // the PNG is written after the shell has its picture
+             let login = if lmode == "desktop" && crate::login::wanted(&key) { img.clone() } else { None };
+@@ -1206,20 +1212,34 @@ mod tests {
+         let s = crate::config::Settings::default();
+         let t = s.theme_in(false);
+         let dots = Dots::new(&s, &t, None);
+-        let c = xcywm_changes(Some(Path::new("/s/xcywm-wall-1.png")), &dots);
++        let c = xcywm_changes(Some(Path::new("/s/xcywm-wall-1.png")), &dots, None);
+         assert_eq!(c[0], ("background.type".into(), Some(serde_json::json!("wallpaper"))));
+         assert_eq!(c[1].1, Some(serde_json::json!("/s/xcywm-wall-1.png")));
+         assert_eq!(c[2], ("background.dots".into(), Some(serde_json::json!(true))));
+         assert_eq!(c[3].1, Some(serde_json::json!(40)));
+         assert_eq!(c[4].1, Some(serde_json::json!(0.45)));
+         assert_eq!(c[5].1, Some(serde_json::json!(format!("#{:06x}", t.text.0 & 0xff_ffff))));
+-        let none = xcywm_changes(None, &dots);
++        let none = xcywm_changes(None, &dots, None);
+         assert_eq!(none[0].1, Some(serde_json::json!("none")), "no picture: no xcywm dot-grid canvas either");
+         let odd = <std::ffi::OsStr as std::os::unix::ffi::OsStrExt>::from_bytes(b"/\xf6/w.png");
+-        assert_eq!(xcywm_changes(Some(Path::new(odd)), &dots).len(), 4, "only the dots: no lossy path");
++        assert_eq!(xcywm_changes(Some(Path::new(odd)), &dots, None).len(), 4, "only the dots: no lossy path");
+         let d = Path::new("/s");
+         assert_ne!(xcywm_file(d, "a"), xcywm_file(d, "b"), "a new key is a new path, which xcywm reloads");
+         assert_eq!(xcywm_file(d, "a"), xcywm_file(d, "a"));
++        let w = crate::testdir("xcywm-wall-endless");
++        let meta = |k: &str| {
++            std::fs::write(w.join("wall.json"), format!(r#"{{"xcywm":[{{"key":"background.type","value":"shader"}},{{"key":"{k}","value":null}}]}}"#))
++        };
++        meta("background.texture").unwrap();
++        let c = super::endless(&w.join("preview.png")).unwrap();
++        assert_eq!(c[1], ("background.texture".into(), None), "an endlessvoid wall: its own background for xcywm");
++        assert!(super::endless(&w.join("other.png")).is_none());
++        let all = xcywm_changes(Some(Path::new("/s/x.png")), &dots, Some(c));
++        assert_eq!((all[0].1.clone(), all.len()), (Some(serde_json::json!("shader")), 6), "the wall's keys, then the dots");
++        for k in ["snap.gap", "background.dots"] {
++            meta(k).unwrap();
++            assert!(super::endless(&w.join("preview.png")).is_none(), "{k}: only the background, and the dots stay the shell's");
++        }
+     }
+     #[test]
+     fn the_old_default_wallpaper_falls_back_to_the_palette_wall() {
+diff --git a/xcywm/shell/shell/src/walls.rs b/xcywm/shell/shell/src/walls.rs
+index 00fd1a4..e83e672 100644
+--- a/xcywm/shell/shell/src/walls.rs
++++ b/xcywm/shell/shell/src/walls.rs
+@@ -92,6 +92,7 @@ fn dir(wall_dir: &str, cur: Option<&Path>) -> PathBuf {
+ }
+ 
+ fn file_name(p: &Path) -> String {
++    let p = if p.ends_with("preview.png") { p.parent().unwrap_or(p) } else { p };
+     p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()
+ }
+ 
+@@ -576,7 +577,8 @@ impl App {
+         let (wd, cur, tx, sort) = (self.st.set.wall_dir.clone(), crate::wall::own(&self.st.set), self.tx.clone(), self.st.set.wall_sort.clone());
+         let _ = std::thread::Builder::new().name("walls-list".into()).spawn(move || {
+             let d = dir(&wd, cur.as_deref());
+-            let (files, more, skipped, error) = list(&d, &sort);
++            let (mut files, more, skipped, error) = list(&d, &sort);
++            files.extend(crate::wall::endless_walls());
+             let _ = tx.send(Msg::WallsListed(gen, d, files, more, skipped, error));
+             // shared with xcyfiles: tidied once a day, after the list
+             crate::icons::thumbs_tidy();

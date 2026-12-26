@@ -1,0 +1,214 @@
+left 0 cut 0
+diff --git a/xcywm/apps/view/src/pic.rs b/xcywm/apps/view/src/pic.rs
+index 065ded8..2507c4e 100644
+--- a/xcywm/apps/view/src/pic.rs
++++ b/xcywm/apps/view/src/pic.rs
+@@ -403,20 +403,6 @@ mod tests {
+         assert!(save(&pic, &looped).is_err() && looped.is_symlink());
+         let _ = std::fs::remove_dir_all(dir);
+     }
+-    #[test]
+-    fn a_photo_is_turned_the_way_its_exif_says() {
+-        let dir = xcywm_px::paths::private_tmp("xcyview-exif").unwrap();
+-        let path = dir.join("p.jpg");
+-        image::RgbImage::new(16, 8).save(&path).unwrap();
+-        let mut jpg = std::fs::read(&path).unwrap();
+-        // APP1: a TIFF with the one tag Orientation = 6 (a quarter turn)
+-        let exif = b"\xff\xe1\x00\x22Exif\0\0II*\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0";
+-        jpg.splice(2..2, exif.iter().copied());
+-        std::fs::write(&path, jpg).unwrap();
+-        let pic = load(&path).unwrap();
+-        assert_eq!((pic.w(), pic.h()), (8, 16));
+-        let _ = std::fs::remove_dir_all(dir);
+-    }
+     fn exif() -> Vec<u8> {
+         let mut x = b"II*\0\x08\0\0\0".to_vec();
+         let entry = |x: &mut Vec<u8>, tag: u16, kind: u16, count: u32, value: u32| {
+@@ -469,17 +455,6 @@ mod tests {
+         let _ = std::fs::remove_dir_all(dir);
+     }
+     #[test]
+-    fn saving_a_jpe_writes_jpeg_not_png() {
+-        assert!(is_jpeg_ext("jpe") && is_jpeg_ext("jpg") && is_jpeg_ext("jpeg") && !is_jpeg_ext("png"));
+-        let dir = xcywm_px::paths::private_tmp("xcyview-jpe").unwrap();
+-        let path = dir.join("x.jpe");
+-        let pic = Pic { path: path.clone(), frames: vec![(RgbaImage::from_pixel(8, 8, image::Rgba([9, 9, 9, 255])), 0)], ..Default::default() };
+-        save(&pic, &path).unwrap();
+-        let head = std::fs::read(&path).unwrap();
+-        assert_eq!(&head[..3], &[0xff, 0xd8, 0xff], "JPEG magic, not the PNG signature");
+-        let _ = std::fs::remove_dir_all(dir);
+-    }
+-    #[test]
+     fn an_unknown_extension_is_refused_not_written_as_png() {
+         let dir = xcywm_px::paths::private_tmp("xcyview-heic").unwrap();
+         let path = dir.join("x.heic");
+@@ -490,6 +465,9 @@ mod tests {
+         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+         save(&pic, &dir.join("plain")).unwrap();
+         assert!(std::fs::read(dir.join("plain")).unwrap().starts_with(b"\x89PNG"));
++        assert!(is_jpeg_ext("jpe") && is_jpeg_ext("jpg") && is_jpeg_ext("jpeg") && !is_jpeg_ext("png"));
++        save(&pic, &dir.join("x.jpe")).unwrap();
++        assert!(std::fs::read(dir.join("x.jpe")).unwrap().starts_with(&[0xff, 0xd8, 0xff]), "JPEG magic, not the PNG signature");
+         let _ = std::fs::remove_dir_all(dir);
+     }
+     struct Stub(std::cell::Cell<bool>);
+diff --git a/xcywm/apps/view/src/view.rs b/xcywm/apps/view/src/view.rs
+index 09f2955..cadd209 100644
+--- a/xcywm/apps/view/src/view.rs
++++ b/xcywm/apps/view/src/view.rs
+@@ -187,7 +187,6 @@ impl V {
+             self.fx.push(Fx::Close);
+         }
+     }
+-    /// edited, and no copy of it was written
+     fn unsaved(&self, p: &Rc<Pic>) -> bool {
+         p.edited && !self.copied.iter().any(|c| std::ptr::eq(c.as_ptr(), Rc::as_ptr(p)))
+     }
+@@ -244,7 +243,6 @@ impl V {
+     pub fn saved(&mut self, p: PathBuf, one: Option<std::rc::Weak<Pic>>) {
+         self.copied.extend(one);
+         self.list = pic::siblings(&p);
+-        // edited pictures of the folder left behind stay reachable, to be saved
+         let left: Vec<PathBuf> = self.cache.iter().filter(|(x, pic)| self.unsaved(pic) && !self.list.contains(x)).map(|(x, _)| x.clone()).collect();
+         self.list.extend(left);
+         // a name without a picture extension is not listed: still show what was saved, not a neighbour
+@@ -796,58 +794,33 @@ fn top(ui: &mut Ui, v: &V, w: i32) {
+     ui.button(R::new(w - bs - 6, 4, bs, bs), "", "close", Tone::Ghost, false, true, Act::Btn("close"));
+     ui.cv.text_right(ui.f, PX, R::new(0, 0, w - bs - 18, 34), &s, t.text_dim);
+ }
+-const BAR: &[(&str, &str)] = &[
+-    ("left", "prev"),
+-    ("right", "next"),
+-    ("|", ""),
+-    ("zoomout", "zout"),
+-    ("fit", "fit"),
+-    ("one", "one"),
+-    ("zoomin", "zin"),
+-    ("|", ""),
+-    ("rotl", "rotl"),
+-    ("rotr", "rotr"),
+-    ("fliph", "fliph"),
+-    ("crop", "crop"),
+-    ("|", ""),
+-    ("copy", "copy"),
+-    ("save", "save"),
+-    ("down", "saveas"),
+-    ("|", ""),
+-    ("image", "wall"),
+-    ("folder", "folder"),
+-    ("trash", "trash"),
+-    ("|", ""),
+-    ("about", "info"),
+-    ("slides", "slides"),
+-    ("full", "full"),
++const BAR: &[(&str, &str, &str)] = &[
++    ("left", "prev", "назад · ←"),
++    ("right", "next", "вперёд · →"),
++    ("|", "", ""),
++    ("zoomout", "zout", "мельче · −"),
++    ("fit", "fit", "вписать · 0"),
++    ("one", "one", "100 % · 1"),
++    ("zoomin", "zin", "крупнее · +"),
++    ("|", "", ""),
++    ("rotl", "rotl", "повернуть влево · shift+r"),
++    ("rotr", "rotr", "повернуть вправо · r"),
++    ("fliph", "fliph", "отразить · h"),
++    ("crop", "crop", "кадрировать · c"),
++    ("|", "", ""),
++    ("copy", "copy", "в буфер · ctrl+c"),
++    ("save", "save", "сохранить · ctrl+s"),
++    ("down", "saveas", "сохранить как… · ctrl+shift+s"),
++    ("|", "", ""),
++    ("image", "wall", "сделать обоями · w"),
++    ("folder", "folder", "показать в папке · e"),
++    ("trash", "trash", "в корзину · del"),
++    ("|", "", ""),
++    ("about", "info", "сведения · i"),
++    ("slides", "slides", "слайд-шоу · пробел"),
++    ("full", "full", "во весь экран · f"),
+ ];
+ 
+-fn tip(a: &str) -> &'static str {
+-    match a {
+-        "prev" => "назад · ←",
+-        "next" => "вперёд · →",
+-        "zout" => "мельче · −",
+-        "fit" => "вписать · 0",
+-        "one" => "100 % · 1",
+-        "zin" => "крупнее · +",
+-        "rotl" => "повернуть влево · shift+r",
+-        "rotr" => "повернуть вправо · r",
+-        "fliph" => "отразить · h",
+-        "crop" => "кадрировать · c",
+-        "copy" => "в буфер · ctrl+c",
+-        "save" => "сохранить · ctrl+s",
+-        "saveas" => "сохранить как… · ctrl+shift+s",
+-        "wall" => "сделать обоями · w",
+-        "folder" => "показать в папке · e",
+-        "trash" => "в корзину · del",
+-        "info" => "сведения · i",
+-        "slides" => "слайд-шоу · пробел",
+-        "full" => "во весь экран · f",
+-        _ => "",
+-    }
+-}
+-
+ fn bar(ui: &mut Ui, v: &V, w: i32, h: i32) {
+     let t = ui.t;
+     let bs = 30;
+@@ -872,7 +845,7 @@ fn bar(ui: &mut Ui, v: &V, w: i32, h: i32) {
+     }
+     // without the shell and its own command there is no way to set a wallpaper
+     let can_wall = v.look.can_set_wallpaper();
+-    let bar: Vec<&(&str, &str)> = BAR.iter().filter(|b| b.1 != "wall" || can_wall).collect();
++    let bar: Vec<&(&str, &str, &str)> = BAR.iter().filter(|b| b.1 != "wall" || can_wall).collect();
+     let n_sep = bar.iter().filter(|b| b.0 == "|").count() as i32;
+     let n_btn = bar.len() as i32 - n_sep;
+     let tw = 12 + n_btn * (bs + 2) + n_sep * 11;
+@@ -881,7 +854,7 @@ fn bar(ui: &mut Ui, v: &V, w: i32, h: i32) {
+     ui.zone(r, Act::Block, Cur::Default);
+     let edited = v.pic().map(|p| p.edited).unwrap_or(false);
+     let mut x = r.x + 6;
+-    for (icon, a) in bar.iter().copied() {
++    for (icon, a, _) in bar.iter().copied() {
+         if *icon == "|" {
+             ui.cv.fill(R::new(x + 4, r.y + 12, 1, 20), t.border);
+             x += 11;
+@@ -905,11 +878,8 @@ fn bar(ui: &mut Ui, v: &V, w: i32, h: i32) {
+     }
+     if let Some((px, py)) = v.ptr {
+         let hit = ui.zones.iter().rev().find(|z| z.r.contains(px, py)).and_then(|z| if let Act::Btn(a) = &z.act { Some(*a) } else { None });
+-        if let Some(a) = hit {
+-            let s = tip(a);
+-            if !s.is_empty() {
+-                ui.tooltip(s, px as i32, r.y - 28, w);
+-            }
++        if let Some(b) = bar.iter().find(|b| Some(b.1) == hit) {
++            ui.tooltip(b.2, px as i32, r.y - 28, w);
+         }
+     }
+ }
+@@ -1105,7 +1075,7 @@ mod tests {
+         v.on_loaded(p.clone(), Ok(pic(3)));
+         assert_eq!((v.pic().map(|p| p.frames.len()), v.fit, v.zoom), (Some(3), false, 3.0));
+         v.edit(|i| i.clone());
+-        assert!(v.pic().unwrap().edited);
++        assert!(v.pic().unwrap().edited && v.fit, "an edit fits the picture again");
+     }
+     #[test]
+     fn a_failure_after_the_first_frame_is_shown_as_a_failure() {
+@@ -1146,14 +1116,4 @@ mod tests {
+         assert_eq!(std::fs::read(&p).unwrap(), whole[..whole.len() - 8], "the second frame is still there");
+         let _ = std::fs::remove_dir_all(d);
+     }
+-    #[test]
+-    fn an_edit_keeps_the_picture_fitted() {
+-        let p = PathBuf::from("/nonexistent/a.png");
+-        let mut v = viewer(vec![p.clone()]);
+-        let img = Pic { path: p.clone(), frames: vec![(image::RgbaImage::new(4, 4), 0)], ..Default::default() };
+-        v.cache.insert(p, Rc::new(img));
+-        v.fit = false;
+-        v.edit(|i| i.clone());
+-        assert!(v.fit);
+-    }
+ }

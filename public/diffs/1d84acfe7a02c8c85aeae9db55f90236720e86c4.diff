@@ -1,0 +1,145 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/animtab.rs b/xcywm/shell/shell/src/animtab.rs
+index 88dbb88..3e6eae3 100644
+--- a/xcywm/shell/shell/src/animtab.rs
++++ b/xcywm/shell/shell/src/animtab.rs
+@@ -50,7 +50,6 @@ pub(crate) fn sample(ui: &mut Ui, st: &State, gi: usize, r: R) {
+     let id = ANIM_GROUPS[gi].0;
+     let hov = ui.hover(r);
+     ui.cv.pxbox(r, &BoxStyle::new(t.bg, if hov { t.red } else { t.border }));
+-    // a finished demo asks for no more frames
+     let demo = demo_k(st, gi);
+     ui.anim |= demo.is_some();
+     let (k, closing) = demo.unwrap_or((1.0, false));
+diff --git a/xcywm/shell/shell/src/config.rs b/xcywm/shell/shell/src/config.rs
+index 4502af2..442c32c 100644
+--- a/xcywm/shell/shell/src/config.rs
++++ b/xcywm/shell/shell/src/config.rs
+@@ -642,7 +642,6 @@ impl Settings {
+     pub fn json_key(&self, key: &str) -> Option<String> {
+         Some(crate::schema::camel(key)).filter(|k| defaults_json().contains_key(k))
+     }
+-    /// The settings page asks on every frame: the struct is serialized again only after a change.
+     pub fn modified_set(&self) -> Rc<std::collections::HashSet<String>> {
+         thread_local!(static LAST: RefCell<Option<(Settings, Rc<std::collections::HashSet<String>>)>> = const { RefCell::new(None) });
+         LAST.with_borrow_mut(|last| match last {
+@@ -705,7 +704,6 @@ impl Settings {
+     }
+ }
+ 
+-/// What «reset page» puts back: the page's schema rows and `page_keys`, where `name*` is every key starting so.
+ pub fn reset_keys(tab: &str) -> Vec<&'static str> {
+     let rows: Vec<String> = crate::schema::ROWS.iter().filter(|r| r.tab == tab).map(|r| r.key()).collect();
+     let listed = |k: &str| page_keys(tab).iter().any(|p| p.strip_suffix('*').map_or(*p == k, |pre| k.starts_with(pre)));
+diff --git a/xcywm/shell/shell/src/displays.rs b/xcywm/shell/shell/src/displays.rs
+index 58fd02a..1a19e84 100644
+--- a/xcywm/shell/shell/src/displays.rs
++++ b/xcywm/shell/shell/src/displays.rs
+@@ -661,7 +661,6 @@ impl App {
+         }
+         if let Err(e) = crate::xcywm::apply(&changes) {
+             restore_pending(&pending_path(), self.st.disp.revert.as_ref());
+-            // the switcher panel and Super+P show no error line
+             self.toast_alert("экраны не изменены", &e);
+             self.st.disp.err = e;
+             return false;
+@@ -745,7 +744,6 @@ pub fn mock() -> Vec<Out> {
+     ]
+ }
+ 
+-/// A refused switch (`sent` is Some(false)) leaves the page as it was; None: nothing had to change.
+ fn take_switch(d: &mut Disp, v: Vec<Out>, sent: Option<bool>) -> bool {
+     if sent == Some(false) {
+         return false;
+diff --git a/xcywm/shell/shell/src/keys.rs b/xcywm/shell/shell/src/keys.rs
+index 2c3815b..0b3598c 100644
+--- a/xcywm/shell/shell/src/keys.rs
++++ b/xcywm/shell/shell/src/keys.rs
+@@ -440,10 +440,9 @@ pub fn write(set: &crate::config::Settings) {
+     }
+ }
+ 
+-/// by position (evdev) for letters, digits and signs, except where a Latin layout prints something else
++/// the printed letter on a Latin layout (the compositor matches what is typed first), else the evdev position
+ pub fn key_name(e: &KeyEvent) -> Option<String> {
+     let code = e.raw_code;
+-    // evdev codes of a keyboard's printed rows, then the signs
+     const ROWS: [(u32, &str); 4] = [(2, "1234567890"), (16, "QWERTYUIOP"), (30, "ASDFGHJKL"), (44, "ZXCVBNM")];
+     const SIGNS: [(u32, &str); 11] = [
+         (12, "Minus"),
+@@ -459,7 +458,6 @@ pub fn key_name(e: &KeyEvent) -> Option<String> {
+         (53, "Slash"),
+     ];
+     let row = ROWS.iter().find_map(|&(first, keys)| keys.chars().nth(code.checked_sub(first)? as usize));
+-    // the compositor matches the typed key first: German Y/Z, AZERTY and Dvorak record what is printed on it
+     let typed = char::from_u32(e.keysym.raw());
+     if let Some(c) = typed.filter(char::is_ascii_alphabetic) {
+         return Some(c.to_ascii_uppercase().to_string());
+@@ -478,7 +476,6 @@ pub fn key_name(e: &KeyEvent) -> Option<String> {
+     n.strip_prefix("XK_").map(String::from).or_else(|| n.strip_prefix("XF86XK_").map(|x| format!("XF86{x}")))
+ }
+ 
+-/// a Latin layout uses the printed letter (AZERTY, Dvorak), others the QWERTY position
+ pub fn latin_letter(e: &KeyEvent) -> Option<char> {
+     key_name(e).filter(|n| n.len() == 1).and_then(|n| n.chars().next()).filter(char::is_ascii_uppercase)
+ }
+@@ -945,7 +942,6 @@ mod tests {
+         assert_eq!(super::latin_letter(&ev(52, Keysym::v)), Some('V'), "Dvorak: V where QWERTY has the period");
+         assert_eq!(super::latin_letter(&ev(30, Keysym::A)), Some('A'), "Caps Lock");
+         assert_eq!(super::latin_letter(&ev(2, Keysym::_1)), None);
+-        // a captured combo names what the compositor will see
+         for (code, sym, want) in [
+             (21, Keysym::z, "Z"),
+             (16, Keysym::a, "A"),
+diff --git a/xcywm/shell/shell/src/schema.rs b/xcywm/shell/shell/src/schema.rs
+index 2e9738d..e83e656 100644
+--- a/xcywm/shell/shell/src/schema.rs
++++ b/xcywm/shell/shell/src/schema.rs
+@@ -39,7 +39,6 @@ impl Row {
+     }
+ }
+ 
+-/// `bar_pos` is `barPos` in shell.json
+ pub fn camel(field: &str) -> String {
+     let mut parts = field.split('_');
+     let first = parts.next().unwrap_or_default().to_string();
+diff --git a/xcywm/shell/shell/src/setclick.rs b/xcywm/shell/shell/src/setclick.rs
+index 82533c1..daa70ad 100644
+--- a/xcywm/shell/shell/src/setclick.rs
++++ b/xcywm/shell/shell/src/setclick.rs
+@@ -807,7 +807,6 @@ mod tests {
+             "shot_dir",
+         ];
+         for n in names {
+-            // an apply button over an untouched field keeps the saved value; emptied on purpose, it clears
+             st.field_focus = None;
+             assert_eq!(super::applied(&mut st, n), None, "{n}: the button alone");
+             st.field_focus = Some(n);
+@@ -829,7 +828,6 @@ mod tests {
+         (s.bar_sep, s.tray_mode, s.profile_ac) = ("gap".into(), "arrow".into(), "?".into());
+         assert!(cycle_value(&mut s, "bar_sep") && cycle_value(&mut s, "tray_mode") && cycle_value(&mut s, "prof_ac"));
+         assert_eq!((s.bar_sep.as_str(), s.tray_mode.as_str(), s.profile_ac.as_str()), ("dots", "icons", ""));
+-        // a schema pick taken here would skip settings_changed: the desktop calendar kept the old weekend
+         for r in crate::schema::ROWS.iter().filter(|r| matches!(r.kind, crate::schema::Kind::Pick(_))) {
+             assert!(!cycle_value(&mut s, r.field), "{}", r.field);
+         }
+diff --git a/xcywm/shell/shell/src/setindex.rs b/xcywm/shell/shell/src/setindex.rs
+index 040aaba..f882a82 100644
+--- a/xcywm/shell/shell/src/setindex.rs
++++ b/xcywm/shell/shell/src/setindex.rs
+@@ -30,7 +30,6 @@ pub fn all() -> &'static [Entry] {
+     })
+ }
+ pub use xcywm_px::matchx::{fold, spans, words};
+-/// every entry's folded label, translation, synonyms and tab name, built once per language: the search asks on every frame
+ fn hays() -> Rc<Vec<String>> {
+     thread_local!(static BUILT: RefCell<Option<(&'static str, Rc<Vec<String>>)>> = const { RefCell::new(None) });
+     let lang = crate::i18n::code();
+@@ -44,7 +43,6 @@ fn hays() -> Rc<Vec<String>> {
+     })
+ }
+ 
+-/// the entries that hold every word of `q`, folded both ways: «легкий» finds «лёгкий», «resolucao» finds «resolução»
+ fn found(q: &str) -> impl Iterator<Item = &'static Entry> {
+     let (w, hays) = (words(&fold(q)), hays());
+     all().iter().enumerate().filter(move |(i, _)| xcywm_px::matchx::all_words_in(&hays[*i], &w)).map(|(_, e)| e)

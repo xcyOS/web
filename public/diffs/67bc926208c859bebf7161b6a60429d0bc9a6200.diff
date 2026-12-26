@@ -1,0 +1,245 @@
+left 0 cut 0
+diff --git a/xcywm/compositor/src/render/blur.rs b/xcywm/compositor/src/render/blur.rs
+index 710a613..3a7334c 100644
+--- a/xcywm/compositor/src/render/blur.rs
++++ b/xcywm/compositor/src/render/blur.rs
+@@ -9,6 +9,7 @@ use smithay::backend::renderer::element::{Element, Id, Kind, RenderElement};
+ use smithay::backend::renderer::gles::{GlesError, GlesRenderer, GlesTexProgram, GlesTexture};
+ use smithay::backend::renderer::utils::{CommitCounter, DamageBag};
+ use smithay::output::Output;
++use smithay::reexports::wayland_server::backend::ObjectId;
+ use smithay::utils::{Buffer, Logical, Physical, Point, Rectangle, Size, Transform};
+ use std::collections::hash_map::DefaultHasher;
+ use std::hash::{Hash, Hasher};
+@@ -124,28 +125,13 @@ fn padded_rect(win_rect: Rectangle<i32, Physical>, pad: i32) -> Rectangle<i32, P
+ 
+ /// What a captured mask is valid for: the alpha shape at the live on-screen extent, the whole on-screen size (a clipped
+ /// extent can stay one size through a zoom), the part a magnified request is clipped to, and the client's region.
++#[derive(PartialEq)]
+ pub struct MaskStamp {
+     geometry_generation: u64,
+     live: Size<i32, Physical>,
+     full: Size<i32, Physical>,
+     clip_offset: Point<i32, Physical>,
+-    regions: Option<Vec<Rectangle<i32, Physical>>>,
+-}
+-impl MaskStamp {
+-    fn matches(
+-        &self,
+-        geometry_generation: u64,
+-        live: Size<i32, Physical>,
+-        full: Size<i32, Physical>,
+-        clip_offset: Point<i32, Physical>,
+-        regions: Option<&[Rectangle<i32, Physical>]>,
+-    ) -> bool {
+-        self.geometry_generation == geometry_generation
+-            && self.live == live
+-            && self.full == full
+-            && self.clip_offset == clip_offset
+-            && self.regions.as_deref() == regions
+-    }
++    regions: Option<Arc<Vec<Rectangle<i32, Physical>>>>,
+ }
+ 
+ pub struct BlurCache {
+@@ -779,7 +765,7 @@ pub(crate) struct BlurPrefixes {
+     pub background: usize,
+ }
+ pub(crate) struct BlurRequestData {
+-    pub surface_id: smithay::reexports::wayland_server::backend::ObjectId,
++    pub surface_id: ObjectId,
+     pub screen_rect: Rectangle<i32, Physical>,
+     pub elem_start: usize,
+     pub elem_count: usize,
+@@ -857,13 +843,19 @@ fn mask_region_complement(win_size: Size<i32, Physical>, region_rects: Option<&[
+ }
+ /// The mask is captured at the window's own origin, not cropped out of an output-sized buffer: a window hanging
+ /// off an edge would have no content for the off-screen strip, and nothing re-captures once the pan settles.
+-fn capture_mask<R: DriftRenderer>(renderer: &mut R, cache: &mut BlurCache, surface: &[OutputRenderElements<R>], req: &BlurRequestData, pass: &BlurPass) -> bool
++fn capture_mask<R: DriftRenderer>(
++    renderer: &mut R,
++    cache: &mut BlurCache,
++    surface: &[OutputRenderElements<R>],
++    req: &BlurRequestData,
++    pass: &BlurPass,
++    stamp: MaskStamp,
++) -> bool
+ where
+     OutputRenderElements<R>: RenderElement<R>,
+ {
+     use smithay::backend::renderer::{Bind, Color32F, Frame, Renderer};
+     let win_size = req.screen_rect.size;
+-    let regions = req.region_rects.as_deref().map(|v| v.as_slice());
+     let relocated: Vec<RelocateRenderElement<&OutputRenderElements<R>>> =
+         surface.iter().map(|e| RelocateRenderElement::from_element(e, (-req.screen_rect.loc.x, -req.screen_rect.loc.y), Relocate::Relative)).collect();
+     if relocated.is_empty() {
+@@ -879,7 +871,7 @@ where
+         return frostless(req, "the alpha-shape capture failed");
+     }
+     // `render_output` draws the whole target, so the client's partial region is zeroed back out here.
+-    let outside = mask_region_complement(win_size, regions);
++    let outside = mask_region_complement(win_size, req.region_rects.as_deref().map(|v| v.as_slice()));
+     if !outside.is_empty() {
+         let gles = renderer.as_gles_renderer();
+         let Ok(mut target) = gles.bind(mask) else { return false };
+@@ -895,13 +887,7 @@ where
+         cache.mask_warmup_commits -= 1;
+     }
+     cache.mask_commits = commits;
+-    cache.mask_stamp = Some(MaskStamp {
+-        geometry_generation: pass.geom_gen,
+-        live: win_size,
+-        full: req.full_size,
+-        clip_offset: req.clip_offset,
+-        regions: regions.map(|r| r.to_vec()),
+-    });
++    cache.mask_stamp = Some(stamp);
+     true
+ }
+ /// Copy and mask multiply share one frame: each frame ends in a fence and a flush, a GPU job of its own.
+@@ -1000,6 +986,7 @@ impl BlurPass {
+     }
+ }
+ struct Probe {
++    key: (String, ObjectId),
+     /// The request's own elements; the end is where "below this window" begins.
+     surface: (usize, usize),
+     /// Everything below the window's own chrome: what the occlusion test scans and the per-window capture renders.
+@@ -1025,7 +1012,17 @@ fn probe_requests<R: DriftRenderer>(pass: &BlurPass, elements: &[OutputRenderEle
+             let reach = padded_rect(req.screen_rect, pass.pad);
+             let hidden_own = elements[surface.0..surface.1].iter().any(is_uncaptured);
+             let hidden_below = elements[behind..].iter().any(|e| is_uncaptured(e) && e.geometry(elem_scale).overlaps(reach));
+-            Probe { surface, behind, fed, print, recompute: false, mask_forced: false, hidden_own, hidden_below }
++            Probe {
++                key: (pass.output_name.clone(), req.surface_id.clone()),
++                surface,
++                behind,
++                fed,
++                print,
++                recompute: false,
++                mask_forced: false,
++                hidden_own,
++                hidden_below,
++            }
+         })
+         .collect();
+     // The range end alone is a z-order test: side-by-side windows would read as stacked and lose the shared slice. Only
+@@ -1142,14 +1139,14 @@ fn frost_cache<'a>(
+     render: &'a mut crate::state::RenderCache,
+     renderer: &mut GlesRenderer,
+     req: &BlurRequestData,
++    key: &(String, ObjectId),
+ ) -> Option<&'a mut BlurCache> {
+     let win_size = req.screen_rect.size;
+     if win_size.w <= 0 || win_size.h <= 0 {
+         frostless(req, "the window has no on-screen extent");
+         return None;
+     }
+-    let key = (pass.output_name.clone(), req.surface_id.clone());
+-    if !render.blur_cache.contains_key(&key) {
++    if !render.blur_cache.contains_key(key) {
+         let alloc = quantized_alloc(win_size, Size::default());
+         let Some(cache) = BlurCache::new(renderer, alloc, pass.wrap) else {
+             frostless(req, "the blur cache textures could not be allocated");
+@@ -1157,7 +1154,7 @@ fn frost_cache<'a>(
+         };
+         render.blur_cache.insert(key.clone(), cache);
+     }
+-    let cache = render.blur_cache.get_mut(&key).unwrap();
++    let cache = render.blur_cache.get_mut(key).unwrap();
+     let alloc = quantized_alloc(win_size, cache.alloc);
+     if cache.alloc != alloc {
+         cache.resize(renderer, alloc, pass.wrap);
+@@ -1177,7 +1174,7 @@ fn schedule_frost<R: DriftRenderer>(
+     // Counted too, or the last frame of a wallpaper transition stays out of the frost until something else redraws.
+     let mut held = if let ContentRefresh::Later(wait) = beat { Some(wait) } else { None };
+     for (req, probe) in requests.iter().zip(probes) {
+-        let Some(cache) = frost_cache(pass, render, renderer.as_gles_renderer(), req) else { continue };
++        let Some(cache) = frost_cache(pass, render, renderer.as_gles_renderer(), req, &probe.key) else { continue };
+         // Reset by the per-window path on frames that take it.
+         cache.age_scratch();
+         cache.uncaptured |= probe.hidden_below;
+@@ -1333,8 +1330,7 @@ fn refresh_frost<R: DriftRenderer>(
+     OutputRenderElements<R>: RenderElement<R>,
+ {
+     let win_size = req.screen_rect.size;
+-    let key = (pass.output_name.clone(), req.surface_id.clone());
+-    let Some(cache) = render.blur_cache.get_mut(&key) else { return };
++    let Some(cache) = render.blur_cache.get_mut(&probe.key) else { return };
+     let shown = pass.shown(req);
+     if shown.is_empty() {
+         return;
+@@ -1350,14 +1346,12 @@ fn refresh_frost<R: DriftRenderer>(
+     let Some((source, origin)) = source else { return };
+     // Accepted: an alpha-only change at constant geometry (subsurface map/unmap, CSD corner-radius change) does not
+     // bump `geom_gen`, so the mask stays stale until something else invalidates it.
+-    let regions = req.region_rects.as_deref().map(|v| v.as_slice());
+-    let mask_stale =
+-        probe.mask_forced || cache.mask_stamp.as_ref().is_none_or(|s| !s.matches(pass.geom_gen, win_size, req.full_size, req.clip_offset, regions));
+-    if mask_stale {
+-        let surface = &elements[probe.surface.0..probe.surface.1];
+-        if !capture_mask(renderer, cache, surface, req, pass) {
+-            return;
+-        }
++    let stamp =
++        MaskStamp { geometry_generation: pass.geom_gen, live: win_size, full: req.full_size, clip_offset: req.clip_offset, regions: req.region_rects.clone() };
++    if (probe.mask_forced || cache.mask_stamp.as_ref() != Some(&stamp))
++        && !capture_mask(renderer, cache, &elements[probe.surface.0..probe.surface.1], req, pass, stamp)
++    {
++        return;
+     }
+     cache.mask_idle_frames = 0;
+     let Some(shader) = render.blur_mask_shader.as_ref() else { return };
+@@ -1390,8 +1384,7 @@ fn frost_elements<R: DriftRenderer>(
+         if win_size.w <= 0 || win_size.h <= 0 {
+             continue;
+         }
+-        let key = (pass.output_name.clone(), req.surface_id.clone());
+-        let Some(cache) = render.blur_cache.get(&key) else { continue };
++        let Some(cache) = render.blur_cache.get(&probe.key) else { continue };
+         if cache.zeroed {
+             frostless(req, "the frost texture is empty");
+             continue;
+@@ -1778,30 +1771,25 @@ mod tests {
+     /// A client blur region lives only in the mask, so nothing but the stamp would notice a change to it.
+     #[test]
+     fn the_mask_is_restaged_by_whatever_changes_its_picture() {
++        let region = |rects: &[Rectangle<i32, Physical>]| MaskStamp { regions: Some(Arc::new(rects.to_vec())), ..captured_mask() };
++        assert!(captured_mask() == captured_mask() && region(&[rect(0, 0, 100, 100)]) == region(&[rect(0, 0, 100, 100)]));
+         let cases = [
+-            ("unchanged: reused", 7, 400, 2400, 0, true),
+-            ("a geometry change", 8, 400, 2400, 0, false),
+-            ("a zoom step inside one allocation", 7, 399, 2400, 0, false),
+-            ("a zoom that keeps the clipped extent", 7, 400, 3600, 0, false),
+-            ("a clip moved inside the window", 7, 400, 2400, 64, false),
++            ("a geometry change", MaskStamp { geometry_generation: 8, ..captured_mask() }),
++            ("a zoom step inside one allocation", MaskStamp { live: (399, 300).into(), ..captured_mask() }),
++            ("a zoom that keeps the clipped extent", MaskStamp { full: (3600, 1600).into(), ..captured_mask() }),
++            ("a clip moved inside the window", MaskStamp { clip_offset: (64, 0).into(), ..captured_mask() }),
++            ("a region", region(&[rect(0, 0, 100, 100)])),
++            ("another region", region(&[rect(0, 0, 100, 200)])),
++            ("an empty region", region(&[])),
+         ];
+-        for (name, generation, live, full, clip_x, reused) in cases {
+-            let got = captured_mask().matches(generation, (live, 300).into(), (full, 1600).into(), Point::from((clip_x, 0)), None);
+-            assert_eq!(got, reused, "{name}");
++        for (i, (name, stamp)) in cases.iter().enumerate() {
++            assert!(*stamp != captured_mask() && cases[..i].iter().all(|(_, other)| stamp != other), "{name}");
+         }
+-        let region = [rect(0, 0, 100, 100)];
+-        let with_region = MaskStamp { regions: Some(region.to_vec()), ..captured_mask() };
+-        let same = |stamp: &MaskStamp, regions: Option<&[Rectangle<i32, Physical>]>| stamp.matches(7, stamp.live, stamp.full, Point::default(), regions);
+-        assert!(same(&with_region, Some(&region)));
+-        assert!(!same(&with_region, Some(&[rect(0, 0, 100, 200)])));
+-        assert!(!same(&with_region, Some(&[])));
+-        assert!(!same(&with_region, None));
+-        assert!(!same(&captured_mask(), Some(&region)));
+     }
+     const OUTPUT: (i32, i32) = (1600, 1200);
+     fn request(full: Rectangle<i32, Physical>, regions: Option<Vec<Rectangle<i32, Physical>>>) -> BlurRequestData {
+         BlurRequestData {
+-            surface_id: smithay::reexports::wayland_server::backend::ObjectId::null(),
++            surface_id: ObjectId::null(),
+             screen_rect: full,
+             elem_start: 0,
+             elem_count: 1,

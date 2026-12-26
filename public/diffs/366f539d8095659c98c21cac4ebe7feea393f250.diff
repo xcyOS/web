@@ -1,0 +1,51 @@
+left 0 cut 0
+diff --git a/xcywm/login/src/app.rs b/xcywm/login/src/app.rs
+index 10dceca..3e42cc6 100644
+--- a/xcywm/login/src/app.rs
++++ b/xcywm/login/src/app.rs
+@@ -201,7 +201,7 @@ impl App {
+         }
+         let into = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64) % 60_000;
+         // the minute of the clock, or the moment something typed and left is wiped
+-        let wipe = if self.g.field.text.is_empty() { Duration::MAX } else { IDLE_WIPE.saturating_sub(self.last_input.elapsed()) };
++        let wipe = wipe_in(&self.g, self.last_input.elapsed()).unwrap_or(Duration::MAX);
+         wipe.min(Duration::from_millis(60_000 - into)) + Duration::from_millis(20)
+     }
+     fn tick(&mut self) {
+@@ -221,7 +221,7 @@ impl App {
+                 self.dirty_all();
+             }
+         }
+-        if idle > IDLE_WIPE && !self.g.field.text.is_empty() && matches!(self.g.phase, Phase::Pass | Phase::Name | Phase::Prompt { hidden: true }) {
++        if wipe_in(&self.g, idle).is_some_and(|d| d.is_zero()) {
+             self.g.field.wipe();
+             self.dirty_main();
+         }
+@@ -617,6 +617,11 @@ impl LayerShellHandler for App {
+ 
+ xcywm_px::frame_handlers!(App, layer);
+ 
++/// how long until what was typed and left is wiped; None: nothing to wipe (a visible answer is no secret)
++fn wipe_in(g: &G, idle: Duration) -> Option<Duration> {
++    let secret = [hidden] Phase::Pass | Phase::Name | Phase::Prompt { hidden: true });
++    (secret && !g.field.text.is_empty()).then(|| IDLE_WIPE.saturating_sub(idle))
++}
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+@@ -628,6 +633,15 @@ mod tests {
+         assert!(power_failure("reboot", Err(std::io::Error::from(std::io::ErrorKind::NotFound))).is_some());
+     }
+     #[test]
++    fn only_a_wipe_that_will_happen_wakes_the_screen_for_it() {
++        let mut g = crate::state(&serde_json::json!({}), false, None);
++        g.field.set("typed");
++        g.phase = Phase::Prompt { hidden: false };
++        assert_eq!(super::wipe_in(&g, IDLE_WIPE * 2), None, "or the timer re-arms every 20 ms for good");
++        g.phase = Phase::Prompt { hidden: true };
++        assert_eq!(super::wipe_in(&g, IDLE_WIPE * 2), Some(Duration::ZERO));
++    }
++    #[test]
+     fn a_blink_damages_only_the_password_field() {
+         use xcywm_px::damage::{changed_rects, frame_tiles};
+         let mut g = crate::state(&serde_json::json!({"animations": false}), false, None);

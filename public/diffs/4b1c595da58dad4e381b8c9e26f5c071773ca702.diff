@@ -1,0 +1,55 @@
+left 0 cut 0
+diff --git a/xcywm/apps/play/src/play.rs b/xcywm/apps/play/src/play.rs
+index b551699..a3055ce 100644
+--- a/xcywm/apps/play/src/play.rs
++++ b/xcywm/apps/play/src/play.rs
+@@ -564,7 +564,6 @@ fn bottom_line(ui: &mut Ui, p: &P, w: i32, h: i32) {
+         ui.cv.fill(R::new(x, h - 3, 8, 3), t.red);
+         x += 16;
+     }
+-    ui.anim = true;
+ }
+ 
+ fn tip(a: &str) -> &'static str {
+@@ -622,17 +621,14 @@ fn info(ui: &mut Ui, p: &P, w: i32) {
+     }
+ }
+ #[cfg(test)]
+-mod t {
++mod tests {
++    use super::{draw, explain_error, Ui, P};
+     #[test]
+     fn a_clock_past_an_hour_shows_it() {
+         assert_eq!(xcywm_px::clock(3725.0), "1:02:05");
+     }
+-}
+-#[cfg(test)]
+-mod error_tests {
+     #[test]
+     fn mpv_errors_are_told_in_plain_words() {
+-        use super::explain_error;
+         for raw in [
+             "unrecognized file format",
+             "loading failed",
+@@ -647,10 +643,17 @@ mod error_tests {
+         assert_ne!(explain_error("unrecognized file format"), explain_error("loading failed"));
+         assert_eq!(explain_error("something new"), "something new", "an unknown answer is shown as it is");
+     }
+-}
+-#[cfg(test)]
+-mod tests {
+-    use super::P;
++    /// every redraw renders the video again, so the strip follows the 40 ms tick and not the display's refresh
++    #[test]
++    fn a_buffering_stream_does_not_redraw_at_the_refresh_rate() {
++        let mut p = P::new(crate::look::Look::load_mode("play", Some(false)), vec![], 0);
++        let past = std::time::Instant::now() - std::time::Duration::from_secs(5);
++        (p.video, p.buffering, p.born, p.active_at) = (true, true, past, past);
++        let (mut px, mut fonts, mut icons) = (vec![0u32; 320 * 200], xcywm_px::font::Fonts::new(), xcywm_px::icons::Icons::new(""));
++        let mut ui = Ui::new(xcywm_px::gfx::Canvas::new(&mut px, 320, 200), &mut fonts, &mut icons, p.look.theme, crate::i18n::tr);
++        assert!(draw(&mut ui, &p, 320, 200, false), "the strip is drawn");
++        assert!(!ui.anim && p.animating(), "the tick moves it");
++    }
+     #[test]
+     fn an_ended_file_toasts_the_explanation_not_the_raw_mpv_line() {
+         let mut p = P::new(crate::look::Look::load_mode("play", Some(false)), vec!["/x/a.mkv".into()], 0);

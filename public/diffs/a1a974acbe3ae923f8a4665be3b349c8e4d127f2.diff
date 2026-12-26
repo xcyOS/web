@@ -1,0 +1,92 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/barlib.rs b/xcywm/shell/shell/src/barlib.rs
+index 62aa8cb..431490d 100644
+--- a/xcywm/shell/shell/src/barlib.rs
++++ b/xcywm/shell/shell/src/barlib.rs
+@@ -196,27 +196,34 @@ pub fn builtin() -> Vec<BarDesign> {
+     BUILTIN.iter().map(design).collect()
+ }
+ 
+-/// a broken file is skipped, not deleted
++/// a broken file is skipped, not deleted; the page asks on every redraw, so files are read only when one changed
+ pub fn mine_in(dir: &Path) -> Vec<BarDesign> {
++    type Seen = Vec<(PathBuf, u64, Option<std::time::SystemTime>)>;
++    static LAST: std::sync::Mutex<(Seen, Vec<BarDesign>)> = std::sync::Mutex::new((vec![], vec![]));
+     let Ok(rd) = std::fs::read_dir(dir) else { return vec![] };
+-    let mut files: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
+-    files.sort();
+-    files
+-        .into_iter()
+-        .filter_map(|p| {
+-            let mut d: BarDesign = serde_json::from_str(&std::fs::read_to_string(&p).ok()?).ok()?;
+-            if d.settings.is_empty() {
+-                return None;
+-            }
+-            // id is the file name: the JSON's id in a copied file would write and delete another file
+-            d.id = p.file_stem()?.to_string_lossy().into_owned();
+-            if d.name.is_empty() {
+-                d.name = d.id.clone();
+-            }
+-            d.builtin = false;
+-            Some(d)
+-        })
+-        .collect()
++    let files = rd.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json"));
++    let mut seen: Seen = files.filter_map(|p| std::fs::metadata(&p).ok().map(|m| (p, m.len(), m.modified().ok()))).collect();
++    seen.sort();
++    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
++    if last.0 == seen {
++        return last.1.clone();
++    }
++    let read = |p: &PathBuf| {
++        let mut d: BarDesign = serde_json::from_slice(&xcywm_px::paths::read_capped(p, 1 << 20)?).ok()?;
++        if d.settings.is_empty() {
++            return None;
++        }
++        // id is the file name: the JSON's id in a copied file would write and delete another file
++        d.id = p.file_stem()?.to_string_lossy().into_owned();
++        if d.name.is_empty() {
++            d.name = d.id.clone();
++        }
++        d.builtin = false;
++        Some(d)
++    };
++    let designs: Vec<BarDesign> = seen.iter().filter_map(|(p, ..)| read(p)).collect();
++    *last = (seen, designs.clone());
++    designs
+ }
+ pub(crate) static MOCK: crate::Mock<Vec<BarDesign>> = crate::Mock::new();
+ pub fn mine() -> Vec<BarDesign> {
+@@ -387,6 +394,19 @@ mod tests {
+         assert_eq!(mine_in(&d).len(), 2);
+     }
+     #[test]
++    fn a_fifo_among_the_designs_does_not_hang_the_page_and_an_edit_is_seen() {
++        let d = tmp("fifo");
++        save_new_in(&d, &Settings::default(), "A").unwrap();
++        assert!(std::process::Command::new("mkfifo").arg(d.join("pipe.json")).status().unwrap().success());
++        let (tx, rx) = std::sync::mpsc::channel();
++        let dir = d.to_path_buf();
++        std::thread::spawn(move || tx.send((mine_in(&dir), mine_in(&dir))));
++        let (first, again) = rx.recv_timeout(std::time::Duration::from_secs(10)).expect("the page hangs on the fifo");
++        assert!(first.len() == 1 && first == again);
++        update_in(&d, &first[0].id, &Settings { bar_pos: "left".into(), ..Default::default() }).unwrap();
++        assert_eq!(mine_in(&d)[0].settings["barPos"], "left");
++    }
++    #[test]
+     fn a_hand_named_design_is_addressed_by_its_file() {
+         let d = tmp("hand");
+         std::fs::create_dir_all(&d).unwrap();
+diff --git a/xcywm/shell/shell/src/games.rs b/xcywm/shell/shell/src/games.rs
+index 76de819..c728720 100644
+--- a/xcywm/shell/shell/src/games.rs
++++ b/xcywm/shell/shell/src/games.rs
+@@ -151,7 +151,7 @@ pub fn load_list() -> Vec<GameRow> {
+         .flatten()
+         .flatten()
+         .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+-        .filter_map(|e| serde_json::from_str::<serde_json::Value>(&std::fs::read_to_string(e.path()).ok()?).ok())
++        .filter_map(|e| serde_json::from_slice::<serde_json::Value>(&xcywm_px::paths::read_capped(&e.path(), 1 << 20)?).ok())
+         .filter_map(|j| {
+             let s = |k: &str| j.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+             let id = s("id");

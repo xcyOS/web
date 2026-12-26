@@ -1,0 +1,61 @@
+left 0 cut 0
+diff --git a/xcywm/apps/shot/src/app.rs b/xcywm/apps/shot/src/app.rs
+index b4479af..41686bc 100644
+--- a/xcywm/apps/shot/src/app.rs
++++ b/xcywm/apps/shot/src/app.rs
+@@ -81,9 +81,10 @@ pub struct App {
+     pick_after: bool,
+ }
+ 
+-/// an old hint must not keep every output repainting while a selection is up
+-fn hint_live(sn: &Snap) -> bool {
+-    sn.hint.as_ref().is_some_and(|h| h.1.elapsed() < Duration::from_millis(1700))
++fn hint_frame(sn: &mut Snap) -> bool {
++    let there = sn.hint.is_some();
++    sn.hint.take_if(|h| h.1.elapsed() >= Duration::from_millis(1600));
++    there
+ }
+ 
+ /// focused monitor: xcywm knows exactly; other compositors get the first
+@@ -188,7 +189,6 @@ impl App {
+     fn output_names(&self) -> Vec<String> {
+         self.fr.outputs.outputs().filter_map(|o| self.fr.outputs.info(&o)?.name).collect()
+     }
+-    /// monitor position in shared coordinates (for recording an area)
+     pub fn output_pos(&self, name: &str) -> Option<(i32, i32)> {
+         self.fr.outputs.outputs().find_map(|o| self.fr.outputs.info(&o).filter(|i| i.name.as_deref() == Some(name))?.logical_position)
+     }
+@@ -292,8 +292,9 @@ impl App {
+         self.ticking = true;
+         let _ = self.fr.handle.insert_source(Timer::from_duration(Duration::from_millis(ms)), |_, _, app: &mut App| {
+             app.snap_tick();
+-            if let Some(sn) = &app.snap {
+-                app.surfs.iter_mut().filter(|s| hint_live(sn) || sn.cur_sel(&s.name).is_some()).for_each(|s| s.surf.dirty = true);
++            if let Some(sn) = &mut app.snap {
++                let hint = hint_frame(sn);
++                app.surfs.iter_mut().filter(|s| hint || sn.cur_sel(&s.name).is_some()).for_each(|s| s.surf.dirty = true);
+             }
+             let next = app.clock_ms();
+             app.ticking = next.is_some();
+@@ -305,7 +306,7 @@ impl App {
+         if sn.flash.is_some() {
+             Some(30)
+         } else {
+-            (hint_live(sn) || self.surfs.iter().any(|s| sn.cur_sel(&s.name).is_some())).then_some(draw::ANTS_MS)
++            (sn.hint.is_some() || self.surfs.iter().any(|s| sn.cur_sel(&s.name).is_some())).then_some(draw::ANTS_MS)
+         }
+     }
+     fn draw(&mut self, i: usize) {
+@@ -458,9 +459,10 @@ mod tests {
+         let t = xcywm_px::look::Look::from_json(&serde_json::json!({}), None).theme;
+         let mut sn = Snap::mock(64, 64, false, &t, Some(vec![0; 64 * 64]));
+         sn.hint = Some(("x".into(), std::time::Instant::now()));
+-        assert!(hint_live(&sn));
++        assert!(hint_frame(&mut sn) && sn.hint.is_some());
+         sn.hint = std::time::Instant::now().checked_sub(Duration::from_secs(2)).map(|t| ("x".into(), t));
+-        assert!(!hint_live(&sn));
++        assert!(hint_frame(&mut sn), "one more frame takes it off the screen");
++        assert!(!hint_frame(&mut sn));
+     }
+     #[test]
+     fn a_worker_that_panics_still_says_it_ended() {

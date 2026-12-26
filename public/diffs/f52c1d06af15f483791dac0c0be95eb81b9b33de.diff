@@ -1,0 +1,21 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/dbus.rs b/xcywm/shell/shell/src/dbus.rs
+index 0a41330..fc5d3fb 100644
+--- a/xcywm/shell/shell/src/dbus.rs
++++ b/xcywm/shell/shell/src/dbus.rs
+@@ -537,13 +537,13 @@ fn icon_file(name: &str, dir: &str) -> Option<String> {
+     }
+     let (mut best, mut seen): (Option<(i32, std::path::PathBuf)>, usize) = (None, 0);
+     let mut stack = vec![(std::path::PathBuf::from(dir), 0)];
+-    while let Some((d, depth)) = stack.pop() {
++    'scan: while let Some((d, depth)) = stack.pop() {
+         let Ok(rd) = std::fs::read_dir(&d) else { continue };
+         for e in rd.flatten() {
+             // a foreign folder: depth and entry count are limited
+             seen += 1;
+             if seen > 4000 {
+-                break;
++                break 'scan;
+             }
+             let p = e.path();
+             if e.file_type().map(|t| t.is_dir()).unwrap_or(false) {

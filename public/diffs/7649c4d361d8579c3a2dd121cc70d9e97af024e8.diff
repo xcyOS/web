@@ -1,0 +1,291 @@
+left 0 cut 0
+diff --git a/xcywm/shell/shell/src/net.rs b/xcywm/shell/shell/src/net.rs
+index 9a47ada..89636b7 100644
+--- a/xcywm/shell/shell/src/net.rs
++++ b/xcywm/shell/shell/src/net.rs
+@@ -4,7 +4,6 @@ use calloop::channel::Sender;
+ use std::collections::HashMap;
+ use std::process::Command;
+ use std::sync::atomic::{AtomicU64, Ordering};
+-use std::sync::OnceLock;
+ use zbus::blocking::{Connection, MessageIterator, Proxy};
+ use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
+ #[derive(Clone, Default, Debug)]
+@@ -384,16 +383,35 @@ pub struct BtState {
+     pub op: bool,     // msg and busy belong to a user action, not to a BlueZ signal
+     pub code: String, // pairing code while the device waits for it (btagent.rs)
+ }
+-static SYS: OnceLock<Connection> = OnceLock::new();
++/// one connection for the whole shell; a new one after the bus was restarted
+ pub fn system() -> Option<Connection> {
+-    static INIT: std::sync::Mutex<()> = std::sync::Mutex::new(());
+-    let _g = INIT.lock().ok()?;
+-    if let Some(c) = SYS.get() {
+-        return Some(c.clone());
++    static SYS: std::sync::Mutex<Option<Connection>> = std::sync::Mutex::new(None);
++    let mut sys = SYS.lock().ok()?;
++    if sys.as_ref().is_none_or(|c| c.is_closed()) {
++        *sys = Connection::system().ok();
++    }
++    sys.clone()
++}
++
++/// runs `listen` on the system bus, and again on the next one when that bus went away: the lock before sleep must outlive a restart of dbus
++pub fn on_each_bus(listen: impl FnMut(Connection)) {
++    each_bus(system, listen);
++}
++
++fn each_bus(connect: impl Fn() -> Option<Connection>, mut listen: impl FnMut(Connection)) {
++    let mut bus = connect();
++    while let Some(c) = bus {
++        listen(c.clone());
++        // the streams of a dead connection end a moment before it counts as closed
++        std::thread::sleep(std::time::Duration::from_millis(100));
++        if !c.is_closed() {
++            return;
++        }
++        bus = (0..).find_map(|n: u32| {
++            std::thread::sleep(std::time::Duration::from_secs(1 << n.min(6)));
++            connect()
++        });
+     }
+-    let c = Connection::system().ok()?;
+-    let _ = SYS.set(c.clone());
+-    Some(c)
+ }
+ 
+ pub fn metered() -> bool {
+@@ -409,8 +427,8 @@ fn is_metered(answer: u32) -> bool {
+ }
+ type Objects = HashMap<OwnedObjectPath, HashMap<String, HashMap<String, OwnedValue>>>;
+ fn query_bt() -> BtState {
+-    let Some(c) = SYS.get() else { return BtState::default() };
+-    let Ok(p) = Proxy::new(c, "org.bluez", "/", "org.freedesktop.DBus.ObjectManager") else { return BtState::default() };
++    let Some(c) = system() else { return BtState::default() };
++    let Ok(p) = Proxy::new(&c, "org.bluez", "/", "org.freedesktop.DBus.ObjectManager") else { return BtState::default() };
+     let Ok(m) = p.call_method("GetManagedObjects", &()) else { return BtState::default() };
+     m.body().deserialize::<Objects>().map(|objs| bt_state(&objs)).unwrap_or_default()
+ }
+@@ -469,25 +487,26 @@ pub fn spawn_bt(tx: Sender<Msg>) {
+     std::thread::Builder::new()
+         .name("bluez".into())
+         .spawn(move || {
+-            let Some(c) = system() else { return };
+-            let Ok(rule) = zbus::MatchRule::builder().msg_type(zbus::message::Type::Signal).sender("org.bluez").map(|r| r.build()) else { return };
+-            let Ok(it) = MessageIterator::for_match_rule(rule, &c, Some(64)) else { return };
+-            // asked after subscribing: a change in between is a signal, not lost
+-            let _ = tx.send(Msg::Bt(query_bt()));
+-            let (poke, signals) = std::sync::mpsc::channel::<()>();
+-            std::thread::Builder::new()
+-                .name("bluez-signals".into())
+-                .spawn(move || {
+-                    for m in it {
+-                        if m.is_ok() && poke.send(()).is_err() {
+-                            return;
+-                        }
+-                    }
+-                })
+-                .ok();
+-            debounced(&signals, std::time::Duration::from_millis(300), || {
++            on_each_bus(|c| {
++                let Ok(rule) = zbus::MatchRule::builder().msg_type(zbus::message::Type::Signal).sender("org.bluez").map(|r| r.build()) else { return };
++                let Ok(it) = MessageIterator::for_match_rule(rule, &c, Some(64)) else { return };
++                // asked after subscribing: a change in between is a signal, not lost
+                 let _ = tx.send(Msg::Bt(query_bt()));
+-            });
++                let (poke, signals) = std::sync::mpsc::channel::<()>();
++                std::thread::Builder::new()
++                    .name("bluez-signals".into())
++                    .spawn(move || {
++                        for m in it {
++                            if m.is_ok() && poke.send(()).is_err() {
++                                return;
++                            }
++                        }
++                    })
++                    .ok();
++                debounced(&signals, std::time::Duration::from_millis(300), || {
++                    let _ = tx.send(Msg::Bt(query_bt()));
++                });
++            })
+         })
+         .ok();
+ }
+@@ -543,13 +562,13 @@ pub(crate) fn bt_reason(name: &str) -> Option<&'static str> {
+ }
+ 
+ /// marks `busy` at once, runs `op` in a thread and answers with the fresh state and its error
+-fn bt_op(busy: &str, tx: Sender<Msg>, mut cur: BtState, op: impl FnOnce(&'static Connection, &Sender<Msg>) -> Result<(), zbus::Error> + Send + 'static) {
++fn bt_op(busy: &str, tx: Sender<Msg>, mut cur: BtState, op: impl FnOnce(&Connection, &Sender<Msg>) -> Result<(), zbus::Error> + Send + 'static) {
+     cur.busy = busy.to_string();
+     cur.msg.clear();
+     cur.op = true;
+     let _ = tx.send(Msg::Bt(cur));
+     std::thread::spawn(move || {
+-        let msg = SYS.get().and_then(|c| op(c, &tx).err()).map(|e| bt_err(&e)).unwrap_or_default();
++        let msg = system().and_then(|c| op(&c, &tx).err()).map(|e| bt_err(&e)).unwrap_or_default();
+         let _ = tx.send(Msg::Bt(BtState { msg, op: true, ..query_bt() }));
+     });
+ }
+@@ -605,9 +624,9 @@ pub fn bt_reconnect(paths: Vec<String>, tx: Sender<Msg>) {
+     std::thread::Builder::new()
+         .name("bt-reconnect".into())
+         .spawn(move || {
+-            let Some(c) = SYS.get() else { return };
++            let Some(c) = system() else { return };
+             for p in &paths {
+-                if let Ok(dev) = Proxy::new(c, "org.bluez", p.as_str(), "org.bluez.Device1") {
++                if let Ok(dev) = Proxy::new(&c, "org.bluez", p.as_str(), "org.bluez.Device1") {
+                     let _ = dev.call_method("Connect", &());
+                 }
+             }
+@@ -623,6 +642,31 @@ mod tests {
+         assert_eq!(super::fields(r"yes:Cafe\: 5G\\guest:70"), ["yes", r"Cafe: 5G\guest", "70"]);
+     }
+     #[test]
++    fn a_listener_follows_the_bus_through_a_restart() {
++        use std::cell::RefCell;
++        let buses: Option<Vec<_>> = (0..2).map(|_| crate::private_bus("the restart of the bus is not tested")).collect();
++        let Some(buses) = buses else { return };
++        let open = |addr: &str| zbus::blocking::connection::Builder::address(addr).unwrap().build().unwrap();
++        let next = RefCell::new(buses.iter().map(|b| open(&b.1)).collect::<Vec<_>>());
++        let (mut buses, mut heard) = (buses, vec![]);
++        super::each_bus(
++            || next.borrow_mut().pop(),
++            |c| {
++                heard.push(c.server_guid().to_string());
++                if heard.len() == 1 {
++                    let (mut dead, _) = buses.pop().unwrap();
++                    dead.kill().and_then(|()| dead.wait()).unwrap();
++                    super::MessageIterator::from(c).for_each(drop);
++                }
++            },
++        );
++        for (mut bus, _) in buses {
++            bus.kill().and_then(|()| bus.wait()).unwrap();
++        }
++        assert_eq!(heard.len(), 2, "the first bus died under the listener, the second stayed up");
++        assert_ne!(heard[0], heard[1]);
++    }
++    #[test]
+     fn only_a_yes_of_networkmanager_is_metered() {
+         assert_eq!([0, 1, 2, 3, 4].map(super::is_metered), [false, true, false, true, false]);
+     }
+diff --git a/xcywm/shell/shell/src/profile.rs b/xcywm/shell/shell/src/profile.rs
+index 369452c..31f04e9 100644
+--- a/xcywm/shell/shell/src/profile.rs
++++ b/xcywm/shell/shell/src/profile.rs
+@@ -102,20 +102,19 @@ fn changed_rule(name: &'static str, path: &'static str) -> Option<zbus::MatchRul
+ /// waits for the daemon's signals: polling every 15 s cost a thread, two proxies and four bus calls
+ pub fn spawn_watch(tx: Sender<Msg>) {
+     let _ = std::thread::Builder::new().name("profiles".into()).spawn(move || {
+-        let Some(c) = crate::net::system() else { return };
+-        let Some((name, path, _)) = BUS.iter().find(|(n, p, i)| Proxy::new(&c, *n, *p, *i).is_ok_and(|x| x.get_property::<String>("ActiveProfile").is_ok()))
+-        else {
+-            return;
+-        };
+-        let Some(rule) = changed_rule(name, path) else { return };
+-        let Ok(it) = zbus::blocking::MessageIterator::for_match_rule(rule, &c, Some(16)) else { return };
+-        WATCHING.store(true, Ordering::Relaxed);
+-        for m in it {
+-            if let (true, Some(p)) = (m.is_ok(), query()) {
+-                let _ = tx.send(Msg::Prof(p));
++        crate::net::on_each_bus(|c| {
++            let answers = |(n, p, i): &&(&str, &str, &str)| Proxy::new(&c, *n, *p, *i).is_ok_and(|x| x.get_property::<String>("ActiveProfile").is_ok());
++            let Some((name, path, _)) = BUS.iter().find(answers) else { return };
++            let Some(rule) = changed_rule(name, path) else { return };
++            let Ok(it) = zbus::blocking::MessageIterator::for_match_rule(rule, &c, Some(16)) else { return };
++            WATCHING.store(true, Ordering::Relaxed);
++            for m in it {
++                if let (true, Some(p)) = (m.is_ok(), query()) {
++                    let _ = tx.send(Msg::Prof(p));
++                }
+             }
+-        }
+-        WATCHING.store(false, Ordering::Relaxed);
++            WATCHING.store(false, Ordering::Relaxed);
++        })
+     });
+ }
+ 
+diff --git a/xcywm/shell/shell/src/sleep.rs b/xcywm/shell/shell/src/sleep.rs
+index d6d5798..6a52bdb 100644
+--- a/xcywm/shell/shell/src/sleep.rs
++++ b/xcywm/shell/shell/src/sleep.rs
+@@ -17,14 +17,16 @@ fn signals(c: &Connection, iface: &'static str, member: &'static str) -> Option<
+ }
+ 
+ /// `loginctl lock-session` and a lid set to `lock` only send this signal: without a listener nothing locks
+-fn spawn_lock(c: Connection, tx: Sender<Msg>) {
++fn spawn_lock(tx: Sender<Msg>) {
+     let _ = std::thread::Builder::new().name("lock-signal".into()).spawn(move || {
+-        let own = own_session(&c);
+-        for m in signals(&c, "org.freedesktop.login1.Session", "Lock").into_iter().flatten().flatten() {
+-            if own.as_deref().is_none_or(|p| m.header().path().is_some_and(|q| q.as_str() == p)) && tx.send(Msg::Lock).is_err() {
+-                return;
++        crate::net::on_each_bus(|c| {
++            let own = own_session(&c);
++            for m in signals(&c, "org.freedesktop.login1.Session", "Lock").into_iter().flatten().flatten() {
++                if own.as_deref().is_none_or(|p| m.header().path().is_some_and(|q| q.as_str() == p)) && tx.send(Msg::Lock).is_err() {
++                    return;
++                }
+             }
+-        }
++        })
+     });
+ }
+ 
+@@ -41,29 +43,32 @@ pub fn spawn(tx: Sender<Msg>) -> mpsc::Sender<()> {
+     std::thread::Builder::new()
+         .name("sleep".into())
+         .spawn(move || {
+-            let Some(c) = crate::net::system() else { return };
+-            spawn_lock(c.clone(), tx.clone());
+-            let Some(it) = signals(&c, "org.freedesktop.login1.Manager", "PrepareForSleep") else { return };
+-            let delay = || inhibit(&c, "sleep", "xcywm", crate::i18n::tr("запереть экран перед сном"), "delay");
+-            let mut fd = delay();
+-            if fd.is_none() {
+-                return;
+-            }
+-            for m in it {
+-                let Ok(m) = m else { continue };
+-                let Ok(start) = m.body().deserialize::<bool>() else { continue };
+-                if start {
+-                    while ack_rx.try_recv().is_ok() {}
+-                    if tx.send(Msg::PrepareSleep).is_err() {
+-                        return;
++            spawn_lock(tx.clone());
++            let mut had_logind = false;
++            crate::net::on_each_bus(|c| {
++                let Some(it) = signals(&c, "org.freedesktop.login1.Manager", "PrepareForSleep") else { return };
++                let delay = || inhibit(&c, "sleep", "xcywm", crate::i18n::tr("запереть экран перед сном"), "delay");
++                let mut fd = delay();
++                had_logind |= fd.is_some();
++                // after a restart of dbus logind may answer later than the bus: its signal still locks
++                if !had_logind {
++                    return;
++                }
++                for m in it {
++                    let Ok(m) = m else { continue };
++                    let Ok(start) = m.body().deserialize::<bool>() else { continue };
++                    if start {
++                        while ack_rx.try_recv().is_ok() {}
++                        if tx.send(Msg::PrepareSleep).is_err() {
++                            return;
++                        }
++                        let _ = ack_rx.recv_timeout(WAIT);
++                        fd = None;
++                    } else if fd.is_none() {
++                        fd = delay();
+                     }
+-                    let _ = ack_rx.recv_timeout(WAIT);
+-                    fd = None;
+-                } else if fd.is_none() {
+-                    fd = delay();
+                 }
+-            }
+-            drop(fd);
++            })
+         })
+         .ok();
+     ack_tx
