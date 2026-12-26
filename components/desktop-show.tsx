@@ -1,13 +1,13 @@
 "use client";
 
-// "Try the desktop": films of the real shell, a canvas to move over, and every style in every theme.
+// The desktop in frames: films of the real shell, a canvas to move over, and every style in every theme.
 // A film is an animated WebP that starts when it comes into view; until then, when paused and for
 // visitors who asked for less motion, its first frame stands there.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Fx } from "./fx";
 import { RM, whenVisible } from "@/lib/dom";
 import { startDesktop } from "@/lib/sims/desktop";
-import { PARTS, STYLES, TABS, THEMES, type Tab } from "@/lib/sims/desktop-data";
+import { COMMANDS, FRONT, PARTS, STYLES, TABS, THEMES, type Tab } from "@/lib/sims/desktop-data";
 
 const saving = () => RM || !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 const loaded = (src: string) => { const i = new Image(); i.src = src; return i.decode(); };
@@ -26,7 +26,9 @@ function Film({ name, alt, play }: { name: string; alt: string; play: boolean })
   return <img ref={box} className="wm-film" src={src} alt={alt} width={1280} height={720} loading="lazy" decoding="async" />;
 }
 
-function Canvas({ alt, play, stop }: { alt: string; play: boolean; stop: () => void }) {
+const PICKS = [...PARTS.flatMap((p, i) => (p.title ? [[i, p.title] as const] : [])), [-1, "everything · Mod+W"] as const];
+
+function Canvas({ alt, line, picks, play, stop }: { alt: string; line: string; picks: readonly (readonly [number, string])[]; play: boolean; stop: () => void }) {
   const [focus, setFocus] = useState(0);
   const screen = useRef<HTMLDivElement>(null), desk = useRef<HTMLDivElement>(null), plane = useRef<HTMLDivElement>(null), dots = useRef<HTMLDivElement>(null);
   const sim = useRef<ReturnType<typeof startDesktop> | null>(null);
@@ -53,10 +55,9 @@ function Canvas({ alt, play, stop }: { alt: string; play: boolean; stop: () => v
         </div>
       </div>
       <div className="wm-foot">
-        <span>Drag to move the camera, or pick a window:</span>
+        <span>{line}</span>
         <div className="wm-pick">
-          {PARTS.map((p, i) => p.title && <button key={p.file} type="button" aria-pressed={focus === i} onClick={() => go(i)}>{p.title}</button>)}
-          <button type="button" aria-pressed={focus === -1} onClick={() => go(-1)}>everything · Mod+W</button>
+          {picks.map(([i, label]) => <button key={label} type="button" aria-pressed={focus === i} onClick={() => go(i)}>{label}</button>)}
         </div>
       </div>
     </>
@@ -99,18 +100,19 @@ function Looks({ play, stop }: { play: boolean; stop: () => void }) {
   );
 }
 
-export function DesktopShow({ children }: { children: ReactNode }) {
-  const [tab, setTab] = useState<Tab>("tour");
-  const [play, setPlay] = useState(true);
-  useEffect(() => { if (saving()) queueMicrotask(() => setPlay(false)); }, []);
+export function DesktopShow({ tabs = FRONT, children }: { tabs?: readonly Tab[]; children: ReactNode }) {
+  const [tab, setTab] = useState<Tab>(tabs[0]);
+  // still until the browser has said what the visitor wants, so a film nobody asked for is never fetched
+  const [play, setPlay] = useState(false);
+  useEffect(() => { queueMicrotask(() => setPlay(!saving())); }, []);
   const [, tag, line, alt] = TABS.find(([t]) => t === tab)!;
   const stop = useCallback(() => setPlay(false), []);
   return (
     <figure className="monitor rv">
-      <div className="mon-frame wm fx" id="wm">
+      <div className="mon-frame wm fx">
         <Fx />
         <div className="wm-top"><span className="mon-tag">{tag}</span><button type="button" onClick={() => setPlay(!play)}>{play ? "pause" : "play"}</button></div>
-        {tab === "canvas" ? <Canvas alt={alt} play={play} stop={stop} /> : tab === "looks" ? <Looks play={play} stop={stop} /> : (
+        {tab === "canvas" || tab === "script" ? <Canvas key={tab} alt={alt} line={line} picks={tab === "script" ? COMMANDS : PICKS} play={play} stop={stop} /> : tab === "looks" ? <Looks play={play} stop={stop} /> : (
           <>
             <div className="wm-screen"><Film key={tab} name={tab} alt={alt} play={play} /></div>
             <div className="wm-foot"><span>{line}</span></div>
@@ -119,9 +121,11 @@ export function DesktopShow({ children }: { children: ReactNode }) {
       </div>
       <figcaption className="mon-cap">
         <div className="mon-id">{children}</div>
-        <div className="mon-ctl">
-          {TABS.map(([t]) => <button key={t} type="button" aria-pressed={t === tab} className={t === tab ? "on" : undefined} onClick={() => { setTab(t); setPlay(!saving()); }}>{t}</button>)}
-        </div>
+        {tabs.length > 1 && (
+          <div className="mon-ctl">
+            {tabs.map((t) => <button key={t} type="button" aria-pressed={t === tab} className={t === tab ? "on" : undefined} onClick={() => { setTab(t); setPlay(!saving()); }}>{t}</button>)}
+          </div>
+        )}
       </figcaption>
     </figure>
   );

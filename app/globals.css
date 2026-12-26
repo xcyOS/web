@@ -175,7 +175,7 @@ body{text-shadow:.55px 0 var(--ca1),-.55px 0 var(--ca2)}
 .term .gp{display:inline-block;width:calc(var(--n)*1ch)}
 .term .c{color:var(--mint);animation:blink-hard 1s infinite}
 
-#wm{background:radial-gradient(120% 90% at 70% 10%,rgba(var(--mint-rgb),.10),transparent 55%),radial-gradient(80% 80% at 10% 100%,rgba(var(--amber-rgb),.08),transparent 60%),var(--inset)}
+.mon-frame.wm{background:radial-gradient(120% 90% at 70% 10%,rgba(var(--mint-rgb),.10),transparent 55%),radial-gradient(80% 80% at 10% 100%,rgba(var(--amber-rgb),.08),transparent 60%),var(--inset)}
 /* the desktop: films, a canvas to move and the looks. The colours inside a screen are the shell's own, not the theme's */
 .mon-frame.wm{aspect-ratio:auto}
 .wm-top{display:flex;justify-content:space-between;align-items:center;gap:12px;height:34px;padding:0 12px;border-bottom:1px solid var(--line)}
