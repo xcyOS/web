@@ -28,7 +28,7 @@ export const ROADMAP: readonly Phase[] = [
     [1, "Channels and promotion", "testing and stable, release.json per channel, and repo promote: testing's packages onto stable, unchanged.", "ADR-X73"],
     [1, "Every package once", "oxcy repo build reuses what the build ledger recorded and refuses changed inputs under an unchanged revision.", "release/README.md"],
     [PUBLISHED ? 1 : 0, PUBLISHED ? "testing is live" : "The first publish as xcyOS", PUBLISHED ? `${built.testing.packages.length} signed packages of this tree, the index and release.json, both kernels included; last packages ${built.testing.date.slice(0, 10)}.` : `The lab builds all ${built.testing.packages.length} packages, both kernels included; publishing puts them, the index and release.json on testing.`, "release testing"],
-    [0, "v0.1.0 on stable", "Once testing has run long enough, repo promote --release v0.1.0 moves them onto stable and freezes them.", "release/README.md"],
+    [PUBLISHED ? 1 : 0, "v0.1.0 on stable", "repo promote --release v0.1.0 puts testing's files onto stable, unchanged, and freezes them in the ledger.", "release/README.md"],
   ]],
   ["PHASE 2", "The kernel", "done", "Two kernels from one recipe, every input locked by its SHA-256, the right one picked by the CPU's own flags.", [
     [1, "Two flavors", "linux-xcyos for any x86-64 machine and linux-xcyos-zen, -march=znver4 -mtune=znver5, for Zen 4 and Zen 5.", "ADR-X73"],

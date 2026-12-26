@@ -36,7 +36,7 @@ export default function Install() {
   return (
     <Page path="/install" facts={[["screens", facts.steps.length], ["network needed", "full image: no"], ["disk strategies", 3], ["file systems", 3], ["layouts in the lab", facts.matrix.length], ["installer, lines", num(facts.crates.find((c) => c.name === "oxcy-install")!.n)]]}
       jump={[["sim", "watch it"], ["how", "how it runs"], ["screens", "every screen"], ["disk", "the disk"], ["lab", "in the lab"]]}>
-      <Card className="flat"><p className="desc"><b>There is no image to download yet.</b> A release has two: the full one installs without a network and boots into a live desktop; the online one is a text console and the installer, and downloads the system while it installs. The lab builds both and installs from them on BIOS and UEFI; their first release is the next step on the <a className="ul" href="/roadmap">roadmap</a>. What follows is how they install.</p></Card>
+      <Card className="flat"><p className="desc"><b>A release has two images.</b> The online one, a text console and an installer that downloads the system, is <a className="ul" href="/download#image">out as a first test</a>. The full one installs without a network and boots into a live desktop; it is not published yet. The lab installs from both on BIOS and UEFI; neither has run on a real computer. What follows is how they install.</p></Card>
       <Sub id="sim">Watch an install</Sub>
       <Sim />
 

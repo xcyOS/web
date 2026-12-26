@@ -2,7 +2,7 @@ import { Card, Flow, Page, Sub } from "@/components/kit";
 import { Arcs } from "@/components/arcs";
 import { Channels, Packages, Sources } from "@/components/packages";
 import { Repo as Cards } from "@/components/sections/repo";
-import { built, facts, mb } from "@/lib/facts";
+import { built, facts, mb, later } from "@/lib/facts";
 import { File } from "@/components/file";
 import { KEY_FP, PUBLISHED } from "@/lib/links";
 import { blob } from "@/lib/tree";
@@ -16,7 +16,7 @@ export default function Repo() {
     <Page path="/repo" facts={[["packages", t.packages.length], ["to download, all of it", mb(t.packages.reduce((a, p) => a + p.size, 0))], ["signing key", <>RSA <small>4096</small></>], ["channels", 2], ["templates", facts.templates.length], ["unsigned files", 0]]}
       jump={[["channels", "channels"], ["path", "a package's way"], ["use", "use it"], ["needs", "what needs what"], ["packages", "packages"], ["rules", "rules"]]}>
       <Sub id="channels" note={PUBLISHED ? "live from the releases" : "nothing is published yet"}>Where the channels stand</Sub>
-      <Card><Channels initial={t} /></Card>
+      <Card><Channels initial={t} later={later} /></Card>
       <Sub id="path" note={<a className="ul" href={blob("release/README.md")}>release/README.md</a>}>A package&apos;s way to you</Sub>
       <Card><Flow label="from a template to an installed package" steps={[["build", "Once, in dependency order. Unchanged inputs are reused.", "oxcy repo build"], ["hold back", "A library changed and a user of it was not rebuilt? Nothing goes up.", "oxcy repo staged"], ["lint", "Signatures, licences, revisions, sources.", "oxcy repo lint"], ["testing", "Packages first, the index last, then read back and compared.", "oxcy repo publish"], ["the lab", "Installs, updates, power cuts, rollbacks.", "oxcy lab cycle"], ["stable", "The same files, unchanged, frozen in the ledger.", "oxcy repo promote"]]} /></Card>
       <Sub id="use">Use it</Sub>

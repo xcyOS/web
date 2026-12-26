@@ -38,9 +38,17 @@ export const CHANNEL = (c: "testing" | "stable"): Href => (PUBLISHED ? `${RELEAS
 export const DOWNLOAD = (c: "testing" | "stable", file = "") => `${BRAND.packages}/${c}/${file}`;
 export const LEDGER = `${RELEASES}/tag/ledger`;
 export const LEDGER_JSON = `${BRAND.packages}/ledger/index.json`;
-/** the address xbps reads, the same one oxcy-keyring ships, and where the images will be */
+/** the address xbps reads, the same one oxcy-keyring ships */
 export const PACKAGES = `${BRAND.packages}/testing`;
-export const IMAGES = `iso.${BRAND.domain.replace(/^os\./, "")}`;
+/** the online install image: a pre-release of its own, with its source beside it */
+const TAG = "image-2026-12-26", ISO = "oxcy-online-2026-12-26.iso";
+export const IMAGE = {
+  page: `${RELEASES}/tag/${TAG}`,
+  url: `${BRAND.packages}/${TAG}/${ISO}`,
+  file: ISO,
+  size: "239 MB",
+  sha: "f91042e5f474fd4aede5c74951c1acd65735d06208ec0aba0768a3b002d0ce46",
+} as const;
 export const REPOSITORY_LINE = `repository=${PACKAGES}`;
 
 /** the signing key: RSA-4096, signed-by xcyOS, shipped by oxcy-keyring */

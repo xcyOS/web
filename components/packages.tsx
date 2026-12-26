@@ -4,7 +4,7 @@
 // commands and what it needs. Starts from the reading the site was built with.
 import { useMemo, useState, type CSSProperties } from "react";
 import { useLive } from "@/lib/live/client";
-import type { Channel, Pkg } from "@/lib/live/types";
+import type { Channel, Later, Pkg } from "@/lib/live/types";
 import { DOWNLOAD, PUBLISHED, commit, template } from "@/lib/links";
 import { mb } from "@/lib/size";
 import { ChannelBar, kindOf } from "./channel-bar";
@@ -67,13 +67,14 @@ export function Packages({ initial, sources }: { initial: Channel; sources: stri
 }
 
 /** the channels side by side, live */
-export function Channels({ initial }: { initial: Channel }) {
-  const live = useLive(), out = PUBLISHED || !!live?.testing, t = live?.testing ?? initial, s = live?.stable ?? null, size = (c: Channel) => mb(c.packages.reduce((a, p) => a + p.size, 0));
+export function Channels({ initial, later }: { initial: Channel; later: Later }) {
+  const live = useLive(), out = PUBLISHED || !!live?.testing, t = live?.testing ?? initial, size = (c: Channel) => mb(c.packages.reduce((a, p) => a + p.size, 0)),
+    s = live ? live.stable && { n: live.stable.packages.length, size: size(live.stable), date: live.stable.date } : later.stable, l = live ? live.ledger.releases : later.releases;
   return (
     <div className="chs">
       <div className={`ch${out ? " on" : ""}`}><span className={`led ${out ? "live" : "plan"}`} /><b>testing</b><span>{out ? "" : "waits for the first publish · "}{t.packages.length} packages{out ? "" : " so far"} · {size(t)}</span><em>{out ? "published" : "earlier build"} <Ago at={t.date} /></em></div>
-      <div className={`ch${s ? " on" : ""}`}><span className={`led ${s ? "live" : "plan"}`} /><b>stable</b><span>{s ? `${s.packages.length} packages · ${size(s)}` : "nothing promoted yet"}</span><em>{s ? <>published <Ago at={s.date} /></> : "what installs will follow"}</em></div>
-      <div className={`ch${live?.ledger.releases.length ? " on" : ""}`}><span className={`led ${live?.ledger.releases.length ? "live" : "plan"}`} /><b>ledger</b><span>{live?.ledger.releases.length ? `${live.ledger.releases.length} frozen releases, newest ${live.ledger.releases[0].tag}` : "no frozen release yet"}</span><em>one line per release, forever</em></div>
+      <div className={`ch${s ? " on" : ""}`}><span className={`led ${s ? "live" : "plan"}`} /><b>stable</b><span>{s ? `${s.n} packages · ${s.size}` : "nothing promoted yet"}</span><em>{s ? <>published <Ago at={s.date} /></> : "what installs will follow"}</em></div>
+      <div className={`ch${l.length ? " on" : ""}`}><span className={`led ${l.length ? "live" : "plan"}`} /><b>ledger</b><span>{l.length ? `${l.length} frozen release${l.length > 1 ? "s" : ""}, newest ${l[0].tag}` : "no frozen release yet"}</span><em>one line per release, forever</em></div>
     </div>
   );
 }

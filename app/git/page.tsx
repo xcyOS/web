@@ -3,7 +3,7 @@ import { Card, Cmd, Html, Page, Split, Sub, esc, link, table, treemap } from "@/
 import { FromTheTree } from "@/components/licences";
 import { Channels } from "@/components/packages";
 import { Source } from "@/components/sections/source";
-import { built, facts, kilo, num } from "@/lib/facts";
+import { built, facts, kilo, num, later } from "@/lib/facts";
 import { ADDRESS, COMMITS, OPEN, RELEASES } from "@/lib/links";
 import { blob, tree } from "@/lib/tree";
 import { metaOf } from "@/lib/meta";
@@ -27,7 +27,7 @@ export default function Git() {
         <Card sig="THE LARGEST FILES" k="lines"><Html html={table(["file", "lines"], t.largest.slice(0, 8).map((f) => [`${link(blob(f.path), f.path.split("/").slice(-1)[0], "")} <span class="no">${esc(f.path.split("/").slice(0, -1).join("/"))}</span>`, `<span class="n">${num(f.n)}</span>`]))} /></Card>
       </div>
       <Sub id="releases" note={RELEASES ? <a className="ul" href={RELEASES}>on GitHub</a> : undefined}>Releases</Sub>
-      <Card><Channels initial={built.testing} /></Card>
+      <Card><Channels initial={built.testing} later={later} /></Card>
       <Sub id="clone">Work on it</Sub>
       <div className="tune">
         {OPEN ? <Card wide sig="FIRST BUILD" k="Rust and nothing else"><Cmd label="build the tool">cd oxcy/tools && cargo build -p oxcy</Cmd><Cmd label="where things stand">./target/debug/oxcy agent brief</Cmd><Cmd label="every gate">./target/debug/oxcy selftest</Cmd></Card> : null}

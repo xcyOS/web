@@ -16,7 +16,7 @@ box: Status = early, before the first public image
 **xcyOS** is a Linux distribution built on [Void Linux](https://voidlinux.org). It keeps what Void does well, which is libc, the init system, the toolchains and thousands of packages, and it owns the parts you see, boot and update with: the desktop, the login screen, the installer, the updater, the boot guard and two kernels. All of them are built from one repository and ship as one product.
 
 > [!WARNING]
-> Packages go to the **testing** channel first; the [repository page](/repo) says what is out. Nothing is on **stable** yet and there is no public image. Do not install it on a machine you depend on.
+> Packages go to the **testing** channel first; the [repository page](/repo) says what is out. The first release, v0.1.0, is on **stable** too, and a small [install image](/download#image) is out as a first test. Do not install it on a machine you depend on.
 
 ## The parts
 

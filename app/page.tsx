@@ -14,7 +14,7 @@ import { COMMANDS } from "@/lib/data/commands";
 import { COMPARE, COMPARE_HEAD } from "@/lib/data/compare";
 import { MIRRORS } from "@/lib/data/mirrors";
 import { ROADMAP } from "@/lib/data/roadmap";
-import { built, facts, mb, num, toolCrates } from "@/lib/facts";
+import { built, facts, mb, num, toolCrates, later } from "@/lib/facts";
 import { Waits } from "@/components/file";
 import { ADDRESS, KEY_FP, OPEN, PUBLISHED, REPOSITORY_LINE } from "@/lib/links";
 import { pageAt } from "@/lib/pages";
@@ -61,8 +61,8 @@ export default function Home() {
 
       <Sub id="get" note={PUBLISHED ? "live from the repository" : "the first publish is still to come"}>Get it</Sub>
       <div className="hm">
-        <Part to="/download" text={PUBLISHED ? "Signed packages are on the testing channel today. The installer image is the next step and is not published yet." : "The lab builds every package of this tree; their first publish as xcyOS is still to come. The installer images come after them."}>
-          <Channels initial={t} />
+        <Part to="/download" text={PUBLISHED ? "Signed packages are on the testing channel today. So is a first small install image, tested in virtual machines only." : "The lab builds every package of this tree; their first publish as xcyOS is still to come. The installer images come after them."}>
+          <Channels initial={t} later={later} />
         </Part>
         <Part to="/repo" text="One line makes a Void system read our packages. xbps shows the key once and checks every file after that.">
           <Cmd label="add the repository line">{`echo '${REPOSITORY_LINE}' | sudo tee /etc/xbps.d/00-xcyos-testing.conf`}</Cmd>

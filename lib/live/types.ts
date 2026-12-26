@@ -4,3 +4,5 @@ export interface Channel { channel: string; commit: string; date: string; sha256
 export interface Live { at: string; fresh?: boolean; commits: { sha: string; date: string; subject: string }[]; testing: Channel | null; stable: Channel | null; ledger: { channels: string[]; releases: { tag: string; date?: string }[] } }
 export type Built = Live & { testing: Channel };
 export interface MirrorStatus { at: string; from: string; probes: { id: string; ok: boolean; ms: number; code: number; modified: string }[] }
+/** what the site was built with about stable and the ledger: the sums, not the files */
+export interface Later { stable: { n: number; size: string; date: string } | null; releases: Live["ledger"]["releases"] }
